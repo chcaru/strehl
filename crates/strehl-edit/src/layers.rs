@@ -638,6 +638,43 @@ impl Layers {
         Self(laid.collect())
     }
 
+    /// Is a pixel of that picture one that they are laid on?
+    #[inline]
+    pub fn covers(&self, x: u32, y: u32) -> bool {
+        self.0.iter().any(|layer| match &layer.small {
+            None => layer.pixels.covers(x, y),
+            Some(small) => small.pixels[(y * small.size[0] + x) as usize][3] > 0.0,
+        })
+    }
+
+    /// The part of a place (x0, y0, x1, y1) that lies within `halo` pixels of a layer, as
+    /// one box. `size` is the picture's.
+    pub fn reach(&self, place: [i64; 4], halo: i64, size: [u32; 2]) -> Option<[i64; 4]> {
+        let near = self.0.iter().flat_map(|layer| {
+            let own = layer.pixels.size;
+            let scaled = move |v: u32, side: usize, up: bool| {
+                let v = i64::from(v) * i64::from(size[side]);
+                let of = i64::from(own[side]);
+                if up { (v + of - 1) / of } else { v / of }
+            };
+            layer.pixels.boxes().filter_map(move |[x0, y0, x1, y1]| {
+                let x = [scaled(x0, 0, false) - halo, scaled(x1, 0, true) + halo];
+                let y = [scaled(y0, 1, false) - halo, scaled(y1, 1, true) + halo];
+                let x = [x[0].max(place[0]), x[1].min(place[2])];
+                let y = [y[0].max(place[1]), y[1].min(place[3])];
+                (x[0] < x[1] && y[0] < y[1]).then_some([x[0], y[0], x[1], y[1]])
+            })
+        });
+        near.reduce(|a, b| {
+            [
+                a[0].min(b[0]),
+                a[1].min(b[1]),
+                a[2].max(b[2]),
+                a[3].max(b[3]),
+            ]
+        })
+    }
+
     /// Lay them over the value at a pixel of that picture.
     #[inline]
     pub fn over(&self, mut v: [f32; 3], x: u32, y: u32) -> [f32; 3] {

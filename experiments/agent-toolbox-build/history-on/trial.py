@@ -114,7 +114,7 @@ def made(run, size):
     body = np.clip(1 - r * r, 0, 1) ** .5 * (.45 + .2 * np.sin(x / 5) * np.sin(y / 4)) * np.where(x > w * .55, 1, .12)
     crumb = np.hypot(x - w * .4, y - h * .45) < min(w, h) * .012
     v = np.where(crumb, .9, body)
-    rgb = np.stack([v * 26000, v * 38000, v * 21000], -1) + 200
+    rgb = np.stack([v * 26000, v * 38000, v * 21000], -1) + 1000       # a ground that is black only where the key makes it so
     run.mkdir(parents=True)
     tifffile.imwrite(run / 'result.tiff', rgb.clip(0, 65535).astype('u2'), photometric='rgb')
     tifffile.imwrite(run / 'master.tiff', ((rgb / 65535) ** 2.2).astype('f4'), photometric='rgb', metadata=None,
@@ -413,11 +413,12 @@ def layers_of(settings):
 
 
 def carry(t):
-    """A layer of light before the curve, so that a file in HDR has it too, away from what the seventy do."""
+    """A layer of light before the curve, so that a file in HDR has it too, away from what the seventy do. On the made
+    picture it lies over the edge of the body: the black key must not let the ground beside it through."""
     say('0  a layer that is there from the start')
     w, h = t.size
     side = min(w, h) // 10
-    x, y = int(w * .62), int(h * .68)
+    x, y = (int(w * .74), int(h * .72)) if t.args.made else (int(w * .62), int(h * .68))
     bh, S = bench(t)
     done = bh.layer(S, np.zeros((side, side, 3), 'f4') + (.05, .3, .6), at=(x, y), before='curve', marks=['drawn'], name='a blue square')
     check('it is a step', layers_of(t.model('settings')['settings']) == [str(done.lines[0])])
@@ -441,9 +442,14 @@ def is_lit(name, with_it, without, box):
     reach = 64 if lossy else 0                      # what is packed with loss moves a little in the blocks beside it
     near[max(y - reach, 0):y + side + reach, max(x - reach, 0):x + side + reach] = True
     inside = off[y:y + side, x:x + side]
+    far = 0                                         # how far from it the farthest of them lies, in pixels
+    if (off * ~near).any():
+        yy, xx = np.nonzero((off > 0) & ~near)
+        far = int(np.maximum(np.maximum(x - xx, xx - (x + side - 1)), np.maximum(y - yy, yy - (y + side - 1))).max())
     right = (inside > 4 / 255).mean() > .95 and (off[~near].mean() < 1 / 255 if lossy else not off[~near].any())
     check(f'{name}: the layer is in it, and nowhere else', right, f'{(inside > 4 / 255).mean():.3f} of it; '
-          f'{np.count_nonzero(off[~near])} pixels elsewhere, {off[~near].mean() * 255:.3f} of 255 at the mean')
+          f'{np.count_nonzero(off[~near])} pixels elsewhere, {off[~near].mean() * 255:.3f} of 255 at the mean, '
+          f'{off[~near].max() * top:.0f} of {top} at the most, the farthest {far} pixels from it')
 
 
 def refused_without_the_setting(t, photo, kinds):
@@ -555,6 +561,10 @@ def trial(t, photo):
     t.take(photo)
     (t.run / 'strehl-keeps.json').write_text(KEEPS, 'utf-8')          # this script is the person of a copy
     t.start()
+    if t.args.made:                                 # a photograph has its key from Develop
+        key = {'key': 'ground', 'pedestal': 1e-4, 'threshold': 1.8e-4, 'softness': 1.0}
+        t.step(lambda s: s.update(backdrop=key), person=True, name='the ground is black')
+        t.rest()
     begun = t.model('begin')['settings']
     carried, box = layers_of(begun), None
     if (t.args.layer or t.args.made) and not carried:
@@ -574,7 +584,7 @@ def trial(t, photo):
 
     say('2  the person\'s undo')
     got = t.model('undo', person=True)
-    took = next(line for line in lines if line['do'] == 'step' and line['by']['kind'] == 'person')['n']
+    took = next(line for line in lines if line['do'] == 'step' and line.get('name') == 'a person\'s own')['n']
     check('it takes the person\'s own step from under seventy', got.get('done', {}).get('took') == [took], json.dumps(got.get('done', got))[:300])
     t.rest()
     stands(t, want, was)
