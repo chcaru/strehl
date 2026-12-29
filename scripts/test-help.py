@@ -188,7 +188,7 @@ HANDED = [getattr(importlib.import_module(f'bench.{m}'), k) for m, k in (
     ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'),
     ('outline', 'Outline'), ('outline', 'Unsure'), ('crumbs', 'Crumb'), ('crumbs', 'Crumbs'), ('cover', 'Covering'),
     ('first_look', 'FirstLook'), ('lies_on', 'Lies'), ('mix', 'Mixed'), ('pieces', 'Pieces'), ('pieces', 'Back'),
-    ('grid', 'Grid'), ('through', 'Through'), ('fallen', 'Fallen'), ('nearer', 'Nearer'), ('windows', 'Windows'), ('sharpest', 'Sharpest'), ('sharpest', 'Shot'))]
+    ('grid', 'Grid'), ('through', 'Through'), ('fallen', 'Fallen'), ('nearer', 'Nearer'), ('windows', 'Windows'), ('sharpest', 'Sharpest'), ('sharpest', 'Shot'), ('sharpest', 'Shots'), ('near', 'Nears'))]
 
 
 def said(what, **more):

@@ -21,6 +21,9 @@ LIKE, SOME = .9, .6             # how alike the picture and the plane are round 
 HALF = 12                       # pixels to each side that are read of every plane
 WIDE = 6                        # and to each side over which two pictures are held against a plane
 WITNESS = .1                    # of the drawing that the sharpest plane has there: under it a plane says nothing of a light
+SHOWS = .6                      # so alike what lies round a light in a plane must be with the picture that has it, and half as high the light: then that plane shows it, and it is not false
+HAS = .5                        # of the height of the light in the merge: from so much on a plane has it
+NEARLY = .5                     # and from so much on it may be held against the whole of what lies round one: a smear in a merge is alike with planes that are out of focus there
 COLOURS = 'red', 'green', 'blue'
 
 Light = collections.namedtuple('Light', 'x y colour before after plane shot sure long says', defaults=(0, ''))
@@ -120,7 +123,8 @@ def asked(w, at, picture, lines=None, other=None):
     about (row, column, colour). `lines`: which of them are pieces of lines, and need not be round.
     `other`: the same of the picture that has them no more. Then beside each answer (like, plane) of the first picture, (like, plane) of the other, how alike the two are with the
     plane that is most like them round the light, 1 for the same drawing; the plane where `sharpest` finds anything sharpest there, None for grain; and whether the plane of the
-    answer may bear witness. Only planes may that have a tenth of the drawing there that the sharpest has: a far blurred one can look like a ring by chance."""
+    answer may bear witness; and how high the light stands: in the first picture, in the other, in the plane that is most like the first, in the one most like the other; and whether any plane at all shows it. Only planes may that have a tenth of the drawing there that the sharpest has: a far blurred one can look like a ring by
+    chance. And only those that have half of it are held against what lies round the light: one that is out of focus is alike with every smear."""
     from .sharpest import GRAIN, bands
     if len(at) == 1:                                                            # OpenCV drops a layer that is alone
         return asked(w, list(at) * 2, picture, list(lines) * 2 if lines else None, other)[:1]
@@ -131,7 +135,8 @@ def asked(w, at, picture, lines=None, other=None):
     has = pile(picture)
     near = [_band(v, 4) for v in has]
     beside = np.concatenate([_beside(height(v)) for v in has]) if len(at) else []
-    wide = [[_band(v, WIDE) for v in side] for side in ([has] if other is None else [has, pile(other)])]
+    second = None if other is None else pile(other)
+    wide = [[_band(v, WIDE) for v in side] for side in ([has] if other is None else [has, second])]
     high, like, turn, noise = np.zeros((len(at), n, 2)), np.zeros((len(at), n)), np.zeros((len(at), n)), np.zeros((len(at), n))
     alike, times = np.zeros((len(at), n, 2)), np.zeros((len(at), n))
     held = []
@@ -157,7 +162,10 @@ def asked(w, at, picture, lines=None, other=None):
     out = [_stands(high[q], like[q], turn[q], noise[q] * SPREAD / np.sqrt(count), bool(lines and lines[q]), beside[q]) for q in range(len(at))]
     if other is None:
         return out
+    stood = [np.concatenate([height(v)[_corner(1)].max((0, 1)) for v in side]) if len(at) else np.zeros(0) for side in (has, second)]
+    shown = ((alike[..., 0] >= SHOWS) & (high[..., 0] >= HAS * stood[0][:, None]) & (times >= GRAIN)).any(1)
     may = times >= WITNESS * times.max(1, keepdims=True) if len(at) else times
-    alike[~may.astype(bool)] = -1
+    alike[~(times >= NEARLY * times.max(1, keepdims=True)) if len(at) else ~may.astype(bool)] = -1
     best = lambda v: (float(v.max()), int(v.argmax()))
-    return [(one, best(alike[q, :, 0]), best(alike[q, :, 1]), int(times[q].argmax()) if times[q].max() >= GRAIN else None, bool(one and may[q, one[0]])) for q, one in enumerate(out)]
+    out = [(one, best(alike[q, :, 0]), best(alike[q, :, 1]), int(times[q].argmax()) if times[q].max() >= GRAIN else None, bool(one and may[q, one[0]])) for q, one in enumerate(out)]
+    return [(*one, (float(stood[0][q]), float(stood[1][q]), float(high[q, one[1][1], 0]), float(high[q, one[2][1], 0]), bool(shown[q]))) for q, one in enumerate(out)]

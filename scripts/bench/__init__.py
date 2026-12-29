@@ -58,6 +58,7 @@ RENDER = {
 PACE = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 STAGES = ('gate', 'clamp', 'lift', 'pooled', 'haze', 'noise')
 FORM = 3                                    # of a kept window on disk: the engine's own number
+LEFT_OUT = 256                              # pixels at a cut edge that finish does not take: the engine's own number too
 
 
 def _program(program):
@@ -159,7 +160,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         print(w.worst)     # sensor steps from the whole render. None here: so small a stack is kept whole
         k = w.numbers.index(m.sharp['pit'])              # the plane that is sharp there
         numpy.hstack([w.planes[k - 3], w.planes[k], w.planes[k + 3], w.whole])
-    Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide, .refused,
+    Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide, .inner, .refused,
         .warnings, .why(x, y). help(w) says what each is.
         .warnings lists what the engine warned of in the fill, in its own words; they are printed too, each time the
         window is opened, and None says that nobody wrote them down.
@@ -586,6 +587,16 @@ class Window:
         return w
 
     @property
+    def inner(self):
+        """All that `finish` takes of what was kept: the window with its border, less 256 px at each cut edge. The picture's own edge is no cut."""
+        w, (x, y, a, b), (W, H) = self.wide, self._rect, self._size
+        left, top, right, low = LEFT_OUT * bool(x), LEFT_OUT * bool(y), LEFT_OUT * (x + a < W), LEFT_OUT * (y + b < H)
+        if min(a - left - right, b - top - low) < 2:
+            raise ValueError(f'nothing is left of this window {LEFT_OUT} px from its cut edges: {a} x {b} px were kept')
+        w._place = [x + left, y + top, a - left - right, b - top - low]
+        return w
+
+    @property
     def shape(self):
         """Rows and columns of the place, upright."""
         w, h = self._place[2:]
@@ -749,7 +760,7 @@ class Folded:
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
     where another build filled the window: for a look only. `about` has the rest, `said` the
     program's own lines, `warnings` what it warned of. `numbers` lists the planes of the stack that were merged.
-    Of a merge with `inside=`: `near`, a row for each place with its planes and `.cut`, the sides at which something goes on past its edge; `laid`, the mask that was used;
+    Of a merge with `inside=`: `near`, a row for each place with its planes and `.cut`, the sides at which something goes on past its edge; `laid`, the mask that was used; `before`, the light it was laid into;
     `spared`, the small lights of another depth that kept the light from before; `dimmed`, those that stand lower now, each with x, y, colour, before, after, plane, shot
     (how high it stands there) and sure; `others`, how many more fell that no plane shows; `taken`, how many cells lost drawing where you named the planes.
     `rule` is the mark of a rule, None without one:
@@ -765,7 +776,7 @@ class Folded:
     _twice = False                          # STREHL_PYRAMID_PITS=two-reads
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
     numbers = _of = rule = None
-    near = laid = _whose = None                 # of a merge with inside=: near.py
+    near = laid = before = _whose = None        # of a merge with inside=: near.py
     spared = dimmed = _took = ()                # what inside= gave back, and what it dimmed
     others = taken = 0
     _how = _filled = ''

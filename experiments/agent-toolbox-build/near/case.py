@@ -3,7 +3,7 @@
     python -B case.py <a new folder>
 
 Three of them had stopped in the middle of something, and one had dimmed two specks. Read: the kept window, the merge of the newer final, and the answers that were given
-when it was finished. Written: the folder, and what `through` keeps in BENCH_STORE. Two turns on the graphics card."""
+when it was finished. Written: the folder, and what `through` keeps in BENCH_STORE. Three turns on the graphics card."""
 import pathlib
 import sys
 sys.argv[1:] = sys.argv[1:] or ['']
@@ -11,7 +11,7 @@ from importlib import import_module                                             
 import json                                                                     # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 L = import_module('lines-3')
-from bench import fallen, finish, fold, lost, nearer, render, stack, through, windows     # noqa: E402
+from bench import fallen, finish, fold, lost, nearer, render, sharpest, sheet, stack, through, windows     # noqa: E402
 MIX = pathlib.Path('G:/strehl-work/qf-scarabglints/mixed-final/master.tiff')
 WORDS = pathlib.Path('G:/strehl-work/qf-scarabglints/final/answers.json')
 AFTER = {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_CONSERVE': '3'}
@@ -42,11 +42,19 @@ except Exception:                                                               
 new = t.lay((w, f, a.laid))
 print(new)
 print('files:', [p.name for p in new.files(to / 'files')])
-fell = fallen(t, new, shots=w)
+fell = fallen(t, new, shots=w, merges=a)
 print(fell)
 if len(fell):
     fell.save(to / 'fallen.png')
-print(nearer(t, new, a, shots=w))
+print('in the merges:', nearer(a.before, a, a, shots=w))
+s = sharpest(w, at=a, into=a.before)                                            # the sharpest shot of each place through the same finish: the referee of the finished picture
+print(s)
+L.room()
+with render.held('tb-near2, one real case', need=14):
+    g = finish(w, AFTER, light=s, measured=L.KEPT / L.WINDOWS['three'] / 'finish.json', filled_by=w.build)
+shot = t.lay((w, g, s))
+print('in the finished pictures:', nearer(t, new, a, shots=w, sharp=shot))
+sheet(to / 'before-after-shot.png', {'before': t, 'the mend': new, 'the sharpest shot': shot}, [(f'{p.x}, {p.y}', (p.x, p.y)) for p in some.places], size=120, wide=1400)
 for x, y in L.SPECKS[:2]:                                                       # line B in the finished picture: steps of 255, old and new
     i, j = y - t.corner[1], x - t.corner[0]
     s = L.np.s_[i - 20:i + 21, j - 20:j + 21]

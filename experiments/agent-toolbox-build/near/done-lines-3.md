@@ -59,3 +59,17 @@ picture the sharp planes are on, or that no shot is kept there.
 
 The two bounds, .85 alike and .06 more than with the other picture, were chosen on the first of these two
 pairs. The 195 mends of line D are a pair that they were not chosen on.
+
+## Line J: each judge is given its own reference
+
+A second picture lane tried the calls, pinned before review, on the black jewel beetle, whose finish is
+another one. With the finished sharp shot itself as the new picture `nearer` said farther at a third of the
+places, and `fallen` called lights of that shot false. The first lane's review had asked for this test and it
+was missing.
+
+| Line | Pass | The input that must fail |
+| --- | --- | --- |
+| **J** | `python -B itself.py beetle`, `one`, `two`, `three`: the sharpest shots stand in the place of the mends. `nearer` refuses, or says farther at none and nearer at 95 of 100 or more of the places where it answers. `fallen` refuses, or calls nothing false that this shot adds where its own plane is among the sharp ones. A shot has one depth: the blur that it brings of another depth is false, and that is told apart by the drawing of its plane at the spot, under a tenth of the sharpest | the calls as that lane had them, 8f5dc1946, on the beetle |
+
+This was written after the beetle's figures for `nearer` had been seen, and before any of the scarab's three
+windows was run.

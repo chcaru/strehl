@@ -19,6 +19,7 @@ GRAIN, DIM = 2.5, 8.            # of `times`: grain alone reads 1.8 at the best 
 FULL = .9 * 14848               # sensor steps: near white a glint has no drawing left
 STEP, RIM = 2, 8                # the maps have a number for each 2 x 2 px; so near to the edge of what was kept nothing is told
 AWAY = 12                       # planes: what a shot is held against, in the words that say why
+ROUND = 40                      # pixels past its place that a shot is laid among many: a finish reads that far round a pixel, and a mend may end 16 px past its place
 WIDTHS = (2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 8), (1.84, 1.47, 1.17, .93, .75, .61, .5, .35, .2)   # a line so many px wide at half its height has so much of `fine`
 LAYERS = 'all', 'red', 'green', 'blue'
 
@@ -206,8 +207,55 @@ class Shot:
         return f'The sharpest shot of {x:g}, {y:g}, {r:g} px to each side: {self.why}. Next: ' + ', '.join(f'plane {p} {s:.2f}' for p, s in self.next if p != self.plane) + '.'
 
 
+class Shots:
+    """The sharpest single shot of each of many places, laid into one merge. `light`: that merge with the shots in it, [i, j, red green blue] in sensor steps over the window's place;
+    `laid`: where they are, 0 to 1; `places`: (x, y, r, plane) of each; `before`: the merge without them. `light` goes through finish(w, light=this) in one run, and then
+    `t.lay((w, finished, this))` is the finished picture with every shot in it: what a mend shall come near to."""
+
+    def __init__(self, w, places, into):
+        base = w.whole if into is None else np.asarray(getattr(into, 'light', into), np.float32)
+        if base.shape != (*w.shape, 3):
+            raise ValueError(f'into= is a merge over the place of this window, {(*w.shape, 3)}, and this is {base.shape}')
+        (x0, y0), parts = w.where(0, 0), []
+        depth, who = np.full(w.shape, np.inf, np.float32), np.full(w.shape, -1, np.int32)
+        for q, (x, y, r) in enumerate(places):
+            near.places(w, (x, y, r))                                           # refuses a place that does not lie in the window
+            box = near._box(w, x, y, r)
+            i, j = np.mgrid[box]
+            parts.append((box, np.hypot(i + y0 - y, j + x0 - x) <= r))
+            box = near._box(w, x, y, r + ROUND)                                 # what a finish reads round a pixel is the shot's own too
+            i, j = np.mgrid[box]
+            d = np.float32(np.hypot(i + y0 - y, j + x0 - x) - r)
+            m = (d < depth[box]) & (d < ROUND)                                  # between two places a pixel is of the one that it lies deeper in
+            who[box][m] = q
+            np.minimum(depth[box], d, out=depth[box])
+        best = [k for k, _ in choose(w, parts)]
+        self.light, self.before = np.array(base, np.float32), base
+        for k in sorted(set(best)):
+            m = np.isin(who, [q for q, one in enumerate(best) if one == k])
+            self.light[m] = w.planes[k][m]
+        self.laid, self.w = np.float32(who >= 0), w
+        self.places = [(x, y, r, int(w.numbers[k])) for (x, y, r), k in zip(places, best)]
+
+    def __len__(self):
+        return len(self.places)
+
+    def __repr__(self):
+        of = sorted({p[3] for p in self.places})
+        return (f'The sharpest single shots of {len(self)} places, {ROUND} px past each, laid into one merge: {len(of)} planes, {of[0]} to {of[-1]}. '
+                'Take it through the finish once, finish(w, light=this), and lay it: t.lay((w, finished, this)). A shot has one depth: what lies at another one is blurred in it.')
+
+
+def _places_of(at):
+    """[(x, y, r)] of a fold's answer, its .near, what lost(w, at='grid') gave, or a list; None for one place."""
+    at = getattr(at, 'near', None) or getattr(at, 'inside', None) or at
+    if isinstance(at, near.Near) or len(at) and np.isscalar(at[0]):
+        return None
+    return [tuple(float(v) for v in q[:3]) for q in at]
+
+
 @call
-def sharpest(w, at=None):
+def sharpest(w, at=None, into=None):
     """Tells how sharp each thing ever gets and in which plane, or hands out the sharpest shot.
 
     When: Is this smudge out of focus, or was it never a sharp thing? Which single shot shows this place best, and what does it look like?
@@ -217,7 +265,9 @@ def sharpest(w, at=None):
         frame of this place as an array, the best frame for this spot
     Arguments:
         w (a window): what `window` gave. w.wide asks all that was kept.
-        at (x, y, r): the middle of a place and its pixels to each side, 4 to 200: the answer is its sharpest single shot. Without it all of the window is asked.
+        at (x, y, r): the middle of a place and its pixels to each side, 4 to 200: the answer is its sharpest single shot. Without it all of the window is asked. Or many places, a list of
+            those, or what fold(w, inside=...) or lost(w, at='grid') gave: the shots of all of them, laid into one merge.
+        into (a merge, or light over the place): with many places, the merge that they are laid into, in the place of w.whole.
     Example:
         m = made_stack()                                 # a small beetle that a program drew
         w = window(m.stack, at=m.places['mirror'], size=128, store=m.store)
@@ -233,6 +283,8 @@ def sharpest(w, at=None):
         why: grain, white, or 8 px along the edge. Never sharp: broader in every plane than a line of 7 px or an edge of 5 px. That is a name for a doubt. A dim hair may bear it: drop nothing for it.
         With at=, a shot: `.light`, sensor steps, `.corner`, `.plane`, `.why`, `.next`, the planes that come after it. `.through(t, ...)` lays it into a finished picture t of through(...),
         after the glint layer and the restoration, as finish(w, light=...) takes them, or without these with bare=True.
+        With many places, one merge with every shot in it, 40 px past each: `.light`, `.laid`, `.places` with their planes. One run of the finish takes them all to the finished picture:
+        s = sharpest(w, at=a, into=before); shot = t.lay((w, finish(w, light=s), s)). That is the referee of a mend in a finished picture: nearer(t, new, a, shots=w, sharp=shot).
         On one beetle, of 8 blurred things beside the animal and 180 pieces of hair, claw and leg edge by lot, all 8 and 11 of the 180 were called never sharp, and of 10 it could not tell.
     Costs: every plane is read once, one at a time. A window of 2,816 x 2,650 px and 182 planes took four minutes beside other work, and the process never held over 0.8 GB. A single shot reads the place alone, some seconds. No card.
     Cannot: tell a blurred thing from a thing that is broad and smooth by itself: neither has an edge. Tell a ring of a blurred glint from a line: rings are fine. Say that a merge has what the
@@ -243,4 +295,15 @@ def sharpest(w, at=None):
         profile: the light across an edge and its half slope. By hand: sharpest(w, at=...).light, and numpy along the line that crosses the edge.
     Near: lost, along, window, nearer, fallen, through
     """
-    return Sharpest(w) if at is None else Shot(w, at)
+    if at is None:
+        if into is not None:
+            raise ValueError('into= is the merge that the shots of many places are laid into: say which, at=[(x, y, r), ...]')
+        return Sharpest(w)
+    some = _places_of(at)
+    if some is None:
+        if into is not None:
+            raise ValueError('into= goes with many places, at=[(x, y, r), ...]. The shot of one place is light by itself: .light, or .through(t)')
+        return Shot(w, at)
+    if not some:
+        raise ValueError('at= names no place')
+    return Shots(w, some, into)

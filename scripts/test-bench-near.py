@@ -79,6 +79,19 @@ def animal():
     return [at(k) for k in range(PLANES)], skin + sum(a for a, _ in hairs)[..., None]
 
 
+SHOW = lambda v: np.uint16(np.clip(v, 0, 255) * 257)
+
+
+def _bent(a):
+    """A finish that is no map of colours: a tone, then more local contrast, a glow about what is bright, and a curve that is steep in the middle."""
+    v = np.sqrt(np.maximum(np.asarray(a, np.float32), 0)) * np.float32((5, 4, 6))
+    v = v + .8 * (v - cv2.GaussianBlur(v, (0, 0), 6)) + .3 * cv2.GaussianBlur(np.maximum(v - 120, 0), (0, 0), 9)
+    return SHOW(255 / (1 + np.exp(-(v - 110) / 28)))
+
+
+FINISHES = (lambda a: SHOW(np.sqrt(np.maximum(np.asarray(a, np.float32), 0)) * (4, 4, 6))), _bent        # two unlike each other
+
+
 class Windows(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -363,10 +376,42 @@ class WhatFell(Speck):
         i, j = np.indices((N, N))
         x, y = HAIR[0] + 6, HAIR[1] - 4                                         # beside the hair, so that the planes have drawing there
         spot = np.uint16(np.clip(old + (np.float32(120 * 257) * np.exp(-((i - y) ** 2 + (j - x) ** 2) / 4.))[..., None], 0, 65535))
-        for one, says in ((bench.fallen(old, spot, shots=self.w), 'added and is false'), (bench.fallen(spot, old, shots=self.w), 'fell and is blur')):
+        light = self.true + (np.float32(6000) * np.exp(-((i - y) ** 2 + (j - x) ** 2) / 4.))[..., None]
+        for one, says in ((bench.fallen(old, spot, shots=self.w, merges=(self.true, light)), 'added and is false'), (bench.fallen(spot, old, shots=self.w, merges=(light, self.true)), 'fell and is blur'),
+                          (bench.fallen(old, spot, shots=self.w), 'the shots do not settle it')):
             near = [s for s in one.all if np.hypot(s.x - x, s.y - y) < 3]
             self.assertTrue(near)
             self.assertEqual({s.says for s in near}, {says}, near)
+
+    def test_the_sharp_shot_itself_adds_nothing_false_on_two_finishes(self):
+        """The judge of `fallen` is given its own reference: the hair's shot, whole, through a finish. Whatever that shot adds or lacks, none of it may be called false."""
+        broken = self.broken()
+        shot = bench.sharpest(self.w, at=[(*HAIR, 34)], into=broken)
+        for show in FINISHES:
+            for more in ({}, {'merges': shot}, {'merges': (broken, shot.light)}):
+                found = bench.fallen(show(broken), show(shot.light), shots=self.w, **more)
+                self.assertTrue(found.all)
+                self.assertEqual([p for p in found.all if p.says == 'added and is false'], [], more)
+            self.assertIn('No merges were given', repr(bench.fallen(show(broken), show(shot.light), shots=self.w)))
+        found = bench.fallen(broken, shot.light, shots=self.w)
+        self.assertEqual(found.counts['added and is false'], 0)
+        for words, more in (('names 1, and shots= 2', {'merges': shot, 'shots': [self.w] * 2}), ('no finished picture', {'merges': (show(broken), show(broken))}), ('before, after', {'merges': 3})):
+            with self.assertRaisesRegex(ValueError, words):
+                bench.fallen(show(broken), show(shot.light), **{'shots': self.w} | more)
+        with self.assertRaisesRegex(ValueError, 'under two finished pictures'):
+            bench.fallen(broken, shot.light, shots=self.w, merges=shot)
+
+    def test_a_hair_that_comes_back_out_of_a_smear_is_not_false(self):
+        """The old merge has the hair as planes out of focus have it. They are alike with it, the more the better they are blurred, and so they were with the old picture."""
+        k = self.w.numbers.index(30)
+        smear, x, y = self.true.copy(), *HAIR
+        s = np.s_[y - 22:y + 23, x - 34:x + 35]
+        smear[s] = np.asarray(self.w.planes[k + 5], np.float32)[s]
+        for show in FINISHES:
+            found = bench.fallen(show(smear), show(self.true), shots=self.w, merges=(smear, self.true))
+            near_ = [p for p in found.all if np.hypot(p.x - x, p.y - y) < 34]
+            self.assertTrue(near_)
+            self.assertEqual([p for p in near_ if p.says in ('added and is false', 'fell and is real')], [])
 
     def test_a_far_blurred_plane_is_no_witness(self):
         """A faint ring that lies in three far planes, where all else is blurred: they are alike, and still say nothing."""
@@ -378,13 +423,13 @@ class WhatFell(Speck):
         at = [(HAIR[1] - 4, HAIR[0], 1)]                                        # on the ring, 4 px from the hair
         flat = points.root(planes[20])
         got = {}
-        for least in (0., points.WITNESS):
-            with mock.patch.object(points, 'WITNESS', least):
+        for least in (0., points.NEARLY):
+            with mock.patch.object(points, 'NEARLY', least):
                 (_, (like, plane), *_), = points.asked(w, at, points.root(planes[5]), other=flat)
                 got[least] = like, w.numbers[plane]
         self.assertIn(got[0.][1], w.numbers[4:7], got)
         self.assertGreater(got[0.][0], .95)
-        self.assertNotIn(got[points.WITNESS][1], w.numbers[4:7], got)
+        self.assertNotIn(got[points.NEARLY][1], w.numbers[4:7], got)
 
     def test_every_answer_says_what_it_asked_and_what_it_cannot_see(self):
         old, new = self.pictures()
@@ -492,6 +537,59 @@ class HowSharp(Speck):
             bench.sharpest(self.w, at=(5, 5, 30))
 
 
+class ManyShots(Speck):
+    """`sharpest` of many places, and what `lost` keeps between runs."""
+
+    def test_each_place_has_its_own_shot_and_the_rest_is_the_merge(self):
+        broken = self.broken()
+        s = bench.sharpest(self.w, at=[(*HAIR, 34), (*DEEP, 34)], into=broken)
+        of = [p[3] for p in s.places]
+        self.assertLessEqual(abs(of[0] - 30), 2)
+        self.assertLessEqual(abs(of[1] - 42), 2)
+        for (x, y), plane in zip((HAIR, DEEP), of):
+            np.testing.assert_array_equal(s.light[y - 20:y + 20, x - 20:x + 20], self.w.planes[self.w.numbers.index(plane)][y - 20:y + 20, x - 20:x + 20])
+        np.testing.assert_array_equal(s.light[s.laid == 0], broken[s.laid == 0])
+        i, j = np.indices(s.laid.shape)
+        self.assertTrue((s.laid[np.hypot(i - HAIR[1], j - HAIR[0]) < 73] == 1).all())       # what a finish reads round the place is the shot's too
+        self.assertIn('2 places', repr(s))
+        for words, more in (('names no place', {'at': []}), ('many places', {'at': (*HAIR, 34), 'into': broken}), ('say which', {'into': broken})):
+            with self.assertRaisesRegex(ValueError, words):
+                bench.sharpest(self.w, **more)
+
+    def test_a_fold_with_places_gives_them(self):
+        a = self.mend([(*HAIR, 34), (*DEEP, 34)], self.broken())
+        self.assertEqual([p[:3] for p in bench.sharpest(self.w, at=a).places], [(*map(float, HAIR), 34.), (*map(float, DEEP), 34.)])
+
+    def test_what_the_planes_draw_is_kept_for_the_next_run_and_for_every_merge(self):
+        grid = GR
+        broken = self.broken()
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as store, mock.patch.dict(os.environ, {'BENCH_STORE': store}), mock.patch.object(grid, 'LARGE', 0):
+            again = lambda: bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn)       # as a new program opens it
+            first = lost(again(), at='grid', master=broken)
+            files = list(Path(store, 'readings').iterdir())
+            self.assertEqual(len(files), 1)
+            with mock.patch.object(grid._Drawn, 'read', side_effect=AssertionError('the planes were read again')):
+                second, other = lost(again(), at='grid', master=broken), lost(again(), at='grid')
+            self.assertEqual((first.places, first.cells), (second.places, second.cells))
+            self.assertNotEqual(other.cells, first.cells)
+            files[0].write_bytes(files[0].read_bytes()[:5000])                  # half a file is read as none
+            self.assertEqual(lost(again(), at='grid', master=broken).cells, first.cells)
+            self.assertGreater(list(Path(store, 'readings').iterdir())[0].stat().st_size, 5000)
+        with mock.patch.dict(os.environ):
+            os.environ.pop('BENCH_STORE', None)
+            self.assertEqual(lost(again(), at='grid', master=broken).cells, first.cells)
+
+    def test_all_that_finish_may_take_is_one_word(self):
+        whole = self.w.inner
+        self.assertEqual((whole.where(0, 0), whole.shape), ((0, 0), self.true.shape[:2]))     # the picture's own edge is no cut
+        planes, light = animal()
+        wide = lambda a: np.pad(a, ((0, 0), (300, 0), (0, 0)), mode='edge')
+        w = kept(Path(self.room.name) / 'cut', [wide(p) for p in planes[:2]], wide(light), left=100)
+        self.assertEqual((w.inner.where(0, 0), w.inner.shape), ((356, 0), (N, wide(light).shape[1] - 256)))
+        with self.assertRaisesRegex(ValueError, 'nothing is left'):
+            kept(Path(self.room.name) / 'small', [p[:, :200] for p in planes[:2]], light[:, :200], left=100).inner
+
+
 class WhichIsNearer(Windows):
     """`nearer`: the torn hair mended, not mended, and mended with a plane of another depth. The skin is not all of one light, or no colour could be led anywhere."""
 
@@ -524,23 +622,49 @@ class WhichIsNearer(Windows):
         self.assertNotEqual(bench.nearer(broken, bad, (*HAIR, 34), shots=self.w).places[0]['answer'], 'nearer')
         self.assertEqual(bench.nearer(good, broken, (*HAIR, 34), shots=self.w).places[0]['answer'], 'farther')
 
-    def test_the_same_of_two_finished_pictures(self):
-        show = lambda a: np.uint16(np.clip(np.sqrt(a) * (4, 4, 6), 0, 255) * 257)
+    def test_two_finished_pictures_are_held_against_the_finished_shot_or_refused(self):
+        """A bare shot says nothing of a finish. On two finishes: without the finished shot a refusal in words; with it the shot itself is nearer, by all there is."""
         broken = self.broken()
-        one, = bench.nearer(show(broken), show(self.true), (*HAIR, 34), shots=self.w).places
+        shot = bench.sharpest(self.w, at=[(*HAIR, 34)], into=broken)
+        for show in FINISHES:
+            with self.assertRaisesRegex(ValueError, 'sharp='):
+                bench.nearer(show(broken), show(self.true), (*HAIR, 34), shots=self.w)
+            one, = bench.nearer(show(broken), show(self.true), (*HAIR, 34), shots=self.w, sharp=show(shot.light)).places
+            self.assertEqual(one['answer'], 'nearer', one)
+            one, = bench.nearer(show(broken), show(shot.light), (*HAIR, 34), shots=self.w, sharp=show(shot.light)).places
+            self.assertEqual((one['answer'], one['q']), ('nearer', 0.), one)
+            one, = bench.nearer(show(self.true), show(self.true), (*HAIR, 34), shots=self.w, sharp=show(shot.light)).places
+            self.assertEqual(one['answer'], 'cannot tell')
+            self.assertIn('moved', one['why'])
+        with self.assertRaisesRegex(ValueError, 'by themselves'):
+            bench.nearer(broken, self.true, (*HAIR, 34), shots=self.w, sharp=shot.light)
+
+    def test_the_shot_itself_is_nearer_in_the_merges(self):
+        broken = self.broken()
+        shot = bench.sharpest(self.w, at=[(*HAIR, 34)], into=broken)
+        one, = bench.nearer(broken, shot, shot, shots=self.w).places
         self.assertEqual(one['answer'], 'nearer', one)
-        one, = bench.nearer(show(self.true), show(self.true), (*HAIR, 34), shots=self.w).places
-        self.assertEqual(one['answer'], 'cannot tell')
-        self.assertIn('moved', one['why'])
+        self.assertLess(one['q'], .3)                                           # it is held against two planes, and a shot has its own grain
+
+    def test_where_a_control_passes_no_place_has_an_answer(self):
+        """Five places where nothing but a blur would have helped: old is the sharp shot with grain, so the blurred old one is nearer to it at each."""
+        some = [(x, y, 20) for x, y in ((60, 60), (60, 330), (200, 60), (330, 330), (200, 330))]
+        grain = np.random.default_rng(3).normal(0, 60, self.true.shape).astype(np.float32)
+        found = bench.nearer(self.true + grain, self.true + grain * .5, some, shots=self.w)
+        self.assertIn('blurred', found.blind, found.controls)
+        self.assertEqual({p['answer'] for p in found.places}, {'cannot tell'})
+        self.assertIn('blind here', repr(found))
 
     def test_a_plane_that_somebody_names_is_refused(self):
         with self.assertRaisesRegex(ValueError, 'against itself'):
             bench.nearer(self.true, self.true, [(*HAIR, 34, 30)], shots=self.w)
+        with self.assertRaisesRegex(ValueError, 'one window'):
+            bench.nearer(self.true, self.true, bench.sharpest(self.w, at=[(*HAIR, 34)]), shots=[self.w] * 2)
 
     def test_a_place_that_no_window_holds_is_told(self):
         show = lambda a: np.uint16(np.sqrt(a) * 4 * 257)
         big = np.pad(show(self.true), ((0, 400), (0, 400), (0, 0)))
-        one, = bench.nearer(big, big, (N + 200, N + 200, 20), shots=self.w).places
+        one, = bench.nearer(big, big, (N + 200, N + 200, 20), shots=self.w, sharp=big).places
         self.assertIn('no window', one['why'])
 
     def test_a_sheet_of_the_places_that_lost_names(self):
@@ -801,6 +925,58 @@ class ThroughAFinish(unittest.TestCase):
         self.assertEqual(b.key, quiet(self.t.lay, (self.w, a.plane, (150, 260, 24)), bare=True).key)
         self.assertIn('without the glint layer', repr(b))
 
+    def test_a_mend_is_laid_by_the_mask_that_it_used(self):
+        """A mend may end past its r. Its places laid as circles cut it there: so .near brings its mask, and a part of .near, which has none, is refused."""
+        i, j = np.indices(self.m.shape[:2])
+        laid = np.float32(np.hypot(i - 260, j - 150) <= 34)
+        one = near.Near(150., 260., 24., (20,), 20, True, '')
+        some = near.Nears([one], laid)
+        want = quiet(self.t.lay, (self.w, 20, laid), bare=True)
+        for inside in (some, types.SimpleNamespace(laid=laid, near=some)):
+            self.assertEqual(quiet(self.t.lay, (self.w, 20, inside), bare=True).key, want.key)
+        for part in (some[:1], one, [one]):
+            with self.assertRaisesRegex(ValueError, 'no mask'):
+                quiet(self.t.lay, (self.w, 20, part), bare=True)
+
+    def test_a_row_that_gets_no_time_makes_the_call_speak(self):
+        """The row stands still for three seconds, as it does beside many programs of normal priority; the call says which row, how long, and what to do."""
+        import threading
+        import psutil
+        from bench import pace
+        real, said = pace.Started.__enter__, []
+
+        def still(started):
+            p = real(started)
+            one = psutil.Process(p.pid)
+            one.suspend()
+            threading.Timer(3, one.resume).start()
+            return p
+        for load, words in ((97., 'do not end it'), (12., 'not full')):
+            with mock.patch.object(pace, 'STILL_S', 1., create=True), mock.patch.object(pace.Started, '__enter__', still), mock.patch.object(psutil, 'cpu_percent', return_value=load), \
+                    mock.patch.object(pace, '_say', said.append):
+                got = quiet(self.t.lay, (self.w, 20, (150, 260, 20 + load / 40)), bare=True)
+            self.assertEqual(len(got.laid), 1)                                  # it went on, and the picture is there
+            self.assertRegex('\n'.join(said), r"row '[^']+': 0\.\d s of processor in \d+ seconds")
+            self.assertIn(words, said[-1])
+        self.assertIn('nice(', said[0])
+
+    def test_a_row_that_works_is_not_spoken_of(self):
+        from bench import pace
+        said = []
+        with mock.patch.object(pace, 'STILL_S', 1., create=True), mock.patch.object(pace, '_say', said.append), pace.Started([sys.executable, '-c', 'import time\nt = time.time()\nwhile time.time() - t < 3: pass'], what='busy') as p:
+            p.wait()
+        self.assertEqual(said, [])
+
+    def test_a_sheet_takes_what_through_gave(self):
+        got = quiet(self.t.lay, (self.w, 20, (150, 260, 24)), bare=True)
+        s = bench.sheet(self.top / 'of-through.png', {'before': self.t, 'after': got, 'the file': str(self.kept.files[0])}, [('The place', (150, 260), 'as it is', '2 stops brighter')], size=60)
+        a, b = (s.cuts['The place', 'as it is'][n] for n in ('before', 'after'))
+        h, w = a.shape[:2]
+        np.testing.assert_array_equal(a, np.uint8((self.t.at(150, 260, h).astype(np.uint32) + 128) // 257))
+        self.assertTrue((a != b).any())
+        self.assertIn('with other light laid in', str(s.said))
+        self.assertIn('without the glint layer', str(s.said))
+
     def test_px_of_another_merge_go_in_where_a_mask_says_and_nothing_else_moves(self):
         """The other merge is this one at half its light. Two islands of a mask from it, and a shot beside them, in one lay."""
         there = self.top / 'at-half' / 'master.tiff'
@@ -869,6 +1045,20 @@ class ThroughAFinish(unittest.TestCase):
             bench.windows(self.S, own.folder)
         self.assertIn('Without animal= it needs BENCH_PROGRAM', bench.windows.__doc__)
 
+    def test_it_says_at_once_that_it_waits_behind_the_quiet_sign_and_why(self):
+        every, said = np.ones(self.S.size[::-1], np.float32), io.StringIO()
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as room, mock.patch.dict(os.environ, {'BENCH_LOCKS': room}):
+            (Path(room) / 'quiet.flag').write_text('kept quiet')
+            with mock.patch.object(J, '_animal', return_value=(every[::8, ::8] > 0, 'as a test says')) as asked, contextlib.redirect_stdout(said):
+                bench.windows(self.S, self.w.folder)
+            self.assertEqual(asked.call_count, 1)
+            self.assertIn('waits until the sign is gone', said.getvalue())
+            self.assertIn('With animal=', said.getvalue())
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                bench.windows(self.S, self.w.folder, animal=every)
+            self.assertNotIn('waits', said.getvalue())
+
     def test_a_plane_goes_in_where_it_is_told_and_in_the_right_colours(self):
         x, y = 150, 260
         a = quiet(self.t.lay, (self.w, 21, (x, y, 24)), bare=True)
@@ -933,8 +1123,7 @@ class ThroughAFinish(unittest.TestCase):
         c = quiet(self.t.lay, (self.w, 21, P), bare=True)
         for said in (repr(c), ' '.join(c.marks)):
             self.assertIn('without the glint layer', said)
-        near_ = near.Near(*P, (20, 21), 20, True)                               # the places of a merge are taken as they are
-        np.testing.assert_array_equal(quiet(self.t.lay, (self.w, done, [near_])).codes, a.codes)
+        np.testing.assert_array_equal(quiet(self.t.lay, (self.w, done, [P])).codes, a.codes)
 
     def test_refusals(self):
         for words, call in (('takes', lambda: self.t.lay(self.w)), ('not in this window', lambda: self.t.lay((self.w, 99))),

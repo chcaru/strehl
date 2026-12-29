@@ -32,7 +32,10 @@ DISCS = {'one': [(4616, 4544), (4632, 4816), (4520, 4812), (4560, 4644), (4576, 
 
 def opened(name, off=256):
     """A kept window, less `off` px at each cut edge, as the picture lane has it."""
-    w = window(KEPT / WINDOWS[name]).wide
+    w = window(KEPT / WINDOWS[name])
+    if hasattr(type(w), 'inner'):
+        return w.inner
+    w = w.wide                                                                  # main has no word for it
     x, y, a, b = w._rect
     W, H = w._size
     left, top, right, low = (off if x else 0), (off if y else 0), (off if x + a < W else 0), (off if y + b < H else 0)
@@ -66,6 +69,12 @@ def kept():
 
 def merge(name):
     return np.load(INPUTS / f'base-{name}.npy')
+
+
+def mended(name):
+    """The merge with the picture lane's mends in it, over the place of the window."""
+    with np.load(INPUTS / f'mends-{name}-chosen.npz') as z:
+        return z['light']
 
 
 def finished(which):
@@ -147,7 +156,7 @@ def D():
     y, x = np.mgrid[-6:7, -6:7]
     speck[34:47, 34:47, 1] = np.clip(speck[34:47, 34:47, 1] + 40 * 257 * np.exp(-(y * y + x * x) / 2 / 1.1 ** 2), 0, 65535)
     print('planted:', [p for p in fallen(speck, band, corner=(j - 40, i - 40 - Y)).all], flush=True)
-    f = fallen(new, first, shots=[opened(name) for name in WINDOWS], corner=(0, -Y))
+    f = fallen(new, first, shots=[opened(name) for name in WINDOWS], merges=[(merge(name), mended(name)) for name in WINDOWS], corner=(0, -Y))
     print(f)
     for x, y in SPECKS:
         got = [(n, p) for n, p in enumerate(f.all) if np.hypot(p.x - x, p.y - y) < 4]
@@ -162,15 +171,17 @@ SIDES = {'fell and is real': [(2566, 2980, 'green'), (2915, 2203, 'red'), (4204,
 
 
 def H():
-    """`fallen`, both ways: the candidate without the grid, and the file with both changes, against the newer final."""
-    from bench import fallen
+    """`fallen`, both ways: the candidate without the grid, and the file with both changes, against the newer final. The first is a merge of its own, and the planes are held against the two
+    masters; of the other two only the pictures are kept, and there nothing can be called false."""
+    from bench import fallen, stack
     from bench.photograph import opened as pixels
     new, shots = finished('newer'), [window(KEPT / name).wide for name in WINDOWS.values()]
     for what, file in (('without the grid', 'G:/strehl-work/finals-2026-12-27/green-scarab-CANDIDATE-no-grid/green-scarab-a2-no-grid-CANDIDATE.tif'),
                        ('both changes', 'G:/strehl-work/qf-mends/both/green-scarab-a2-no-grid-and-mended-CANDIDATE.tif'), ('the second round', 'G:/strehl-work/qf-mends/both-2/green-scarab-a2-no-grid-and-mended-CANDIDATE.tif')):
         if sys.argv[2:] and what not in sys.argv[2:]:
             continue
-        f = fallen(new, np.asarray(pixels(file))[:, 44:44 + new.shape[1]], shots=shots, corner=(0, -Y))
+        under = [stack(m) for m in ('G:/strehl-work/qf-scarabglints/mixed-final/master.tiff', 'G:/strehl-work/finals-2026-12-27/green-scarab-CANDIDATE-no-grid/merge/master.tiff')] if what == 'without the grid' else None
+        f = fallen(new, np.asarray(pixels(file))[:, 44:44 + new.shape[1]], shots=shots, merges=under and tuple(under), corner=(0, -Y))
         print(f'== {what}: {f.counts}\n{f}', flush=True)
         for says, places in SIDES.items():
             for x, y, colour in places:
@@ -214,18 +225,25 @@ def K():
             got.files(to / 'files')
         except FileExistsError as why:
             print('a second time:', why)
-        f = fallen(t, got, shots=[window(KEPT / name, turn=1).wide for name in WINDOWS.values()])
+        f = fallen(t, got, shots=[window(KEPT / name, turn=1).wide for name in WINDOWS.values()], merges=(t.S, other))
         print(f)
         f.save(to / 'what-fell-and-what-was-added.png')
 
 
 def N():
-    """`nearer`: the 195 mends of the picture lane's first candidate, against the newer final."""
+    """`nearer`: the 195 mends of the picture lane's first candidate, against the newer final: in the merges, and in the finished pictures against that lane's finished shots."""
+    import collections
     from bench import nearer
-    r = {(name, r['x'], r['y']): r['r'] for name in WINDOWS for r in rows(name)}
-    f = nearer(finished('newer'), finished('candidate'), [(*at, r[name, *at]) for name, at in kept()], shots=[opened(name) for name in WINDOWS], corner=(0, -Y))
-    print(f)
-    f.save(OUT / f'nearer-{os.getpid()}.json')
+    r, all_, sums = {(name, r['x'], r['y']): r['r'] for name in WINDOWS for r in rows(name)}, collections.Counter(), collections.Counter()
+    for name in WINDOWS:
+        f = nearer(merge(name), mended(name), [(*at, r[name, *at]) for n, at in kept() if n == name], shots=opened(name))
+        print(f'== the merges of the window {name}: {f.count}, controls {f.controls}\n{f}', flush=True)
+        all_.update(f.count)
+        sums.update({f'{k} passes' for k in f.blind})
+        f.save(OUT / f'nearer-{name}-{os.getpid()}.json')
+    print('== all, in the merges:', dict(all_), 'blind windows:', dict(sums))
+    f = nearer(finished('newer'), finished('candidate'), [(*at, r[name, *at]) for name, at in kept()], shots=[opened(name) for name in WINDOWS], sharp=finished('shots-whole'), corner=(0, -Y))
+    print(f'== the finished pictures: {f.count}, controls {f.controls}\n{f}')
 
 
 def G():

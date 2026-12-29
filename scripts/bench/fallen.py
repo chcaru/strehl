@@ -16,6 +16,8 @@ LONG, ALONG = 13, 8             # pixels: the ruler that is laid along a line, a
 SAME, NIGH = 4, 5               # pixels, and planes: two colours of one light are one thing, and are sharp together
 CROP = 20                       # pixels to each side in a crop
 SAID, MORE = .85, .06           # so alike a plane must be with one of the two pictures round a light, and so much more than with the other, to be on its side
+BARE = ('No merges were given, and a bare shot cannot be held against a finish: so only a light that a plane shows as a thing of its own has an answer, and none is called false or blur. '
+        'merges=(before, after) settles more.')
 REAL, BLUR, TRUE, FALSE = 'fell and is real', 'fell and is blur', 'added and is real', 'added and is false'
 OPEN, NOBODY = 'the shots do not settle it', 'no shot is kept here, nobody can say'
 SHORT = {REAL: 'REAL', FALSE: 'FALSE', OPEN: '?', NOBODY: 'no shot', BLUR: 'blur', TRUE: 'real'}      # over a crop
@@ -78,6 +80,38 @@ class _Picture:
         return points.root(v) if self.light else v / self.step
 
 
+def _light_of(merges, windows):
+    """[(before, after)] for each window, both as `cut` gives them; None without. `merges`: what fold(w, inside=...) gave, (before, after) over the place of the window, two photographs, or a list
+    of the first two for a list of windows. Light of a master is taken back to the camera's colours."""
+    if merges is None:
+        return None
+    pair = merges if isinstance(merges, (tuple, list)) else ()
+    if len(pair) == 2 and all(isinstance(q, ph.Stack) for q in pair):
+        from .judge import _matrix
+        import types
+        if pair[0].size != pair[1].size:
+            raise ValueError(f'the two merges are of {pair[0].size} and {pair[1].size}: not of one photograph')
+        back = np.linalg.inv(_matrix([w.wide for w in windows], types.SimpleNamespace(base=types.SimpleNamespace(S=pair[0]), masters=tuple(pair)))) if windows else None
+        out = []
+        for w in windows:
+            (x, y), (h, wide) = w.where(0, 0), w.shape
+            out.append(tuple(_Picture(np.float32(np.array(np.rot90(ph.opened(S.master), S.turn)[y:y + h, x:x + wide], np.float32) @ back), w, None) for S in pair))
+        return out
+    alone = lambda q: getattr(q, 'before', None) is not None
+    some = list(merges) if isinstance(merges, list) else [merges]
+    if len(some) != len(windows):
+        raise ValueError(f'merges= names {len(some)}, and shots= {len(windows)}: one for each window, in the same order')
+    out = []
+    for q, w in zip(some, windows):
+        q = (q.before, q) if alone(q) else q
+        if not isinstance(q, (tuple, list)) or len(q) != 2:
+            raise ValueError('merges= is (before, after) over the place of the window, or what fold(w, inside=...) gave, which knows both; for a list of windows a list of these')
+        out.append(tuple(_Picture(v, w, None) for v in q))
+        if not all(v.light for v in out[-1]):
+            raise ValueError('merges= is light before the finish, what fold gave, and no finished picture')
+    return out
+
+
 class Fallen:
     """The small lights and short lines that fell or were added, and which side the planes are on. `against`: those that speak against the new picture: they fell and are real, or were
     added and are false. `unsettled`: the shots do not settle it. `unseen`: no shot is kept there, and nobody can say. `good`: they fell and are blur, or were added and are real.
@@ -85,12 +119,12 @@ class Fallen:
     `counts`: how many of each. `moved`: how many px moved at all. `floor`: what was asked, and what this cannot see. `crop(k)`: old, new and the sharpest plane of .all[k] side by side.
     `save('file.png')` draws them."""
 
-    def __init__(self, old, new, windows, least, share):
-        self._old, self._new, self._windows, self._of = old, new, windows, {}
+    def __init__(self, old, new, windows, least, share, merges=None):
+        self._old, self._new, self._windows, self._of, self._merges = old, new, windows, {}, merges
         unit = 'steps of the root of the light' if old.light else 'steps of 255'
         self.floor = (f'Asked: lights up to some 4 px wide and lines, {least:g} {unit} or more over what is round them, each colour by itself, of which one picture holds under '
                       f'{share:.0%} of the other. Not seen: a lower or a broader one, the shoulder of a brighter one, many small losses that each stay over that, and one that '
-                      'lies within 1 px of a brighter one now.')
+                      'lies within 1 px of a brighter one now.' + (f' {BARE}' if windows and merges is None and not old.light else ''))
         every, self.moved, self._asked = [], 0, 0
         for fell, one, other in ((True, old, new), (False, new, old)):
             found, self.moved, asked = self._search(one, other, least, share)
@@ -108,28 +142,30 @@ class Fallen:
     def _told(self, found, fell, one, other):
         """The lights that `one` has and `other` lacks, with what the planes say of each."""
         told = {}
-        for w in self._windows:
+        for n, w in enumerate(self._windows):
             (x0, y0), (h, wide), e = w.where(0, 0), w.shape, points.HALF
             mine = [q for q, (x, y, *_) in enumerate(found) if q not in told and x0 + e <= x < x0 + wide - e and y0 + e <= y < y0 + h - e]
             square = lambda v: lambda i, j, c: points.patch(v.cut(np.s_[max(i + y0 - v.corner[1] - 32, 0):i + y0 - v.corner[1] + 33, max(j + x0 - v.corner[0] - 32, 0):j + x0 - v.corner[0] + 33])[..., c],
                                                             min(i + y0 - v.corner[1], 32), min(j + x0 - v.corner[0], 32))
             at = [(found[q][1] - y0, found[q][0] - x0, found[q][2]) for q in mine]
-            for q, got in zip(mine, points.asked(w, at, square(one), [bool(found[q][5]) for q in mine], other=square(other))):
+            a, b = (one, other) if self._merges is None else self._merges[n] if fell else self._merges[n][::-1]     # what the planes are held against
+            for q, got in zip(mine, points.asked(w, at, square(a), [bool(found[q][5]) for q in mine], other=square(b))):
                 told[q] = w, *got
-        out, digits = [], 2 if one.light else 1
+        out, digits, held = [], 2 if one.light else 1, one.light or self._merges is not None
         for q, (x, y, c, has, lacks, long, around) in enumerate(found):
             w, plane, shot, itself, says = None, None, None, False, NOBODY
             if q in told:
-                w, stands, (mine, k1), (its, k2), best, sharp = told[q]
+                w, stands, (mine, k1), (its, k2), best, sharp, (stood, _, high1, high2, shown) = told[q]
+                alike = held and stood > LOW                                    # what the finish alone made has no witness among the shots
                 if stands:
                     best, shot, itself = stands[0], round(stands[1], 2), stands[2]
                     itself = itself and sharp and around <= has                           # where a higher one stands beside it in the other picture, that is the thing and this was its ring
                     if one.light and not long:                                  # one measure for both: the other merge may hold what the shot holds, and a glow went
                         itself = itself and lacks < points.DIMMED * stands[1] and .7 < stands[1] / has < 1.5
                 says = OPEN
-                if itself or (mine >= SAID and mine - its >= MORE):
+                if itself or alike and mine >= SAID and mine - its >= MORE and high1 >= points.HAS * stood:
                     says, best = REAL if fell else TRUE, best if itself else k1
-                elif its >= SAID and its - mine >= MORE:
+                elif alike and its >= SAID and its - mine >= MORE and high2 < points.HAS * stood and (fell or not shown):          # what any plane shows was not made up
                     says, best = BLUR if fell else FALSE, k2
                 plane = None if best is None else w.numbers[best]
             has, lacks = round(has, digits), round(lacks, digits)
@@ -252,7 +288,7 @@ class Fallen:
 
 
 @call
-def fallen(old, new, shots=None, *, least=None, corner=None):
+def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
     """Names each small light that fell or was added, and which side the shots take.
 
     When: The new picture is better where I mended it. Did it lose a speck, a sparkle or a hair somewhere on the way?
@@ -265,6 +301,9 @@ def fallen(old, new, shots=None, *, least=None, corner=None):
         new (a picture): the one that shall take its place, of the same kind, size and place. Another size is refused.
         shots (a window, or a list of them): kept windows that hold the places. Their planes say which of the two pictures is right at a light. Without them every light is named,
             and of each the answer is that nobody can say. A merge needs the window that it is of.
+        merges ((before, after)): for finished pictures: the two merges under them, over the place of the window: what fold(w, inside=...) gave, which knows both, or two lights. With a list of
+            windows a list of these; or the two photographs, stack(its master) each. A bare shot is of their kind and not of a finish: without them only a thing that a plane
+            shows by itself has an answer, and nothing is called false or blur.
         least (steps of 255): how high a light must stand over what is round it to be asked, 6 without it. Of a merge it is steps of the root of the light, and 0.5.
         corner (x, y): of files and arrays: the address of their first pixel in the full-size upright photograph, where that is not 0, 0. What through gave knows its own.
     Example:
@@ -282,7 +321,9 @@ def fallen(old, new, shots=None, *, least=None, corner=None):
         stood and stands over what is round it, .plane, where it is sharpest, .shot, how high a thing of that shape stands there in steps of the root of the light or None, and .long, the length of a line in px.
         `.crop(k)` is old, new and that plane side by side, `.save('file.png')` draws the first 24. `.floor` says what was asked and what this cannot see, and stands under every print.
         How it judges: a plane shows the light as a thing of its own, in its shape, gone ten planes away: real. Else the 13 px round it, in its colour, are held against every plane, once from each picture. Where the
-        best plane is .85 alike with one of them, and by .06 more than with the other, it is on that side. Only planes are asked that have a tenth of the drawing there that the sharpest one has.
+        best plane is .85 alike with one of them, and by .06 more than with the other, it is on that side, if it has the light too, half as high, or on the other side has not. Only planes are asked that
+        have half of the drawing there that the sharpest one has: one that is out of focus is alike with every smear.
+        And nothing is called false that any plane at all shows, half as high and .6 alike round it.
         Every colour is asked by itself: a green speck beside a red band is not the brightest thing there, and a search of the brightest colour does not see it.
         A light is the mean within 1.3 px less that of the ring from 2.8 to 5.6 px. It fell where the best within 1 px keeps under four fifths. A line is asked with
         a ruler of 13 px in twelve directions, against what lies on both sides of it.
@@ -306,4 +347,6 @@ def fallen(old, new, shots=None, *, least=None, corner=None):
         least = points.LEAST if a.light else LEAST
     if not least > 0:
         raise ValueError(f'least={least!r} is how high a light must stand to be asked, over 0')
-    return Fallen(a, b, windows, float(least), points.FELL)
+    if merges is not None and (a.light or not windows):
+        raise ValueError('merges= are the merges under two finished pictures, with the shots that shall judge, shots=w; two merges are held against the shots as they are')
+    return Fallen(a, b, windows, float(least), points.FELL, _light_of(merges, windows))

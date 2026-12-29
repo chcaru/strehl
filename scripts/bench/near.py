@@ -291,6 +291,26 @@ def _says(a, give):
     return out
 
 
+class Nears(list):
+    """The places of a mend, a `Near` each. `laid`: the mask that the mend used, [i, j] over the window's place. A mend may end past its r, or inside it: so what is
+    laid elsewhere by these takes the mask, and a part of the list, which has none, is refused there."""
+
+    def __init__(self, some, laid):
+        super().__init__(some)
+        self.laid = laid
+
+
+def masked(inside):
+    """The mask of what somebody gave as places, where it has one: the answer of fold(w, inside=...), its .near, or what sharpest(w, at=[...], into=...) gave. None for circles."""
+    laid = getattr(inside, 'laid', None)
+    if isinstance(laid, np.ndarray):
+        return laid
+    if isinstance(inside, Near) or isinstance(inside, (list, tuple)) and any(isinstance(q, Near) for q in inside):
+        raise ValueError('a part of .near has no mask, and a mend may end up to 16 px past its r: a circle of r would cut it there. Give the answer of fold itself, '
+                         'a.laid, or a mask of your own; or (x, y, r) if you mean the circle')
+    return None
+
+
 def folded(w, recipe, inside, planes, into, how):
     """fold(w, recipe, inside=..., planes=..., into=...): see its page."""
     from . import _same_place, _spans, fold
@@ -340,7 +360,7 @@ def folded(w, recipe, inside, planes, into, how):
     give = named is None
     light, laid, *told = _spared(w, inside, [at for at, _ in cuts], before, light, laid, give)
     a = first
-    a.light, a.laid, a.near = light, laid, want
+    a.light, a.laid, a.near, a.before = light, laid, Nears(want, laid), before
     a.spared, a.dimmed, a.others, a.taken = told
     a._took = _says(a, give)
     ends = [n for n in want if n.cut]

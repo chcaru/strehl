@@ -27,8 +27,8 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
     """Lays the sharpest shot beside the master, or names all places that lost detail.
 
     When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again? Or: where does the merge lack what the shots hold?
-    Changes: nothing. The shots are read, never written. Only `.save('file.png')` and `.sheet('file.png')` write a file, and refuse a name
-        that is taken. It never asks.
+    Changes: nothing of the photograph. The shots are read, never written. at='grid' keeps what the planes draw in BENCH_STORE, folder readings: delete it when you like, and the next
+        call reads the planes again. `.save('file.png')` and `.sheet('file.png')` write a file, and refuse a name that is taken. It never asks.
     Group: See
     Asked as: sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing
         detail, gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera,
@@ -82,7 +82,8 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
         The measure is that of drawing, in small cells that lie four times over: what two planes that follow each other share, over 3 times the
         noise, and gone 10 planes before and behind.
     Costs: one shot of every plane is decoded, four at a time; with shots=False every plane of the window is read
-        once. No card, nothing kept on disk.
+        once. No card. at='grid' reads the planes the first time that a window is asked, and keeps some 50 bytes for each pixel: every other merge of it, also in
+        a later program, is asked without them.
     Cannot: be sure of the plane beside a glint, nor of the answer, which is reckoned from that plane: a false
         "in the shots only" can turn to "in both" with the right planes. Draw it and look. Nor see a blur of
         a plane or two (look at the neighbours), nor tell a mirror's blurred rim from detail: a spot of `.holes`
@@ -119,7 +120,7 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
         cell = CELL if size is None else int(size)
         if cell < 12 or cell % 2:
             raise ValueError(f'size={size}: with at=\'grid\' it is the side of a cell, an even number of pixels from 12 on')
-        return Grid(w, w.whole if master is None else master, cell, most)
+        return Grid(w, w.whole if master is None else master, cell, most, keep=True)
     if most != 20:
         raise ValueError('most= is how many places at=\'grid\' names, and this asks one place')
     if master is not None and not isinstance(master, (str, pathlib.PurePath)):

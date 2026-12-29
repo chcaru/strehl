@@ -68,7 +68,7 @@ class Through:
 
     def lay(self, *some, bare=False):
         """The same finish over other light: each is (w, light, inside). `light`: the number of a plane of the window w; or what finish(w, light=merge) gave.
-        `inside`: (x, y, r) or a list, as for fold; left out, the whole place. `bare=True` takes a merge as fold gave it too, in the camera's colours,
+        `inside`: the answer of fold(w, inside=...) or its .near, by the mask that it used; (x, y, r) or a list, as for fold; a mask; left out, the whole place. `bare=True` takes a merge as fold gave it too, in the camera's colours,
         without the glint layer and the restoration: at glints it differs from the finished picture though nothing was mended.
         Or (other, inside): the px of another whole merge of this photograph, other = stack(its master). No window is needed; `inside` may be a mask of the whole photograph."""
         from .finish import Finish
@@ -116,7 +116,8 @@ class Through:
             if inside is None:
                 cuts = [(np.s_[0:w.shape[0], 0:w.shape[1]], np.ones(w.shape, np.float32), 'the whole place')]
             else:
-                spots, mask = near.places(w, inside)
+                laid = near.masked(inside)                                      # what a mend or the shots of many places know of themselves
+                spots, mask = near.places(w, inside if laid is None else laid)
                 cuts = [(np.s_[0:w.shape[0], 0:w.shape[1]], mask, 'a mask')] if spots is None else [
                     (at := near._box(w, x, y, r), near.disc(w, x, y, r, at), f'{x:g}, {y:g}, {r:g} px to each side') for x, y, r, _ in spots]
             for at, m, where in cuts:
@@ -259,12 +260,15 @@ def through(finish, *, on=None, let=None, take=None):
             shot = t.lay((w, finish(w, light=w.planes[w.numbers.index(140)])))       # plane 140 of w, over its whole place, by the same way as a merge
             a = fold(w, inside=(4137, 4517, 40))
             mended = t.lay((w, finish(w, light=a), a.near))                              # finish first: then only the mend differs
-            return [v.at(4137, 4517, 90) for v in (t, shot, mended)]                     # the same square of each, 16 bits
+            s = sharpest(w, at=a, into=a.before)                                         # the sharpest shot of every mended place, one run of the finish for all
+            sharp = t.lay((w, finish(w, light=s), s))
+            print(nearer(t, mended, a, shots=w, sharp=sharp), fallen(t, mended, shots=w, merges=a))
+            return [v.at(4137, 4517, 90) for v in (t, shot, mended, sharp)]              # the same square of each, 16 bits
         # judge('deck', {'finished': t, 'mended': mended}, shots=w)                      # read blind beside the shots
         through('green-scarab-a2')                       # the card: which merge that is, and what each row reads
     Gives: the finished picture, .codes [y, x, 3] with .corner, the address of its first pixel, and .same: whether these are the pixels that were chosen.
         .at(x, y, size) cuts a square. .lay((w, light, inside), ...) gives the same with other light in it: light is what finish(w, light=...) gave, of a
-        merge or of one plane, w.planes[k]; inside is (x, y, r), a list of those, or a mask, as for fold. With the window's own merge,
+        merge or of one plane, w.planes[k]; inside is the answer of fold, by the mask that it used, or (x, y, r), a list of those, or a mask. With the window's own merge,
         finish(w, light=w.whole), not one pixel differs from the finished picture at three places that were tried, where the window was filled by the recipe of
         that picture. One rule holds for a merge and for a shot: one that did not go through finish is refused. For a window without a finish.json there is
         lay(..., bare=True), which takes a merge, or the number of a plane: it lacks the glint
@@ -285,7 +289,7 @@ def through(finish, *, on=None, let=None, take=None):
         reads one full-size light.
     Not yet:
         a shot of a picture that Develop finished: judge(..., like=develop(S, settings)) does that.
-    Near: judge, remake, fold, finish, sheet
+    Near: judge, remake, fold, finish, sheet, sharpest
     """
     f = finish if isinstance(finish, made.Finish) else made.Finish(finish)
     if on is None and not let and not take:
