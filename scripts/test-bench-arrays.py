@@ -429,7 +429,7 @@ class Noise(Case):
         return [(light + lot.standard_normal(light.shape) * np.sqrt(self.GAIN * light + self.READ ** 2)).astype(np.float32) for _ in 'ab']
 
     def test_from_a_pair(self):
-        lines, share, _ = A.measured(*self.pair())
+        lines, share, *_ = A.measured(*self.pair())
         for light in (300, 2000, 7000):
             for a, b in lines:
                 self.assertAlmostEqual((a + b * light) / (self.GAIN * light + self.READ ** 2), 1, delta=.04)
@@ -439,7 +439,7 @@ class Noise(Case):
     def test_smoothed_noise_has_another_share(self):
         lot = np.random.default_rng(3)
         a, b = (soft(1000 + 40 * lot.standard_normal((600, 800)).astype(np.float32), .8) for _ in 'ab')
-        _, share, field = A.measured(a, b)
+        _, share, field, _ = A.measured(a, b)
         from bench.replay import noise_gain
         self.assertLess(share[0] / share[2], .5 * noise_gain(6)[0] / noise_gain(6)[2])
         make, lots = A._like(field, 512), np.random.default_rng(1)
@@ -475,7 +475,8 @@ class Noise(Case):
     def test_white_noise_reaches_the_limits_as_often_as_they_say(self):
         from bench.replay import _smooth, differences, gaussian, noise_gain
         white, lot, planes = noise_gain(6), np.random.default_rng(21), 12
-        told, most, all_ = A.limits(planes, 6, white[:6], A._shaped(white[:6], 640)), None, 0
+        make = A._shaped(white[:6], 640)
+        told, most, all_ = A.limits(planes, 6, [white[:6]] * planes, lambda lot, k: make(lot)), None, 0
         for _ in range(planes):
             lv = differences(gaussian(lot.standard_normal((900, 900)).astype(np.float32), 1))[0]
             z = _smooth(lv * lv) / white[0]
@@ -505,6 +506,21 @@ class Placed(Case):
         turned = self.make(moved, placement=[(2 - g, -dx, -dy) for g, dx, dy in rows], noise=5)
         self.assertGreater(off(turned.planes[7][..., 1]), 1)
         self.assertRegex(repr(w), r'All of them reach \[\d+:\d+, \d+:\d+\]')
+
+    def test_the_limits_are_those_of_noise_that_was_moved(self):
+        """Every plane sampled between its pixels, by another amount across the picture: noise alone reaches the limits as often as they say."""
+        from bench.replay import _smooth, differences, gaussian
+        rows = [(1 + .002 * (k - 5), .3 * k, -.2 * k) for k in range(12)]
+        lot = np.random.default_rng(22)
+        planes = [lot.normal(1500, SPREAD, (1000, 1000)).astype(np.float32) for _ in rows]
+        w = self.make(planes, placement=rows)
+        most, all_ = None, 0
+        for k, p in enumerate(w.planes):
+            lv = differences(gaussian(A._cells(p[..., 1] - 1500) / (SPREAD / 2 ** .5), 1))[0]
+            z = _smooth(lv * lv) / w.noise[k][0]
+            most, all_ = z if most is None else np.maximum(most, z), all_ + z
+        over = np.mean((most / ((all_ - most) / 11) > w.about['thresholds'][0]['dominance'][0])[16:-16, 16:-16])
+        self.assertAlmostEqual(over, .01, delta=.002)
 
     def test_what_it_leaves_of_the_noise(self):
         w = self.make(placement=[(1, 0, 0)] + [(1, .5, .5)] * (N - 1))

@@ -127,7 +127,7 @@ def line_10(pictures):
     lot = np.random.default_rng(10)
     steps = 200, 800, 1500, 4000, 8000
     light = np.repeat(np.repeat(np.float32(steps)[None], 300, 0), 300, 1)[..., None] * np.float32([.6, 1, .8])
-    lines, share, _ = A.measured(S.noisy(light, lot), S.noisy(light, lot))
+    lines, share, *_ = A.measured(S.noisy(light, lot), S.noisy(light, lot))
     got = np.array([[(a + b * v * f) / (S.GAIN * v * f + S.READ ** 2) for v in steps] for (a, b), f in zip(lines, (.6, 1, .8))])
     print(f'LINE 10 a. The variance found over the true one, at {steps}, for red, green, blue:\n{got.round(3)} {ok(((got >= .93) & (got <= 1.07)).all())}')
     m = made_stack()
@@ -225,15 +225,29 @@ def line_12(pictures):
         one_and_two(f'LINE 12 e. Six planes on the {on}, {len(some)} tiles', light, S.average(planes[:6]), some, told=True)
 
 
+def bias(pictures):
+    """No line: why line 1 c is not met in green. The merge less the plain average on even ground, with the variance of each pixel taken from its own light, as the engine
+    does, and with the same variance everywhere, that of the true light."""
+    even = S.GAIN * S.GROUND[1] + S.READ ** 2
+    print('WHY 1 c. Merge less average on the strip, steps, red green blue; in brackets the spread of that mean, from 40 squares')
+    for seed in (1, 2, 3):
+        planes = list(S.scene(seed))
+        mean = S.average(planes)
+        for name, k in {'its own light': {}, 'the true light': dict(noise=float(even ** .5))}.items():
+            off = (fold(made(planes, **k)).light - mean)[S.STRIP]
+            parts = np.array([[q.mean((0, 1)) for q in np.array_split(p, 10, 1)] for p in np.array_split(off, 4, 0)]).reshape(-1, 3)
+            print(f'    seed {seed}, the variance from {name}: ' + ' '.join(f'{m:+.4f} ({s:.4f})' for m, s in zip(parts.mean(0), parts.std(0) / 40 ** .5)), flush=True)
+
+
 def main(args):
     pictures = None
     if '--pictures' in args:
         at = args.index('--pictures')
         pictures, args = pathlib.Path(args[at + 1]), args[:at] + args[at + 2:]
         pictures.mkdir(exist_ok=True)
-    all_ = {'1': lines_1_2, '5': line_5, '10': line_10, '11': line_11, '12': line_12}
+    all_ = {'1': lines_1_2, '5': line_5, '10': line_10, '11': line_11, '12': line_12, 'bias': bias}
     try:
-        for line in args or all_:
+        for line in args or list(all_)[:-1]:
             all_[line](pictures)
     finally:
         for folder in BOTH:

@@ -15,6 +15,8 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve()
 SIZE = 512
+STACKS = {'stack': ('stack', None), 'single': ('single', {'STREHL_PIXEL_SHIFT': 'off'}), 'crossed': ('crossed', None),
+          'unrestored': ('stack', {'STREHL_OPTICAL_RESTORE': 'off'})}           # without the restoration the engine folds in pieces
 
 
 def sha(file):
@@ -56,8 +58,8 @@ def same(a, b):
 
 def whole(b, m, name):
     """One of the made stacks opened whole, as its shots lie."""
-    folder = getattr(m, name)
-    w = b.window(folder, at=m.places['pit'], size=200, store=m.store)
+    folder, switches = STACKS[name]
+    w = b.window(getattr(m, folder), at=m.places['pit'], size=200, store=m.store, switches=switches)
     return b.window(w.folder, turn=0).wide
 
 
@@ -67,17 +69,17 @@ def take(scripts, out):
     m, out = b.made_stack(), pathlib.Path(out)
     out.mkdir()
     got = {}
-    for name in 'stack', 'single', 'crossed':
+    for name in STACKS:
         w = whole(b, m, name)
         its = got[name] = {'folder': w.folder.name, 'note': pathlib.Path(w._note).name if w._note else None,
                            'files': {p.name: sha(p) for p in sorted(w.folder.iterdir()) if p.is_file() and p.name in ('window.json', 'planes.bin', 'whole.f32')},
                            'head': json.loads((w.folder / 'window.json').read_text())}
         its['card'], its['processor'] = b.fold(w).light, b.fold(w, on='processor').light
-        if len(w.about['sites']) != 4:
+        if name in ('stack', 'crossed'):
             its['finish'] = b.finish(w).light
             its['asked'] = [asked(b, w, p) for p in places(m)]
             its['folds'] = [b.fold(b.window(w.folder, at=p, size=128, turn=0), **k).light for p in places(m)[:2] for k in (dict(planes=range(3, 9)), dict(planes=[2, 9, 10]))]
-        print(name, w.folder.name, w.shape, flush=True)
+        print(name, w.folder.name, w.shape, f'{len(w.frames)} planes, {w.about["per_chunk"]} in a piece, whole: {w.is_whole}', flush=True)
     (out / 'answers.pickle').write_bytes(pickle.dumps(got))
 
 
@@ -104,7 +106,7 @@ def judge(mains, ours):
         mine.append(v.folder)
         return v
     try:
-        for name, line in ('stack', '3 a'), ('single', '3 b'), ('crossed', '3 a, the third stack'):
+        for name, line in ('stack', '3 a'), ('single', '3 b'), ('crossed', '3 a, the third stack'), ('unrestored', '3 a, folded in pieces'):
             w = whole(b, m, name)
             before = {p.name: sha(p) for p in w.folder.iterdir() if p.is_file()}
             v = through(w)

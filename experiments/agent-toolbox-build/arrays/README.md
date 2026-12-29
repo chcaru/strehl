@@ -67,7 +67,86 @@ The call looks for such detail in the planes as it writes them, and warns with t
 
 ## The lines
 
-Not judged yet: this section is written when they are.
+MEASURED on the drawn scene of [lines.md](lines.md), by the author, with the program built from
+`9deea64dc`. Card and processor gave the same figures to every digit shown, on every line. The three
+numbers of a cell are red, green, blue. No line was changed after its figure was seen.
+
+| Line | Found | Asked | |
+| --- | --- | --- | --- |
+| 1 a, noise over that of the average | 1.029, 1.099, 1.030 | .90 to 1.15 | met |
+| 1 b, after a smoothing of 4 px | 1.025, 1.149, 1.039 | .90 to 1.25 | met |
+| 1 c, the mean off the truth | +.5, -3.6, -2.1 errors | 3 errors | **NOT MET** in green |
+| 2 a, detail kept, the middle tile | .999, .999, .999 | .95 to 1.05 | met |
+| 2 b, the least and the most of 24 tiles | .995 to 1.003 | .90 to 1.05 | met |
+| 2 c, what else is in the tiles, the most | .998 | 1.1 | met |
+| 5, `why` names the sharp plane | 24 of 24, and none at 6 even places | 24 and 6 | met |
+| 6, refusals and neighbours | in the tests | all | met |
+| 8, nothing written elsewhere | none of 185 names | none | met |
+| 9, cut off at four moments, and two at once | never opened, one whole stack | the same | met |
+| 10 a, the variance measured from a pair | .996 to 1.013 | .93 to 1.07 | met |
+| 10 b, line 1 with smoothed noise | a: 1.034, 1.218, 1.028; b: 1.072, 1.267, 1.069 | 1.15; 1.25 | **NOT MET** in green |
+| 10 b, line 2 with smoothed noise | .997 to 1.002 | as line 2 | met |
+| 11, line 1 a | 1.048, 1.133, 1.049 | 1.15 | met, at the second try |
+| 11, line 1 b | 1.143, 1.304, 1.190 | 1.25 | **NOT MET** in green |
+| 11, line 1 c | +5.3, +3.2, -2.9 errors | 3 errors | **NOT MET** in red and green |
+| 11, detail kept: middle, least | .973, .959 | .85, .80 | met |
+| 11, the mean at the bottom edge | -3.7, +1.0, -.2 errors | 3 errors | **NOT MET** in red |
+| 11, the mean at the right edge | -1.6, -2.5, +1.3 errors | 3 errors | met |
+| 12 a, the colour of the master | -.0017, -.0014 off | .01 | met |
+| 12 b, lines 1 a and 2 a in the master | 1.33, 1.10, 1.20; 1.36, 1.00, 1.21 | 1.15; 1.05 | **NOT MET** in red and blue |
+| 12 c, the master is the merge over white | off by .028, 0, .026 of white | one step of the file | **NOT MET** in red and blue |
+| 12 d, six planes, seven planes | refused in words that name seven; opened | the same | met |
+| 13, memory of this Python | .19 GB; as one array 1.82 | .5 | met |
+| 13, the engine's memory | 2.88 GB, foretold 3.2 | no more than a quarter over | met |
+
+Every input that must fail did fail: noise given ten times too low (1 a: 3.1, 4.0, 3.1), ten times too
+high (2 a: .13), black 5 steps wrong, a foreign texture, the planes in an order by lot (2 of 24), the
+share left out (1 b: 2.75 in green), no placement, its sign turned, pixels beyond an edge as nought, red
+and blue changed over, a planted write.
+
+**1 c: green lies .04 steps too low, 1 part in 40,000.** The variance of a pixel is taken from the light
+of that same pixel, noise and all, as the engine takes it for a camera (`noise.rs`). A pixel that is dark
+by chance counts as less noisy, and weighs more. MEASURED on three seeds (`judge.py bias`): with the
+variance from the true light in its place green moves up by .038, .040 and .039 steps, and red and blue
+do not move. An engine that is not changed keeps this.
+
+**10 b and 11 1 b: noise that neighbours share.** Noise alone opens the gate at 1 place in 100 of each
+size of detail. That is what the engine means it to do, and the call's limits do hold it: in made noise,
+white and smoothed, the four finest sizes passed the limit at .85 to 1.24 places in 100. Where the noise
+is white that costs a tenth more noise than the average has. Where neighbours share it, it costs a fifth
+to a third in green. ARGUED: the merge then takes whole patches of one plane. Not tried: whether a
+camera's stack pays the same.
+
+**11 at the first try: 1 a was 1.164, 1.388, 1.168.** The gate's limits had been measured on noise with one
+share for all places. A sampled plane has places with much noise left and places with little, and the
+limits came out too low. They are now measured on made noise that is moved as each plane is, which is the
+engine's own way. The line stood as it was. The errors of 1 c and of the edges are counted as if each
+pixel had noise of its own, which is not so in sampled planes: the count is too strict there, and it was
+not changed after the figures were seen.
+
+**The limits against the engine's own**, on the four-shot stack with its share and without its limits: at
+the finest size .84 and .80 of the engine's, a finding by the line; at the next two .94 to 1.09; at the
+fourth .97 to 1.15. The cause is the same: a share says how much of the noise is left, and not where. So
+a camera's window is handed on with its limits, `gate=`, and the page says so.
+
+**12 b and 12 c: the finish's smoothing of colour.** Red and blue of a master are green and their
+difference from it, smoothed at 1 px. So they take over green's fine detail, whatever their own is: red
+detail stands 1.36 times too strong in this scene and blue 1.21, and green is exact. Every other step for a
+camera is off. The engine has a setting without that step, `STREHL_CARRY_RGB=raw`, and the finish of a kept
+window does not read it. PROPOSED, not built: let `strehl window --finish` read it. Until then red and
+blue are measured on `w.whole`, and the page says so.
+
+**The edge.** Beyond the edge of a plane its outermost pixel goes on. In the outermost 12 px of even ground
+the noise is 1.4 to 2.4 times that of the average, and 2.3 to 6 times after the smoothing: lines are drawn out
+there. The tile across the left edge is off the truth by 4 to 9 steps in the 8 columns that not all planes
+reach, and by 3 to 4 beside them.
+
+**12 e, told: six planes** give 1.006, 1.018, 1.007 for line 1 a and .998, .998, 1.000 for line 2 a.
+
+**2 d, told: round the tiles' edges.** Without, up to 20 px away, the merge lies within 1 step of the truth on
+average, and its spread is 15 to 25 steps where the average has 6 to 15: the sharp plane's noise reaches
+that far. Within, it is the sharp plane. No light or dark ring was found in the figures.
+NOT DONE: three tiles looked at by somebody who is not the author. They are in [pictures](pictures).
 
 ## What it does not do
 

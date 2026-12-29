@@ -207,7 +207,7 @@ class _Noise:
 
     def _measured(self, first, second):
         """From one plane made two times: `measured` below."""
-        self.line, self.share, self.field = measured(first, second)
+        self.line, self.share, self.field, self.pixels = measured(first, second)
         gain, read = self.line[1][1] / self.scale, math.sqrt(self.line[1][0]) / self.scale
         self.says = f'measured from one plane made two times, in green a gain of {gain:.4g} and a read noise of {read:.4g}'
 
@@ -240,7 +240,7 @@ class _Noise:
 
 def measured(first, second):
     """The noise of one plane that was made two times, `first` and `second` in steps over black: by colour [variance at no light, more of it a step
-    of light]; the share of it that each size of detail holds, against the variance of a cell; and the field of noise itself, for the gate.
+    of light]; the share of it that each size of detail holds, against the variance of a cell; and the field of noise itself, in cells and in pixels, for the gate.
 
     The two hold the same light, so half the square of their difference is the variance. It is taken in 64 groups of cells of like light, and a
     line is laid through the groups, each weighted by its number and by one over the square of its own variance."""
@@ -263,7 +263,9 @@ def measured(first, second):
         y = np.array([.5 * np.mean((a[g] - b[g]) ** 2) for g in groups])
         lines.append(_line(np.maximum(x, 0), y, np.array([len(g) for g in groups])))
     lines = lines * 3 if len(lines) == 1 else lines
-    a, b = (.5 * (g[::2, 1::2] + g[1::2, ::2]) for g in green)
+    a, b = green
+    pixels = ((a - b) / np.sqrt(2 * (lines[1][0] + lines[1][1] * np.maximum(.5 * (a + b), 0)))).astype(F)
+    a, b = map(_cells, green)
     var = .5 * lines[1][0] + .5 * lines[1][1] * np.maximum(.5 * (a + b), 0)
     field = ((a - b) / np.sqrt(2 * var)).astype(F)
     n = levels(*field.shape)
@@ -272,7 +274,7 @@ def measured(first, second):
         inner = lv[4:-4, 4:-4]
         # A size with too few samples to measure holds what white noise holds there, against the size before it.
         share.append(float(np.mean(inner.astype(np.float64) ** 2)) if inner.size >= 4096 else share[-1] * float(white[k] / white[k - 1]))
-    return lines, share, field
+    return lines, share, field, pixels
 
 
 def _lie_on(a, b):
@@ -308,7 +310,7 @@ class _Laid:
     is sampled once, by the cubic of Catmull and Rom; where a plane does not reach, its outermost pixel goes on."""
 
     def __init__(self, placement, mosaic):
-        self.rows = None
+        self.rows = self.left = None
         if placement is None:
             return
         if mosaic:
@@ -354,14 +356,19 @@ class _Laid:
             return betas
         if len(self.rows) != planes:
             raise ValueError(f'placement= has {len(self.rows)} rows, and there are {planes} planes: one row for each')
-        n, lot, out = min(n, PROBED), np.random.default_rng(4), []
-        power = lambda f: np.array([np.mean(v[8:-8, 8:-8].astype(np.float64) ** 2) for v in differences(gaussian(.5 * (f[::2, 1::2] + f[1::2, ::2]), n))[:n]])
-        field = lot.standard_normal((1024, 1024)).astype(F)
-        still = power(field)
+        n, field, out = min(n, PROBED), np.random.default_rng(4).standard_normal((1280, 1280)).astype(F), []
+        power = lambda f: np.array([np.mean(v[8:-8, 8:-8].astype(np.float64) ** 2) for v in differences(gaussian(_cells(f), n))[:n]])
+        still, self.left = power(field), []
         for row, beta in zip(self.rows, betas):
-            left = 1. if (row == (1, 0, 0)).all() else power(self._moved(field, row)) / still
-            out.append(beta if np.isscalar(left) else [float(F(v)) for v in left * (beta + white[len(beta):])[:n]])
+            lies = (row == (1, 0, 0)).all()
+            self.left.append(np.ones(n) if lies else power(self._moved(field, row)) / still)
+            out.append(beta if lies else [float(F(v)) for v in self.left[-1] * (beta + white[len(beta):])[:n]])
         return out
+
+    def noise(self, make):
+        """A maker of the noise of plane k in cells, moved as that plane is: `make` gives it in pixels. A sampled plane has places with much noise left and places with little,
+        and the gate meets both: one share for a whole plane does not say that."""
+        return lambda lot, k: _cells(self._moved(make(lot), self.rows[k]) if (self.rows[k] != (1, 0, 0)).any() else make(lot))
 
     def says(self, high, wide):
         if self.rows is None:
@@ -376,6 +383,11 @@ class _Laid:
 
 
 # ---- its gate: what noise alone reaches ----
+
+def _cells(green):
+    """The mean of the two greens of each 2 x 2 pixels."""
+    return .5 * (green[::2, 1::2] + green[1::2, ::2])
+
 
 def levels(high, wide):
     """How many sizes of detail the merge has in planes of so many cells: `level_sizes` of pyramid.rs."""
@@ -424,18 +436,19 @@ def _shaped(share, side):
     return lambda lot: build(split(lot.standard_normal((side, side)).astype(F)))
 
 
-def limits(planes, n, share, make, side=640, rounds=2):
+def limits(planes, n, share, make, rounds=2):
     """The gate's limits for `planes` planes, of each of `n` sizes: what the three tests of the engine reach in 1 and in .1 of 100 places where
-    there is noise alone. Measured on made noise for the first sizes, as the engine measures its own, and reckoned for the others."""
+    there is noise alone. Measured on made noise for the first sizes, as the engine measures its own, and reckoned for the others.
+    `make(lot, k)` gives the noise of plane k in cells, and `share[k]` what each size holds of it."""
     from .replay import _box, _smooth, WIDE, differences, gaussian
     lot, deep = np.random.default_rng(3), max(min(PROBED, n - 1), 1)            # so many as the engine measures of its own
     found = [{'dominance': [], 'coherence': [], 'wide': []} for _ in range(deep)]
     for _ in range(rounds):
         sums = [None] * deep
-        for _ in range(planes):
-            for k, lv in enumerate(differences(gaussian(make(lot), deep))[:deep]):
+        for plane in range(planes):
+            for k, lv in enumerate(differences(gaussian(make(lot, plane), deep))[:deep]):
                 e = _smooth(lv * lv)
-                z = e / F(share[k])
+                z = e / F(share[plane][k])
                 sums[k] = [z, z.copy(), lv.copy(), e.copy()] if sums[k] is None else [np.maximum(sums[k][0], z), *(a + b for a, b in zip(sums[k][1:], (z, lv, e)))]
         for k, (most, all_, light, energy) in enumerate(sums):
             inner, power = np.s_[8:-8, 8:-8], light * light
@@ -524,7 +537,8 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
             many rows and columns, for the mean of the two greens in each square of 2 x 2, as a window has it.
         twice (two arrays): one plane made two times under the same light, each with noise of its own. The noise is measured from them.
         guess (True or False): the noise is your guess. The stack and all that is made of it then say: noise not measured.
-        share (numbers): what is left of the noise's variance at each size of detail, where neighbours share noise; one row, or a row for each plane.
+        share (numbers): what is left of the noise's variance at each size of detail, where neighbours share noise; one row, or a row for each plane. It does not say where in a
+            plane much is left and where little. For planes that somebody sampled the gate's limits then come out too low, at the finest size by a fifth for a camera's planes: give gate= too.
         gate (a list): the merge's three limits at each size of detail, as w.about['thresholds'] of a window has them.
         pieces (a number of planes): how many planes the merge takes in one piece, for a window that you hand on: w.about['per_chunk'].
         mosaic (True or False): one colour a pixel: red at row 0, column 0, green beside and under it, blue at row 1, column 1.
@@ -787,8 +801,7 @@ def _about(frames, seen, cells, sites, of_noise, laid, colours, share, gate, pie
     if gate is not None:
         thresholds, of_gate = _limits_given(gate, sizes), "The gate's limits were given"
     else:
-        typical = np.mean([(b + plain[len(b):])[:sizes] for b in betas], 0)
-        thresholds = limits(n, sizes, typical, _like(of_noise.field, 640) if of_noise.share else _shaped(typical, 640))
+        thresholds = limits(n, sizes, *_made(of_noise, laid, betas, plain, n, sizes))
         many = sum(t['measured'] for t in thresholds)
         words.append("the gate's limits: at the finest sizes measured on made noise of the noise that was given, at the coarser ones reckoned; none measured on this stack")
         of_gate = (f"The gate's limits: at the {many} finest sizes measured on made noise of the noise that was given, at the {sizes - many} coarser ones reckoned; none measured on this stack")
@@ -800,6 +813,19 @@ def _about(frames, seen, cells, sites, of_noise, laid, colours, share, gate, pie
     return {'form': 3, 'stack': ['arrays', hashlib.sha256(json.dumps(seen).encode()).hexdigest()], 'cover': SAYS, 'domain': SAYS, 'map_sha256': None,
             'rect': [0, 0, w, h], 'grid': [w, h], 'planes': len(sites), 'sites': sites, 'black': 0., 'white': float(white), 'per_chunk': int(pieces or n), 'halves': True,
             'merge': MERGE, 'switches': {}, 'recipe': {}, 'frames': frames, 'thresholds': thresholds, MARK: mark} | ({'noise': of_noise.line} if of_noise.line else {})
+
+
+def _made(of_noise, laid, betas, plain, n, sizes):
+    """What `limits` folds: what each size holds of each plane's noise, and the maker of it."""
+    if laid.rows is None:
+        typical = np.mean([(b + plain[len(b):])[:sizes] for b in betas], 0)
+        make = _like(of_noise.field, 640) if of_noise.share else _shaped(typical, 640)
+        return [typical] * n, lambda lot, k: make(lot)
+    from .replay import differences, gaussian
+    make = _like(of_noise.pixels, 1280) if of_noise.share else lambda lot: lot.standard_normal((1280, 1280)).astype(F)
+    deep, lot, make = len(laid.left[0]), np.random.default_rng(5), laid.noise(make)
+    share = [[float(np.mean(v[8:-8, 8:-8].astype(np.float64) ** 2)) for v in differences(gaussian(make(lot, k), deep))[:deep]] for k in range(n)]
+    return share, make
 
 
 def _others(store, folder, about):
