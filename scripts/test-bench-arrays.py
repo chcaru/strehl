@@ -129,7 +129,7 @@ class Refusals(Case):
         p = self.planes
         for says, k in (('white=5 is not over', dict(white=5, black=5)), ('are numbers', dict(white='full')), ('are numbers', dict(white=float('nan'))), ('noise once', dict(noise=None)),
                         ('noise once', dict(variance=p)), ('over nought', dict(noise=0)), ('over nought', dict(noise=-1)), ('over nought', dict(noise=float('nan'))), ('neither a spread', dict(noise=(-1, 2))),
-                        ('neither a spread', dict(noise=(1, 2, 3))), ('for each pixel', dict(noise=None, variance=[p[0][:-2]] * N)), ('not over nought', dict(noise=None, variance=[p[0] * 0] * N)),
+                        ('neither a spread', dict(noise=(1, 2, 3))), ('for each pixel', dict(noise=None, variance=[p[0][:-2]] * N)), ('nought everywhere', dict(noise=None, variance=[p[0] * 0] * N)),
                         ('has none for plane 4', dict(noise=None, variance=p[:4])), ('no share', dict(share=[.9, -.1])), ('no share', dict(share=[np.nan, .1])), ('has the shape', dict(share=[.1] * 9)),
                         ('has the shape', dict(share=np.ones((3, 2)))), ('gate= is a list of 3', dict(gate=[])), ('gate= is a list', dict(gate=[{'dominance': [1, 2]}] * 3)), ('step=', dict(step=0)),
                         ('pieces=', dict(pieces=0)), ('a row for each', dict(placement=[(1, 0)] * N)), ('there are 8 planes', dict(placement=[(1, 1, 0)] * (N + 1))), ('more planes', dict(placement=[(1, 1, 0)] * 3)),

@@ -113,7 +113,7 @@ def _array(given, k):
         if path.suffix.lower() in ('.tif', '.tiff'):
             import tifffile
             return tifffile.imread(path)
-        raise ValueError(f'plane {k}: {path.name} is neither .npy nor .tif. Open it yourself, and give its array')
+        raise ValueError(f'{k}: {path.name} is neither .npy nor .tif. Open it yourself, and give its array')
     try:
         return np.asarray(given)
     except ValueError as why:
@@ -230,7 +230,7 @@ class _Noise:
             raise ValueError(f'variance= of plane {k} is {v.shape}. It is {whole}, one for each pixel, or {cells}, one for each square of 2 x 2: that of the mean '
                              'of its two greens, as a window has it')
         if not np.isfinite(v).all() or (v < 0).any() or not v.any():
-            raise ValueError(f'variance= of plane {k} is not over nought everywhere, or holds what is no number')
+            raise ValueError(f'variance= of plane {k} is nought everywhere, or under nought somewhere, or holds what is no number: a variance is over nought')
         if laid.rows is not None:
             v = np.maximum(laid.of(k, v.astype(F), 1. if v.shape == whole else .5), 0)
         if v.shape == whole:
