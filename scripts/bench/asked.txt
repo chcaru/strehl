@@ -2181,13 +2181,13 @@ which spots shall I accept
 [keep_recipe]
 this is the final picture, store how it was made with the shots
 save the whole recipe inside the stack
-I want to be able to make this picture again in ten years
+whoever comes after me must be able to make this picture again
 put everything the picture was made from beside its raw files
 archive the chosen result together with its settings and programs
 keep the recipe with the stack
-write down how this picture came about, next to the shots
+write down in the stack how this picture came about
 put the steps of the finished picture into the capture folder
-pack up the method so that somebody else can repeat it
+pack up the recipe with its programs for somebody else
 the picture is chosen, now preserve how it was done
 store the scripts that made it in the folder of the photographs
 make this result reproducible for good
@@ -2204,20 +2204,20 @@ has anything changed since the recipe was kept
 follow the instructions that lie with the stack
 repeat the archived picture pixel for pixel
 check that the archived recipe still works
-reproduce last year's picture with the recipe beside its raw files
+reproduce the picture with the recipe beside its raw files
 use the kept recipe of this capture
 is the recipe in the stack still complete
 
 [clear_home]
 remove what a recipe left behind after it was killed
 the recipe was interrupted, tidy up its working folders
-delete the leftovers of a run that was cut off
+a recipe was cut off in its run, remove its leftovers
 clear the working folders of the recipes
 the power went while a recipe was being kept, clean up after it
 sweep out half-finished recipe folders
 get rid of what an aborted recipe left on the disk
 take away the remains of a crashed recipe
-free the space that a stopped recipe still holds
+a stopped recipe still holds gigabytes
 empty the bench's home of abandoned recipe folders
 there are strehl-recipe folders lying around, remove them
 a recipe was ended by force and its files are still there
