@@ -374,52 +374,53 @@ Eight more delete or rename single files, empty folders or a temporary folder of
 
 | Line | What goes, or gets a name | Where its path comes from, and what asks |
 | --- | --- | --- |
-| closed.py 130 | the one delete of a tree | its caller, see the rows with `discard`; it asks `may` itself |
-| closed.py 243 | `keep`: the part gets its name | the caller's file, asked by `folder` in the same call |
-| closed.py 245 | `keep`: a part that is left | the same |
-| closed.py 271 | `new`: each new file gets its name | the caller's `out`, refused at the head of `new` |
-| closed.py 275 | `new`: what it has just named, if a later one fails | its own list |
-| closed.py 278 | `new`: its room | `mkdtemp` beside `out`; `discard` |
-| closed.py 285 | `named`: the two above | as they say |
-| closed.py 290 | `named`, not on Windows | as they say |
-| closed.py 293 | `named`, not on Windows | as they say |
-| render.py 251 | the lock of a program that was killed | the lock folder, by `glob`; asks `may` |
-| render.py 254 | its tickets | the same |
-| render.py 256 | its sign | the same |
-| render.py 641 | the picture, if only the master is kept | the folder of this render; refused at the head of `put` |
-| render.py 643 | the folder gets its name | `out`, a plain label and hashes; the same |
-| render.py 644 | its two notes, and its work folder | the same; `BENCH_HOME`, `work` and the folder's own name; `discard` |
-| render.py 694 | the work folder that a killed program left | the same; `discard` |
-| render.py 745 | the work folder, where the job failed | the same; `discard` |
-| render.py 747 | its folder, where nothing came of it | `out`, label, hashes, the program's number; `discard` |
-| render.py 761 | a note gets its name | the same; refused at the head of `_mark` |
-| render.py 762 | a note gets another name | the same |
-| pace.py 262 | `sweep`: what a dead program left | the lock folder, by `glob`; asks `may` |
-| pace.py 275 | `turns`: half a ticket of a dead program | the same; asks `may` |
-| pace.py 281 | `turns`: its ticket | the same; asks `may` |
-| pace.py 441 | `take`: a ticket gets its name | the folder of tickets, refused at the head |
-| pace.py 455 | `enter`: a lock gets its name | the lock folder, refused at the head |
-| pace.py 457 | `enter`: what it made ready | the same; `discard` |
-| pace.py 465 | `away` | its caller; asks `may` |
-| pace.py 491 | `_take_away`: aside | its caller; asks `may` |
-| pace.py 501 | `_take_away`: back again | the same |
-| pace.py 503 | `_take_away`: back again, not on Windows | the same |
-| pace.py 504 | `_take_away`: for good | the same; `discard`, or `away` |
-| pace.py 512 | `give_back` | as above |
-| pace.py 516 | `give_back`, where somebody reads in it | its caller; asks `may` |
-| pace.py 518 | `give_back`: the empty folder | the same; asks `may` |
-| pace.py 526 | `drop`: one's own lock | what `enter` gave; asks `may` |
-| pace.py 528 | `drop`: one's own ticket | what `take` gave; asks `may` |
-| pace.py 590 | to the back of the queue | the same |
-| pace.py 749 | `_raise`: the sign gets its name | the lock folder; asks `may` |
-| pace.py 752 | `_raise`: what it made ready | the same; asks `may` |
-| pace.py 760 | the sign goes down | the same; asks `may` |
-| pace.py 1042 | a whole job leaves | what `take` gave; asks `may` |
-| __init__.py 356 | a fill: half a window of an engine that was ended | the store, by `glob`; `discard` |
-| __init__.py 361 | a fill: its work folder | `mkdtemp` in the store; `discard` |
-| __init__.py 364 | a fill: its log gets its name | the store and that folder's name; asks `may` |
-| __init__.py 712 | the note of a damaged window | the store and a hash; asks `may` |
-| __init__.py 1041 | a fold: its folder | `mkdtemp` in the store; `discard` |
+| closed.py 166 | the one delete of a tree | its caller, see the rows with `discard`; it asks `may` itself |
+| closed.py 278 | `keep`: the part gets its name | the caller's file, asked by `folder` in the same call |
+| closed.py 280 | `keep`: a part that is left | the same |
+| closed.py 306 | `new`: each new file gets its name | the caller's `out`, refused at the head of `new` |
+| closed.py 310 | `new`: what it has just named, if a later one fails | its own list |
+| closed.py 313 | `new`: its room | `mkdtemp` beside `out`; `discard` |
+| closed.py 320 | `named`: the two above | as they say |
+| closed.py 325 | `named`, not on Windows | as they say |
+| closed.py 328 | `named`, not on Windows | as they say |
+| render.py 265 | the lock of a program that was killed | the lock folder, by `glob`; asks `may` |
+| render.py 268 | its tickets | the same |
+| render.py 270 | its sign | the same |
+| render.py 660 | the picture, if only the master is kept | the folder of this render; refused at the head of `put` |
+| render.py 662 | the folder gets its name | `out`, a plain label and hashes; the same |
+| render.py 663 | its two notes, and its work folder | the same; `BENCH_HOME`, `work` and the folder's own name; `discard` |
+| render.py 716 | the work folder that a killed program left | the same; `discard` |
+| render.py 768 | the work folder, where the job failed | the same; `discard` |
+| render.py 770 | its folder, where nothing came of it | `out`, label, hashes, the program's number; `discard` |
+| render.py 791 | a note gets its name | the same; refused at the head of `_mark` |
+| render.py 792 | a note gets another name | the same |
+| render.py 783 | the same, where nobody can look now | the very file from before the start, by its number in Windows |
+| pace.py 264 | `sweep`: what a dead program left | the lock folder, by `glob`; asks `may` |
+| pace.py 277 | `turns`: half a ticket of a dead program | the same; asks `may` |
+| pace.py 283 | `turns`: its ticket | the same; asks `may` |
+| pace.py 443 | `take`: a ticket gets its name | the folder of tickets, refused at the head |
+| pace.py 457 | `enter`: a lock gets its name | the lock folder, refused at the head |
+| pace.py 459 | `enter`: what it made ready | the same; `discard` |
+| pace.py 467 | `away` | its caller; asks `may` |
+| pace.py 493 | `_take_away`: aside | its caller; asks `may` |
+| pace.py 503 | `_take_away`: back again | the same |
+| pace.py 505 | `_take_away`: back again, not on Windows | the same |
+| pace.py 506 | `_take_away`: for good | the same; `discard`, or `away` |
+| pace.py 514 | `give_back` | as above |
+| pace.py 518 | `give_back`, where somebody reads in it | its caller; asks `may` |
+| pace.py 520 | `give_back`: the empty folder | the same; asks `may` |
+| pace.py 528 | `drop`: one's own lock | what `enter` gave; asks `may` |
+| pace.py 530 | `drop`: one's own ticket | what `take` gave; asks `may` |
+| pace.py 592 | to the back of the queue | the same |
+| pace.py 751 | `_raise`: the sign gets its name | the lock folder; asks `may` |
+| pace.py 754 | `_raise`: what it made ready | the same; asks `may` |
+| pace.py 762 | the sign goes down | the same; asks `may` |
+| pace.py 1044 | a whole job leaves | what `take` gave; asks `may` |
+| __init__.py 358 | a fill: half a window of an engine that was ended | the store, by `glob`; `discard` |
+| __init__.py 363 | a fill: its work folder | `mkdtemp` in the store; `discard` |
+| __init__.py 366 | a fill: its log gets its name | the store and that folder's name; asks `may` |
+| __init__.py 724 | the note of a damaged window | the store and a hash; asks `may` |
+| __init__.py 1063 | a fold: its folder | `mkdtemp` in the store; `discard` |
 
 ## A name written by numbers
 
@@ -597,9 +598,9 @@ It fails if the fill takes more than 34 GB, or more than the forecast says of th
 The base is main 13036c7eb, merged in; the made-up engine and made stacks alone, but where a program is
 named. All are the author's own.
 
-- MEASURED on this head, without a program: `test-bench-whole.py` 113, guards 64, withstack 101 (1
-  skipped), help 97 (65), asked 31 (1), p1 70 (35), m1 43 (21), given 6. Both `--check` pass, and the
-  first screen has 45 lines. `asked.py taken` says "None lost" against that main.
+- MEASURED on the head of that time, without a program: `test-bench-whole.py` 113, guards 64, withstack
+  101 (1 skipped), help 97 (65), asked 31 (1), p1 70 (35), m1 43 (21), given 6. Both `--check` pass, and
+  the first screen has 45 lines. `asked.py taken` says "None lost" against that main.
 - The same with main's programs of a188c6613, by `with-a-program.py` of this branch: p1 70, m1 43, help
   97, withstack 101, none skipped. The set of the whole jobs beside it, with BENCH_PROGRAM set, 113; its
   engine is made up in both.
@@ -615,6 +616,111 @@ named. All are the author's own.
   all are caught.
 - The stack recipe's set found what no test here had: its guard stopped every recipe, for the engine's
   new way of starting was not told. It is told now.
+
+## After main c3e0fa1aa came in
+
+The counts above are of the head before. Since then the stack recipe's reader asked for two mends of the
+guard, and the near calls' third round came in from main. The merge met in `Started` alone, and both
+sides stand: a program is born in its job, and one that stands still for a minute is spoken of. Where
+the two met there was one more fault, and it is mended with a test that failed first: the thread that
+watches a program could not be started on a PC without room, the call died of it, and the program ran on
+unended. Now it runs unwatched and ends with its block.
+
+**A test that failed once under load** was the test, not the bench, as far as could be measured.
+`test_one_that_hangs_while_it_sweeps_ends_nobody` wrote a sign with a birth of 1970. `sweep` leaves a
+sign while something that its program started lives, and Windows gives numbers out again: a living
+program whose own dead parent once had that number was then taken for a child. MEASURED: 11 of 8497 dead
+numbers with that birth, none with the true one. The failed run itself left nothing to look at, so that
+it was this is ARGUED. Two tests have a true birth now, and a third plants the older stranger.
+
+What stays: a job dies, a stranger gets its number, starts a program and ends too. Nothing in Windows
+tells that program from one of the job's own, so the sign stands while it lives. MEASURED with such a
+program made up: it is taken down at the next look after that program ends. Where the watcher of the
+dead job still runs, it goes down at once, for the watcher does not ask for children a second time. A
+stranger that never ends would hold the sign until the keeper of the PC takes it down. Not seen.
+
+## Who cannot look refuses
+
+`closed.is_capture` answered "no capture" to every error. A folder of shots that nobody could list at
+that moment, denied or for want of memory, was no capture then: a place below it was written into, and
+`discard` deleted there. The reader found it. Now a look that is refused says nothing about what lies
+there. `closed._look` looks again: 100 times in two seconds, or 30 times in half a minute where Windows
+has no memory to give. After that it refuses. Only "it is not there", "it is no folder" and "nothing can
+have such a name" mean that there is nothing.
+
+The same went for four more looks, and they are mended with it: the count of a file's names in `safe`,
+the comparison of a road over the network, the list of what a folder of the bench holds (`apart`), and
+the engine's register of switches.
+
+**What a person sees.** `<folder> cannot be looked at now, so nobody can say whether shots lie there:
+PermissionError: ... Nothing is written or deleted there. Call again; if it stays so, see who may list
+that folder, or name another place`. It names the folder that could not be listed, which may lie above
+the one that was named.
+
+**What stays on disk**, by the moment at which nobody can look any more:
+
+| When | What happens | What stays |
+| --- | --- | --- |
+| before the job starts | refused, and nothing was started | nothing new |
+| while it waits its turn | the same, and the ticket is given back if one can look there | a ticket that cannot be; the next job that waits takes it away when this program is gone |
+| a render has ended well | "ended well, and it could not be looked at or written up", with its folder. Nothing new is written there | the folder with its master. The same call takes it up when one can look, and no engine starts. Before that the call refuses, and starts none either |
+| a window is filled | "the window is filled and lies whole in ...", and the call that opens it. No note is written | the window, whole, with the work folder of the fill. `window(its folder)` opens it, and fills nothing |
+| a fill or a render failed | its error, and `stays where it is` with the reason | its work folder |
+| a job was killed | its watcher ends what it had started, and tries for 30 rounds to give back | the lock and the ticket, if nobody can look for so long; the next job that waits takes them away |
+
+One thing is done in a place that cannot be looked at. The file `begun.json` was written into the folder
+of the render before the start, when that place was judged. It gets its other name, `ended.json`, if it
+is still that very file. No new file and no byte is written. Without it no call would find the finished
+render again, and hours of work would have to be found by hand.
+
+MEASURED, with planted errors of four kinds: nine calls into a place below a folder of shots that cannot
+be listed; twelve renders and four windows that cannot be looked at when they are done; the watcher of a
+dead job. Each of these failed on the code before.
+
+What it costs: a place below a folder that its owner may enter and never list is refused, though it was
+taken before. So is a folder of the bench that holds one which nobody may list, as the top of a disk
+does. The refusal names it. The person's own home and what lies above it are not asked, as before.
+
+Not mended here: `_shots_in` in `withstack_make.py`, the stack recipe's own guard, says "no shots" to
+every error in the same way. Its author chose it, and it says so.
+
+## An option without its value
+
+`run` with `--photometric --out <among shots>` started the engine, and it wrote there. `--photometric`
+can do without its value, and `refuse_writes` took `--out` for it. The engine's own list was walked: of
+the options of `strehl stack`, the ones with a `bool` have no value, `--photometric` may have none,
+`--gate` has one or more, and all others have one. None takes a word that begins with a dash, but
+`--exposure` a negative number. So no word that begins with a dash is a value here either, whatever
+stands before it. A test walks that list, puts each option before `--out`, and fails when the engine
+gets an option of another kind.
+
+The walk found more roads of `run`, all shut, each with a test that failed first: `merge`, the engine's
+second name for `stack`, was not asked at all, and was no whole job either; a plain folder name in
+`env=`; a switch in small letters; a plain name behind an option that nobody knows.
+
+Two tests were owed besides. When the turn of a fill or of a render has come, its place is judged a
+second time. The code did it, and no test held it. Now shots come into the place during the wait, for a
+small job and for a whole one, and nothing is made there.
+
+## The checks after the merge
+
+The base is main c3e0fa1aa, merged in; the code is that of 5ed013527. All are the author's own.
+
+- MEASURED without a program: `test-bench-whole.py` 127, guards 64, p1 70 (35 skipped), withstack 101
+  (1), near 73, help 97 (69), asked 31 (1), given 6. Both `--check` pass, and the first screen has 45
+  lines. `asked.py taken` says "None lost" against that main.
+- MEASURED with main's programs of 9deea64dc, by `with-a-program.py` of this branch: p1 70, m1 43, help
+  97, withstack 101, none skipped. The set of the whole jobs beside it, with BENCH_PROGRAM set, 127; its
+  engine is made up in both.
+- The reader's 147 roads, run again: none of 708 calls leads among shots. Of its 65 new roads three
+  lines out of 284 say so, and none is a road of the bench. In one, options stand before the word
+  `stack`, which the true engine refuses and the made-up one does not. In two the probe lays the shot
+  itself while the job runs: the engine is writing its window there already, and now nothing is
+  deleted, no note is written, and the window is named; in the other the trace did not grow.
+- 69 changes to the code, each of which must break the test that is named, 21 of them new: all are
+  caught. Two of the new ones were not at first, and the tests were made sharper. Of the turns' ten all
+  are caught. The two that the reader found free, the second look for a fill and for a render, are
+  among them.
 
 ## What is open
 
