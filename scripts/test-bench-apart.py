@@ -1075,6 +1075,29 @@ class Shown(Of):
                     if show == 'mask':
                         self.assertTrue((a[rows + oy - y, columns + ox - x] == 65535).all())
 
+    ROWS = ("import json, sys, warnings; sys.path.insert(0, sys.argv[1])\nfrom bench import stack\nfrom bench.history import Kept, marks_of\n"
+            "with warnings.catch_warnings(record=True) as told:\n    warnings.simplefilter('always')\n    S = stack('made with settings', author='night agent')\n"
+            "    rows, said = Kept.steps(S), marks_of(S)\n"
+            "print('\\n' + json.dumps([[vars(r) for r in rows], list(said), vars(said), [str(w.message) for w in told]], default=str))\n")
+
+    def rows(self, scripts, store):
+        """What the history's own `steps` and `marks_of` say of a photograph, asked by the bench of one tree in a process of its own."""
+        run = subprocess.run([sys.executable, '-c', self.ROWS, str(scripts)], env=dict(os.environ, BENCH_STORE=str(store)), capture_output=True, text=True,
+                             encoding='utf-8')
+        self.assertEqual(run.returncode, 0, run.stderr[-800:])
+        return json.loads(run.stdout.splitlines()[-1])
+
+    def test_the_historys_own_steps_are_mains(self):
+        if not os.environ.get('APART_MAIN'):
+            self.skipTest('NOT RUN: name the scripts/ of main in APART_MAIN')
+        store = pages.copied(pages.done('one', references()), self.store())
+        ours, mains = (self.rows(scripts, store) for scripts in (HERE, os.environ['APART_MAIN']))
+        self.assertEqual(ours, mains)
+        self.assertTrue(ours[0] and ours[1])
+        with pages.at(store):                                                       # one step fewer is seen
+            pages.undone(quiet(pages.opened)[0])
+        self.assertNotEqual(self.rows(HERE, store), mains)
+
 
 class Merges(Of):
     """Line M."""

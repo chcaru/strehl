@@ -584,6 +584,23 @@ class Told(unittest.TestCase):
             quiet(c.write, c.S.master.parent / 'beside.psd')
         self.assertFalse((c.S.master.parent / 'beside.psd').exists())
 
+    def test_the_closed_places_are_not_taken(self):
+        """A capture, and what is the desktop's own. The same name in a folder beside them is written."""
+        c, home = page('detail'), Path(HOME.name) / 'closed'
+        shots, own, free = home / 'shots', home / 'local' / 'strehl', home / 'free'
+        for folder in (shots, own, free):
+            folder.mkdir(parents=True)
+        (shots / 'DSC00001.ARW').write_bytes(b'a shot')
+        with mock.patch.dict(os.environ, LOCALAPPDATA=str(home / 'local')):
+            for kind in ('psd', 'psb'):
+                for folder in (shots, own):
+                    with self.subTest(kind=kind, folder=folder.name), self.assertRaises(bench.closed.Closed):
+                        quiet(c.write, folder / f'page.{kind}')
+                quiet(c.write, free / f'page.{kind}')
+        self.assertEqual([p.name for p in shots.iterdir()], ['DSC00001.ARW'])
+        self.assertEqual(list(own.iterdir()), [])
+        self.assertLessEqual({'page.psd', 'page.psb'}, {p.name for p in free.iterdir()})
+
     def test_a_writer_that_is_ended_leaves_only_a_part(self):
         out = Path(HOME.name) / 'ended'
         out.mkdir()
