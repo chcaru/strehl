@@ -273,7 +273,7 @@ class WhatLeaves(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.S, _ = quiet(bench.stack, 'made', author='the asker')
-        cls.dir = Path(STORE.name) / 'files'
+        cls.dir = Path(STORE.name) / 'handed over'       # not `files`: the bench keeps notes under that name, and nothing among shots
         cls.dir.mkdir(exist_ok=True)
         cls.pages = Path(STORE.name) / 'pages'                                            # no page goes where shots lie
         cls.pages.mkdir(exist_ok=True)
