@@ -110,7 +110,8 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
         r.without(1, out=to + '/back.png')               # the first picture again
     Gives: a retouched picture: .file, .record, .steps, one dict for each with its mark and px, .edges, what new_edges says of this step, which refuses to say 0 without sharp=, .marks [y, x], what each px is, 0 for captured. .where(x, y) names the place in the first picture
         whose light lies there now, so window(..., at=r.where(x, y)) opens its shots; with part= the part that lies below. .carry(a) takes a mask or a map of the first picture along. .view(box) shows what was moved in blue
-        and what was drawn in amber. .without(step, out=) takes one step out, or several, or 'all'. The proof that nothing else changed, with both files read in:
+        and what was drawn in amber. .without(step, out=) takes one step out, or several, or 'all'. The new hard edges of the steps after it are
+        not known then, and it says so. The proof that nothing else changed, with both files read in:
         numpy.array_equal(before[r.marks == 0], after[r.marks == 0])
     Costs: seconds to a minute, and the memory of the picture three times. No card.
     Cannot: bring back what no light shows: a drawn foot is a guess, and its mark says so. Turn a part out of the page: that is refused, unless only ground would leave it. Tear a wing in half so that what lies behind shines through. Know which px a finish held in the light that it takes, or whether that light brought hard edges along, without sharp=: both are told as not known.
@@ -500,9 +501,15 @@ def _points(steps, p):
 
 # ---- the call -----------------------------------------------------------------------------------
 
+UNTOUCHED = 'no px changed, so none was asked about'
+STALE = 'not counted again'
+
+
 def _told(found, shot):
     """The count of new edges as the record keeps it: 'not known' in words where nobody could look, and never a 0, an empty list or nothing in its place."""
     first = repr(found).splitlines()[0]
+    if not found.asked:                                                         # a step that changed nothing: nobody looked, and there was nothing to look at
+        return dict(made=UNTOUCHED, carried=UNTOUCHED, at=UNTOUCHED, said=first)
     try:
         some = [[e.x, e.y, e.sides, e.kind, e.by] for e in found]
     except Unjudged:
@@ -633,12 +640,15 @@ class Retouched:
         return np.uint8(out + .5)
 
     def without(self, step, *, out):
-        """The picture made once more without a step, by its number, a list of numbers, or 'all'. A new file."""
+        """The picture made once more without a step, by its number, a list of numbers, or 'all'. A new file. The counts of new hard edges of the steps that came after it are not known then."""
         have = [s['n'] for s in self.steps]
         gone = have if isinstance(step, str) and step == 'all' else list(step) if isinstance(step, (list, tuple, set)) else [step]
         if wrong := [n for n in gone if n not in have]:
             raise ValueError(f'there is no step {wrong[0]!r}. The steps are {have}')
-        return Retouched._again(self._base, [s for s in self._asked if s['n'] not in gone], out)
+        first = min(gone, default=np.inf)                                       # a step before it stands on the same picture as ever, and keeps its count
+        said = f'{STALE}: it was counted on a picture that still held step {first}'
+        stale = {'new edges': dict(made='not known', carried='not known', at='not known', said=said)}
+        return Retouched._again(self._base, [s if s['n'] < first else s | stale for s in self._asked if s['n'] not in gone], out)
 
     def __repr__(self):
         W, H = self._size
@@ -651,6 +661,12 @@ class Retouched:
         if self.edges is not None:
             out.append('  ' + repr(self.edges).replace('\n', '\n  '))
             out.append('  Which px a finish held in this light is not known.')
+        elif self._asked:
+            old = [str(s['n']) for s in self._asked if s['new edges']['said'].startswith(STALE)]
+            out.append(f'  New hard edges: not known for step {", ".join(old)}, {STALE} since a step before was taken out. new_edges(first picture, this one, sharp=...) counts them' if old else
+                       '  New hard edges: what was counted at each step stands, for nothing before it was taken out')
+        else:
+            out.append('  No step is left: this is the first picture again')
         return '\n'.join([*out, f'the record: {self.record}'])
 
 

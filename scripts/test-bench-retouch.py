@@ -625,6 +625,30 @@ class Moves(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'strength= would do nothing here'):
             retouch(self.file, short, by=retouch.twin(self.leg('right')), joints=self.left, strength=.5, out=self.out(), why='x')
 
+    def test_a_step_that_changes_nothing_claims_no_look(self):
+        """R8b: no 0 and no word of a sharp shot where no shot was handed in and no px was asked about."""
+        r = retouch(self.file, self.leg(), joints=self.left, out=self.out(), why='nothing')
+        said = json.loads(Path(r.record).read_text('utf-8'))['steps'][0]['new edges']
+        self.assertEqual({said[k] for k in ('made', 'carried', 'at')}, {'no px changed, so none was asked about'})
+        self.assertNotIn('sharp shot', json.dumps(said))
+
+    def test_a_count_does_not_outlive_the_picture_that_it_was_made_on(self):
+        """A step is taken out: the counts of those after it are not known then, those before it stand, and the answer says which."""
+        r = retouch(self.file, (360, 200, 7), out=self.out(), why='1', sharp=self.a)
+        r = retouch(r, (330, 300, 9), out=self.out(), why='2', sharp=self.a)
+        r = retouch(r, (338, 306, 9), out=self.out(), why='3', sharp=self.a)
+        counts = lambda r: [s['new edges'] for s in json.loads(Path(r.record).read_text('utf-8'))['steps']]
+        was = counts(r)
+        self.assertNotIn('not known', [c['made'] for c in was])
+        less = r.without(2, out=self.out())
+        self.assertEqual(counts(less)[0], was[0])
+        self.assertEqual((counts(less)[1]['made'], counts(less)[1]['at']), ('not known', 'not known'))
+        self.assertIn('still held step 2', counts(less)[1]['said'])
+        self.assertIn('New hard edges: not known for step 3', repr(less))
+        self.assertEqual(counts(r), was)                                        # the older file and its record are as they were
+        self.assertIn('stands', repr(r.without(3, out=self.out())))
+        self.assertIn('the first picture again', repr(r.without('all', out=self.out())))
+
     def test_a_ring_and_a_stranger_are_refused(self):
         p = self.parts()
         with self.assertRaisesRegex(ValueError, 'ring'):
