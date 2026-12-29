@@ -198,6 +198,42 @@ one, with the card's turn.
 | --- | --- | --- | --- |
 | **6b** | more | `fallen`'s first lines and its print give the shares that 1a, 1b and 1h came to, not the old ones, and `fold`'s page says when a light is given back and when not. A limit that remains is in the first lines | the old shares |
 
+## 7. An edge that the freed shot has not
+
+Added by the reader after the count of the other lines had begun, for a place at which a person turned
+a candidate down, 4324,3228 on the beetle. The words are the reader's.
+
+**The freed shot** is the sharp shot through the last row of the same finish with nothing held: inside
+a mend each px takes the shot's light, also where `drawn.npy` says yes. A shot that was laid with px
+held is no reference for an edge.
+
+**An edge** is a chain of 8 or more sides that touch. A side lies between two px that touch by a side,
+in a mend or up to 4 px past it. It counts where one colour steps across it by over 10 steps of 255
+more than the freed shot steps in the same direction anywhere within 1 px. An edge that the old
+picture had there is counted too, and told as "left". One that it had not is told as "new".
+
+| Line | | Pass | Main |
+| --- | --- | --- | --- |
+| **7a** | more | the beetle's place 4324,3228, chosen file to candidate: named with at least one edge | no call names one |
+| **7b** | more | on each photograph a square of 11 px, one step at its rim, laid into the freed shot at 40 mended places: named at 38 or more with 25 steps, and at 40 with 40 | to be run |
+| **7c** | not more wrong | the same squares, faded over 8 px: named at 1 of 40 at most | to be run |
+| **7d** | not more wrong | a picture against itself, and the freed shot against itself: none | to be run |
+| **7e** | not more wrong | an edge that the shot has and a mend restores: at 40 mended places on each photograph where no px is held, the mend against the freed shot, with a hard edge of the shot of 25 steps or more in it: an edge is named at 4 at most | to be run |
+| **7f** | told | of the beetle's 115 mends and the scarab's 195: how many have an edge, new and left apart, and how many of their sides lie between a held px and a laid one | to be run |
+
+**The judge of 7a to 7f is the next round's work.** Its count may FAIL now without holding the merge.
+Two things hold the merge, each with a test that fails first:
+
+- **The telling in `lay`.** For each mend `lay` tells how many px inside it the finish held, and by
+  how much their light differs from the light that was to be laid, in the root: the middle and the
+  largest. It names the places, the largest first. At 4324,3228 it must speak; where nothing is held
+  it says nothing.
+- **A sentence on the pages** of `nearer` with `sharp=` and of `fallen` on finished pictures: "where
+  the finish held its own px the shot has them too, and this call sees no fault there."
+
+In lines 1b, 1e and 3d, lights on held px are told apart. A deck drawn from now on shows the freed
+shot; the 204 cards that were read say nothing of edges at held px.
+
 ## What these lines cannot show
 
 - Both photographs are beetles, by one camera and one lens.
