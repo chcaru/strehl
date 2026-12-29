@@ -95,3 +95,24 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 - A foreign reader of the layers at 16 bits and of the `.psb`: the root's.
 - A person opens the file in an editor with layers.
 - `develop(S)` held against the reference of line A, once `tb-history7` is on main.
+
+## A line that is not met, and what waits for a ruling
+
+**Line H, its twin: NOT MET on the plate.** Turned 52 and tilted 8, Pdfium draws 0.000599 of the plate's dots
+otherwise than the `.png`, and the bound of `test-bench-compose.py` is .0005 (MEASURED). By the same measure
+the plate laid flat is off in 0.0024 of its dots, with no turned sheet in it, and the misses lie at the edges
+of letters. On the page that the bounds were made for, `full()` of that test, both programs stay inside
+them. That page was chosen after the plate's number was seen, so it is counted as passed on neither page until
+the reader of the lines has ruled. No bound was moved.
+
+## Faults of this step that its own lines found
+
+- **A page crashed** where a person had taken back a step of the person's own and another of the person's
+  came after it (line L). The first run of the tests was green all the same: the test for that case took
+  either of two outcomes, and the case that it made was another one. The history is now also read as far as
+  the line before such a step.
+- **A straight sheet had other dots than the flat page,** by up to 11 of 65,535 codes at the edges of lines
+  (line G): the drawer reckons in short numbers, and further right they round otherwise. A straight sheet is now
+  drawn by the very steps of the flat page.
+- **Words that run over the edge of a sheet** were cut in the `.png` and not in the `.svg` and `.pdf`. No line
+  asked for it; it was seen by reading. All three cut them now, as at the edge of a page.

@@ -140,6 +140,11 @@ def _each(marks):
             yield m, None
 
 
+def _of_a_sheet(marks):
+    """How large the sheets of a page are that is pulled apart: what runs over the edge of one is cut there, as at the edge of a page."""
+    return next((m.size for m in marks if isinstance(m, Sheet)), None)
+
+
 # ---- SVG ------------------------------------------------------------------------------------------------
 
 def called(word):
@@ -164,11 +169,14 @@ def svg(out, marks, size, ground, mine, name, outlines=False, hand=''):
             out.write(f'@font-face{{font-family:"{called(word)}";src:url(data:font/ttf;base64,{base64.b64encode(data).decode()})}}\n'
                       f'.{called(word)}{{font-family:"{called(word)}";{FACE}}}\n')
     out.write(f'</style>\n<rect width="{n(size[0])}" height="{n(size[1])}" fill="{rgb(ground)}"/>\n')
+    sheet = _of_a_sheet(marks)
+    if sheet:
+        out.write(f'<clipPath id="sheet"><rect width="{n(sheet[0])}" height="{n(sheet[1])}"/></clipPath>\n')
     now, inside = None, None
     for m, way in _each(marks):
         if way != inside:                           # a sheet seen from the side: all that lies on it goes one way
             out.write(('</g>\n' if now is not None else '') + ('</g>\n' if inside else '')
-                      + (f'<g transform="matrix({" ".join(f"{way[i]:.8g}" for i in (0, 3, 1, 4, 2, 5))})">\n' if way else ''))
+                      + (f'<g transform="matrix({" ".join(f"{way[i]:.8g}" for i in (0, 3, 1, 4, 2, 5))})" clip-path="url(#sheet)">\n' if way else ''))
             now, inside = None, way
         if m.pane != now:
             out.write(('</g>\n' if now is not None else '') + f'<g data-pane={quoteattr(m.pane)}>\n')
@@ -266,10 +274,11 @@ def pdf(file, marks, size, ground, mine, name, outlines=False):
         shades, pictures = {}, []
         page = [f'{k:.8f} 0 0 {-k:.8f} 0 {n(size[1] * k)} cm\n/CS0 cs /CS0 CS 1 J 1 j\n',
                 rgb(ground, 'sc') + f'0 0 {n(size[0])} {n(size[1])} re f\n']
+        sheet = _of_a_sheet(marks)
         for m, way in _each(marks):
             strength = n(m.strength)
             if way:
-                page.append('q ' + ' '.join(f'{way[i]:.8f}' for i in (0, 3, 1, 4, 2, 5)) + ' cm\n')
+                page.append('q ' + ' '.join(f'{way[i]:.8f}' for i in (0, 3, 1, 4, 2, 5)) + f' cm 0 0 {n(sheet[0])} {n(sheet[1])} re W n\n')
             page.append(f'q /{shades.setdefault(strength, f"G{len(shades)}")} gs\n')
             if isinstance(m, Image):
                 m, mask = draw.whole(m), ''

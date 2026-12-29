@@ -849,6 +849,7 @@ class Pile(unittest.TestCase):
         return max(out)
 
     def test_other_programs_draw_the_turned_page(self):
+        """On the page that the bounds were made for. The plate misses the first of them: README.md of the record, "A line that is not met"."""
         compose_tests = other('test-bench-compose')
         case = compose_tests.Vectors if hasattr(compose_tests, 'Vectors') else next(
             v for v in vars(compose_tests).values() if isinstance(v, type) and hasattr(v, 'pdf_page'))
@@ -888,6 +889,28 @@ class Pile(unittest.TestCase):
         size = np.minimum(size, moved.shape[:2])
         cut = np.s_[:size[0], :size[1]]
         self.assertGreater(it.off(moved[cut], drawn[cut]), .003)
+
+    def test_what_runs_over_a_sheet_is_cut_there(self):
+        """In every kind of file, as at the edge of a page that lies flat."""
+        import pypdfium2
+        import xml.etree.ElementTree as ET
+        c = quiet(pages.begun, 'pale')[0]
+        c.apart = 1
+        d = self.drawing(c)
+        x, y = d.ways['long'][2] + c.size[0] + 1, d.ways['long'][5]
+        beyond = np.s_[round((y + 35) * K):round((y + 60) * K), round(x * K):]
+        ours = quiet(c.picture)[0][beyond]
+        self.assertGreater(ours.shape[1], 50)
+        self.assertEqual(len(np.unique(ours.reshape(-1, 3), axis=0)), 1)
+        made = pypdfium2.PdfDocument(quiet(c.write, Path(HOME.name) / 'over.pdf')[0])
+        self.addCleanup(made.close)
+        self.assertEqual(len(np.unique(made[0].render(scale=300 / 72).to_numpy()[beyond].reshape(-1, 3), axis=0)), 1)
+        root = ET.parse(quiet(c.write, Path(HOME.name) / 'over.svg')[0]).getroot()
+        turned = [g for g in root.iter('{http://www.w3.org/2000/svg}g') if g.get('transform')]
+        self.assertEqual({g.get('clip-path') for g in turned}, {'url(#sheet)'})
+        # Must fail: the same words where no sheet cuts them.
+        free = d._replace(parts=[p._replace(marks=[p.marks[0]._replace(size=(400, 110))]) if p.name == 'long' else p for p in d.parts])
+        self.assertGreater(len(np.unique(quiet(c._dots, free, K)[0][beyond].reshape(-1, 3), axis=0)), 1)
 
     # ---- line I ----
 
