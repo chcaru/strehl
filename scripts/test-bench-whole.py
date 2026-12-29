@@ -996,6 +996,40 @@ class Whole(unittest.TestCase):
                         self.assertEqual(code, 1, said)
                         self.assertIn('Nothing was started', said)
 
+    def test_a_recipe_that_is_laid_beside_a_render_is_no_change_of_the_capture(self):
+        """The one folder that the bench lays into a stack. The engine reads no folder; all else there still counts."""
+        def lay(name, folder=True):
+            at = self.shots / name
+            (at / 'one').mkdir(parents=True) if folder else at.write_text('x')
+        cases = [('Recipe', lambda: lay('recipe'), True), ('a second one', lambda: lay('recipe/two'), True), ('notes', lambda: lay('notes'), False),
+                 ('a file of that name', lambda: lay('recipe', False), False), ('a link', lambda: self.link(self.shots / 'recipe', self.root / 'far'), False)]
+        (self.root / 'far').mkdir()
+        for name, do, same in cases:
+            with self.subTest(name):
+                before = render.listing(self.shots)
+                do()
+                self.assertEqual(render.listing(self.shots) == before, same)
+                if name != 'Recipe':
+                    self.clear(self.shots / ('notes' if name == 'notes' else 'recipe'))
+        program, starts = self.maker()                                          # and a whole render, with one laid while the engine reads
+        real = render.watched
+
+        def watched(*given, **named):
+            lay('recipe')
+            return real(*given, **named)
+        with mock.patch.object(render, 'watched', watched):
+            got = render.fold(self.shots, program=program)
+        self.assertEqual((got['stopped'], got['capture_unchanged'], bool(got['master']), starts()), ('', True, True, 1))
+
+    def clear(self, path):
+        """Take away what a test made: a link itself, a file, or a folder."""
+        if os.path.isjunction(path):
+            os.rmdir(path)
+        elif path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+
     def test_a_label_is_a_plain_name(self):
         """It comes out of stacks.json, and the render lies in a folder that is called by it."""
         (one, seen), (program, starts) = self.rig(), self.maker()

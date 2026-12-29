@@ -436,7 +436,10 @@ def identity(stack):
 
 
 def listing(folder):
-    return [(p.name, p.stat().st_size, p.stat().st_mtime_ns) for p in sorted(pathlib.Path(folder).iterdir())]
+    """What lies in a capture, to see whether it changes under a render. The bench's own recipe/ is left out: one may be laid at any time, and
+    the engine reads no folder. A file or a link of that name counts."""
+    return [(p.name, p.stat().st_size, p.stat().st_mtime_ns) for p in sorted(pathlib.Path(folder).iterdir())
+            if p.name.lower() != 'recipe' or not p.is_dir() or p.is_symlink() or p.is_junction()]
 
 
 def find(stack):
