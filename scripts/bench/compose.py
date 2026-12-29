@@ -23,7 +23,7 @@ FORM = 1
 WAIT = 20                                           # seconds for another program to let go of a page
 FAR = 4                                             # a picture's box may be so many times as large as its page
 A_DOT = 40                                          # bytes of memory for each dot of a page, with all that is laid on it
-KINDS = ('.png', '.svg', '.pdf', '.psd', '.psb')
+KINDS, LAYERED = ('.png', '.svg', '.pdf'), ('.psd', '.psb')
 PICTURES = ('.tif', '.tiff', '.png', '.jpg', '.jpeg')
 FIELDS = {                                          # what a hand may change, on each kind of pane and of mark
     'words': ('at', 'box', 'text', 'size', 'source', 'colour', 'face', 'align', 'turn', 'z', 'strength'),
@@ -816,6 +816,7 @@ class Composition:
         """The page as it stands, flat or pulled apart, [y, x, red green blue], sRGB codes of 16 bits."""
         k = (dpi or self.dpi) / 25.4
         drawing, self._told = self._drawn(k)
+        self._drew = drawing.size
         return self._dots(drawing, k)
 
     def _dots(self, drawing, k):
@@ -828,27 +829,27 @@ class Composition:
         for each group, and the whole page flat behind them: 16 bits, or `bits=8` for a program that reads no more; .psb is the same for
         more than 30,000 dots a side or 2 GB. panes(file) reads it back. An old file is never written over, and none goes into a
         capture, into what Strehl's desktop keeps, or beside a master."""
-        out = self._new(out, KINDS)
+        out = self._new(out, KINDS, LAYERED)
         kind = out.suffix.lower()
-        layered = kind in ('.psd', '.psb')
+        layered = kind in LAYERED
         if outlines and kind not in ('.svg', '.pdf'):
             raise ValueError(f'outlines= is for .svg and .pdf: a {kind} holds dots')
         if bits is not None and (not layered or bits not in (8, 16)):
             raise ValueError('bits= is for .psd and .psb, 8 or 16')
         part, about, dots = out.with_name(f'{out.name}.{os.getpid()}.part'), [], dpi or self.dpi
         try:
+            if kind != '.png':
+                drawing, self._told = self._drawn(dots / 25.4)
+                self._drew = drawing.size
             if layered:
                 from .panes import write
-                drawing, self._told = self._drawn(dots / 25.4)
                 size, about = write(part, self, drawing, dots / 25.4, bits or 16, kind == '.psb')
             elif kind == '.png':
-                drawing, self._told = self._drawn(dots / 25.4)
-                a = self._dots(drawing, dots / 25.4)
+                a = self.picture(dpi)
                 size = f'{a.shape[1]} x {a.shape[0]} pixels'
                 draw.png(part, a, dots / 25.4)
                 del a
             else:
-                drawing, self._told = self._drawn(dots / 25.4)
                 marks = [m for p in drawing.parts for m in p.marks]
                 mine, ground = self._setting('faces', None), mk.rgb(self._setting('colour', 'black'))
                 if kind == '.svg':
@@ -861,7 +862,7 @@ class Composition:
             _put_down(part, out)
         finally:
             part.unlink(missing_ok=True)
-        print('\n'.join([f'{out}: {drawing.size[0]:g} x {drawing.size[1]:g} mm, {size}', *about, self.said]))
+        print('\n'.join([f'{out}: {self._drew[0]:g} x {self._drew[1]:g} mm, {size}', *about, self.said]))
         return out
 
     def by_hand(self, out, *, dpi=200):
@@ -900,11 +901,12 @@ class Composition:
         undo(S, step=a number) brings that step back."""
         return steps.taken_over(self, why)
 
-    def _new(self, out, kinds):
+    def _new(self, out, kinds, layered=()):
         """Where a new file goes: checked, and its folder made."""
         out = pathlib.Path(out).resolve()
-        if out.suffix.lower() not in kinds:
-            raise ValueError(f'a page is written as {", ".join(kinds[:-1])}{" or " if kinds[1:] else ""}{kinds[-1]} here, not {out.suffix!r}')
+        if out.suffix.lower() not in (*kinds, *layered):
+            also = f'or with layers as {" or ".join(layered)}, ' if layered else ''
+            raise ValueError(f'a page is written as {", ".join(kinds[:-1])}{" or " if kinds[1:] else ""}{kinds[-1]} here, {also}not {out.suffix!r}')
         if out.exists():
             raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
         closed.refuse(out)

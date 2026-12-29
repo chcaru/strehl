@@ -94,8 +94,10 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 
 ## Owed, and by whom
 
-- Line K, a reader who gets only the file and the page of `panes`: the root's to arrange. The file, the page
-  and the questions are written. The key is not: the line gives it to somebody who is neither author nor reader.
+- Line K, a reader who gets only the file and the page of `panes`: the root's to arrange, and the count is not
+  this lane's. Prepared here: the plate as a `.psd`, the page of help, the questions, a second file with two
+  names changed over, and how each answer is judged. The key is written by somebody who is neither author nor
+  reader, as the line says.
 - Lines A and B once on a copy of a real photograph at full size with Relief on, one step of each kind: the
   root says when.
 - A foreign reader of the layers at 16 bits and of the `.psb`: the root's.
@@ -154,6 +156,10 @@ number at (52, 8) was .000599 before the sheets were cut at their edges in the .
   even now, the added byte counted in the length.
 - **Words that run over the edge of a sheet** were cut in the `.png` and not in the `.svg` and `.pdf`. No line
   asked for it; it was seen by reading. All three cut them now, as at the edge of a page.
+- **Two tests of `compose` that were there before failed,** and not by this step's own lines but by line D's
+  twin, the old set run unchanged. A `.png` was no longer written from `c.picture()`, so a reader's test
+  could not plant a file that comes meanwhile. And the refusal of an unknown kind had lost the words ".png,
+  .svg or .pdf". Both are as on main again.
 
 ## How it is found
 
