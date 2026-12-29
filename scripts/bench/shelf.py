@@ -1254,7 +1254,7 @@ class Tool(collections.abc.Mapping):
     def __getitem__(self, key):
         return self.handles[key]
 
-    def __call__(self, light, *a, **k):
+    def __call__(self, light, /, *a, **k):
         if not self.entry.loose:
             raise Refused(f"{self.name} is not loose: {self.card.get('cannot') or 'its card does not say why'} Its idea lies in "
                           f"{self.card.get('from', {}).get('file', 'a record')}: read .text, write it for a picture of your own, and put that")

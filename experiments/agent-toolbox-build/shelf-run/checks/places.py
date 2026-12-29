@@ -106,10 +106,10 @@ def held(r, folder, against):
     if kind == 'drawn':
         marks = np.load(folder / 'marks.npy')
         off_marks = np.array_equal(a[marks == 0], b[marks == 0])
-        return off_marks and marks.any(), f'{int((marks > 0).sum())} px drawn, every other px {"as it was" if off_marks else "CHANGED"}', wrong
+        return bool(off_marks and marks.any()), f'{int((marks > 0).sum())} px drawn, every other px {"as it was" if off_marks else "CHANGED"}', wrong
     if kind == 'lighter':
         up, down = float((b.mean(-1) > a.mean(-1) * 1.2 + 1e-6).mean()), float((b.mean(-1) < a.mean(-1) * .98 - 1e-6).mean())
-        return up > .02 and down < .001, f'{up:.3f} of the px lighter, {down:.4f} darker', wrong
+        return bool(up > .02 and down < .001), f'{up:.3f} of the px lighter, {down:.4f} darker', wrong
     if kind in ('fold', 'finish'):
         return None, f'{note["numbers"].get("px moved")} px moved; held against the bench\'s own {kind} by checks/lines.py', wrong
     return None, 'by eye' if kind == 'eye' else 'nothing asked but what stays', wrong
@@ -154,7 +154,7 @@ def main(tree, starts, out, *tools):
                 good, words, wrong = False, 'the second asking could not: ' + said, []
             else:
                 good, words, wrong = held(r, folder, against)
-            row = {'ending': ending, 'did what was asked': good, 'number': words, 'wrong': wrong}
+            row = {'ending': ending, 'did what was asked': good if good is None else bool(good), 'number': words, 'wrong': wrong}
             if again:
                 twice, _ = go(name + '-twice', r, starts[r['start']])
                 row['same bytes twice'] = twice is not None and all(f.read_bytes() == (twice / f.name).read_bytes() for f in folder.glob('*.npy'))

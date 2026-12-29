@@ -112,6 +112,7 @@ stays = [[[990, 430, 1030, 520], 0], [[850, 430, 900, 520], 0]]
 [[run]]
 tool = "light-map"
 start = "WS"
+given = ["seam=[(296, 230), (303, 545)]"]                # left out at first: the card asked for it by name, and nothing ran
 shows = "the right wing case is darker than the left"
 number = "pair"
 at = [[180, 250, 290, 500], [310, 250, 420, 500]]
@@ -233,7 +234,7 @@ stays = [[[180, 250, 290, 500], 0]]
 [[run]]
 tool = "detail"
 start = "S"
-given = ["spot=(350, 505)", "to=(680, 640)", "r=40"]
+given = ["spot=(350, 505)", "to=(670, 640)", "r=40"]                # was (680, 640), which the picture's edge cuts: it was refused, and no number seen
 shows = "one glint, three times as large, on the black ground. Its middle is the middle of the glint"
 number = "enlarged"
 at = [350, 505, 680, 640, 3]
