@@ -1238,7 +1238,7 @@ class Started:
                 _say(f'  {self._what}: {spent[0] - last[0]:.1f} s of processor in {_span(now - since)}. ' + (
                      f'It has not stopped: other programs take {load:.0f} % of this PC{", and it runs below their priority" if self._below else ""}. It goes on by itself when they let go, so do not end it. To give it its '
                      f'turn beside them now: python -c "import psutil; p = psutil.Process({self.program.pid}); [q.nice({NORMAL}) for q in [p, *p.children(recursive=True)]]"' if load >= FULL else
-                     f'This PC is not full ({load:.0f} %), so it waits for something else than its turn: the disk, the graphics card, or memory. It is process {self.program.pid}'))
+                     f'This PC is not full ({load:.0f} %), so perhaps it waits for the disk, the graphics card or memory. Or for its turn all the same, where the cores that it may use are taken. It is process {self.program.pid}'))
 
     def __exit__(self, *_):
         self._over.set()

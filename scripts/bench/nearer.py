@@ -123,12 +123,12 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
     Gives: an answer that prints itself. `.places` has a dict for each: 'answer' is nearer, farther, alike or cannot tell; 'q' the new picture's distance from the shot over the
         old one's; 'far' and 'blurred' the same for two controls, a plane 12 away, of merges only, and the old picture blurred by 2 px: where one comes half as near as the new picture, nothing is told; 'plane', 'px' and 'why'. `.count` and
         `.controls` count them. Nearer is q under 0.9, farther over 1.1.
-        Where a control passes at over a tenth of the places the answer is `.blind`, and every place says cannot tell. Only px that moved are asked, and none on a glint or 2 px about it.
+        Where a control passes at three places or more, and at over a tenth of them, the answer is `.blind`, and every place says cannot tell. Under three it is not: read how often each passed. Only px that moved are asked, and none on a glint or 2 px about it.
         Two merges are in the light of the shots. A finish is no map of colours that a shot could be led by: the first form of this call did that, and when the new picture was the finished shot
         itself, it said nearer at 12 of 116 places of a black beetle and farther at 39. In the two merges it says nearer at all 116.
     Costs: every plane of each window is read twice. No card.
     Cannot: see a small thing that a mend dimmed inside a place that is better as a whole: fallen(old, new, shots=w) does. Judge a glint. Say what a finish did to a place, where it was given merges. Say that a place is good: it
-        says that it is nearer one shot, and of two depths in one part it takes the one with more fine detail. Where the controls pass, it says that it is blind.
+        says that it is nearer one shot, and of two depths in one part it takes the one with more fine detail. Where a control passes at three places or more and over a tenth, it says that it is blind.
         A reader's eye it does not replace: judge.
     Near: fallen, judge, lost, fold, through
     """

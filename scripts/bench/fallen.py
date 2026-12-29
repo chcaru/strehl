@@ -116,7 +116,7 @@ class Fallen:
     """The small lights and short lines that fell or were added, and which side the planes are on. `against`: those that speak against the new picture: they fell and are real, or were
     added and are false. `unsettled`: the shots do not settle it. `unseen`: no shot is kept there, and nobody can say. `good`: they fell and are blur, or were added and are real.
     `all`: these four, one after the other, in each what fell before what was added, and the largest change first. Each light has .x, .y, .colour, .before, .after, .says, .plane, .shot, .sure and .long: help('fallen').
-    `counts`: how many of each. `moved`: how many px moved at all. `floor`: what was asked, and what this cannot see. `crop(k)`: old, new and the sharpest plane of .all[k] side by side.
+    `counts`: how many of each. `moved`: how many px moved at all. `floor`: what was asked, and what this cannot see. `crop(k)`: old, new and the .plane of .all[k] side by side.
     `save('file.png')` draws them."""
 
     def __init__(self, old, new, windows, least, share, merges=None):
@@ -124,7 +124,8 @@ class Fallen:
         unit = 'steps of the root of the light' if old.light else 'steps of 255'
         self.floor = (f'Asked: lights up to some 4 px wide and lines, {least:g} {unit} or more over what is round them, each colour by itself, of which one picture holds under '
                       f'{share:.0%} of the other. Not seen: a lower or a broader one, the shoulder of a brighter one, many small losses that each stay over that, and one that '
-                      'lies within 1 px of a brighter one now.' + (f' {BARE}' if windows and merges is None and not old.light else ''))
+                      'lies within 1 px of a brighter one now. And about three in ten of the lights of 1 or 2 px that a change smears: of 359 on a finished picture 255 were named, and 1 of the 51 whose '
+                      'mean within 1.3 px stood under 6 steps, however bright the px itself.' + (f' {BARE}' if windows and merges is None and not old.light else ''))
         every, self.moved, self._asked = [], 0, 0
         for fell, one, other in ((True, old, new), (False, new, old)):
             found, self.moved, asked = self._search(one, other, least, share)
@@ -229,7 +230,7 @@ class Fallen:
         return self.against + self.unsettled + self.unseen + self.good
 
     def crop(self, k, half=CROP):
-        """Old, new and the sharpest plane of the kth of .all side by side, 8 bits, `half` px to each side; the plane is black where no window holds it."""
+        """Old, new and the .plane of the kth of .all side by side, 8 bits, `half` px to each side; it is black where there is none. At an open light that plane is mostly out of focus."""
         p = self.all[k]
         i, j = p.y - self._old.corner[1], p.x - self._old.corner[0]
         pad = lambda v, i, j: np.stack([points.patch(v[..., c], i, j, half) for c in range(3)], 2)
@@ -244,7 +245,7 @@ class Fallen:
         return np.uint8(np.clip(three * (255 / max(float(np.percentile(three, 99.8)), 1) if self._old.light else 1), 0, 255))
 
     def save(self, file, most=24, times=4):
-        """The first `most` of .all as rows on a PNG under a new name: old, new, the sharpest plane; with the place, the colour, both heights and what the planes say."""
+        """The first `most` of .all as rows on a PNG under a new name: old, new, .plane; with the place, the colour, both heights and what the planes say. At an open light that plane is mostly out of focus."""
         closed.refuse(file)
         some = self.all[:most]
         if not some:
@@ -252,7 +253,7 @@ class Fallen:
         rows = []
         for k, p in enumerate(some):
             a = np.pad(self.crop(k).repeat(times, 0).repeat(times, 1), ((18, 4), (0, 6), (0, 0)))
-            words = f'{k}: {p.x},{p.y} {p.colour} {p.before:g} > {p.after:g}' + (f'  plane {p.plane}' if p.plane is not None else '  no plane') + (f'  {p.long} px long' if p.long else '') + f'  {SHORT[p.says]}'
+            words = f'{k}: {p.x},{p.y} {p.colour} {p.before:g} > {p.after:g}' + (f'  plane {p.plane}' + ', blurred?' * (p.says == OPEN) if p.plane is not None else '  no plane') + (f'  {p.long} px long' if p.long else '') + f'  {SHORT[p.says]}'
             cv2.putText(a, words, (3, 13), cv2.FONT_HERSHEY_SIMPLEX, .42, (255, 255, 255), 1, cv2.LINE_AA)
             rows.append(np.ascontiguousarray(a))
         rows += [rows[0] * 0] * (-len(rows) % 3)
@@ -279,7 +280,7 @@ class Fallen:
                 out.extend([f'{len(some)} {words}', *map(one, some[:most])] + [f'  and {len(some) - most} more'] * (len(some) > most > 0))
         tell(REAL, 'FELL AND ARE REAL: a plane shows them. Look at each before the new picture takes the old one\'s place:', 20)
         tell(FALSE, 'WERE ADDED AND ARE FALSE: the planes are with the old picture:', 20)
-        tell(OPEN, 'FELL, AND THE SHOTS DO NOT SETTLE IT. Look, .save(\'file.png\') draws them:', 12, True)
+        tell(OPEN, 'FELL, AND THE SHOTS DO NOT SETTLE IT. Look, .save(\'file.png\') draws them; the plane named here only has something of that shape, and is mostly out of focus:', 12, True)
         tell(OPEN, 'were added, and the shots do not settle it. The largest:', 4, False)
         tell(NOBODY, 'LIE WHERE NO SHOT IS KEPT: nobody can say, and that is no yes. A window there would settle them. The largest:', 8)
         if n[BLUR] or n[TRUE]:
@@ -292,6 +293,7 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
     """Names each small light that fell or was added, and which side the shots take.
 
     When: The new picture is better where I mended it. Did it lose a speck, a sparkle or a hair somewhere on the way?
+        On real mends it leaves about three of four lights open, and of lights one or two px wide that a change smears it misses about three in ten.
     Changes: nothing. Only `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: did a speck fall out, a sparkle that is gone in the new version, small lights lost between two versions, which specks are dimmer than before, compare two finished
@@ -318,7 +320,8 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
         w.whole
     Gives: an answer that prints itself. Each light has .says, one of six: "fell and is real", "added and is false", "the shots do not settle it", "no shot is kept here, nobody can say", "fell and is
         blur", "added and is real". `.against` has the first two, `.unsettled`, `.unseen` and `.good` the rest, `.all` every one, `.counts` how many. Each has .x, .y, .colour, .before and .after, how high it
-        stood and stands over what is round it, .plane, where it is sharpest, .shot, how high a thing of that shape stands there in steps of the root of the light or None, and .long, the length of a line in px.
+        stood and stands over what is round it, .plane, the one that the answer rests on, .shot, how high a thing of that shape stands there in steps of the root of the light or None, and .long, the length of a line in px.
+        At an open light .plane is no such plane: it has something of that shape, and is mostly out of focus. On a sheet of a real case 17 of 24 showed a ring or fog there, so judge by the first two pictures.
         `.crop(k)` is old, new and that plane side by side, `.save('file.png')` draws the first 24. `.floor` says what was asked and what this cannot see, and stands under every print.
         How it judges: a plane shows the light as a thing of its own, in its shape, gone ten planes away: real. Else the 13 px round it, in its colour, are held against every plane, once from each picture. Where the
         best plane is .85 alike with one of them, and by .06 more than with the other, it is on that side, if it has the light too, half as high, or on the other side has not. Only planes are asked that
@@ -327,8 +330,8 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
         Every colour is asked by itself: a green speck beside a red band is not the brightest thing there, and a search of the brightest colour does not see it.
         A light is the mean within 1.3 px less that of the ring from 2.8 to 5.6 px. It fell where the best within 1 px keeps under four fifths. A line is asked with
         a ruler of 13 px in twelve directions, against what lies on both sides of it.
-    Costs: both pictures are read, and with shots= every plane of each window once. Only where a pixel moved by over a step anything is asked. No card.
-    Cannot: see a light under 6 steps, or one that was broad and is dimmer. Settle most of them. On one beetle, with the merges given, 795 lights fell at 195 mends: 31 were called
+    Costs: both pictures are read, and with shots= every plane of each window twice, for what fell and for what was added. Only where a pixel moved by over a step anything is asked. No card.
+    Cannot: see a light under 6 steps, or one that was broad and is dimmer. Those 6 are of the mean within 1.3 px over its ring, not of the px: a blue light whose px stood 21 over its ring had 4.7, and was not named. least=4 names it. Settle most of them. On one beetle, with the merges given, 795 lights fell at 195 mends: 31 were called
         real, 188 blur, 576 open, and two of three specks that a review had found were among the open ones. Of the six called real by what lies round them the eye took three. So where much
         depends on it, look at those that are called real, and at the open ones too. See the shoulder of a brighter light, which is no top of its own: one that went from 39 to 6 was not named in that colour. Of round spots 2 to 3 px wide, planted on plain skin, it named 20 of 24 of 20 steps, and half of those of 10 to 15; in the midst of other
         drawing under half of 20 steps, and one in eight of 10. It misses a loss where a brighter thing came to stand within 1 px, and where many small losses each stay over four fifths.

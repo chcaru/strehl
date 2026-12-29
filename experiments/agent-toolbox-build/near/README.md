@@ -405,7 +405,7 @@ call does not replace an eye. It says where to look first.
 | 27 specks that a lane had put back by hand | 27, among 78 named |
 
 A search that starts from the loss and not from the light found more of the planted ones (86 for 74 of
-150 at 20 steps) and named 5,967 for 813 on the real pair. It was not taken. The planes are read once
+150 at 20 steps) and named 5,967 for 813 on the real pair. It was not taken. The planes are read twice
 for each window, three at a time are held, and 4,000 lights cost no more memory than ten.
 
 ### Px of a second merge
@@ -556,7 +556,7 @@ on its input.
 
 | What it found | Repeated | Now |
 | --- | --- | --- |
-| 1. `nearer`, given the finished sharp shot itself, says farther at 38 of 116 places | yes: 12 nearer, 52 alike, 39 farther, 13 cannot tell | a bare shot is never held against a finish. Two merges are held against the shots, or two finished pictures against the finished shot, `sharp=`; without it they are refused. Where a control passes at over a tenth of the places, no place has an answer (`.blind`) |
+| 1. `nearer`, given the finished sharp shot itself, says farther at 38 of 116 places | yes: 12 nearer, 52 alike, 39 farther, 13 cannot tell | a bare shot is never held against a finish. Two merges are held against the shots, or two finished pictures against the finished shot, `sharp=`; without it they are refused. Where a control passes at three places or more, and at over a tenth, no place has an answer (`.blind`) |
 | 2. `fallen` calls 86 lights of that shot false | yes: 287 over the whole window | without the merges under the two pictures nothing is called false or blur. With them, `merges=a`, both sides are asked in the light of the shots |
 | 3. `lay((w, fin, a.near))` cuts the mends at r | yes, by reading: a disc of r was laid | `a` and `a.near` are laid by the mask that the mend used. A part of `.near`, which has none, is refused |
 | 4. no call takes a shot through a finish at many places | yes | `s = sharpest(w, at=a, into=a.before)`, one `finish(w, light=s)`, `t.lay((w, f, s))` |
@@ -564,7 +564,7 @@ on its input.
 | 6. `sheet` refuses what `through` gives, and calls a file "as Strehl develops it" | yes | it takes it, and says "finished pictures, each as it was made" |
 | 7. `windows` waits behind the quiet sign without a word | by reading: it waits, and speaks after 20 s of other things | it says at once that it waits, why, and that `animal=` needs no program |
 | 8. `lost` keeps nothing | yes | what the planes draw is kept in BENCH_STORE, by the window and the code that read it, so any merge of that window is asked without the planes. MEASURED once on window three, 182 planes, beside other work: 196 s, then 33 s, then 32 s for another merge, the same 1,252 places; 237 MB kept |
-| 9. `through` stands still on a busy PC and does not say so | yes: a row below normal priority, beside 64 programs that each want a core, had 0.02 s of processor in 90 s | the row keeps its low priority, for the PC shall stay smooth. After a minute without processor or disk the call says which row stands, for how long, how full the PC is, not to end it, and the line that gives it normal priority. It says so again after two minutes more, then four. This holds for every program that the bench starts: rows, checks, folds, finishes, renders |
+| 9. `through` stands still on a busy PC and does not say so | yes: a row below normal priority, beside 64 programs that each want a core, had 0.02 s of processor in 90 s | the row keeps its low priority, for the PC shall stay smooth. After a minute without processor or disk the call says which row stands, for how long, how full the PC is, not to end it, and the line that gives it normal priority. It says so again after two minutes more, then four. This holds for rows, checks, folds, finishes and renders, and not for the programs of a stack's recipe and of the history, which start without the watch. Where the PC is not full it says only what it perhaps waits for |
 
 **Why the first two were blind.** Both led a bare shot, or held it, against a finished picture as if a
 finish were one map of colours. It is a tone, more contrast round each pixel, a layer over the glints
