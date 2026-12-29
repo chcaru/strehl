@@ -534,6 +534,34 @@ class Moves(unittest.TestCase):
         b = self.read(retouch(self.file, bench.field(self.file, 'body', parts)['leg'], joints=to, out=self.out(), why='from the root')).max(-1) > 50 * 257
         self.assertLess(int(((b & (r > 91) | ~b & (r < 89)) & asked).sum()), 10)               # the edge, to 1 px
 
+    def bands(self, rows):
+        """A picture of level bands, the same along each row but for a faint grain, with one white speck on them. (its file, the picture without the speck, the speck)."""
+        a = np.repeat(np.float32(rows)[:, None], 420, 1)[..., None] * np.float32([1, .9, .8]) + np.random.default_rng(7).normal(0, 1, (len(rows), 420, 3))
+        clean, file = bits(np.clip(a, 1, 255)), self.out()
+        speck = clean.copy()
+        cv2.circle(speck, (210, 100), 5, (65535, 65535, 65535), -1)
+        tifffile.imwrite(file, speck, photometric='rgb')
+        return file, clean, (210, 100, 8)
+
+    def test_a_band_runs_on_under_a_cover(self):
+        """along=: the skin comes from the line that is named, and what it brings is told, and held to the bound."""
+        file, clean, speck = self.bands(np.where(np.arange(200) < 100, 90, 120))
+        r = retouch(file, speck, along=[(20, 100), (400, 100)], out=self.out(), why='a fibre')
+        Y, X = np.indices(clean.shape[:2])
+        on = np.hypot(X - 210, Y - 100) < 8
+        self.assertLess(np.abs(self.read(r).astype(float) - clean)[on].mean() / 257, 4)         # the band lies where it lay
+        said = r.steps[0]['said']
+        self.assertEqual(said['source'][1], 0)
+        self.assertTrue(0 <= said['new'] <= RT.NEW, said)
+
+    def test_skin_that_brings_a_thing_of_its_own_is_refused_along_a_line_too(self):
+        """Stripes of black and white: every colour of the patch lies round the fault, and the patch fits its rim, but nothing leads to its stripes."""
+        file, _, speck = self.bands(np.where(np.arange(200) // 5 % 2, 235, 12))
+        out = self.out()
+        with self.assertRaisesRegex(ValueError, r'a thing of its own.*and 0\.27 is let through'):
+            retouch(file, speck, along=[(20, 100), (400, 100)], out=out, why='a fibre')
+        self.assertFalse(out.exists())
+
     def test_a_ring_and_a_stranger_are_refused(self):
         p = self.parts()
         with self.assertRaisesRegex(ValueError, 'ring'):

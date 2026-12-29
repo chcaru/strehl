@@ -10,15 +10,17 @@ import numpy as np
 from . import closed
 from . import joints as J
 from . import photograph as ph
-from .cover import FAR, ROUND, Covering
+from .cover import FAR, ROUND, STRANGE, UNLIKE, Covering
 from .crumbs import Crumb
 from .edges import Unjudged, new_edges
 from .help import call
+from .outline import disc
 
 MARKS = ('captured', 'chosen', 'moved', 'drawn', 'drawn over pattern', 'ground')       # as the picture of the marks counts them
 ROOM, GLOW, DIM = 24, 16, 40    # px round what moves that are read; how far the glow of a part is taken away with it, and how light, of 255, it may be over the ground
 RULE = 'arcs 1'                 # the rule of the way back, joints.py. Whoever changes that rule gives it a new number
 PATTERN = 9.                    # steps of 255: the detail round a cover, 2 to 8 px wide, from which on it lies over a pattern
+NEW = .27                       # how far a patch's own detail may stand off the light that is led in from round the fault, in roots of the shown light
 KEEPS = 1.                      # px: so far a typed bone may miss its length and still keep it
 
 
@@ -349,6 +351,15 @@ def _gain(v, giver, show, ground, step):
     return np.clip(np.median(v[a], 0) / np.maximum(np.median(giver[b], 0), 1), .5, 2).astype(np.float32)
 
 
+def _brings(tool, a, near, hole, all_, to, top):
+    """How far the detail of a patch stands off the light that is led in from round the fault: the 98th hundredth, in roots of the shown light. A thing that nothing round the fault leads to is far off."""
+    rim = (cv2.dilate((hole > 0).astype(np.uint8), disc(ROUND)) > 0) & (all_[near] == 0)
+    fill, _, _ = next(tool._patches(a, near, hole, rim, all_, to, top))
+    led = tool._led(a[near][..., :3].astype(np.float32) / top, rim)
+    on = hole > .5
+    return float(np.percentile(np.sqrt(((np.sqrt(fill[..., :3][on]) - np.sqrt(np.clip(led[on], 0, 1))) ** 2).sum(1)), 98))
+
+
 def _covered(a, step, top):
     x, y, w, h = step['box']
     m, tool, H, W = step['mask'], Covering.__new__(Covering), *a.shape[:2]
@@ -357,28 +368,32 @@ def _covered(a, step, top):
     c = np.s_[box[1]:box[1] + box[3], box[0]:box[0] + box[2]]
     before, all_ = a[c].copy(), np.zeros((H, W), np.uint8)
     all_[y:y + h, x:x + w] = m > 0
+    hole = np.zeros((box[3], box[2]), np.float32)
+    hole[y - box[1]:y - box[1] + h, x - box[0]:x - box[0] + w] = m
     if step['along'] is None:
         said = tool._lay(a, step['box'], m, all_, None, None, step['why'])
     else:
         (ax, ay), (bx, by) = step['along']
         d = np.array([bx - ax, by - ay]) / np.hypot(bx - ax, by - ay)
-        best, fits = None, []
+        best, off = None, []
         for t in range(int(abs(d) @ (w, h)) + 4, max(FAR, 3 * max(w, h)), 3):
             for s in (t, -t):
                 to = tuple(int(v) for v in np.round(d * s))
                 try:
+                    new = _brings(tool, a, c, hole, all_, to, top)
                     said = tool._lay(a, step['box'], m, all_, 'skin', to, step['why'])
-                    if said['strange'] <= .08 and said['unlike'] <= .15 and (best is None or said['new'] < best[0]):
-                        best = said['new'], said, a[c].copy()
-                except ValueError as bad:
-                    fits.append(str(bad))
+                    if said['strange'] <= STRANGE and said['unlike'] <= UNLIKE:
+                        off.append(new)
+                        if new <= NEW and (best is None or new < best[0]):
+                            best = new, said | dict(new=round(new, 3)), a[c].copy()
+                except ValueError:                                              # this place leads out of the picture
+                    pass
                 a[c] = before
         if best is None:
-            raise ValueError(f'no skin along that line fits at ({step["box"][0] + w // 2}, {step["box"][1] + h // 2}). Nothing was written. Name a line that lies on the band itself, or leave the fault and say so')
+            bad = f'the best of it would bring a thing of its own that nothing round the fault leads to (it stands off by {min(off):.2f}, and {NEW} is let through)' if off else 'none of it is like what lies round the fault'
+            raise ValueError(f'no skin along that line fits the fault at ({step["box"][0] + w // 2}, {step["box"][1] + h // 2}): {bad}. Nothing was written. Name a line that lies on the band itself, or leave the fault and say so')
         said, a[c] = best[1], best[2]
     step['said'] = {k: v for k, v in said.items() if k not in ('box',)}
-    hole = np.zeros((box[3], box[2]), np.float32)
-    hole[y - box[1]:y - box[1] + h, x - box[0]:x - box[0] + w] = m
     giver = None
     if said['source']:
         dx, dy = said['source']
