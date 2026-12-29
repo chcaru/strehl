@@ -1239,7 +1239,6 @@ pull a page apart into its layers
 an exploded view of the plate
 the parts of the page floating one behind the other
 show how the picture was put together, seen from the side
-a separation like in old printing, one sheet for each colour of work
 lift the labels off the beetle and tie them with threads
 write a file with layers for photoshop
 save it with layers
@@ -3314,7 +3313,7 @@ which folder of the file holds the labels
 somebody renamed a layer, find out which
 
 [steps]
-show me one step after the other
+go through the steps of the photograph in order
 what did each step do to the picture
 the picture before and after every step
 how was this picture made, step by step
@@ -3323,9 +3322,8 @@ show each step of the picture as a sheet
 which pixels did the third step change
 how would it look without the exposure step
 lay the edits on top of each other as sheets
-list the steps with who did them
-an overview of all edits, one by one
-what did the switch of the merge change under my edits
+list the steps and their makers
+what did the other master change under my edits
 what does the layer on the leg do by itself
 
 [undo]

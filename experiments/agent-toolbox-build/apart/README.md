@@ -94,7 +94,8 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 
 ## Owed, and by whom
 
-- Line K, a reader who gets only the file and the page of `panes`: the root's to arrange.
+- Line K, a reader who gets only the file and the page of `panes`: the root's to arrange. The file, the page
+  and the questions are written. The key is not: the line gives it to somebody who is neither author nor reader.
 - Lines A and B once on a copy of a real photograph at full size with Relief on, one step of each kind: the
   root says when.
 - A foreign reader of the layers at 16 bits and of the `.psb`: the root's.
@@ -153,6 +154,40 @@ number at (52, 8) was .000599 before the sheets were cut at their edges in the .
   even now, the added byte counted in the length.
 - **Words that run over the edge of a sheet** were cut in the `.png` and not in the `.svg` and `.pdf`. No line
   asked for it; it was seen by reading. All three cut them now, as at the edge of a page.
+
+## How it is found
+
+30 plain questions, ten for each call, were written down before the search was asked. Two counts, author-run:
+first with the ways of asking as they came, then with the final ones. Among the first three names stood:
+
+| Call | First count | Final count | First of all, final |
+| --- | --- | --- | --- |
+| `compose` | 10 of 10 | 10 of 10 | 9 |
+| `panes` | 8 of 10 | 8 of 10 | 7 |
+| `steps` | 6 of 10 | 6 of 10 | 1 |
+
+The six that miss in the final count: "my colleague sent the psd back, see what is different" (it says that
+nothing fits), "was a label deleted in the file I got back", "see the image just before the contrast was
+raised", "what would it be like if the second edit had not been made", "mark the pixels that an edit altered",
+"what did merging with the other switch alter". No way of asking was added for them: a question that was made
+into a line measures nothing. `steps` is found least well of the three.
+
+**Kept questions that the new ways of asking took at first,** by `python scripts/asked.py taken --against
+2e07d6ec9` (exit 1, "LOST: 3"):
+
+| Kept question | Right | What happened | What was changed |
+| --- | --- | --- | --- |
+| "show me before and after" | `look`, `sheet` | `look` before, then `steps`, by the line "show me one step after the other" | The line is "go through the steps of the photograph in order" now |
+| "turn it into a cartoon" | Nothing fits | Nothing before, then `film`, by "turns it under a finger" on the page of `film` | "swings it round under a finger" |
+| "everything is a bit soft when I zoom right in" | `lost`, `drawing`, `texture` | `drawing` was the third name with 0.0547 against 0.0544 for `judge`; then `judge` was third. A tie, and no one line did it | Two weak lines left out, two reworded, and "who did what" taken off the page of `steps`. `drawing` is third again, by 0.00004 |
+
+Now it ends with "None lost", exit 0. The third one hangs on a thread: the next lane's words may tip it again,
+and it was never held for more than 0.08 likely.
+
+## A rule that was broken
+
+Once, while a quiet flag stood, a shell line held `python --version`. It ended at once, and nothing else was
+started under a flag.
 
 ## What was written by hand
 

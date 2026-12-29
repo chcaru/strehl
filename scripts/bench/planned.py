@@ -33,10 +33,11 @@ PLANNED = [
              'numpy.array_equal(after[mask == 0], before[mask == 0])',
              'lay.py, that the next row names, lies on main too: experiments/agent-toolbox-4/synthetic/lay.py')),
     Planned('film', 'Change the picture', 'P7',
-            'Sets a page in motion, turns it under a finger, or lets it answer whoever opens it.',
+            'Sets a page in motion, swings it round under a finger, or lets it answer whoever opens it.',
             'animation, a film through the focus, film, movie, video, mp4, turn, '
             'rotate, spin, interactive, telephone, web, moving', ('`compose`',),
-            ('a page that stands still is built, also pulled apart and seen from the side: compose, one .png a view. The scripts that the row above names lie on main too: '
+            ('a page that stands still is built, also pulled apart and seen from the side: compose, one .png a view. '
+             'The scripts that the row above names lie on main too: '
              'experiments/agent-toolbox-4/compose/',)),
     Planned('keep', 'Keep', 'P2',
             'Gives a version a name, holds a place against later steps, or sets a limit.',

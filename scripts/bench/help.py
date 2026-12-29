@@ -639,7 +639,7 @@ def _by_hand(name):
 HISTORY = {
     'undo': ('history', 'take back, revert, reverse, go back, restore, wrong step, mistake, drop a try, redo, bring back, agent did '
                         'yesterday, nothing of mine, undo a step, take off the layer'),
-    'steps': ('history', 'steps, step by step, each step, how it was made, who did what, before and after, what did each step change, '
+    'steps': ('history', 'steps, step by step, each step, how it was made, before and after, what did each step change, '
                          'what does this step do, show the edits one by one, as sheets, separation, without this step, take over'),
     'keep': ('history', 'save, name, version, snapshot, bookmark, protect, hold, lock, leave alone, do not touch, forbid, limit, '
                         'come back to this, hold this place, hold a place, nobody may touch'),
