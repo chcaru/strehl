@@ -130,6 +130,15 @@ def _part(a, top, at, size, said):
     return Start(light, None, (c + light.shape[1] // 2, r + light.shape[0] // 2), said)
 
 
+def _second(file, s, at, size):
+    """The light of a second picture that a tool is told: whole where it is as large as the start, and else the same part of it."""
+    if file.is_file():
+        a, top = picture(file)
+        if a.shape[:2] == s.light.shape[:2]:
+            return np.array(a[:], np.float32) / np.float32(top)
+    return start(file, at, size).light
+
+
 def words(given):
     """name=value, as typed: a number, a list, a colour, or a word. The path of a picture or of a kept window becomes its light."""
     out = {}
@@ -295,7 +304,7 @@ def on(t, where, out, at=None, size=None, warn='', **given):
     from .shelf import Refused, _git, did
     folder = _place(out, where)
     s = where if isinstance(where, Start) else start(where, at, size)
-    given = {k: start(v, at, size).light if isinstance(v, pathlib.Path) else v for k, v in given.items()}
+    given = {k: _second(v, s, at, size) if isinstance(v, pathlib.Path) else v for k, v in given.items()}
     if t.form == 'recipe line':
         if s.w is None:
             raise Cannot(f'{t.name} is a line of a merge: start it from the folder of a kept window, or from made')

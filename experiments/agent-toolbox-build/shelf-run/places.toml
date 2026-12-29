@@ -237,7 +237,7 @@ start = "S"
 given = ["spot=(350, 505)", "to=(670, 640)", "r=40"]                # was (680, 640), which the picture's edge cuts: it was refused, and no number seen
 shows = "one glint, three times as large, on the black ground. Its middle is the middle of the glint"
 number = "enlarged"
-at = [350, 505, 680, 640, 3]
+at = [350, 505, 670, 640, 3]
 
 [[run]]
 tool = "detail"
