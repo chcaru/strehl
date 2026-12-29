@@ -35,12 +35,12 @@ import json
 import os
 import pathlib
 import re
-import shutil
 import signal
 import subprocess
 import sys
 import threading
 import time
+import types
 
 import psutil
 
@@ -72,7 +72,12 @@ _naming = threading.Lock()
 
 
 def locks():
-    return closed.folder(os.environ['BENCH_LOCKS']) if os.environ.get('BENCH_LOCKS') else None
+    if not os.environ.get('BENCH_LOCKS'):
+        return None
+    at = closed.folder(os.environ['BENCH_LOCKS'])
+    for its in 'queue', 'whole':                    # either may be a link to somewhere else
+        closed.refuse(at / its)
+    return at
 
 
 def lane():
@@ -260,12 +265,14 @@ def turns(queue, say=print):
     """The names of the tickets, in turn. Those whose program is gone are taken away first, and `say` is told."""
     out = []
     for t in queue.glob('*.*'):                     # half a ticket: its program was ended while it wrote it
-        if t.suffix[1:].isdigit() and gone(t):
+        if t.suffix[1:].isdigit() and gone(t) and closed.may(t):
             with contextlib.suppress(OSError):
                 t.unlink()
     for t in sorted(queue.glob('*.txt'), key=lambda p: p.name):
         if gone(t):
             with contextlib.suppress(OSError):
+                if not closed.may(t):
+                    continue
                 t.unlink()
                 say(f'  the queue: {t.name} was removed, for its program is gone')
         else:
@@ -417,6 +424,7 @@ def _say(line):
 
 def take(queue, who, what, more=''):
     """Write a ticket, in one stroke, so that nobody reads the half of it. Two threads never get the same one. `more`: a third line."""
+    closed.refuse(queue)                            # it may have waited for hours since that was asked
     with _naming:
         while True:
             ticket = queue / f'{time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}-{who}-{os.getpid()}.txt'
@@ -431,6 +439,7 @@ def take(queue, who, what, more=''):
 
 def enter(root, who, what, only=None):
     """Take a free lock, or the one named `only`, whole or not at all. Gives back the text that says who holds it, and the lock; or None."""
+    closed.refuse(root)
     ready = root / f'.{who}-{os.getpid()}-{threading.get_ident()}'
     ready.mkdir(exist_ok=True)
     text = f'{who} {what} pid {os.getpid()} {time.strftime("%Y-%m-%d %H:%M:%S")}\n{born()}\nthread {threading.get_ident()}\n' + (
@@ -440,13 +449,13 @@ def enter(root, who, what, only=None):
         with contextlib.suppress(OSError):
             ready.rename(lock)
             return text, lock
-    shutil.rmtree(ready, ignore_errors=True)
+    closed.discard(ready)
     return None
 
 
 def away(file):
-    """Remove a file of our own. Windows refuses while another waiter reads it, so it is tried again."""
-    for _ in range(100):
+    """Remove a file of our own. Windows refuses while another waiter reads it, so it is tried again. What came to lie among shots stays."""
+    for _ in range(100 if closed.may(file) else 0):
         try:
             return file.unlink(missing_ok=True)
         except PermissionError:
@@ -470,7 +479,7 @@ def _take_away(what, text, inside=''):
     looked at once more and put back. Windows refuses while somebody reads in it, so it is tried again."""
     aside = what.with_name(f'.gone-{os.getpid()}-{threading.get_ident()}')
     told = lambda at: _sure(at / inside if inside else at)
-    for _ in range(100):
+    for _ in range(100 if closed.may(what) else 0):
         if told(what) != text:
             return False
         try:
@@ -487,7 +496,7 @@ def _take_away(what, text, inside=''):
                     aside.rename(what)
                 else:
                     os.link(aside, what)
-        shutil.rmtree(aside, ignore_errors=True) if aside.is_dir() else away(aside)
+        closed.discard(aside) if aside.is_dir() else away(aside)
         return same
     return False
 
@@ -497,7 +506,7 @@ def give_back(lock, text=None):
     text = _sure(lock / 'owner.txt') if text is None else text
     if _take_away(lock, text, 'owner.txt'):
         return True
-    if text is None or _read(lock / 'owner.txt') != text:
+    if text is None or _read(lock / 'owner.txt') != text or not closed.may(lock):
         return False
     away(lock / 'owner.txt')                        # somebody reads in it without an end
     with contextlib.suppress(OSError):
@@ -676,7 +685,7 @@ def _since(root, now=None):
     file = root / 'whole' / '.since'
     with contextlib.suppress(OSError, ValueError):
         if now:
-            file.write_text(repr(now), 'utf-8')
+            closed.safe(file).write_text(repr(now), 'utf-8')
         return float(_read(file) or '')
     return time.time()
 
@@ -705,8 +714,8 @@ def _pause(root, more=0):
     left = left if 0 < left < max(BACK_S, AGAIN_S) + 60 else 0       # more than that: the clock was set back
     if more > left:
         left = more
-        with contextlib.suppress(OSError):
-            file.write_text(repr(now + more), 'utf-8')
+        with contextlib.suppress(OSError, closed.Closed):
+            closed.safe(file).write_text(repr(now + more), 'utf-8')
     return left
 
 
@@ -727,13 +736,15 @@ def _sign(ticket):
 
 def _raise(flag, sign):
     """Raise the sign, whole or not at all, and never over another."""
+    if not closed.may(flag.parent):
+        return
     ready = flag.with_name(f'.sign-{os.getpid()}-{threading.get_ident()}')
     ready.write_text(sign, 'utf-8')
     try:
         ready.rename(flag) if os.name == 'nt' else os.link(ready, flag)         # both refuse where one stands
     except OSError:
         pass
-    ready.unlink(missing_ok=True)
+    away(ready)
 
 
 def _pass_on(root, sign, say, on=True):
@@ -914,7 +925,7 @@ class Guest:
         t, was = psutil.cpu_times(), self.load
         idle, every = t.idle - was.idle, t.idle - was.idle + t.user - was.user + t.system - was.system
         self.wrote, self.load = now, t
-        with contextlib.suppress(OSError), open(self.trace, 'a', encoding='utf-8') as f:
+        with contextlib.suppress(OSError, closed.Closed), open(closed.safe(self.trace), 'a', encoding='utf-8') as f:
             f.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")} {state:5} room {room()[0]:.1f} free {available():.1f} job {job:.1f} '
                     f'processor {100 * (1 - idle / every) if every > 0 else 0:4.0f} %\n')
 
@@ -1179,7 +1190,10 @@ class Started:
     """A program, and all that it starts, for as long as the block runs: at its end none of them lives, however it ended.
 
     On Windows they are in one job object, which ends them all, also when this program is ended by force. A list of children
-    would not do: whose parent has ended (Git Bash's children, for one) is in no list. Elsewhere they are one session."""
+    would not do: whose parent has ended (Git Bash's children, for one) is in no list. Elsewhere they are one session.
+
+    The program is born in the job. It used to be made standing still, put into the job and then let go: whoever ended the bench in that
+    moment left a program that stood still for ever and held its files. One of a test lay on a PC for a day."""
 
     def __init__(self, command, **named):
         self._job = None
@@ -1188,19 +1202,9 @@ class Started:
                 self.program = subprocess.Popen(command, start_new_session=True, **named)
             return
         self._api, self._job = _job()
-        # It stands still until it is in the job, else what it starts in its first moment is outside.
-        named['creationflags'] = named.get('creationflags', 0) | 0x4
         try:
             with _in_words(command):
-                self.program = subprocess.Popen(command, **named)
-            try:
-                if not self._api.AssignProcessToJobObject(self._job, int(self.program._handle)):
-                    raise ctypes.WinError(ctypes.get_last_error())
-                psutil.Process(self.program.pid).resume()
-            except BaseException:
-                self.program.kill()
-                self.program.wait()
-                raise
+                self.program = _Born(self._api, self._job, command, **named)
         except BaseException:
             self._api.CloseHandle(self._job)
             raise
@@ -1229,6 +1233,55 @@ class Started:
         return told[10] if good else 0
 
 
+class _Born(subprocess.Popen):
+    """A program that is in a job object from its first moment. Python has no word for that. So it starts it as ever, and only the one call
+    of Windows that makes the program is made here, with the job in its list."""
+
+    def __init__(self, api, job, command, **named):
+        self._make = functools.partial(_make, api, job)
+        super().__init__(command, **named)
+
+    def _execute_child(self, *given):
+        its = super()._execute_child.__func__
+        known = its.__globals__ | {'_winapi': types.SimpleNamespace(**vars(subprocess._winapi) | {'CreateProcess': self._make})}
+        return types.FunctionType(its.__code__, known, its.__name__, its.__defaults__, its.__closure__)(self, *given)
+
+
+def _make(api, job, program, line, _, __, inherits, flags, env, folder, start):
+    """`CreateProcess` as Python's own calls it, and gives back what that does, with the job in the list of the new program's attributes."""
+    from ctypes import wintypes as W
+
+    class Start(ctypes.Structure):                  # STARTUPINFOEXW
+        _fields_ = [('cb', W.DWORD), ('words', W.LPWSTR * 3), ('place', W.DWORD * 7), ('flags', W.DWORD), ('show', W.WORD), ('more', W.WORD),
+                    ('bytes', ctypes.c_void_p), ('streams', W.HANDLE * 3), ('attributes', ctypes.c_void_p)]
+
+    class Made(ctypes.Structure):                   # PROCESS_INFORMATION
+        _fields_ = [('program', W.HANDLE), ('thread', W.HANDLE), ('pid', W.DWORD), ('tid', W.DWORD)]
+    handles = [int(h) for h in (getattr(start, 'lpAttributeList', None) or {}).get('handle_list') or ()]
+    lists, long = [(0x2000D, (W.HANDLE * 1)(job))], ctypes.c_size_t()               # PROC_THREAD_ATTRIBUTE_JOB_LIST
+    lists += [(0x20002, (W.HANDLE * len(handles))(*handles))] if handles else []    # PROC_THREAD_ATTRIBUTE_HANDLE_LIST
+    api.InitializeProcThreadAttributeList(None, len(lists), 0, ctypes.byref(long))
+    room = ctypes.create_string_buffer(long.value)
+    if not api.InitializeProcThreadAttributeList(room, len(lists), 0, ctypes.byref(long)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        for what, its in lists:
+            if not api.UpdateProcThreadAttribute(room, 0, what, its, ctypes.sizeof(its), None, None):
+                raise ctypes.WinError(ctypes.get_last_error())
+        s, made = Start(cb=ctypes.sizeof(Start), attributes=ctypes.addressof(room)), Made()
+        if start:
+            s.flags, s.show, s.streams = start.dwFlags, start.wShowWindow, (W.HANDLE * 3)(*(int(h) if h else None for h in (
+                start.hStdInput, start.hStdOutput, start.hStdError)))
+        said = env and ctypes.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in sorted(env.items(), key=lambda kv: kv[0].upper())) + '\0')
+        # 0x80000: the longer form of `Start`; 0x400: the environment in wide letters
+        if not api.CreateProcessW(program, ctypes.create_unicode_buffer(line), None, None, bool(inherits or handles), flags | 0x80000 | 0x400, said,
+                                  folder and os.fspath(folder), ctypes.byref(s), ctypes.byref(made)):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        api.DeleteProcThreadAttributeList(room)
+    return made.program, made.thread, made.pid, made.tid
+
+
 def _job():
     """The calls of Windows, and a new job object that ends its programs when nobody holds it any more."""
     from ctypes import wintypes as W
@@ -1236,7 +1289,11 @@ def _job():
     api.CreateJobObjectW.restype, api.CreateJobObjectW.argtypes = W.HANDLE, [ctypes.c_void_p, W.LPCWSTR]
     api.SetInformationJobObject.argtypes = [W.HANDLE, ctypes.c_int, ctypes.c_void_p, W.DWORD]
     api.QueryInformationJobObject.argtypes = [W.HANDLE, ctypes.c_int, ctypes.c_void_p, W.DWORD, ctypes.c_void_p]
-    api.AssignProcessToJobObject.argtypes, api.TerminateJobObject.argtypes = [W.HANDLE, W.HANDLE], [W.HANDLE, W.UINT]
+    api.TerminateJobObject.argtypes = [W.HANDLE, W.UINT]
+    api.InitializeProcThreadAttributeList.argtypes = [ctypes.c_void_p, W.DWORD, W.DWORD, ctypes.c_void_p]
+    api.UpdateProcThreadAttribute.argtypes = [ctypes.c_void_p, W.DWORD, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p]
+    api.DeleteProcThreadAttributeList.argtypes, api.DeleteProcThreadAttributeList.restype = [ctypes.c_void_p], None
+    api.CreateProcessW.argtypes = [W.LPCWSTR, W.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, W.BOOL, W.DWORD, ctypes.c_void_p, W.LPCWSTR, ctypes.c_void_p, ctypes.c_void_p]
     api.CloseHandle.argtypes = [W.HANDLE]
 
     class Limits(ctypes.Structure):                 # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
@@ -1268,7 +1325,7 @@ def run(command, env, log, heavy=None):
     with held(heavy):
         clear(f'{pathlib.Path(str(command[0])).name} {command[1]}')
         started, stopped, peak = time.time(), '', 0
-        with open(log, 'w', encoding='utf-8') as out:
+        with open(closed.safe(log), 'w', encoding='utf-8') as out:
             with Started([str(c) for c in command], env=env, stdout=out, stderr=subprocess.STDOUT,
                          stdin=subprocess.DEVNULL, creationflags=BELOW_NORMAL) as p:
                 seen = psutil.Process(p.pid)

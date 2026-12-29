@@ -26,7 +26,6 @@ CAPTURES = 'strehlcaptures'                          # the folder where the rece
 READ_ONLY = ('STREHL_CAPTURE_CHECKS',)
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
 NO_ROOM = 8, 14, 1450, 1455                         # Windows' numbers for: there is no memory to give
-_fine = set()                                       # folders that were judged in this process
 _told = set()                                       # what a person was told in it
 
 
@@ -44,9 +43,13 @@ def areas():
 def is_capture(folder):
     try:
         with os.scandir(folder) as there:
-            return any(p.name.lower() == JOURNAL or p.name.lower().endswith(SHOTS) and p.is_file() for p in there)
+            return any(_shot(p.name) and (p.name.lower() == JOURNAL or p.is_file()) for p in there)
     except OSError:
         return False
+
+
+def _shot(name):
+    return name.lower() == JOURNAL or name.lower().endswith(SHOTS)
 
 
 def refuse(path):
@@ -73,14 +76,59 @@ def captured(path):
 
 
 def folder(path):
-    """A folder of the caller's own, refused as `refuse` does. Judged once in each process for each place that it leads to: the
-    store is asked for at every turn, and may have become a link meanwhile."""
-    path = pathlib.Path(path)
-    at = os.path.realpath(path)
-    if at not in _fine:
-        refuse(path)
-        _fine.add(at)
-    return path
+    """A folder of the caller's own, refused as `refuse` does. Judged at every call, for one or two thousandths of a second: it may have
+    become a link meanwhile, or shots may have come into it."""
+    refuse(path)
+    return pathlib.Path(path)
+
+
+def safe(file):
+    """A file that is written where it lies, or added to: refused as `refuse` does, and where it has a second name, a hard link. That may be the
+    name of a shot, and no path tells."""
+    real = refuse(file)
+    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
+        if real.is_file() and real.stat().st_nlink > 1:
+            raise Closed(f'{file} has a second name somewhere, a hard link, so what is written into it is written there too. Move it away, and call again')
+    return pathlib.Path(file)
+
+
+def may(path):
+    """Whether the bench may delete or move what lies there: not in a closed place. The deletes and moves of whole jobs ask this at the moment
+    when they do it, wherever the path came from."""
+    try:
+        return bool(refuse(path))
+    except (OSError, MemoryError, ValueError):
+        return False
+
+
+def _within(folder, unread):
+    """(a folder, the names of its files) of `folder` and of all below it, but for what a link leads to: a delete goes no further either.
+    `unread` is told of one that cannot be listed."""
+    for at, folders, files in os.walk(folder, onerror=unread):
+        folders[:] = [n for n in folders if not os.path.isjunction(os.path.join(at, n))]        # `walk` goes into those
+        yield at, files
+
+
+def discard(folder):
+    """Take away a folder that the bench made, with all that lies in it: whether it did. The one place where a whole tree is deleted for a whole
+    job. One in a closed place stays, and so does one that is a link, one in which shots lie at any depth, and one that cannot be listed to
+    the end; that is said."""
+    folder, why, unread = pathlib.Path(folder), '', []
+    if not os.path.lexists(folder):
+        return True
+    if os.path.islink(folder) or os.path.isjunction(folder):
+        why = 'it is a link to somewhere else'
+    elif not may(folder):
+        why = 'nothing is deleted there'
+    elif shots := next((at for at, files in _within(folder, unread.append) if any(_shot(n) for n in files)), None):
+        why = f'{shots} holds shots'
+    elif unread:
+        why = f'nobody can say whether shots lie in it: {unread[0]}'
+    if why:
+        print(f'bench: {folder} stays where it is: {why}', file=sys.stderr, flush=True)
+        return False
+    shutil.rmtree(folder, ignore_errors=True)
+    return not folder.exists()
 
 
 def home(tell=True):
@@ -213,6 +261,7 @@ def new(out):
     one stroke, with what the engine wrote beside it; where a file of that name has come meanwhile, FileExistsError. A block that
     ends badly leaves nothing; a program that is ended by force leaves a folder `.part-...`, and no file under the name."""
     out = pathlib.Path(out)
+    refuse(out)
     room = pathlib.Path(tempfile.mkdtemp(prefix='.part-', dir=out.parent))
     try:
         yield room / out.name
@@ -226,7 +275,7 @@ def new(out):
                 file.unlink(missing_ok=True)
             raise
     finally:
-        shutil.rmtree(room, ignore_errors=True)
+        discard(room)
 
 
 def named(file, name):

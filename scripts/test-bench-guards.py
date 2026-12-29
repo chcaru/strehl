@@ -27,7 +27,9 @@ import tifffile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-TEMP = tempfile.TemporaryDirectory(prefix='bench-guards-', ignore_cleanup_errors=True)
+PLACE = Path(os.environ.get('STREHL_TEST_TMP') or HERE.parent / 'target' / 'test-temp')       # and not the PC's TEMP
+PLACE.mkdir(parents=True, exist_ok=True)
+TEMP = tempfile.TemporaryDirectory(prefix='bench-guards-', dir=PLACE, ignore_cleanup_errors=True)
 ROOT = Path(TEMP.name).resolve()
 os.environ['BENCH_STORE'] = str(ROOT / 'store')
 os.environ['BENCH_LOCKS'] = str(ROOT / 'locks')
@@ -208,6 +210,13 @@ class Guards(unittest.TestCase):
         return subprocess.Popen([sys.executable, '-B', '-c', head + textwrap.dedent(text), *map(str, words)],
                                 env=os.environ | env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
+    def roomy(self):
+        """What a program's environment gets so that 64 GB of memory are free there, whatever this PC has: the bench ends an engine under 10."""
+        site = self.root / 'site'                                                # a Python that starts reads what lies here
+        site.mkdir(exist_ok=True)
+        (site / 'sitecustomize.py').write_text('import psutil\nreal = psutil.virtual_memory\npsutil.virtual_memory = lambda: real()._replace(available=64 * 2 ** 30)\n')
+        return {'PYTHONPATH': str(site)}
+
     # ---- 1. the shots ------------------------------------------------------------------------------------------
 
     def door(self):
@@ -357,10 +366,7 @@ class Guards(unittest.TestCase):
         (home / 'Pictures/Strehl').mkdir(parents=True)
         for name in ('kit.py', 'words.toml'):
             shutil.copy(HERE.parent / 'studies' / name, d.parent)
-        site = self.root / 'site'                                                # a Python that starts reads it: there 64 GB are free, whatever this PC has
-        site.mkdir()
-        (site / 'sitecustomize.py').write_text('import psutil\nreal = psutil.virtual_memory\npsutil.virtual_memory = lambda: real()._replace(available=64 * 2 ** 30)\n')
-        env = os.environ | {'USERPROFILE': str(home), 'HOME': str(home), 'STREHL_SCRIPTS': str(HERE), 'PYTHONPATH': str(site)}
+        env = os.environ | {'USERPROFILE': str(home), 'HOME': str(home), 'STREHL_SCRIPTS': str(HERE)} | self.roomy()
         for what in ([str(HERE / 'studies.py'), str(d)], [str(d / 'make.py')]):
             for out in (self.shots / 'new', link(self.root / f'link {len(what)}', self.shots) / 'new', home / 'Pictures/Strehl/new'):
                 with self.subTest(Path(what[0]).name, out=out.parent.name):
@@ -739,11 +745,13 @@ class Guards(unittest.TestCase):
     def test_a_study_that_is_stopped_leaves_no_program(self):
         d, a, seen_ = self.study(), self.master(), []
 
-        class Stopped(subprocess.Popen):
+        at = (bench.pace, '_Born') if os.name == 'nt' else (ST.subprocess, 'Popen')     # what `Started` makes
+
+        class Stopped(getattr(*at)):
             def communicate(self, *a, **k):
                 seen_.append(self)
                 raise KeyboardInterrupt
-        with mock.patch.object(ST.subprocess, 'Popen', Stopped), self.assertRaises(KeyboardInterrupt):
+        with mock.patch.object(*at, Stopped), self.assertRaises(KeyboardInterrupt):
             ST.run(d, {'master': a, 'wait': 60}, self.mine / 'new')
         still = seen_[0].poll() is None
         seen_[0].kill()
@@ -859,18 +867,19 @@ class Guards(unittest.TestCase):
         S_ = self.stack()
         quiet(bench.develop(S_).recipe)
         (self.engine / 'slow').write_text('60')
-        p = self.child('bench.develop(bench.stack("beetle"), out=sys.argv[1])', self.mine / 'final.tiff')
-        for _ in range(600):
-            if (self.engine / 'started').exists():
+        p = self.child('bench.develop(bench.stack("beetle"), out=sys.argv[1])', self.mine / 'final.tiff', **self.roomy())
+        for _ in range(12000):                                                 # a hang, and no rule: the child may start late on a busy PC
+            if (self.engine / 'started').exists() or p.poll() is not None:
                 break
             threading.Event().wait(.05)
         import psutil
-        for c in psutil.Process(p.pid).children(recursive=True):                # what this test started, and nothing else
-            with contextlib.suppress(psutil.Error):
-                c.kill()
+        with contextlib.suppress(psutil.NoSuchProcess):
+            for c in psutil.Process(p.pid).children(recursive=True):            # what this test started, and nothing else
+                with contextlib.suppress(psutil.Error):
+                    c.kill()
         p.kill()
-        p.communicate()
-        self.assertTrue((self.engine / 'started').exists())
+        said = p.communicate()
+        self.assertTrue((self.engine / 'started').exists(), said)
         self.assertFalse((self.mine / 'final.tiff').exists())
 
     def test_the_record_beside_a_picture_is_kept(self):
@@ -1212,7 +1221,7 @@ class Guards(unittest.TestCase):
             text = file.read_text('utf-8')
             self.assertIsNone(re.search(r'(?m)^\s*(?:import|from) +(?:urllib|http|socket|requests|ftplib|smtplib|webbrowser|serial|usb|'
                                         r'paramiko|asyncio)\b|os\.(?:system|startfile|popen|exec|spawn)', text), file.name)
-            starts[file.name] = len(re.findall(r'(?:subprocess\.(?:run|Popen|call|check_\w+)|\bStarted)\(', text))
+            starts[file.name] = len(re.findall(r'(?:subprocess\.(?:run|Popen|call|check_\w+)|\bStarted|= _Born)\(', text))
         self.assertEqual({k: v for k, v in starts.items() if v},
                          # Two of pace.py are `Started` itself, on Windows and elsewhere, with what its caller gives. Its
                          # callers count too: a job of `pace.run`, a render, a study, a row of a finish. Two more are the watcher of

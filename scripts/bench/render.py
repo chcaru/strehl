@@ -87,9 +87,9 @@ def settings():
 def note(line):
     line = time.strftime('%Y-%m-%d %H:%M:%S ') + line
     print(line, flush=True)
-    with contextlib.suppress(OSError, MemoryError):     # it was said; no render is lost for a line of the ledger
+    with contextlib.suppress(OSError, MemoryError, Refused):    # it was said; no render is lost for a line of the ledger
         home().mkdir(parents=True, exist_ok=True)
-        with open(home() / 'ledger.txt', 'a', encoding='utf-8') as f:
+        with open(_open(closed.safe, home() / 'ledger.txt'), 'a', encoding='utf-8') as f:
             f.write(line + '\n')
 
 
@@ -189,6 +189,37 @@ def refuse_arguments(words, recipe):
             if re.search('Path|OsStr', kind) and name not in READS:
                 raise Refused('%s names a place to write, %s. A recipe says what is made; where it goes, this driver says. '
                               'Take it out of [engine] arguments.' % (recipe, word))
+
+
+def refuse_writes(command, env, cwd=None):
+    """Refuse a job whose own words or switches have a program write among shots. Of `strehl stack` the engine's source says which option names
+    a place to write, and one that it does not name counts where it looks like a path. What another program does with its words nobody can tell."""
+    words, at = [str(c) for c in command], pathlib.Path(cwd or '.')
+    rest, known = iter(words[2:] if words[1:2] == ['stack'] else ()), options()
+    for word in rest:
+        if word[:2] == '--':
+            name, given_, value = word.partition('=')
+        elif re.match('-[A-Za-z]', word):           # -ox.tiff, -o x.tiff, -o=x.tiff; and of several in one word, only the last takes a value
+            n = next((n for n in range(1, len(word)) if known.get('-' + word[n]) != 'bool'), len(word) - 1)
+            name, value = '-' + word[n], word[n + 1:].removeprefix('=')
+            given_ = value
+        else:
+            continue
+        kind = known.get(name, '')
+        if kind == 'bool' or name in READS:
+            if name in READS and not given_:
+                next(rest, None)
+            continue
+        value = value if given_ else next(rest, '')
+        for one in (value, value.partition('=')[2]):                        # --set NAME=PATH
+            if one and (re.search('Path|OsStr', kind) or not kind and re.search(r'[\\/]', one) and not (at / one).is_dir()):     # that is the stack
+                refuse_place(at / one)
+    for name, value in (env or {}).items():
+        about, value = closed._register().get(name), str(value)
+        if value and name not in closed.READ_ONLY and (about.get('form') == 'path' and about.get('stage') == 'machine' if about else
+                                                       re.search(r'[\\/]', value)):
+            for one in filter(None, value.split(os.pathsep)):
+                refuse_place(at / one)
 
 
 def refuse_closed(stack):
@@ -316,7 +347,7 @@ def watched(command, env, log, cwd=None, what='a job', stack=None, kind=None, sa
     down for the next forecast, where `stack` and `kind` say of what."""
     command = [str(c) for c in command]
     load, stopped = [], ''
-    with open(log, 'w', encoding='utf-8') as out, Watch(what, say or _say(), stack, kind, threading.get_ident() in pace._whole,
+    with open(_open(closed.safe, log), 'w', encoding='utf-8') as out, Watch(what, say or _say(), stack, kind, threading.get_ident() in pace._whole,
                                                      lambda: available()) as watch:
         out.write('command: %s\n%s\n' % (' '.join(command), '\n'.join(
             '%s=%s' % kv for kv in sorted(env.items()) if kv[0].startswith(('STREHL_', 'RAYON_')))))
@@ -345,7 +376,7 @@ def watched(command, env, log, cwd=None, what='a job', stack=None, kind=None, sa
 
 def clean():
     """This shell's environment without any switch, and with a scratch place for the user's own files."""
-    scratch = home() / 'local'
+    scratch = refuse_place(home() / 'local')
     scratch.mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_', 'RAYON_'))}
     return env | {'LOCALAPPDATA': str(scratch), 'PYTHONDONTWRITEBYTECODE': '1'}
@@ -379,8 +410,8 @@ def run(name, need, command, cwd=None, env=None):
     folder of a stack it is a job that has the PC to itself, as for `whole`, and what that takes counts and not `need`."""
     asked = given.asked(env or {}, command, cwd=cwd)            # of any program: an engine may have any name
     stack = _stack_of(command, cwd)
-    if stack:
-        _open(reads.places)
+    _open(reads.places)
+    refuse_writes(command, env, cwd)
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
     words = [str(c) for c in command[2:] if str(c) != str(stack)]       # `strehl stack` and its folder are the same in each
@@ -503,7 +534,11 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     label, folder, mapped = find(stack)
     refuse_closed(folder)
     _open(reads.places)
-    out = _open(reads.apart, out or home() / 'renders', 'the folder for renders')
+    base = home()                               # this call's own, to its end: whoever changes the name while it waits moves nothing of it
+    out = _open(reads.apart, out or base / 'renders', 'the folder for renders')
+    if label in ('', '.', '..') or pathlib.PurePath(label).name != label:       # it comes out of a file, and a folder is called by it
+        raise Refused('the label %r in stacks.json is no plain name, and a folder is called by it: letters, figures, - and _ can. Change it '
+                      'there. Nothing was started.' % label)
     machine = dict(MACHINE)
     if recipe:
         found = []
@@ -535,6 +570,16 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
                               settings[:4])
     place, handed = out / label / name, given.asked(settings_of)
 
+    def where(*more):
+        """Refuse where a place that this call writes in lies among shots, or a link leads there: before anything is written, and again when its
+        turn has come, for hours may have gone."""
+        _open(reads.apart, place.parent, 'the folder for the renders of %s' % label)
+        for at in (place, base / 'work', base / 'local', *more):
+            refuse_place(at)
+        _open(closed.switches, switches)
+
+    where()
+
     def made():
         try:
             old = json.loads(closed.read(place / 'run.json'))
@@ -555,9 +600,11 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         return old | {'folder': str(place), 'again': False}
 
     def finish(part):
-        """From the end of the engine to the record. A step that fails leaves everything where it is, and all can be done once more."""
+        """From the end of the engine to the record. A step that fails leaves everything where it is, and all can be done once more. Which folder
+        it worked in is made of what this call knows: a path that stands in the file is never followed, for that folder is deleted."""
         seen = json.loads(closed.read(part / ENDED))
-        work, before = pathlib.Path(seen.pop('work')), seen.pop('before')
+        seen.pop('work', None)                  # an older version wrote it down
+        work, before = base / 'work' / part.name, seen.pop('before')
         if 'capture_unchanged' not in seen:
             seen['capture_unchanged'] = before == [list(row) for row in listing(folder)]
         if not seen['capture_unchanged']:       # it is still arriving, or something wrote there: nobody can say what this is
@@ -569,6 +616,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             if solved:                          # the cache may hold two: the in-focus one was used
                 shutil.copyfile(solved[0], part / 'warpmap.txt')
                 note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
+            else:
+                note('%s: the placement that it solved is not in %s, so none is kept beside it' % (label, work))
         if good and not recipe:
             for name_ in ('master.tiff', *(['picture.tiff'] if keep_picture and (part / 'picture.tiff').exists() else [])):
                 _made_by_hand(part / name_, key, found, handed)
@@ -580,13 +629,15 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
 
     def put(part, work, seen, good):
         """Its record, and its name."""
+        to = place if good else place.with_name('%s.failed-%s' % (name, time.strftime('%Y%m%dT%H%M%S')))
+        for at in (part, to):
+            refuse_place(at)
         if not keep_picture:
             for beside in part.glob('picture.tiff*'):       # the engine writes its record beside each picture
                 beside.unlink()
         (part / 'run.json').write_text(json.dumps(seen, indent=1), 'utf-8')
-        to = place if good else place.with_name('%s.failed-%s' % (name, time.strftime('%Y%m%dT%H%M%S')))
         closed.patiently(lambda: part.rename(to))       # its program is ended, and may hold the log for a moment still
-        for do in ((to / BEGUN).unlink, (to / ENDED).unlink, lambda: shutil.rmtree(work)):      # it is written up: nothing here counts any more
+        for do in ((to / BEGUN).unlink, (to / ENDED).unlink, lambda: closed.discard(work)):      # it is written up: nothing here counts any more
             with contextlib.suppress(OSError, MemoryError):
                 do()
         note('%s %s: exit %s %s master %s, capture unchanged %s' % (
@@ -602,8 +653,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     def up(part, again):
         """Write up a render that has ended well: this call's own, or one that an earlier call had to leave."""
         try:
-            (home() / 'work').mkdir(parents=True, exist_ok=True)
-            with closed.alone(home() / 'work' / name, 600):
+            (base / 'work').mkdir(parents=True, exist_ok=True)
+            with closed.alone(base / 'work' / name, 600):
                 if not (got := finish(part) if part.exists() else made()):
                     raise Refused('that folder is not to be found now')
                 return got | {'again': again}
@@ -613,6 +664,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     def left():
         """A render of this very thing that ended well and has no record yet."""
         for part in sorted(place.parent.glob(name + '.part-*')):
+            if not closed.may(part):                # a link to somewhere else
+                continue
             try:
                 if ENDED not in os.listdir(part):           # it runs now, or was ended
                     continue
@@ -633,8 +686,9 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     n = 0
     while (part := place.with_name('%s.part-%d%s' % (name, os.getpid(), '-%d' % n if n else ''))).exists():
         n += 1                                  # this program left one there
-    work = home() / 'work' / part.name
-    shutil.rmtree(work, ignore_errors=True)
+    work = base / 'work' / part.name
+    closed.discard(work)                        # of a program that was killed and had this number
+    where(work, part)
     for d in (work, part):
         d.mkdir(parents=True)
     env = clean() | machine | {'STREHL_CACHE_DIR': str(work / 'cache'),
@@ -662,8 +716,9 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             if now() != (key, shots):
                 raise Refused('the program, the map, a shot or a file that a setting names was changed while this call waited. '
                               'Nothing was rendered. Call again.')
+            where(work, part)
             before = listing(folder)
-            its = {'key': key, 'shots': shots, 'label': label, 'work': str(work), 'before': before, 'exit': 0, 'stopped': ''}
+            its = {'key': key, 'shots': shots, 'label': label, 'before': before, 'exit': 0, 'stopped': ''}
             (part / BEGUN).write_text(json.dumps(its), 'utf-8')     # what it is, while there is room to say so
             seen = watched(command, env, part / 'render.log', None, label, folder, cost.kind)
             ended = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
@@ -683,15 +738,17 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         raise
     finally:
         if not ended:
-            shutil.rmtree(work, ignore_errors=True)
+            closed.discard(work)
             if not kept:
-                shutil.rmtree(part, ignore_errors=True)
+                closed.discard(part)
     return up(part, True)
 
 
 def _mark(part, all_, unchanged):
     """Say in the folder that its render ended well. Giving a name takes no room: where all that was seen cannot be written any more, what was
     written before the start still says what it is."""
+    with contextlib.suppress(OSError, MemoryError):     # where this PC cannot even look now: it was looked at before the start
+        refuse_place(part)
     with contextlib.suppress(OSError, MemoryError):
         whole_ = part / (BEGUN + '.new')
         with contextlib.suppress(OSError):

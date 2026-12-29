@@ -32,7 +32,7 @@ from scipy import ndimage as nd
 import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-STORE = tempfile.TemporaryDirectory(prefix='bench-m1-', ignore_cleanup_errors=True)
+STORE = tempfile.TemporaryDirectory(prefix='bench-m1-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
 os.environ['BENCH_STORE'] = STORE.name
 import bench                                                            # noqa: E402
 from bench import page, painted                                         # noqa: E402

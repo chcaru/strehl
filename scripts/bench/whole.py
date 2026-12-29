@@ -61,7 +61,10 @@ def asked(name='BENCH_NEED_GB', least=1e-9):
 
 
 def planes_of(stack):
-    """(how many planes, does any have a shorter exposure), from the journal that the rig wrote; (None, None) without one."""
+    """(how many planes, does any have a shorter exposure), from the journal that the rig wrote; (None, None) without one. Of a kept window,
+    whose shots may lie nowhere any more: the planes that it holds."""
+    if its := kept(stack):
+        return its['planes'], its['short']
     planes, short = set(), False
     try:
         with open(pathlib.Path(stack) / 'events.jsonl', encoding='utf-8', errors='replace') as rows:
@@ -78,6 +81,23 @@ def planes_of(stack):
     except OSError:
         pass
     return (len(planes), short) if planes else (None, None)
+
+
+def kept(folder):
+    """What a kept window says of its stack: {'planes', 'short', 'stack': the folder of the shots}, None for what nobody wrote down. {} where
+    `folder` is no window. A fill writes it into the window; of an older one the store's notes, beside the window, name the folder."""
+    def read(file):
+        with contextlib.suppress(OSError, ValueError):
+            its = json.loads(file.read_text('utf-8'))
+            return its if isinstance(its, dict) else {}
+        return {}
+    folder = pathlib.Path(folder)
+    if not (frames := read(folder / 'window.json').get('frames')):
+        return {}
+    fill = read(folder / 'fill.json')
+    stack = fill.get('stack') or next((its['stack'] for note in sorted((folder.parent / 'asked').glob('*.json'))
+                                       if (its := read(note)).get('kept') == folder.name and its.get('stack')), None)
+    return {'planes': len(frames), 'short': fill.get('short'), 'stack': stack and pathlib.Path(stack)}
 
 
 def twice(settings):
@@ -174,11 +194,12 @@ def measured(stack, kind):
 
 
 def learn(stack, kind, run):
-    """Write down what a run took, for the next forecast. The file names the stack by its fingerprint, never by its folder."""
+    """Write down what a run took, for the next forecast. The file names the stack by its fingerprint, never by its folder. The folder is
+    looked at once more: hours may have gone since the job began. Among shots nothing is written, and the figures are lost."""
     if folders := _folders():
-        with contextlib.suppress(OSError, MemoryError):
-            folders[0].mkdir(parents=True, exist_ok=True)
-            with open(folders[0] / (identity(stack)[:24] + '.jsonl'), 'a', encoding='utf-8') as f:
+        with contextlib.suppress(OSError, MemoryError, closed.Closed):
+            apart(folders[0], 'the folder of the measured runs').mkdir(parents=True, exist_ok=True)
+            with open(closed.safe(folders[0] / (identity(stack)[:24] + '.jsonl')), 'a', encoding='utf-8') as f:
                 f.write(json.dumps({'kind': kind} | run) + '\n')
 
 

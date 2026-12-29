@@ -137,7 +137,7 @@ def attend(job, hours=8, *, beside=(), stop=None, trace=None):
         trace = pathlib.Path(at) / 'attended' / f'{time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}-{os.getpid()}-{threading.get_ident()}.txt'
     if trace:
         reads.places()
-        trace = pace.closed.refuse(trace)
+        trace = pace.closed.refuse(pace.closed.safe(trace))
         reads.apart(trace.parent, 'the folder of the trace')
         trace.parent.mkdir(parents=True, exist_ok=True)
     its = pace.Guest(hours, names, stop, trace)

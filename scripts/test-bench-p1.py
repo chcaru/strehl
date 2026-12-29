@@ -29,7 +29,7 @@ import psutil
 
 os.environ['OPENCV_LOG_LEVEL'] = 'ERROR'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-STORE = tempfile.TemporaryDirectory(prefix='bench-p1-', ignore_cleanup_errors=True)
+STORE = tempfile.TemporaryDirectory(prefix='bench-p1-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
 os.environ['BENCH_STORE'] = STORE.name
 os.environ.pop('BENCH_LOCKS', None)
 import bench                                  # noqa: E402

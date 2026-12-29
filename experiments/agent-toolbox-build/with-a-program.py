@@ -157,10 +157,12 @@ def main(given):
     if wrong:
         print('Nothing was run. ' + '. '.join(wrong) + '.', file=sys.stderr)
         return 2
+    sys.path.insert(0, str(HERE / 'scripts'))                   # for the bench's own words of the flag
+    from bench import closed
     logs = Path(os.environ['TEMP']) / 'with-a-program'
+    closed.refuse(logs)
     logs.mkdir(exist_ok=True)
     began = time.monotonic()
-    sys.path.insert(0, str(HERE / 'scripts'))                   # for the bench's own words of the flag
     how = []
     for n in names:
         if not may_start(n, wait):

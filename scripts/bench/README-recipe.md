@@ -59,8 +59,12 @@ What the driver does, so that you need not:
   but nothing stops those of `fold` for memory or time. Those of `window` end as a render does.
 - **It never writes** into a capture folder, the owner's library or the installed program's folders.
   `BENCH_HOME`, `BENCH_STORE`, `BENCH_LOCKS` and `BENCH_MEASURED` are refused where they name such a
-  folder, one below it, or one that holds it. The
+  folder, one below it, or one that holds it. They are looked at in every call, and again when a render's turn has
+  come. A label in `stacks.json` names a folder, so it must be a plain name. `run` refuses a word of `strehl
+  stack`, or a setting in `env=`, that would write among shots; what any other program does with its words it cannot tell. The
   render gets its own copy of the placement map and a fresh cache.
+- **It deletes** only folders that it made itself, by a path that it works out itself. One that is a link, or in which
+  shots lie at any depth, stays, and a line says so.
 - **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>-<settings>\`, named by
   hashes; the last is of the driver's own settings. It holds the master, the log, `run.json` (command,
   switches, exit code, host load, peak memory, the master's hash) and what ran. The same call again returns
