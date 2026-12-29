@@ -57,6 +57,7 @@ ARGUMENTS = ['--merge', 'pyramid', '--srgb']
 READS = ('--recipe', '--region-recipe', '--reuse-ca-from')
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
 OPTIONS = REGISTER.with_name('lib.rs')
+STACK = ['stack'], ['merge']                    # the engine takes both words for the same
 BEGUN, ENDED = 'begun.json', 'ended.json'       # in the folder of a render until its record is written: see `fold`
 
 
@@ -193,10 +194,16 @@ def refuse_arguments(words, recipe):
 
 def refuse_writes(command, env, cwd=None):
     """Refuse a job whose own words or switches have a program write among shots. Of `strehl stack` the engine's source says which option names
-    a place to write, and one that it does not name counts where it looks like a path. What another program does with its words nobody can tell."""
+    a place to write; of one that it does not name nobody can tell, so its value counts for a place too. What another program does with its words
+    nobody can tell. Not every option has one value: a `bool` has none, --photometric may go without, --gate has one or more. The engine takes no
+    word that begins with a dash for a value, but for a negative number, and neither does this."""
     words, at = [str(c) for c in command], pathlib.Path(cwd or '.')
-    rest, known, switches = iter(words[2:] if words[1:2] == ['stack'] else ()), options(), list((env or {}).items())
-    for word in rest:
+    rest, known, switches = words[:1:-1] if words[1:2] in STACK else [], options(), list((env or {}).items())
+
+    def its_value():
+        return rest.pop() if rest and not re.match('-.', rest[-1]) else ''
+    while rest:
+        word = rest.pop()
         if word[:2] == '--':
             name, given_, value = word.partition('=')
         elif re.match('-[A-Za-z]', word):           # -ox.tiff, -o x.tiff, -o=x.tiff; and of several in one word, only the last takes a value
@@ -208,18 +215,18 @@ def refuse_writes(command, env, cwd=None):
         kind = known.get(name, '')
         if kind == 'bool' or name in READS:
             if name in READS and not given_:
-                next(rest, None)
+                its_value()
             continue
-        value = value if given_ else next(rest, '')
+        value = value if given_ else its_value()
         if re.match('STREHL_[A-Z0-9_]+=', value):   # --set NAME=VALUE
             switches.append(value.split('=', 1))
-        elif value and (re.search('Path|OsStr', kind) or not kind and re.search(r'[\\/]', value) and not (at / value).is_dir()):     # that is the stack
+        elif value and (re.search('Path|OsStr', kind) or not kind and not (at / value).is_dir()):     # that is the stack
             refuse_place(at / value)
     for name, value in switches:
-        about, value = closed._register().get(name), str(value)
-        if value and name not in closed.READ_ONLY and (about.get('form') == 'path' and about.get('stage') == 'machine' if about else
-                                                       re.search(r'[\\/]', value)):
-            for one in filter(None, value.split(os.pathsep)):
+        name = name.upper() if os.name == 'nt' else name            # there `Temp` and `TEMP` are one name
+        about = closed._register().get(name)
+        for one in filter(None, str(value).split(os.pathsep) if name not in closed.READ_ONLY else ()):
+            if about.get('form') == 'path' and about.get('stage') == 'machine' if about else re.search(r'[\\/]', one) or (at / one).is_dir():
                 refuse_place(at / one)
 
 
@@ -386,7 +393,7 @@ def clean():
 def _stack_of(command, cwd=None):
     """The folder of the shots that this command has the engine read, if it is one of 1 GB or more; else None."""
     words = [str(c) for c in command]
-    if 'strehl' not in pathlib.Path(words[0]).stem.lower() or words[1:2] != ['stack']:
+    if 'strehl' not in pathlib.Path(words[0]).stem.lower() or words[1:2] not in STACK:
         return None
     folders = [pathlib.Path(cwd or '.') / w for w in words[2:]]
     return next((f for f in folders if f.is_dir() and sum(p.stat().st_size for p in raws(f)) > reads.HEAVY), None)

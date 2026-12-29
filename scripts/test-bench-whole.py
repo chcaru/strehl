@@ -1065,15 +1065,39 @@ class Whole(unittest.TestCase):
                 ('a switch by a word', ['--out', mine / 'p.tiff', *master, '--set', f'STREHL_FUSION_DUMP={one / "x"}'], {}),
                 ('a setting folder', ['--out', mine / 'p.tiff', *master], {'env': {'LOCALAPPDATA': str(one)}}),
                 ('a cache', ['--out', mine / 'p.tiff', *master], {'env': {'STREHL_CACHE_DIR': str(one / 'cache')}}),
-                ('a map', ['--out', mine / 'p.tiff', *master], {'env': {'STREHL_WARPMAP': str(one / 'x.warpmap.txt')}})):
+                ('a map', ['--out', mine / 'p.tiff', *master], {'env': {'STREHL_WARPMAP': str(one / 'x.warpmap.txt')}}),
+                ('after one that can do without its value', ['--photometric', '--out', one / 'p.tiff', *master], {}),
+                ('the same, and short', ['--photometric', '-o', one / 'p.tiff', *master], {}),
+                ('after one whose value is missing', ['--cover', '--linear-master', one / 'm.tiff', '--out', mine / 'p.tiff'], {}),
+                ('after a file to read that is missing', ['--reuse-ca-from', '--out', one / 'p.tiff', *master], {}),
+                ('a plain name for one that is not known', ['--more', 'p.tiff'], {'cwd': one}),
+                ('after one that takes many', ['--gate', '1', '2', '--out', one / 'p.tiff', *master], {}),
+                ('a plain folder name', ['--out', mine / 'p.tiff', *master], {'env': {'WHERE': one.name}, 'cwd': one.parent}),
+                ('the same in another case', ['--out', mine / 'p.tiff', *master], {'env': {'strehl_fusion_dump': 'new'}, 'cwd': one})):
             with self.subTest(name):
                 self.assertIn('lies in the capture folder', self.refused(lambda: run(*words, **more)))
+        with self.subTest('the other name of `stack`'):
+            self.assertIn('lies in the capture folder', self.refused(lambda: render.run('job', 2, [program, 'merge', self.shots, '--out', one / 'p.tiff', *master])))
         self.assertEqual((seen(), starts()), (before, 0))
         said = self.wait_for(lambda: run('--out', mine / 'p.tiff', *master, '--recipe', one / 'notes.txt', env={'STREHL_CAPTURE_CHECKS': str(one / 'notes.txt'), 'STREHL_GPU_FOLD': 'off'}))[0]
         self.assertEqual((seen(), starts()), (before, 1), said)                 # what is only read may lie there
         shutil.copytree(self.shots, self.root / 'log-of-another')
         self.link(self.root / 'home/log/deep', self.root / 'log-of-another')
         self.assertIn('lies in the capture folder', self.refused(lambda: render.run('deep/x', 2, [sys.executable, '-c', ''])))
+
+    def test_which_options_of_the_engine_can_do_without_a_value(self):
+        """The word after an option is its value, but where it is an option itself. This walks the engine's own list: every option before `--out`."""
+        (one, _), known = self.rig(), render.options()
+        source = render.OPTIONS.read_text('utf-8')
+        stack = re.search(r'^    Stack \{\n(.*?)^    \}', source, re.M | re.S)[1]
+        self.assertEqual(re.findall(r'num_args = ([^,\s)]+)', stack), ['1..', '0..=1'])      # --gate and --photometric: a new one is thought through
+        self.assertNotRegex(stack, 'allow_hyphen_values|trailing_var_arg|require_equals|value_delimiter|visible_alias|aliases')
+        self.assertEqual(re.findall(r'#\[command\(alias = "(\w+)"\)\]\n    Stack \{', source), ['merge'])
+        self.assertGreater(len(known), 40)
+        for name in known:
+            for word in (name, '--gate', '--not-known'):
+                with self.assertRaises(render.Refused, msg=(name, word)):
+                    render.refuse_writes(['strehl', 'stack', self.shots, name, *([word] if word != name else []), '--out', one / 'p.tiff'], {})
 
     def test_a_place_is_judged_at_every_call(self):
         """A store, a lock folder or a home that this process has used, into which shots came: nothing more is written there."""
