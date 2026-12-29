@@ -1,5 +1,5 @@
-**MAY BE TAKEN: `d81dfa0c4`, closed code (the last section). No new road was found, and the sentence that was false is mended.
-The door stays shut until the list "Owed before ONE real stack may be written" is done.**
+**MAY BE TAKEN, as closed code: `05636cbd3` (the last section). No new road was found, and the three mends of the round before are in.
+The list "Owed before ONE real stack may be written" still stands.**
 
 # Review of `tb-stackrecipe`, round one: the recipe that goes with a stack
 
@@ -1491,3 +1491,62 @@ is said only where every file had been written and each was read again and is th
 "The last step was called refused", is true too. The person has nothing to do in that case, so he need not hear more.
 
 Of this lane nothing of mine is owed any more. The list "Owed before ONE real stack may be written" stands, less its first line.
+
+## The person's own temporary folder: `8981ffc88`
+
+**MAY BE TAKEN, as closed code. No new road.** `withstack_lay.py` is the same file as before, byte for byte, so still eight touches.
+Probes: `r11-a.py`, `r11-b.py`. The 21 tests `test_v_` pass (MEASURED). Of the commits below it, the words were skimmed and the
+changed tests read; `test-help.py` was not run here.
+
+**Is it that one folder? Yes** (MEASURED). Refused as before: `Local` above it, the home, both drive roots, the Temp of `Default`,
+`Public` and Windows, a folder in it that holds shots, a link in it to a folder above captures, a home or an `AppData` or a `Temp`
+that is a link, and the true folder behind each such link. Nine ways of writing its own name were known for it, the short one too;
+the long form and the network name are refused, which is the safe side. Twelve variables set elsewhere, `USERPROFILE` among them, did
+not change whose home the token names. Not tried: another person's token, a drive letter made by `subst`.
+
+**Can a call touch what it did not make there? Not that I found** (MEASURED). `clear_home` met seven strange folders under our kind
+of name: shots with a list that was right in all, shots one step down, a list that leads out, a link to captures, a list through a
+link, no list, the list of another. It took none, named each, and took the one that a call had truly left. Four things that stood
+at our made-up name before us (a folder, a folder of shots, a file, a link) stayed as they were, and the call was refused. No stage, picture or
+working folder can be laid into a folder of shots there. A stack that lies there itself gets its recipe, and nothing else changes in it.
+
+**Where it is too wide.** It holds for `BENCH_HOME`, `BENCH_STORE`, `BENCH_KEPT`, `BENCH_LOCKS` and `BENCH_MEASURED` too. Nobody
+needs that, and the README's "a call writes there only into a folder that it makes new, by a name drawn by lot" is then not true: with
+`BENCH_HOME` there, an empty folder `local` was left (MEASURED), and `BENCH_KEPT`, "one that is never cleared", may lie in a folder
+that Windows clears. It touches no capture. The mend is `not (what in ('TEMP', 'TMP') and _for_everybody(real))`. Tried in a copy:
+keeping and running go through with TEMP there, nothing in it changes, and the others are refused.
+
+**The words help** (MEASURED): refused, did what they say, called again in the same program and got through, with `BENCH_STORE` and
+without; the folder above the captures stayed as it was. But they do not say where the empty folder may lie. One that was made
+beside captures is taken, for only what lies IN it and ABOVE it is looked at. "Make an empty folder, away from all shots, and name
+it" closes that.
+
+**The branch for other systems: take it out** (ARGUED). An exemption from a guard should not be shipped unrun. A recipe is laid on
+Windows alone, so it would help `run_recipe` and `clear_home` only. `/tmp` is everybody's there, not this person's, and on a Mac it
+is a link, so there it would not hold in any case. The safe default is no exemption, and now the refusal says what to do.
+
+## The three mends, and the folder between two captures: `05636cbd3`
+
+**MAY BE TAKEN, as closed code.** The diff was read whole: the three mends and nothing more in the product, and `withstack_lay.py` is
+the same file, byte for byte. Only TEMP and TMP are let through; the words say "away from all shots"; elsewhere than on Windows no
+folder is let through. The 21 tests `test_v_` pass, and `r11-a.py` and `r11-b.py` give the same as before, but that `BENCH_HOME` is
+now refused in the person's temporary folder, as it should be (MEASURED).
+
+**An empty folder between two captures: old, not new.** `cbe3481d5`, `8981ffc88` and this commit all take it, for TEMP and for
+`BENCH_HOME` (MEASURED, `r12.py`). Round six wrote down the same limit for two steps above captures.
+
+- **What protects a real folder of captures today:** the name `StrehlCaptures` anywhere in the path (MEASURED), and the desktop's own
+  places, by `closed.refuse`, for `BENCH_HOME`, `BENCH_STORE`, `BENCH_KEPT` and `BENCH_LOCKS`, not for TEMP (VERIFIED). **What does
+  not:** a folder of captures with another name has the words alone.
+- **The worst that I found is small.** Keeping, running and clearing with both places between two captures changed no file and no
+  time of either, nor the time of the folder that holds them; an empty `local` stayed in the person's own new folder (MEASURED).
+  **It is no run to the desktop** (VERIFIED): that reads its runs from the receiver's list, `runs.json` (`capture-client.rs`,
+  `registered_runs`), and never lists the folder. The import browser shows one more place without shots. "Stack everything" goes in,
+  and takes for a stack only what holds RAWs; the bench's own hand lays down none. What is left: for the time of a call 4 to 5 GB less
+  on the disk that a capture may be writing to (DERIVED), and a person who tidies up by hand beside captures.
+- **A look at the neighbours: rightly not added** (ARGUED). It would refuse every scratch place beside a copy of a stack, for a harm
+  that was not found.
+
+**The stated limit is enough**, for closed code and for the open door too. Before the door opens, no code is owed for it, but one line in
+the written word for the one stack: which TEMP and which `BENCH_HOME`, on a path that holds no captures, best on another disk. And one
+sentence of the README is not true: "between them, where the desktop looks for runs". It holds up nothing.
