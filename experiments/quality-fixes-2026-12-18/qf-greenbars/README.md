@@ -6,6 +6,10 @@ by the author, and nobody else has read it yet. The pass lines were committed be
 
 ![the five strongest at 1, 2 and 3 times](five.jpg)
 
+**Round two found the cause of most of them: [round-two.md](round-two.md).** The camera fills in one blue
+row of its sensor in six, and at small lights those values are wrong. What this page says of movement and
+of the animal's colour is what was thought before that, and is kept as it was written.
+
 ## In short
 
 - **The bars are real px of the shots. The finish does not draw them, it makes them plain.** So by pass
