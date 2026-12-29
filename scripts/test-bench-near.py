@@ -1881,6 +1881,26 @@ class ThroughAFinish(unittest.TestCase):
             self.assertIn('where the finish held its own px the shot has them too, and this call sees no fault there', page(call))
         self.assertIn('with a sharp= that was laid without freed=True: where the finish held', page(bench.nearer))
 
+    def test_nearer_says_where_the_finish_held_the_place(self):
+        """A mend over a crumb that the finish filled: the fill stands, and nothing moved. Nearer says that, and how many px. A shot that was not freed shows the fill too, and may not speak for it."""
+        (x, y), mend = old.CRUMBS[0], (150, 200, 20)
+        some = [(x, y, 4), mend]
+        new = quiet(self.t.lay, *((self.w, 21, q) for q in some), bare=True)
+        shot, stiff = (quiet(self.t.lay, *((self.w, 20, q) for q in some), bare=True, freed=f) for f in (True, False))
+        i, j = np.mgrid[:self.m.shape[0], :self.m.shape[1]]
+        own = np.load(self.t._folder / 'held.npy')
+        for a, b, c in ((self.t, new, shot), (self.t, shot, stiff)):
+            with self.subTest(new=b is new):
+                held, other = bench.nearer(a, b, some, shots=self.w, sharp=c).places
+                on = np.hypot(i - y, j - x) <= 4
+                self.assertGreaterEqual(int(own[on].sum()), .9 * int(on.sum()))
+                self.assertEqual((held['answer'], held['why']), ('cannot tell', f'the finish held {int(own[on].sum())} of its {int(on.sum())} px'))
+                self.assertNotIn('held', other.get('why', ''))
+        crumb, _ = bench.nearer(self.t, shot, some, shots=self.w, sharp=shot).places
+        self.assertNotIn('held', crumb.get('why', ''))
+        half, = bench.nearer(self.t, new, (x, y, 14), shots=self.w, sharp=shot).places       # some px of a place are held, and not nine tenths
+        self.assertNotIn('held', half.get('why', ''))
+
     def test_the_sharp_shot_of_every_page_is_the_freed_one(self):
         """And nobody checks the word of a row, and says so."""
         page = lambda call: ' '.join(call.__doc__.split())

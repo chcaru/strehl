@@ -801,11 +801,13 @@ mended merge. The answer does not name the rule by which light came back. That i
 
 ### `nearer` at a place that the finish held whole
 
-It says "not nearer" there, and it is right about the px and useless to the caller: nothing moved. The
-lane's place is 5104,3520, r 23. This round took away the commonest cause, for px that were only cut at
-black and px that a rule toned are no longer held. What a finish filled, covered or toned by hand still
-is. The pages say that this call sees no fault at held px, and `lay` prints which mends have some. An
-answer of its own, "held", is **the next round's**: `lay` has to hand `nearer` its held px for that.
+It said "not nearer" there, and that was right about the px and useless to the caller: nothing moved.
+The lane's place is 5104,3520, r 23. This round took away the commonest cause, for px that were only cut
+at black and px that a rule toned are no longer held. What a finish filled, covered or toned by hand
+still is. Where it held nine tenths or more of the px of a place, `nearer` now says "cannot tell", and
+why: "the finish held N of its M px". It asks the new picture and the sharp shot, for a shot that was
+not freed shows the finish's own px too. Of a plain file it cannot know this. The reader of the round asked
+for it in this round.
 
 ### What the counts had wrong
 
@@ -908,13 +910,14 @@ three`, stood 21 minutes after the lines were first committed.
   on its own branch. It is blind to held px without the freed shot. So it needs from here the freed
   shot of every plane of a mend, as one call; the picture lane made that by hand, in about 70 lines.
 - When both are on main, `lay`'s telling and `.stumps` hand their places to `new_edges` in one line.
-- `nearer` answers "held" where the finish held a place whole, and not "not nearer".
 - The answer of `fold` names the rule by which light came back, and a way to add mends to a finished run
   that leaves the others as they are, in one call.
 - `.stumps` names the mend that the caller gave. Today it names the middle of a piece of the mask, and a
   piece may be several mends.
-- `fallen` and `nearer` read a file that was cut as if it began at 0, 0, unless `corner=` says otherwise.
+- `fallen` and `nearer` read a cut file as if it began at 0, 0, unless `corner=` says otherwise.
   Their pages say it. `fold(finished=)` refuses such a file now, and the two should too.
+- `fold` names its rule by a number, in its print and in what a finish records. Today nothing tells that
+  the rule is another one than the one that a mend was folded with.
 - A mend that is laid with the whole of the toned patch under it; and the row run again over the mended
   picture from `patches` on, with what moves beyond the mend told.
 - Lay words for a frame of a stack and for being sharp, on the page of `sharpest` and in its ways.

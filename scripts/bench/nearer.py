@@ -17,6 +17,7 @@ WHITE = 14848.                  # sensor steps
 FEW = 20                        # pixels: fewer in a part, and nothing can be said
 AWAY, SOFT = 12, 2.             # the controls: a plane so many away, and the old picture blurred by so many pixels
 LEAD = .9                       # nearer, or farther, is by a tenth of the distance
+HELD = .9                       # of the px of a place: where the finish held so many, nobody can say how the mend came out
 PASS, SOME = .1, 3              # a control that passes at more than this share of the places, and at more than so many, makes the whole answer blind
 
 
@@ -129,7 +130,8 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
     Costs: every plane of each window is read twice. No card.
     Cannot: see a small thing that a mend dimmed inside a place that is better as a whole: fallen(old, new, shots=w) does. Judge a glint. Say what a finish did to a place, where it was given merges. Say that a place is good: it
         says that it is nearer one shot, and of two depths in one part it takes the one with more fine detail. Where a control passes at three places or more and over a tenth, it says that it is blind.
-        Of finished pictures, with a sharp= that was laid without freed=True: where the finish held its own px the shot has them too, and this call sees no fault there. The print of t.lay(...) names those places.
+        Of finished pictures, with a sharp= that was laid without freed=True: where the finish held its own px the shot has them too, and this call sees no fault there. Where the finish held nine tenths of a place or more, in the new
+        picture or in the shot, the answer is cannot tell and the why says how many px. That is known of what t.lay(...) gave, and not of a file; its print names those places too.
         A reader's eye it does not replace: judge. Know where a plain array is from: what fold gave is refused over another place, and an array of another place of the same size is not.
     Near: fallen, judge, lost, fold, through
     """
@@ -185,7 +187,9 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
         for at in mine:
             x, y, _ = some[at]
             shot, far = (held[at, v][0] / held[at, v][1] for v in ('near', 'far'))
-            told = _ask(a.cut(ina(at)), b.cut(ina(at)), part[at], shot, far, None if c is None else c.cut(ina(at)))
+            there = np.s_[box[at][0]:box[at][2], box[at][1]:box[at][3]]
+            kept = max((int((p.held_in(there) & part[at]).sum()) for p in (new, sharp) if hasattr(p, 'held_in')), default=0)       # the mend is not there, or not in its shot
+            told = f'the finish held {kept} of its {int(part[at].sum())} px' if kept and kept >= HELD * part[at].sum() else _ask(a.cut(ina(at)), b.cut(ina(at)), part[at], shot, far, None if c is None else c.cut(ina(at)))
             one = {'x': round(float(x)), 'y': round(float(y)), 'plane': int(w.numbers[best[at]])}
             if isinstance(told, str):
                 out[at] = one | {'answer': 'cannot tell', 'why': told}

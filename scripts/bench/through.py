@@ -108,6 +108,11 @@ class Through:
             self._held_at = [self._held_at[k] for k in np.argsort(far, kind='stable')[::-1]]
         return self._held_at
 
+    def held_in(self, at):
+        """Of a square [i, j] of the photograph, the px that keep the light of the finish though other light was laid there. Of the freed picture none."""
+        own = np.array(np.load(self._folder / HELD, mmap_mode='r')[at])
+        return own & bool(self._parts and not self._freed)
+
     def at(self, x, y, size=90):
         """The square of `size` pixels round x, y, 16 bits. Beyond the picture it is black."""
         codes, i, j = self.codes, int(y) - self.corner[1] - size // 2, int(x) - self.corner[0] - size // 2
