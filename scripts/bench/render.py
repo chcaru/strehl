@@ -354,7 +354,7 @@ def watched(command, env, log, cwd=None, what='a job', stack=None, kind=None, sa
             '%s=%s' % kv for kv in sorted(env.items()) if kv[0].startswith(('STREHL_', 'RAYON_')))))
         out.flush()
         psutil.cpu_percent(None)
-        with pace.Started(command, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+        with pace.Started(command, what=what, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                           creationflags=BELOW_NORMAL) as process:
             while process.poll() is None:
                 time.sleep(.5)

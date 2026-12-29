@@ -328,8 +328,8 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
             develop(S).crop((x, y, w, h)) / 65535 for a part; S.light is linear and wrong there. It is not in an HDR
             file, for that has no such values: an export says so.
         inside (a mask, 0 to 1): how much of it shows. None: all of it, all over. With an array it is as large as that.
-            With a function or a picture it is a mask of the whole photograph, or x, y, width, height; nothing outside it
-            changes.
+            With a function or a picture it is a mask of the whole photograph, or x, y, width, height. Outside it nothing
+            is laid.
         at (x, y): the corner of an array.
         strength (0 to 1): over the mask.
         marks (words): what you did to the light: chosen, toned, cut to black, mixed, moved, parted, added, drawn. Without
@@ -365,7 +365,12 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         merge of yours owes what that merge owes: NOT TIMED, NOT CLEARED, and by which rule it was merged.
     A map drawn from both captures: they do not lie on one another as they come. Lay the other one whole, read
         develop(S).whole(), which has it on the grid of S, take it off again with undo, and draw the mask from the two.
-    The black ground: a layer lights it in both places where it lies, and nothing beside itself. Before the curve the
+    Beside itself: after the curve a layer changes no pixel there. Before the curve it changes none either, unless Relief is
+        on. Relief reads the light of the whole subject, and such a layer is part of that light, as if it were in the
+        photograph. So the whole subject changes a little, mostly close to the layer: on a made picture 3168 pixels wide up
+        to 10 of 255 beside one over the animal's edge, and under 1 of 255 from about 100 pixels on. Pure black ground
+        stays black. After the curve it leaves all beside it as it is, with Relief too.
+    The black ground: a layer lights it in both places where it lies, and nowhere else. Before the curve the
         ground key does not take it off again: a light of 0.02 on pure black came out at 86 of 255 before the curve and at
         5 after it. So the call develops the place with and without the layer and says how many pixels of pure black it
         lights. It says too when it could not measure that. No word of it means that nothing in the layer's place was pure

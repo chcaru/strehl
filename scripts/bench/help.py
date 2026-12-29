@@ -313,7 +313,7 @@ def help(what=None, *, run=False):
 # ---- the one screen ----------------------------------------------------------------------------
 
 # Two picture lanes had read the screen and searched, and wrote by hand what these do: a bare name among twenty said nothing to them.
-WEIGH = {'arms': '', 'price': 'what each costs', 'drawing': '', 'judge': '',
+WEIGH = {'arms': '', 'price': 'what each costs', 'drawing': '', 'judge': '', 'fallen': '', 'nearer': '',
          'sheet': '', 'noise_in': '', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
 WHOLE = ('first_look', 'lies_on', 'mix', 'pieces', 'stripes')              # on whole renders
 CLEAN = ('outline', 'crumbs', 'cover')                          # on a finished picture
@@ -329,12 +329,11 @@ def screen():
            f'  {SHELL} tour                      every call in turn, on a small made beetle',
            "  In a script: import sys; sys.path.insert(0, 'scripts'); from bench import *; help(fold), or help(your_thing)",
            *_ready()]
-    out.append('')
     if other := os.environ.get('BENCH_SCREEN'):     # two designs on trial, in screens.py. Who does not name one sees nothing of them
         from .screens import SCREENS
         if other in SCREENS:
             return '\n'.join([*out, *SCREENS[other](list(CALLS), list(_planned()), list(HISTORY), _wrap), _last()])
-    for group in GROUPS[:-1]:                       # no empty lines between them: all calls must fit on one screen
+    for group in GROUPS[:-1]:                       # no empty lines before or between them: all calls must fit on one screen
         out += [group] if any(parts(n)['Group'] == group for n in CALLS) else []
         out += [f'  {n:<11} {parts(n)["For"]}' + (SIGN if n == 'stack' else '') for n in CALLS if parts(n)['Group'] == group]
     if _planned():

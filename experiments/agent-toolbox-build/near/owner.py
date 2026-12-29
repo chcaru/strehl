@@ -19,7 +19,7 @@ def picture(name, title, w, at, places):
         a = fold(w, inside=places, filled_by=w.build)
     p = a.near[0]                                       # no finish.json lies in these two windows, so the merge is laid in bare, and UNDER says so
     print(*a.near, sep='\n')
-    sides = {'The sharp single shot': t.lay((w, int(p.best))), 'The finished picture today': t, 'With this place mended': t.lay((w, a, places), bare=True)}
+    sides = {'The sharp single shot': t.lay((w, int(p.best)), bare=True), 'The finished picture today': t, 'With this place mended': t.lay((w, a, places), bare=True)}
     wide = 3 * SIDE * TIMES + 2 * GAP
     page = np.full((SIDE * TIMES + 128, wide, 3), 18, np.uint8)
     cv2.putText(page, title, (4, 34), FACE, .9, (235, 235, 235), 1, cv2.LINE_AA)

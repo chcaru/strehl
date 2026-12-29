@@ -19,6 +19,7 @@ HOW = {'as it is': 0, '2 stops brighter': 2, '2 stops darker': -2}
 ARRAY = 'an array of light'                         # which cannot say what it is
 KEPT_OFF = ', whose own words are kept off this sheet'
 MERGE, SEEN = 'a merge, before the glint layer, the restoration and the tone', 'as Strehl develops it'
+HELD = 'finished pictures, each as it was made'    # one display with SEEN: what `through` gave and files, which no Develop made whole
 
 
 class Told(str):
@@ -57,6 +58,29 @@ class _Bare:
         if not np.isfinite(cut).all():                  # one such value would make the white of the row none, and every column black
             raise ValueError(f'holds {int((~np.isfinite(cut)).sum())} values that are no number in the {wide} x {high} px at {x}, {y}')
         return cut
+
+
+class _Through:
+    """What `through` gave: a finished picture that knows the address of its first pixel. Beyond it, to the edge of the photograph, it is black."""
+    S, flat, coded, kind = None, False, True, HELD
+
+    def __init__(self, t):
+        self.t, self.picture = t, self
+
+    def size(self):
+        return tuple(self.t.S.size)
+
+    def crop(self, rect):
+        x, y, wide, high = rect
+        i, j, codes, out = y - self.t.corner[1], x - self.t.corner[0], self.t.codes, np.zeros((high, wide, 3), np.uint16)
+        part = codes[max(i, 0):max(i + high, 0), max(j, 0):max(j + wide, 0)]
+        out[max(-i, 0):max(-i, 0) + part.shape[0], max(-j, 0):max(-j, 0) + part.shape[1]] = part
+        return out
+
+    def words(self):
+        t = self.t
+        plain = 'a finished picture' + (f' with other light laid in: {len(t.laid)} part{"s" * (len(t.laid) != 1)}' if t.laid else '')
+        return _may_leave('; '.join([plain, *t.marks]), plain + KEPT_OFF, t.S)
 
 
 class Cuts:
@@ -151,6 +175,8 @@ def _of(what, w):
     the pictures: a function of yours may call a finished place, and the marks of that are known once it ran."""
     if isinstance(what, Cuts):
         return what, what.kind, lambda: what.words
+    if all(hasattr(what, n) for n in ('codes', 'corner', 'lay')):
+        return (one := _Through(what)), HELD, one.words
     # A photograph has .light too, its whole master: it is a picture here, not a merge.
     bare = not callable(what) and getattr(what, '_called', '') != 'photograph'
     a = what if isinstance(what, np.ndarray) else getattr(what, 'light', None) if bare else None
@@ -169,7 +195,8 @@ def _of(what, w):
         plain = 'a finished place from kept shots, a preview and no whole render'
         words = _may_leave(f'{plain}; made from {getattr(what, "_made_from", "light that nobody named")}', plain + KEPT_OFF)
         return side, SEEN, lambda: _with_light(words, its_light(side.picture, True))
-    return side, SEEN, lambda: _words(side.picture, what if getattr(what, '_called', '') == 'photograph' else side.picture)
+    file = isinstance(what, (str, pathlib.Path)) and pathlib.Path(what).is_file()      # nobody knows what made it: Strehl's look alone, or a script after it
+    return side, HELD if file else SEEN, lambda: _words(side.picture, what if getattr(what, '_called', '') == 'photograph' else side.picture)
 
 
 def _words(picture, light):
@@ -319,7 +346,7 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
     Arguments:
         out (a new .png file): where it is written.
         columns ({name: what stands there}): one or more, such as {'today': a, 'the cure': b}. A picture as look takes it:
-            what finish or develop gave, a photograph, a kept name, a file. Or, with w=, merges and planes of a window. A
+            what finish, develop or through gave, a photograph, a kept name, a file. Or, with w=, merges and planes of a window. A
             list gives one for each row. With w= a column may be a word too: 'sharp' is at each row the single shot that is sharp
             there, and 'sharp in the dark' the one that is sharp where no glint is. The foot names the
             planes, and says where it is a guess, for no shot is sharp there.
@@ -408,12 +435,14 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
         for what in c.sides:
             if id(what) not in ready:
                 ready[id(what)] = _of(what, w)
-            kinds.setdefault(ready[id(what)][1], c.name)
+            kinds.setdefault(SEEN if ready[id(what)][1] is HELD else ready[id(what)][1], c.name)
     if len(kinds) > 1:
         (a, p), (b, q) = list(kinds.items())[:2]
         raise ValueError(f'the column {p!r} is {a}, and {q!r} is {b}: they are not of one display. Carry both to the picture with finish, or '
                          'neither')
     kind = next(iter(kinds))
+    if kind is SEEN and any(one[1] is HELD for one in ready.values()):
+        kind = HELD
     for n in range(len(rows) if kind is not MERGE else 0):   # each row may show another animal
         frames = {ready[id(c.sides[n])][0].size(): c.name for c in cols}
         if len(frames) > 1:
@@ -481,7 +510,7 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
         ] + (["All columns of a row show the same place in the same light. Merges and planes before the finish, in the camera's own colours: "
               'no picture looks so.'] if kind is MERGE else
              ['All columns of a row show the same x, y of frames of one size, each as it was developed: that their exposures are alike '
-              'was not checked.'] if kind is SEEN else [ready[id(cols[0].sides[0])][0].note]) + said
+              'was not checked.'] if kind in (SEEN, HELD) else [ready[id(cols[0].sides[0])][0].note]) + said
     for line in [foot] * bool(foot) + own:          # a line for each column, or nobody reads it on a telephone
         page.type(line, 21, DIM)
         page.y += 6

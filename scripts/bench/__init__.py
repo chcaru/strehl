@@ -45,7 +45,7 @@ __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'through', 'attend', 'keep_recipe', 'run_recipe', 'clear_home',
-           'first_look', 'lies_on', 'mix', 'pieces', 'stripes']
+           'first_look', 'lies_on', 'mix', 'pieces', 'stripes', 'fallen', 'nearer', 'windows', 'sharpest']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -58,6 +58,7 @@ RENDER = {
 PACE = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 STAGES = ('gate', 'clamp', 'lift', 'pooled', 'haze', 'noise')
 FORM = 3                                    # of a kept window on disk: the engine's own number
+LEFT_OUT = 256                              # pixels at a cut edge that finish does not take: the engine's own number too
 
 
 def _program(program):
@@ -161,7 +162,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         print(w.worst)     # sensor steps from the whole render. None here: so small a stack is kept whole
         k = w.numbers.index(m.sharp['pit'])              # the plane that is sharp there
         numpy.hstack([w.planes[k - 3], w.planes[k], w.planes[k + 3], w.whole])
-    Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide, .refused,
+    Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide, .inner, .refused,
         .warnings, .why(x, y). help(w) says what each is.
         .warnings lists what the engine warned of in the fill, in its own words; they are printed too, each time the
         window is opened, and None says that nobody wrote them down.
@@ -609,6 +610,16 @@ class Window:
         return w
 
     @property
+    def inner(self):
+        """All that `finish` takes of what was kept: the window with its border, less 256 px at each cut edge. The picture's own edge is no cut."""
+        w, (x, y, a, b), (W, H) = self.wide, self._rect, self._size
+        left, top, right, low = LEFT_OUT * bool(x), LEFT_OUT * bool(y), LEFT_OUT * (x + a < W), LEFT_OUT * (y + b < H)
+        if min(a - left - right, b - top - low) < 2:
+            raise ValueError(f'nothing is left of this window {LEFT_OUT} px from its cut edges: {a} x {b} px were kept')
+        w._place = [x + left, y + top, a - left - right, b - top - low]
+        return w
+
+    @property
     def shape(self):
         """Rows and columns of the place, upright."""
         w, h = self._place[2:]
@@ -772,6 +783,9 @@ class Folded:
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
     where another build filled the window: for a look only. `about` has the rest, `said` the
     program's own lines, `warnings` what it warned of. `numbers` lists the planes of the stack that were merged.
+    Of a merge with `inside=`: `near`, a row for each place with its planes and `.cut`, the sides at which something goes on past its edge; `laid`, the mask that was used; `before`, the light it was laid into;
+    `spared`, the small lights of another depth that kept the light from before; `dimmed`, those that stand lower now, each with x, y, colour, before, after, plane, shot
+    (how high it stands there) and sure; `others`, how many more fell that no plane shows; `taken`, how many squares of 16 px lost drawing where you named the planes.
     `rule` is the mark of a rule, None without one:
     its text, its arrays by their hashes, the placebo, and under 'did' what it did, in shares of 1.
 
@@ -785,7 +799,9 @@ class Folded:
     _twice = False                          # STREHL_PYRAMID_PITS=two-reads
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
     numbers = _of = rule = None
-    near = laid = _whose = None                 # of a merge with inside=: near.py
+    near = laid = before = _whose = None        # of a merge with inside=: near.py
+    spared = dimmed = _took = ()                # what inside= gave back, and what it dimmed
+    others = taken = 0
     _how = _filled = ''
 
     @property
@@ -802,7 +818,7 @@ class Folded:
         h, w = self.light.shape[:2]
         lines = [f'A {self._source}: {w} x {h} pixels, before the glint layer, the restoration and the tone.']
         lines += [] if self.same_build else ['For a look only: another build filled the window.']
-        return '\n'.join(lines + _told_of_rule(self.rule) + [f'WARNING: {t}' for t in self.warnings])
+        return '\n'.join(lines + list(self._took) + _told_of_rule(self.rule) + [f'WARNING: {t}' for t in self.warnings])
 
     def _open(self):
         """The same fold without its clamp. The first asking folds; then it is kept."""
@@ -947,7 +963,12 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         .sure, False where nothing stands out as sharp: then name the plane. .laid is the mask that was used: its edge, 2 px wide, runs inside r, by up to 12
         px, where the two merges differ least. So take r some 12 px larger than what is torn. Where two depths stand in one place, what is drawn more strongly wins and the other
         is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask.
-        With inside=found.only(0, 3), of found = lost(w, at='grid'), drawing that the merge held and the mend took is given back: .laid is 0 there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
+        What the merge held of another depth and the mend took is given back, where no planes were named: drawing in squares of 16 px, and small lights one by one, at their own size, each
+        colour by itself. .laid is 0 there. The print says what was given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in
+        steps of the root of the light, and the plane that has it sharp. Read that line: a light in doubt may be a speck. With planes= nothing is given back, and .dimmed and .taken say
+        what fell. How it finds them was set on one beetle, where 36 of 42 that it gave back were things by the author's eye.
+        A place of lost(w, at='grid') may end up to 16 px past its r, where the thing in it ends; one that you typed ends inside r. .near[k].cut names the sides at which something
+        goes on past the edge, as 'left 21 %' of the light there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
         step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. A merge of few planes
         has more grain.
         WHAT IT IS: a tool of one photograph's recipe, and no merge for everybody. It steps outside two rules of the engine, for this place only. The print, .marks of
@@ -1189,3 +1210,7 @@ from .lies_on import lies_on                              # noqa: E402
 from .mix import mix                                      # noqa: E402
 from .pieces import pieces                                # noqa: E402
 from .stripes import stripes                              # noqa: E402
+from .fallen import fallen                                # noqa: E402
+from .nearer import nearer                                # noqa: E402
+from .windows import windows                              # noqa: E402
+from .sharpest import sharpest                            # noqa: E402

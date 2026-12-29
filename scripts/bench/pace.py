@@ -51,6 +51,7 @@ except ImportError:                                 # beside render.py, run as a
     import withstack_make
 
 START_GB, STOP_GB, LIMIT_S, SHORT_S, SAY_S = 27.0, 10.0, 15 * 60, 90, 20
+STILL_S, STILL_CPU, STILL_IO = 60., .01, 2e7    # seconds after which a program of ours that stands still is spoken of: under so much of one core, and under so many bytes a minute
 SETTLE_S, BACK_S = 12 * 60, 15 * 60                  # so long a whole job holds the sign and waits; so long it lets the others go then
 # Looks, a second apart: so many with the memory in reach before the sign goes up, so many without it before it comes down, and so many
 # with every lock free and the memory there before it starts. Then the seconds without a sign after the memory went away again.
@@ -65,6 +66,7 @@ ONE = r'Global\strehl-bench-whole-stack'            # a name in Windows: whoever
 FLAG = 'raised by a whole job of the bench'
 ENDS = 'all that it started ends with it'
 BELOW_NORMAL = 0x4000 if os.name == 'nt' else 0
+NORMAL, FULL = 0x20 if os.name == 'nt' else 0, 85        # the priority of other programs; and from how many % on a PC is full
 _mine = []                                          # the threads of this program that hold the lock, by number
 _whole = []                                         # and those of them that hold all of them, for a whole job
 _waited, _guests = {}, []                           # by thread: how long its last whole job waited; the calls of `attend` that run now
@@ -1198,10 +1200,15 @@ class Started:
     would not do: whose parent has ended (Git Bash's children, for one) is in no list. Elsewhere they are one session.
 
     The program is born in the job. It used to be made standing still, put into the job and then let go: whoever ended the bench in that
-    moment left a program that stood still for ever and held its files. One of a test lay on a PC for a day."""
+    moment left a program that stood still for ever and held its files. One of a test lay on a PC for a day.
 
-    def __init__(self, command, **named):
-        self._job = None
+    What the bench starts goes below normal priority, so that the PC stays smooth. Beside many programs at normal priority it may then get no time at all, and a call
+    that waits without a word is taken for one that hangs. So whoever stands still for a minute is spoken of: `what` names it."""
+
+    def __init__(self, command, what=None, **named):
+        self._job, self._over = None, threading.Event()
+        self._below = bool(named.get('creationflags', 0) & 0x4000)
+        self._what = what or ' '.join(pathlib.Path(str(c)).name if n == 0 else str(c) for n, c in enumerate(command[:2]))
         if os.name != 'nt':
             with _in_words(command):
                 self.program = subprocess.Popen(command, start_new_session=True, **named)
@@ -1215,9 +1222,41 @@ class Started:
             raise
 
     def __enter__(self):
+        self._eye = threading.Thread(target=self._watch, daemon=True)
+        self._eye.start()
         return self.program
 
+    def _spent(self):
+        """Seconds of processor and bytes read and written so far, of the program and of all that it started; None where nobody says."""
+        if self._job is not None:
+            told = (ctypes.c_uint64 * 12)()         # JOBOBJECT_BASIC_AND_IO_ACCOUNTING_INFORMATION: two times of 100 ns; two of a period, four counts of 32 bits; then six of the disk
+            if not self._api.QueryInformationJobObject(self._job, 8, told, ctypes.sizeof(told), None):
+                return None
+            return (told[0] + told[1]) / 1e7, told[9] + told[10]
+        with contextlib.suppress(psutil.Error):
+            p = psutil.Process(self.program.pid)
+            return sum(sum(q.cpu_times()[:2]) for q in [p, *p.children(recursive=True)]), 0
+        return None
+
+    def _watch(self):
+        """Says so when the program had no processor and moved no bytes for STILL_S, and again each time that this has doubled."""
+        since, last, wait = time.monotonic(), self._spent(), STILL_S
+        while not self._over.wait(min(1., STILL_S / 4)):
+            now, spent = time.monotonic(), self._spent()
+            if spent is None or last is None or self.program.poll() is not None:
+                return
+            if spent[0] - last[0] > STILL_CPU * STILL_S or spent[1] - last[1] > STILL_IO:
+                since, last, wait = now, spent, STILL_S                         # it goes on
+            elif now - since >= wait:
+                load, wait = psutil.cpu_percent(.5), 2 * wait
+                _say(f'  {self._what}: {spent[0] - last[0]:.1f} s of processor in {_span(now - since)}. ' + (
+                     f'It has not stopped: other programs take {load:.0f} % of this PC{", and it runs below their priority" if self._below else ""}. It goes on by itself when they let go, so do not end it. To give it its '
+                     f'turn beside them now: python -c "import psutil; p = psutil.Process({self.program.pid}); [q.nice({NORMAL}) for q in [p, *p.children(recursive=True)]]"' if load >= FULL else
+                     f'This PC is not full ({load:.0f} %), so perhaps it waits for the disk, the graphics card or memory. Or for its turn all the same, where the cores that it may use are taken. It is process {self.program.pid}'))
+
     def __exit__(self, *_):
+        self._over.set()
+        self._eye.join()                            # it asks the job, which goes now
         if self._job is None:
             with contextlib.suppress(ProcessLookupError):
                 os.killpg(self.program.pid, signal.SIGKILL)

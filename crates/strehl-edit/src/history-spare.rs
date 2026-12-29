@@ -36,17 +36,26 @@ pub fn history_spare_path(edits: &Path) -> PathBuf {
 }
 
 /// Where a photograph has no history: what is to be said if it had one. The two files can
-/// not say it, for both are gone or empty. But what only a history leaves beside them may
+/// not say it, for both are gone or empty, or have a piece of a line and no whole one. But
+/// what only a history leaves beside them may
 /// lie there still: the pixels that it kept, a copy that was put aside, or the second file
 /// itself, empty, for it is never made without a line. Where nothing of that lies there,
 /// nobody can know, and nothing is said.
+///
+/// One case reads the same as a loss: a power cut in the first line of a first step that
+/// lays a layer, whose pixels are kept before it. The second file is not there then, so the
+/// words leave it open.
 pub fn history_is_gone(edits: &Path) -> Option<String> {
     let there = |path: &Path| std::fs::metadata(path).ok().map(|m| m.len());
-    match there(&history_path(edits)) {
+    let (first, second) = (
+        there(&history_path(edits)),
+        there(&history_spare_path(edits)),
+    );
+    match first {
         // A first step that was refused leaves it so, and its files are kept by then: see
         // [`History::take_back_a_beginning`]. That is no loss.
-        Some(0) if there(&history_spare_path(edits)).is_none() => return None,
-        Some(1..) => return None,
+        Some(0) if second.is_none() => return None,
+        Some(1..) if !matches!(History::open(edits), Ok(None)) => return None,
         _ => {}
     }
     let files = history_files_path(edits);
@@ -66,8 +75,15 @@ pub fn history_is_gone(edits: &Path) -> Option<String> {
             names.into_iter().next()?
         }
     };
+    let how = match (first, second) {
+        (Some(1..), None) => {
+            ", or was cut off as it began: its file has no whole line, and the second copy is away"
+        }
+        (Some(1..), _) | (_, Some(1..)) => ": neither of its two files has a whole line",
+        _ => ": its two files are away or empty",
+    };
     Some(format!(
-        "{GONE}: its two files are away or empty, though {left} lies there. The picture and its \
+        "{GONE}{how}, though {left} lies there. The picture and its \
          settings stand. Its steps and versions are not here any more, and nothing that you held is held: \
          hold it again"
     ))
