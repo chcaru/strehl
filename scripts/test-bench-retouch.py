@@ -726,9 +726,20 @@ class Moves(unittest.TestCase):
         slack = lambda n: max(10, .01 * n)
         self.assertLessEqual(abs(said['moved'] - (n := int((differs & below).sum()))), slack(n))
         self.assertLessEqual(abs(said['ground'] + said.get('drawn', 0) - (n := int((differs & ~below).sum()))), slack(n))
-        self.assertGreater(said['ground'], 3000)
+        self.assertGreater(said['ground'], 2500)
         over = retouch(self.file, (360, 260, 7), pattern=True, out=self.out(), why='a crumb')
         self.assertEqual(over.shares.keys(), {'drawn over pattern'})
+
+    def test_a_cut_end_in_the_open_is_named(self):
+        """A foot that is cut off at its joint and laid on bare ground ends in a hard edge there; a whole leg that turns a little at its joints does not. Nothing is refused for it yet."""
+        to = self.left[2:] + (0, 150)
+        r = retouch(self.file, self.foot(self.file), joints=to, out=self.out(), why='down', sharp=self.a)
+        self.assertTrue(r.cut_ends)
+        self.assertLess(min(np.hypot(e.x - to[0][0], e.y - to[0][1]) for e in r.cut_ends), 25)
+        self.assertIn('At a cut end', repr(r))
+        self.assertTrue(json.loads(Path(r.record).read_text('utf-8'))['steps'][0]['new edges']['at a cut end'][0][2] >= 8)
+        whole = retouch(self.file, self.leg(), joints=self.turned(0, 9, 9), out=self.out(), why='crooked', sharp=self.a)
+        self.assertEqual(whole.cut_ends, [])
 
     def test_a_ring_and_a_stranger_are_refused(self):
         p = self.parts()

@@ -109,7 +109,7 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
         r = retouch(whole, leg, joints=[(190, 385), (170, 473)], out=to + '/turned.png', why='it lay crooked')
         r
         r.without(1, out=to + '/back.png')               # the first picture again
-    Gives: a retouched picture: .file, .record, .steps, one dict for each with its mark and px, .edges, what new_edges says of this step, which refuses to say 0 without sharp=, .marks [y, x], what each px is, 0 for captured. .where(x, y) names the place in the first picture
+    Gives: a retouched picture: .file, .record, .steps, one dict for each with its mark and px, .edges, what new_edges says of this step, which refuses to say 0 without sharp=, .cut_ends, those of them where skin was cut and ends in the open, .marks [y, x], what each px is, 0 for captured. .where(x, y) names the place in the first picture
         whose light lies there now, so window(..., at=r.where(x, y)) opens its shots; with part= the part that lies below. .carry(a) takes a mask or a map of the first picture along. .view(box) shows what was moved in blue
         and what was drawn in amber. .without(step, out=) takes one step out, or several, or 'all'. The new hard edges of the steps after it are
         not known then, and it says so. The proof that nothing else changed, with both files read in:
@@ -310,7 +310,7 @@ def _do(a, step, ground):
     for m, _, over, name in step['under']:
         if any(((e > .5) & (m > .5)).any() for k, e in enumerate(each) if over is None or k in over):
             step['told'].append(f'it lies under {name}, ' + ('as under= says' if over is None else 'as the body names them'))
-    lights, part, still = [], [], np.zeros((h, w), bool)
+    lights, part, cuts, still = [], [], [], np.zeros((h, w), bool)
     for p, m in zip(step['pieces'], each):
         bx, by = _back(p, X, Y)
         if step['by'] == 'itself':                                              # a bone that does not turn keeps its px, its soft rim too
@@ -330,6 +330,7 @@ def _do(a, step, ground):
         J_, I_ = _grid((*at, src.shape[1], src.shape[0]))
         own = _off_ground(np.asarray(src, np.float32), _at(p['mask'], p['at'], J_, I_, cv2.INTER_NEAREST), ground)
         part.append(_at(own, at, bx, by, cv2.INTER_LINEAR))
+        cuts.append(_cuts(p, np.asarray(src, np.float32), at, ground))
     who = np.argmax(each, 0)
     giver = np.take_along_axis(np.stack(lights), who[None, ..., None], 0)[0]    # as it was where it came from, unmasked
     total = np.maximum(np.sum(each, 0), 1e-6)[..., None]
@@ -347,7 +348,29 @@ def _do(a, step, ground):
     differs = (new != before[..., :3]).any(-1) & (gone | (show > 0))
     fill = np.where(skin, MARKS.index('drawn'), MARKS.index('ground'))
     mark = np.where(differs, np.where((show >= .5) | ~gone, MARKS.index(step['mark']), fill), 0).astype(np.uint8)
-    return dict(box=box, before=before, giver=giver, mark=mark, show=show)
+    return dict(box=box, before=before, giver=giver, mark=mark, show=show, cuts=np.concatenate(cuts) if cuts else np.zeros((0, 2)))
+
+
+def _cuts(piece, src, at, ground):
+    """Where the rim of a part was cut through skin, and not along an edge of the animal: [n, x y], as these places lie now. The rim has skin on both its sides there."""
+    m, (x, y) = np.pad(piece['mask'], 4) > .5, np.subtract(piece['at'], 4)
+    i, j = np.mgrid[:m.shape[0], :m.shape[1]] + np.array([y - at[1], x - at[0]])[:, None, None]
+    ok = (i >= 0) & (j >= 0) & (i < src.shape[0]) & (j < src.shape[1])
+    lit = np.zeros(m.shape, bool)
+    lit[ok] = np.abs(src[i[ok], j[ok]] - ground[0]).max(-1) > ground[1]
+    near = lambda b, n: cv2.dilate(b.astype(np.uint8), np.ones((n, n), np.uint8)) > 0
+    i, j = np.nonzero(m & lit & near(~m, 3) & near(~m & lit & ~near(m, 3), 7))         # skin a full px and more beyond the rim: the half lit px beside a leg are none
+    return np.stack(_there(piece, j + x, i + y), 1).reshape(-1, 2)
+
+
+def _at_a_cut(found, cuts):
+    """The made edges that lie at a cut end; None where nobody could look."""
+    try:
+        made = [e for e in found if e.kind == 'made'] if found.asked else []
+    except Unjudged:
+        return None
+    beside = lambda b: ((cuts >= (b[0] - 3, b[1] - 3)) & (cuts <= (b[0] + b[2] + 2, b[1] + b[3] + 2))).all(1).any()
+    return [e for e in made if beside(e.box)]
 
 
 def _stays_on_the_page(a, step, ground):
@@ -527,7 +550,7 @@ def _told(found, shot):
 
 
 class Retouched:
-    """A finished picture with steps that can be taken out. `file`, `record`, `steps`, one dict each with name, mark, why, px and what it is made of; `edges`, the new hard edges of the last step; `marks`
+    """A finished picture with steps that can be taken out. `file`, `record`, `steps`, one dict each with name, mark, why, px and what it is made of; `edges`, the new hard edges of the last step; `cut_ends`, those of them where skin was cut and ends in the open, None where that is not known; `marks`
     [y, x], what each px is, by its place in captured, chosen, moved, drawn, drawn over pattern, ground; `shares`, px of each of these words. `where(x, y)`, `carry(a)`, `view(box)`, `without(step, out=)`."""
 
     _called = 'retouched picture'
@@ -554,7 +577,7 @@ class Retouched:
     def _write(self, base, a, asked, out, sharp, counted):
         out, first, ground = _target(base, out), _read(base), _ground(a)
         size = a.shape[1], a.shape[0]
-        self.edges, self.marks, self.steps = None, np.zeros(size[::-1], np.uint8), []
+        self.edges, self.cut_ends, self.marks, self.steps = None, None, np.zeros(size[::-1], np.uint8), []
         shot = None if sharp is None else _picture(sharp, size)
         for ask in asked:
             s = _made(ask, self.steps, size)
@@ -567,7 +590,8 @@ class Retouched:
             if ask is asked[-1] and counted:
                 giver = None if got['giver'] is None else np.clip(np.rint(got['giver']), 0, np.iinfo(a.dtype).max).astype(a.dtype)
                 self.edges = new_edges(got['before'][..., :3], a[c][..., :3], None if shot is None else _laid_shot(shot, s, got, c), giver=giver, inside=on, corner=(x, y))
-                ask['new edges'] = _told(self.edges, shot is not None)
+                self.cut_ends = _at_a_cut(self.edges, got.get('cuts', np.zeros((0, 2))))
+                ask['new edges'] = _told(self.edges, shot is not None) | {'at a cut end': 'not known' if self.cut_ends is None else [[e.x, e.y, e.sides] for e in self.cut_ends] or ('none' if shot is not None else 'none named')}
                 ask['held by the finish'] = 'not known'
             elif shot is not None:
                 shot = _along(s, shot, (0, 0))
@@ -655,7 +679,7 @@ class Retouched:
             raise ValueError(f'there is no step {wrong[0]!r}. The steps are {have}')
         first = min(gone, default=np.inf)                                       # a step before it stands on the same picture as ever, and keeps its count
         said = f'{STALE}: it was counted on a picture that still held step {first}'
-        stale = {'new edges': dict(made='not known', carried='not known', at='not known', said=said)}
+        stale = {'new edges': dict(made='not known', carried='not known', at='not known', said=said, **{'at a cut end': 'not known'})}
         return Retouched._again(self._base, [s if s['n'] < first else s | stale for s in self._asked if s['n'] not in gone], out)
 
     def __repr__(self):
@@ -668,6 +692,8 @@ class Retouched:
             out.append(told)
         if self.edges is not None:
             out.append('  ' + repr(self.edges).replace('\n', '\n  '))
+            if self.cut_ends:
+                out.append('  At a cut end, where skin was cut and now ends in the open: ' + ', '.join(f'({e.x}, {e.y}), {e.sides} sides' for e in self.cut_ends))
             out.append('  Which px a finish held in this light is not known.')
         elif self._asked:
             old = [str(s['n']) for s in self._asked if s['new edges']['said'].startswith(STALE)]
