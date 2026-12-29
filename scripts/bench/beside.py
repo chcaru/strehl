@@ -11,6 +11,7 @@ typed, and the fingerprints of the program and of the shared files, which lie in
 """
 import contextlib
 import html
+import importlib
 import io
 import json
 import os
@@ -76,9 +77,10 @@ def _settings(S):
 
 def keep(S, s, shared, given, out):
     """Writes beside what a run made: the program as it ran, and of what it was made."""
-    from .shelf import _git, mark_of
+    from .shelf import _git, card_text, mark_of
     closed.folder(out)
-    for name, body in [*shared.items(), *((f'{s.name}/{n}', b) for n, b in s.files.items())]:
+    whole = s.files | {'study.toml': card_text(s.card).encode('utf-8')}          # a program sees `needs` alone; who makes it again needs the card
+    for name, body in [*shared.items(), *((f'{s.name}/{n}', b) for n, b in whole.items())]:
         file = out / KEPT / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(body)
@@ -101,7 +103,7 @@ def keep(S, s, shared, given, out):
 def again(folder, out):
     """Makes a kept study once more, from its own folder and into the new folder `out`: the same program on the same files. It says what is
     no longer as it was, and then makes nothing."""
-    from . import studies as st
+    st = importlib.import_module('.studies', __package__)             # the module: `bench.studies` is the call of that name
     folder = pathlib.Path(folder)
     note = _read(folder)
     if not note:
@@ -244,7 +246,7 @@ def _box(picture, name, rows):
 
 def view():
     """Writes the page over all studies, those that were made and the kinds of the repository, and gives its file."""
-    from . import studies as st
+    st = importlib.import_module('.studies', __package__)             # the module: `bench.studies` is the call of that name
     root = home()
     closed.folder(root).mkdir(parents=True, exist_ok=True)
     room = root / '.view'
@@ -282,7 +284,9 @@ def view():
                 '<p class="few">Kept in a folder of the bench. A place beside each photograph itself waits for the word of its person.</p>'
                 + (''.join(parts) or '<p>Nothing was made yet.</p>') +
                 f'<h2>The kinds</h2><div class="all">{"".join(boxes)}</div></main></body></html>\n')
-        part = pathlib.Path(tempfile.mkstemp(prefix='.page-', dir=root)[1])
+        held, part = tempfile.mkstemp(prefix='.page-', dir=root)
+        os.close(held)
+        part = pathlib.Path(part)
         try:
             part.write_text(page, 'utf-8')
             closed.patiently(lambda: part.replace(root / VIEW))

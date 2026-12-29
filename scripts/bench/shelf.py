@@ -1317,7 +1317,7 @@ class Tool(collections.abc.Mapping):
 
 @call
 def put(what, sentence=None, name=None, of=None, *, subject=None, mark=None):
-    """Puts what you wrote for one animal on your own shelf, for the next animal, or reads out of a kept recipe which tools it used.
+    """Puts what you wrote on your own shelf, or a row of use for each tool that a recipe took.
 
     When: I wrote a few lines that helped here, and I would write them again for another animal.
     Changes: your own shelf, a folder that exists and that BENCH_SHELF names, gets one folder more; delete that one to take

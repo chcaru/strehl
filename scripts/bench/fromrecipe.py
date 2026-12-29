@@ -11,13 +11,16 @@ wrote into a recipe reaches a row or the screen: no name of a step that is not m
 """
 import ast
 import hashlib
+import importlib
 import json
 import pathlib
 import re
 import secrets
 import tomllib
 
-from . import closed, loosen, photograph as ph, remake
+from . import closed, loosen, photograph as ph
+
+remake = importlib.import_module('.remake', __package__)             # the module: `bench.remake` is the call of that name
 
 WORD = r'[A-Za-z]+(?:[ -][A-Za-z]+){0,3}'                    # a kind of subject: a few plain words
 GONE = 'a later keep of the same photograph does without it'

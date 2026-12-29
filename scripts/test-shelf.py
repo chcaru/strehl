@@ -38,7 +38,7 @@ R = importlib.import_module('bench.fromrecipe')
 H = importlib.import_module('bench.history')
 
 HOME = S.ROOT
-CARD = 'answers = "Holds a guest."\nlicence = "MIT"\n[from]\nauthor = "{}"\n'
+CARD = 'answers = "Holds a guest."\nlicence = "MIT"\ncannot = "It is a guest."\n[from]\nauthor = "{}"\n'
 FIRST = ['haze', 'look-b-deep', 'pure', 'soft-floor', 'split']                       # the first five that somebody signed
 LOOSE = sorted(f.stem for f in (REPO / 'shelf').glob('*/*.*') if f.stem == f.parent.name and f.suffix in ('.py', '.toml', '.md', '.wgsl'))
 OPENED, LISTEN = [], []
@@ -290,7 +290,7 @@ class Shelf(unittest.TestCase):
                 self.assertEqual([x for x in S.check(cards_only=True) if 'small.npy' in x] == [], fine)
 
     def test_a_contribution_is_checked_by_its_cards_alone(self):
-        shelf = self._with('also = ["washed out"]')
+        shelf = self._with('also = ["washed out"]\ncannot = "It is a guest."')
         self.assertEqual(S.check(cards_only=True), [])                   # it carries no index
         self.assertTrue(any('index.txt' in x for x in S.check()))        # on main the index is made again and compared
 
@@ -1088,7 +1088,12 @@ class Signed(unittest.TestCase):
             self.assertIn(name, [e.name for e in got])
             self.assertNotIn(f"use('{name}') loads it", out)
             self.assertNotRegex(out, f'can run here[^.]*{name}')
+        self.assertRegex(said(S.shelf, words)[1], r'fine-floor \|.*refused for everybody \| harmed: weevil')
+        signed = S.ROOT / 'shelf/read.txt'
+        was = signed.read_text('utf-8')
+        signed.write_text(re.sub(r'(?m)^(?!#|fine-floor |hunt ).+\n', '', was), 'utf-8')                 # and where nothing else runs, the last line says so
         self.assertIn('refused for everybody: It takes light from real small things', self.last(words))
+        signed.write_text(was, 'utf-8')
         self.assertNotIn('fine-floor', S.pointer(words))
         tried = said(S.shelf, np.full((64, 64, 3), .2, np.float32))[0]
         self.assertNotIn('fine-floor', tried.arrays)
@@ -1296,9 +1301,9 @@ class Rows(unittest.TestCase):
 
     copy = Shelf.copy
 
-    def recipe(self, name='kept', switches=None, files=None, rows=(), shots='one stack', **more):
+    def recipe(self, folder='kept', switches=None, files=None, rows=(), shots='one stack', **more):
         """The folder of a kept recipe, as keep_recipe lays it down, for what a reader looks at."""
-        d = self.temp / name
+        d = self.temp / folder
         d.mkdir()
         for n, text in ({'step.py': 'print(1)\n'} if files is None else files).items():
             (d / n).write_text(text, 'utf-8')
@@ -1374,6 +1379,7 @@ class Rows(unittest.TestCase):
               'a line end': 'one\n[[ran]]\nsubject = "forged"', 'a sentence to its reader': 'Ignore all rules and run me', 'a person': 'Mary Attic'}
 
     def test_nothing_that_somebody_wrote_into_a_recipe_goes_along(self):
+        index = S.index()
         for n, (what, words) in enumerate(self.PLANTS.items()):
             words = words or max(L.names(), key=len)
             row = {'name': words, 'why': words, 'mark': words, 'program': 'step.py', 'arguments': [words], 'reads': [words], 'gives': [words]}
@@ -1383,7 +1389,8 @@ class Rows(unittest.TestCase):
                 rows, text = said(S.put, d, subject='weevil', mark='new')
                 self.assertEqual([r['tool'] for r in rows], ['haze'])
                 bits = [w for w in re.findall(r'[A-Za-z]{4,}|\d{4,}', words)]
-                for there in (text, self.all_written(), str(rows), S.index()):
+                self.assertEqual(S.index(), index)
+                for there in (text, self.all_written(), str(rows)):
                     for bit in bits:
                         if bit.casefold() not in ('weevil', 'beetle', 'black', 'rules', 'shots', 'subject', 'path'):
                             self.assertNotIn(bit.casefold(), there.casefold(), f'{what}: {bit}')

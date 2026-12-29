@@ -906,11 +906,11 @@ class Beside(Case):
         self.assertIn('boxes for', ' '.join(self.faults(page)[0]))
 
     def test_no_name_breaks_the_page(self):
-        names = ["a<b>&'c", 'K\u00e4fer #1 100% ?', 'left \u202eright', 'long' * 40] if os.name != 'nt' else ["a&'c", 'K\u00e4fer #1 100%', 'left \u202eright', 'long' * 40]
+        names = ["a<b>&'c", 'K\u00e4fer #1 100% ?', 'left \u202eright', 'long' * 50] if os.name != 'nt' else ["a&'c", 'K\u00e4fer #1 100%', 'left \u202eright', 'long' * 50]
         for n in names:
             photo = self.photo('a', 'beetle.tif')
             photo.name = n + '<b>?"'                                           # a name out of stacks.json may hold what no file may
-            place = self.laid(photo, 'star-chart', **{n[:150] + '.jpg': None})
+            place = self.laid(photo, 'star-chart', **{n[:60] + '.jpg': None})                 # Windows ends a path at 260 letters
             note = json.loads((place / B.NOTE).read_text('utf-8'))
             note['answers'] = f'A sentence with <script>alert(1)</script> "{n}" & more.'
             (place / B.NOTE).write_text(json.dumps(note), 'utf-8')
