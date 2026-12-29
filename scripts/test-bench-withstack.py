@@ -1588,20 +1588,24 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
         one = tree(self.bare, temp / 'strehl-old-test')
         linked.parent.mkdir(parents=True)
         empty.mkdir()
+        (other / 'one/empty').mkdir()
         self.link(linked, other)
         before = look.snapshot(one), look.snapshot(other), look.snapshot(stack)
         for person, at, ok in (('person', temp, True), ('person-two', temp, False), ('', temp, False), ('person', other, False), ('person-two', linked, False)):
-            for name in ('TEMP', 'BENCH_HOME'):
+            for name in ('TEMP', 'BENCH_HOME', 'BENCH_STORE', 'BENCH_KEPT', 'BENCH_LOCKS', 'BENCH_MEASURED'):         # it is let through as TEMP alone
                 with self.subTest(person=person, at=at.relative_to(self.root).as_posix(), name=name), mock.patch.object(make, '_person', lambda: str(self.root / person) if person else ''), \
                         mock.patch.dict(os.environ, {'TEMP': str(empty), 'TMP': str(empty), name: str(at)}):
-                    if ok:
+                    if ok and name == 'TEMP':
                         with make.own(make.place(at / make.new_name())) as mine:
                             mine.write('a.txt', 'x')
                         self.assertEqual([p.name for p in temp.iterdir()], ['strehl-old-test'])
                     else:
-                        self.refused(f'nothing is written beside shots: {name} holds .* Make an empty folder and name it, before the call: os', make.rooms)
+                        self.refused(f'nothing is written beside shots: {name} holds .* Make an empty folder, away from all shots, and name it, before the call: os', make.rooms)
         with mock.patch.object(make, '_person', lambda: str(self.root / 'person')), mock.patch.dict(os.environ, {'TEMP': str(one), 'TMP': str(one)}):
             self.refused('TEMP lies under a folder that holds shots', make.rooms)               # a capture that lies in there is one all the same
+            self.assertTrue(make._for_everybody(temp))
+            with mock.patch.object(os, 'name', 'posix'):                                        # elsewhere than on Windows no folder is let through
+                self.assertFalse(make._for_everybody(temp))
         # make.py whole, each step a program of its own, with its question answered for this made person
         folder = self.copy() / 'recipe/mix'
         text = (folder / 'make.py').read_text('utf-8')
@@ -1619,6 +1623,10 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
         got = ran('')
         self.assertNotEqual(got.returncode, 0)
         words = re.search(r"os\.environ\['TEMP'\] = os\.environ\['TMP'\] = (?=its path)", got.stderr)[0]
+        got = ran(f"import os; {words}{str(other / 'one/empty')!r}; ")                          # made beside the shots: refused again, and told the same
+        self.assertNotEqual(got.returncode, 0)
+        self.assertRegex(got.stderr.strip().splitlines()[-1], 'nothing is written among shots: TEMP lies under .* Make an empty folder, away from all shots, and name it')
+        self.assertFalse((self.root / 'whole').exists())
         got = ran(f'import os; {words}{str(empty)!r}; ')
         self.assertEqual((got.returncode, (self.root / 'whole').is_dir(), list(empty.iterdir())), (0, True, []), got.stderr[-900:])
         self.assertEqual((look.snapshot(one), look.snapshot(other), look.snapshot(stack)), before)
