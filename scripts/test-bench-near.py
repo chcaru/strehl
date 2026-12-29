@@ -739,6 +739,8 @@ class OnePixel(Windows):
         self.assertTrue(ask(0, 1, steep))
         self.assertFalse(ask(0, 1, shoulder))
         self.assertFalse(self.broad(3000, 2500, 3000)(0, 1, steep))             # .83 of its steps, and those are asked at .8, not at the root's .87
+        between = lambda a: SHOW(255 * (1 - np.exp(-np.maximum(a, 0) / 1700)))  # the root has lost enough to ask, .82, and of these steps .84 are left
+        self.assertFalse(ask(0, 1, between))
 
     def test_the_mend_says_which_scale_it_used_and_refuses_what_does_not_cover(self):
         x, y = self.SPOTS['one']
@@ -1577,6 +1579,7 @@ class ThroughAFinish(unittest.TestCase):
 
     def test_a_sheet_takes_what_through_gave(self):
         got = quiet(self.t.lay, (self.w, 20, (150, 260, 24)), bare=True)
+        quiet(bench.stack, self.old)                                            # a file is placed on the photograph that was opened last
         s = bench.sheet(self.top / 'of-through.png', {'before': self.t, 'after': got, 'the file': str(self.kept.files[0])}, [('The place', (150, 260), 'as it is', '2 stops brighter')], size=60)
         a, b = (s.cuts['The place', 'as it is'][n] for n in ('before', 'after'))
         h, w = a.shape[:2]

@@ -7,7 +7,7 @@ import subprocess
 import sys
 top = pathlib.Path(sys.argv[1])
 GUARDED = r"import sys, runpy, pathlib; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(2.5); sys.argv = sys.argv[1:]; sys.path.insert(0, str(pathlib.Path(sys.argv[0]).parent)); runpy.run_path(sys.argv[0], run_name='__main__')"
-PLACE, SMALL, GIVE = ['LightOfAnotherPlace', 'ThroughAFinish.test_light_of_another_place_is_not_laid'], ['OnePixel', 'WhatFell'], ['OnePixel', 'WhatAMendTakes']
+PLACE, SMALL, GIVE, HOLD = ['LightOfAnotherPlace', 'ThroughAFinish.test_light_of_another_place_is_not_laid'], ['OnePixel', 'WhatFell'], ['OnePixel', 'WhatAMendTakes'], ['AFinishThatCutsAtBlack', 'AToneThatIsOfTheMerge', 'ThroughAFinish']
 some = [
     ('nothing removed', 'near', '', '', PLACE + SMALL + GIVE),
     ('lay takes light of another place', 'through', '                _same_place(w, known)\n', '                pass\n', PLACE),
@@ -31,6 +31,7 @@ some = [
     ('a small light is real by another colour beside it', 'fallen', ' and not p.small and p.after', ' and p.after', SMALL),
     ('a small light that no plane has is open', 'fallen', 'elif says == OPEN and held and', 'elif False and', SMALL),
     ('its heights are of the mean', 'fallen', 'c, has, lacks, 0, 0., one, True))', 'c, has / 3, lacks / 3, 0, 0., one, True))', SMALL),
+    ('without merges something is called false', 'fallen', 'one.light or self._merges is not None\n', 'True\n', ['WhatFell', 'OnePixel']),     # one of the reader's nineteen, whose line reads differently now
     ('rule C does not ask the old light', 'points', 'return new < share * old and new < share * shot', 'return new < share * shot', GIVE),
     ('rule C does not ask the shot', 'points', 'return new < share * old and new < share * shot', 'return new < share * old', GIVE),
     ('a speck comes back though it is not all but gone', 'points', 'new < GONE * min(old, shot)', 'new < .95 * min(old, shot)', GIVE),
@@ -46,6 +47,19 @@ some = [
     ('the root is asked by the share of steps', 'near', 'points.KEEPS if finished is not None else points.ROOT_KEEPS', 'points.KEEPS', GIVE),
     ('the print does not say the scale', 'near', "'in steps read off the finished picture that you gave' if by_steps else", "'' if by_steps else", GIVE),
     ('a finished picture may cover a part', '__init__', '    if a.light or x < x0 or', '    if False and x < x0 or', GIVE),
+    ('a px that was only cut at black is held', 'through', ' & ~((a < 0) & (b == 0))', '', HOLD),
+    ('a tone of the merge is held', 'through', '    own &= True if places is None else places\n', '', HOLD),
+    ('every tone gives way', 'through', '            if made.BELONGS in r:\n', "            if 'toned' in r.get('mark', ''):\n", HOLD),
+    ('a store from before a row said so is kept', 'through', " or json.loads(told.read_text('utf-8')).get('tones of the merge', []) != _of_the_merge(f)", '', HOLD),
+    ('a hand may say that its tone is of the merge', 'remake', " or 'rule' not in r.get('kind', [])", '', HOLD),
+    ('the word of a row makes it another finish', 'remake', ' if k != BELONGS}', '}', HOLD),
+    ('freed holds as before', 'through', ' & (not freed)', '', HOLD),
+    ('the cards of a judge show the held shot', 'judge', ', freed=True)', ')', HOLD),
+    ('the freed picture does not say so', 'through', '            marks.append(FREED)\n', '', HOLD),
+    ('the next mend over a patch does not count', 'through', ' & ~mine[r, c]', '', HOLD),
+    ('the print names no mend with held px', 'through', '        if self.drawn:\n            some', '        if False:\n            some', HOLD),
+    ('the print names no stump', 'through', '        if self.stumps:\n', '        if False:\n', HOLD),
+    ('a row that is left out ends the run', 'through', ' and (work / n).is_file()', '', HOLD),
     ('finished= is taken without a mend', '__init__', "    if finished is not None:\n        raise", '    if False:\n        raise', GIVE),
 ]
 if sys.argv[2:]:
