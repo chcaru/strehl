@@ -1181,6 +1181,221 @@ fn two_hands_at_once_lose_nothing() {
     }
 }
 
+/// The threads that asked for a file and had to wait, in the order they asked.
+static ASKED: std::sync::Mutex<Vec<(PathBuf, u32)>> = std::sync::Mutex::new(Vec::new());
+
+/// Said by a thread that is about to wait for the file.
+pub(super) fn asks(path: &Path) {
+    #[cfg(windows)]
+    let thread = unsafe { windows_sys::Win32::System::Threading::GetCurrentThreadId() };
+    #[cfg(not(windows))]
+    let thread = 0;
+    ASKED.lock().unwrap().push((path.to_owned(), thread));
+}
+
+/// Until so many have asked for the file and the last of them stands in the system's row.
+/// Not for ever: a lock that only asks again and again never stands there. Whoever has the
+/// file shows meanwhile that it goes on, or those who wait would give up.
+fn stands_in_the_row(held: &File, path: &Path, many: usize) -> bool {
+    let end = std::time::Instant::now() + 3 * STUCK;
+    while std::time::Instant::now() < end {
+        held.set_modified(SystemTime::now()).unwrap();
+        let asked = ASKED.lock().unwrap();
+        let last = asked.iter().filter(|(file, _)| file == path).nth(many - 1);
+        if last.is_some_and(|&(_, thread)| waits_for_the_system(thread)) {
+            return true;
+        }
+        drop(asked);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
+/// Whether Windows has a request of this thread that it has not answered yet.
+#[cfg(windows)]
+fn waits_for_the_system(thread: u32) -> bool {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading as threads;
+    let mut waits = 0;
+    // SAFETY: the handle is asked for here and closed here; the answer is a local number.
+    unsafe {
+        let thread = threads::OpenThread(threads::THREAD_QUERY_INFORMATION, 0, thread);
+        assert!(!thread.is_null(), "the thread that waits is gone");
+        let known = threads::GetThreadIOPendingFlag(thread, &mut waits);
+        CloseHandle(thread);
+        known != 0 && waits != 0
+    }
+}
+
+/// Elsewhere nobody tells: time enough to get there.
+#[cfg(not(windows))]
+fn waits_for_the_system(_: u32) -> bool {
+    std::thread::sleep(Duration::from_millis(400));
+    true
+}
+
+/// Whoever asked first writes first, so nobody is kept out by another who never stops: that
+/// one comes behind those who wait. Five hands ask one after the other while somebody has
+/// the file; the next begins when the one before is seen to wait, however slow the disk is.
+#[test]
+fn hands_that_write_at_once_take_turns() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let mut held = OpenOptions::new();
+    let held = held.read(true).write(true);
+    let held = held.open(history_path(&photo.edits())).unwrap();
+    let mut hands: Vec<_> = (0..5).map(|_| photo.open()).collect();
+    held.lock().unwrap();
+    let (path, mut stood) = (history_path(&photo.edits()), true);
+    std::thread::scope(|all| {
+        for (hand, history) in hands.iter_mut().enumerate() {
+            all.spawn(move || {
+                let mut settings = history.settings(0).unwrap();
+                let global = &mut settings.global;
+                let sliders = [
+                    &mut global.shadows,
+                    &mut global.contrast,
+                    &mut global.whites,
+                    &mut global.blacks,
+                    &mut global.tint,
+                ];
+                *sliders.into_iter().nth(hand).unwrap() += 1.5;
+                let seen = Say {
+                    seen: Some(history.last()),
+                    seen_check: history.check(history.last()).unwrap().into(),
+                    ..Say::default()
+                };
+                let by = Author::agent(&format!("hand {hand}"));
+                history.step(&by, &settings, &seen).unwrap();
+            });
+            stood = stood && stands_in_the_row(&held, &path, hand + 1);
+        }
+        held.unlock().unwrap();
+    });
+    let now = photo.open();
+    let wrote: Vec<_> = now.lines()[1..].iter().map(|l| l.by.name.clone()).collect();
+    let asked = ["hand 0", "hand 1", "hand 2", "hand 3", "hand 4"];
+    assert_eq!(wrote, asked);
+    assert!(stood, "who waits does not stand in the system's row");
+}
+
+/// Those who only read take their turn too: a writer is not kept out by many readers. Each
+/// step is written; when they shared the file and asked no turn, one was refused.
+#[test]
+fn readers_who_never_stop_keep_no_writer_out() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+    let photo = Photo::new();
+    file_tests::every_word(&photo).saved().unwrap();
+    let over = Arc::new(AtomicBool::new(false));
+    let readers: Vec<_> = (0..8)
+        .map(|_| {
+            let (edits, over) = (photo.edits(), over.clone());
+            std::thread::spawn(move || {
+                while !over.load(SeqCst) {
+                    History::open(&edits).unwrap().unwrap();
+                }
+            })
+        })
+        .collect();
+    let mut history = photo.open();
+    for i in 1..=30 {
+        let mut settings = history.settings(0).unwrap();
+        settings.global.tint = i as f32;
+        history.step(&me(), &settings, &Say::default()).unwrap();
+    }
+    over.store(true, SeqCst);
+    readers.into_iter().for_each(|r| r.join().unwrap());
+}
+
+/// Who comes to read while a writer waits for another reader comes after that writer.
+#[test]
+fn a_reader_does_not_go_before_a_writer_who_waits() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let path = history_path(&photo.edits());
+    let open = || OpenOptions::new().read(true).write(true).open(&path);
+    let reads = open().unwrap();
+    locked_to_read(&reads, &path).unwrap();
+    let came = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|all| {
+        all.spawn(|| {
+            let writes = open().unwrap();
+            locked(&writes, &path).unwrap();
+            came.lock().unwrap().push("the writer");
+        });
+        std::thread::sleep(Duration::from_millis(400));
+        all.spawn(|| {
+            photo.open();
+            came.lock().unwrap().push("the reader");
+        });
+        std::thread::sleep(Duration::from_millis(400));
+        drop(reads);
+    });
+    assert_eq!(*came.lock().unwrap(), ["the writer", "the reader"]);
+}
+
+/// While one reads, whoever only looks into the file can, and nobody writes.
+#[test]
+fn who_reads_keeps_nobody_out_who_only_looks() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let path = history_path(&photo.edits());
+    let reads = File::open(&path).unwrap();
+    locked_to_read(&reads, &path).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), photo.text().into_bytes());
+    let other = OpenOptions::new().read(true).write(true).open(&path);
+    let other = other.unwrap();
+    assert!(matches!(other.try_lock(), Err(TryLockError::WouldBlock)));
+    other.try_lock_shared().unwrap();
+    other.unlock().unwrap();
+    drop(reads);
+    other.try_lock().unwrap();
+}
+
+/// One that has the file and writes nothing is stuck: whoever waits is told so, and nothing is
+/// written. One that is only slow is waited for. And whoever gave up is in nobody's way.
+#[test]
+fn who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let path = history_path(&photo.edits());
+    let open = || {
+        let mut file = OpenOptions::new();
+        file.read(true).write(true).open(&path).unwrap()
+    };
+    let wait = |long: u64| locked_unless_stuck(&open(), &path, Duration::from_secs(long));
+    let was = photo.text();
+
+    let stuck = open();
+    stuck.lock().unwrap();
+    let refused = wait(1).unwrap_err().to_string();
+    assert!(
+        refused.contains("for 1 seconds. Nothing was written; try again"),
+        "{refused}"
+    );
+    drop(stuck);
+    wait(20).unwrap();
+    assert_eq!(photo.text(), was);
+
+    let mut slow = open();
+    slow.lock().unwrap();
+    let (tell, told) = std::sync::mpsc::channel();
+    let slowly = std::thread::spawn(move || {
+        slow.seek(SeekFrom::End(0)).unwrap();
+        // A busy disk may take a second for one write.
+        for _ in 0..60 {
+            std::thread::sleep(Duration::from_millis(100));
+            slow.write_all(b"\n").unwrap();
+        }
+        tell.send(()).unwrap();
+        drop(slow);
+    });
+    wait(4).unwrap();
+    told.try_recv().unwrap();
+    slowly.join().unwrap();
+}
+
 // 11
 #[test]
 fn a_torn_line_costs_itself_and_a_strange_one_closes_the_book() {

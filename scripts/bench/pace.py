@@ -45,9 +45,10 @@ import types
 import psutil
 
 try:
-    from . import closed
+    from . import closed, withstack_make
 except ImportError:                                 # beside render.py, run as a script
     import closed
+    import withstack_make
 
 START_GB, STOP_GB, LIMIT_S, SHORT_S, SAY_S = 27.0, 10.0, 15 * 60, 90, 20
 SETTLE_S, BACK_S = 12 * 60, 15 * 60                  # so long a whole job holds the sign and waits; so long it lets the others go then
@@ -77,6 +78,10 @@ def locks():
     at = closed.folder(os.environ['BENCH_LOCKS'])
     for its in 'queue', 'whole':                    # either may be a link to somewhere else
         closed.refuse(at / its)
+    try:
+        withstack_make.apart(at, 'BENCH_LOCKS')         # nor one that holds captures: `queue` would come to lie beside them
+    except withstack_make.Refused as why:
+        raise closed.Closed(str(why)) from None
     return at
 
 

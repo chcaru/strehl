@@ -1,0 +1,17 @@
+"""2584,2985 and 2483,4504, then the five lights at disc edges. 2584,2985: the two merges and the single planes 128 to 136 in the root of the light, no finish, 21 px wide at 10 times; the height over the ring in the
+place's own 3 px for each single plane beside five hundred other places of the same plane that hold no light (its own scatter); and the px-wise likeness of the newer merge and of the other merge with the mean of the
+sharp planes in the 9 px round it, wide level taken off. The other places: newer | before | now, 25 px at 8 times, and where a window holds them the sharpest plane."""
+from base3 import *
+import tifffile
+M = [np.rot90(tifffile.memmap(p, mode='r'), 1) for p in ('G:/strehl-work/qf-scarabglints/mixed-final/master.tiff', F / 'green-scarab-CANDIDATE-no-grid/merge/master.tiff')]; V = [arr(q) for q in (NEWER, BEFORE, BOTH)]; root = lambda v, x, y, h: np.sqrt(np.maximum(np.array(v[y - h:y + h + 1, x - h:x + h + 1], np.float32), 0))
+z = np.load(O / 'cubes-two.npz')['2584,2985']; a = np.float32(z); h = 10; H = 24; x, y = 2584, 2985; cut = lambda q: q[H - h:H + h + 1, H - h:H + h + 1]; m = [root(v, x, y, H) for v in M]; m = [v * a[128:137].mean() / m[0].mean() for v in m]
+s = a[130:135].mean(0); f = [crop(V[0], x, y, h), crop(V[2], x, y, h)]; ref = f[0].reshape(-1, 3).mean(0); nor = lambda q: np.clip(cut(q) * (ref / cut(q).reshape(-1, 3).mean(0)), 0, 255); g = [f[0], f[1], nor(m[0]), nor(m[1])] + [nor(a[k]) for k in (128, 130, 131, 132, 133, 134, 136)]; t = [tile(g, '2584,2985 newer | NOW | newer merge | merge without grid | planes 128 130 131 132 133 134 136', 9)]
+for c in range(3):
+    top = lambda q: float(ff(q)[H - 1:H + 2, H - 1:H + 2, c].max()); one = [top(a[k]) for k in range(127, 139)]; hf = lambda q: (q - cv2.GaussianBlur(q, (0, 0), 3))[H - 4:H + 5, H - 4:H + 5, c].ravel(); print('rgb'[c], 'height: newer merge', round(top(m[0]), 2), 'no grid', round(top(m[1]), 2), 'planes 127..138', np.round(one, 1).tolist(), 'mean of 130..134', round(top(s), 2), '| likeness 9 px to that mean: newer', round(float(np.corrcoef(hf(m[0]), hf(s))[0, 1]), 2), 'no grid', round(float(np.corrcoef(hf(m[1]), hf(s))[0, 1]), 2), '| gap rms', round(float(np.std(hf(m[0]) - hf(s))), 2), round(float(np.std(hf(m[1]) - hf(s))), 2))
+print('down the column (mean of x 2583..2585), y 2976..2996, red then green: newer merge, no grid, shot'); [print('  ', 'rg'[c], [np.round(q[H - 9:H + 12, H - 1:H + 2, c].mean(1)).astype(int).tolist() for q in (m[0], m[1], s)]) for c in (0, 1)]
+cubes = [(tuple(map(int, k.split(','))), q, k) for n in WINDOWS for q in [np.load(O / f'cubes-{n}.npz')] for k in q.files]
+for x, y in ((2483, 4504), (2492, 4504), (3115, 5578), (3351, 5704), (4068, 5267), (3356, 5715)):
+    v = [crop(q, x, y, 12) for q in V]; cells = v + [np.clip(128 + 3 * (v[2] - v[0]), 0, 255)]
+    if (x, y) == (4068, 5267): q = np.float32(next(q[k] for p, q, k in cubes if p == (x, y))); p = q[141:144].mean(0)[12:37, 12:37]; cells.append(np.clip(p * (v[0].reshape(-1, 3).mean(0) / p.reshape(-1, 3).mean(0)), 0, 255)); print('4068,5267 green in planes 138..146', [round(float(ff(q[k])[23:26, 23:26, 1].max()), 1) for k in range(138, 147)], 'merges', [round(float(ff(root(w, x, y, 24) * q[141:144].mean() / root(M[0], x, y, 24).mean())[23:26, 23:26, 1].max()), 1) for w in M])
+    t.append(tile(cells, f'{x},{y} newer | before | NOW | now less newer x3 | shot', 8))
+sheet('v3', t)

@@ -1,0 +1,11 @@
+"""The nine discs of the round at 5 times: newer, first candidate, second, shot through the finish, second with the disc drawn. And in numbers: the step across the disc's border in the second candidate over the
+same circle in the newer final, and the grain (a fine band's spread) within the disc and in the ring round it, for the newer, the second and the shot."""
+from base import *
+N, B, C, S = (pic(q) for q in ('newer', 'first', 'candidate', 'shots-whole')); D = [(4242, 5374, 5), (3184, 1486, 5), (3166, 1486, 5), (3642, 2225, 5), (3518, 2762, 4), (3424, 2183, 4), (3183, 2134, 4), (3100, 1875, 5), (3759, 2569, 4)]; h = 18; t = []; yy, xx = np.mgrid[-h:h + 1, -h:h + 1]; d = np.hypot(yy, xx); fine = lambda v: cv2.GaussianBlur(v, (0, 0), .5) - cv2.GaussianBlur(v, (0, 0), 1.5); a = np.arctan2(yy, xx)
+yy2, xx2 = np.mgrid[-6:7, -6:7]; rr = np.hypot(yy2, xx2); K = ((rr < 1.3) / (rr < 1.3).sum() - ((rr > 2.8) & (rr < 5.6)) / ((rr > 2.8) & (rr < 5.6)).sum()).astype(np.float32)
+for x, y, r in D:
+    s = np.s_[y - Y - h:y - Y + h + 1, x - h:x + h + 1]; v = [np.float32(q[s]) / 257 for q in (N, B, C, S)]; ins, outs = (d <= r) & (d > r - 2), (d > r + 1) & (d <= r + 3); step = []
+    for q in v: step.append(max(float(np.abs(q[ins & (a > w) & (a <= w + np.pi / 4)].mean(0) - q[outs & (a > w) & (a <= w + np.pi / 4)].mean(0)).max()) for w in np.arange(-4, 4) * np.pi / 4))
+    print((x, y, r), 'height newer, first, second, shot', [cv2.filter2D(q, cv2.CV_32F, K)[h - 1:h + 2, h - 1:h + 2].max((0, 1)).round().astype(int).tolist() for q in v], '| most step in an eighth', [round(q, 1) for q in step], '| grain in, round', [(round(float(fine(q)[d <= r].std()), 1), round(float(fine(q)[(d > r + 2) & (d < r + 8)].std()), 1)) for q in v])
+    six = [np.uint8(np.clip(q, 0, 255)).repeat(5, 0).repeat(5, 1) for q in v]; m = six[2].copy(); cv2.circle(m, (h * 5 + 2, h * 5 + 2), int(r * 5), (255,) * 3, 1); im = np.hstack([np.pad(q, ((16, 2), (1, 1), (0, 0))) for q in six + [m]]); cv2.putText(im, f'{x},{y},{r} newer | first | second | shot | disc', (3, 12), 0, .42, (255,) * 3, 1); t.append(im)
+t += [t[0] * 0] * (len(t) % 2); cv2.imwrite(str(O / 's5.png'), np.vstack([np.hstack(t[i:i + 2]) for i in range(0, len(t), 2)])[..., ::-1])

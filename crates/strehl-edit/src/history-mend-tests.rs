@@ -235,6 +235,205 @@ fn a_line_end_that_is_lost_loses_no_line() {
     }
 }
 
+/// Whole lines glued to one that is cut short at the very end of the file are no line that a
+/// power cut left: they are not passed over without a word. The hold comes back where it
+/// stands whole in either file, and is named where it does not.
+#[test]
+fn a_whole_line_before_a_piece_at_the_end_is_not_passed_over() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n;
+    let h = hold as usize;
+    let bare = |n: usize| whole[n][..whole[n].len() - 1].to_vec();
+    let half = |n: usize| whole[n][..whole[n].len() / 2].to_vec();
+    let before = whole[..h - 1].concat();
+    let next = |lines: Vec<u8>| {
+        let (photo, mut history) = made.with(&lines);
+        made_a_step(&mut history);
+        photo.text().into_bytes()[lines.len()..].to_vec()
+    };
+    let cases: Vec<(&str, Vec<u8>, bool)> = vec![
+        (
+            "the hold whole, the next one cut short",
+            [&before[..], &bare(h - 1), &bare(h), &half(h + 1)].concat(),
+            true,
+        ),
+        (
+            "the hold itself cut short",
+            [&before[..], &bare(h - 1), &half(h)].concat(),
+            false,
+        ),
+        (
+            "the hold first of the two",
+            [&before[..], &whole[h - 1], &bare(h), &half(h + 1)].concat(),
+            true,
+        ),
+        (
+            "zeros behind it",
+            [&before[..], &bare(h - 1), &bare(h), &half(h + 1), &[0; 90]].concat(),
+            true,
+        ),
+        (
+            "all of it on one line",
+            [(0..=h).flat_map(bare).collect(), half(h + 1)].concat(),
+            true,
+        ),
+        (
+            "somebody wrote after it",
+            {
+                let glued = [bare(h - 1), bare(h), half(h + 1), b"\n".to_vec()].concat();
+                [&before[..], &glued, &next(before.clone())].concat()
+            },
+            false,
+        ),
+    ];
+    for (case, text, stands) in &cases {
+        for second in ["none", "the same", "whole"] {
+            let called = format!("{case}, second copy: {second}");
+            let (photo, _) = made.with(text);
+            save(&photo.edits(), &settings);
+            let spare = match second {
+                "whole" => Some(whole.concat()),
+                "the same" => Some(text.clone()),
+                _ => None,
+            };
+            if let Some(spare) = spare {
+                std::fs::write(history_spare_path(&photo.edits()), spare).unwrap();
+            }
+            let mut history = photo.open();
+            assert!(history.read_only().is_some(), "{called}: passed over");
+            let done = shut(&mut history, &photo.edits());
+            let done = done.unwrap_or_else(|e| panic!("{called}: {e:#}"));
+            let said = done.said.join("; ");
+            let stands = *stands || (second == "whole" && *case != "somebody wrote after it");
+            assert_eq!(done.put_back.contains(&hold), stands, "{called}: {said}");
+            assert!(
+                stands || said.contains("it was: hold. It holds nothing now: set it again"),
+                "{called}: {said}"
+            );
+            assert_eq!(photo.open().read_only(), None, "{called}");
+            if second == "whole" && *case != "somebody wrote after it" {
+                // The text had no line end at its end, and has none.
+                let now = photo.text();
+                let now = now.trim_end_matches(['\n', '\0']);
+                assert!(
+                    now.as_bytes() == whole.concat().trim_ascii_end(),
+                    "{called}: {said}"
+                );
+            }
+        }
+    }
+}
+
+fn made_a_step(history: &mut History) {
+    let mut settings = history.settings(0).unwrap();
+    settings.global.tint += 3.0;
+    history.step(&me(), &settings, &Say::default()).unwrap();
+}
+
+/// The same glued lines in the second copy, where the first file has lost its end: all that is
+/// there still comes, and what does not read closes the history until its person has seen it.
+#[test]
+fn glued_lines_in_the_second_copy_are_not_passed_over() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n as usize;
+    // Where a line end is gone in the second, and how many lines the first has.
+    for (at, left) in [
+        (hold - 1, hold - 1),
+        (hold - 1, hold - 2),
+        (hold - 1, 0),
+        (0, 0),
+    ] {
+        for (away, asked) in [(false, false), (true, false), (false, true)] {
+            let called = format!("{at} {left} {away} {asked}");
+            let mut glued = whole.clone();
+            assert_eq!(glued[at].pop(), Some(b'\n'));
+            let (photo, _) = made.with(&whole.concat());
+            save(&photo.edits(), &settings);
+            std::fs::write(history_path(&photo.edits()), whole[..left].concat()).unwrap();
+            std::fs::write(history_spare_path(&photo.edits()), glued.concat()).unwrap();
+            if away {
+                std::fs::remove_file(history_path(&photo.edits())).unwrap();
+            }
+            let mut history = photo.open();
+            assert!(history.read_only().is_some(), "{called}: passed over");
+            assert!(history.can_shut_out(), "{called}");
+            if asked {
+                // An agent is refused, though the end is put back by then.
+                let step = history.step(&agent(), &settings, &Say::default());
+                assert!(step.is_err(), "{called}");
+            }
+            let done = shut(&mut history, &photo.edits()).unwrap();
+            assert!(
+                asked || done.said[0].contains("back from its second copy"),
+                "{done:?}"
+            );
+            assert_eq!(
+                done.put_back,
+                [at as u64, at as u64 + 1],
+                "{called}: {done:?}"
+            );
+            assert!(
+                photo.text().into_bytes() == whole.concat(),
+                "{called}: {done:?}"
+            );
+        }
+    }
+}
+
+/// The first file lost its end and went on. The second copy has the lines that were there,
+/// glued: they do not count any more, and each is named.
+#[test]
+fn glued_lines_that_the_first_file_lost_are_named() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let kept = whole.len() - 2;
+    let (photo, _) = made.with(&whole[..kept].concat());
+    save(&photo.edits(), &settings);
+    made_a_step(&mut photo.open());
+    let mut glued = whole.clone();
+    assert_eq!(glued[kept].pop(), Some(b'\n'));
+    std::fs::write(history_spare_path(&photo.edits()), glued.concat()).unwrap();
+    let history = photo.open();
+    assert_eq!(history.read_only(), None);
+    let said = history.noticed().join("\n");
+    let gone = format!(
+        "has lines that it has not any more (lines {kept}, {}",
+        kept + 1
+    );
+    assert!(said.contains(&gone), "{said}");
+}
+
+/// A line that is spoilt in both files, and an end that only the second has still: the end
+/// comes back before the line is shut out, and is not put aside.
+#[test]
+fn an_end_that_is_gone_is_back_before_a_line_is_shut_out() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let mut text = lines(made.text().as_bytes());
+    let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n;
+    text[2] = b"spoilt\n".to_vec();
+    let (photo, _) = made.with(&text.concat());
+    save(&photo.edits(), &settings);
+    std::fs::write(history_spare_path(&photo.edits()), text.concat()).unwrap();
+    let left = text[..hold as usize].concat();
+    std::fs::write(history_path(&photo.edits()), left).unwrap();
+    let done = shut(&mut photo.open(), &photo.edits()).unwrap();
+    assert_eq!(done.lines, [2]);
+    let said = done.said.join("; ");
+    assert!(said.contains("back from its second copy: lines"), "{said}");
+    assert!(!said.contains("does not count"), "{said}");
+    assert!(photo.open().line(hold).unwrap().is("hold"));
+}
+
 /// Two damaged lines together, also where an editor has written the file with other line ends:
 /// both stand in their order, and no empty line is left.
 #[test]

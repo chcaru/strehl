@@ -1,0 +1,49 @@
+1 A  B has a yellow wash over the dark red middle, and the blue at the left is duller
+2 A  B has lines above and below the middle glint
+3 B  A has a grid left of the turquoise glint
+4 alike
+5 A  B has yellow lines beside the middle glint and the low right one
+6 B  the thin pale arc over the glint is there; A has a ring in its place
+7 A  B has rings left of and under the yellow glint
+8 B  small points there; A has a lined smear over them
+9 B  A is blurred
+10 alike
+11 A  B has a brown patch and a false arc
+12 B  A has a ring with lines left of the glint, and the red patch is dull
+13 B  A has a yellow grid round the low glint
+14 B  A has a false pale patch
+15 A  B has more of a grid and a yellow wedge left of the green
+16 A  B has yellow lines in the dark band
+17 B  A has a grid left of the yellow glint
+18 B  A is blurred
+19 B  A has a grey upright smear left of the middle and a brown one over the low glint
+20 B  A has faint lines left of the yellow glint; slight
+21 A  B has a false purple patch at the right
+22 A  B has a faint false pale patch above the middle; slight
+23 A  B has a ring left of and under the orange glint
+24 B  A has a false pale patch low left
+25 B  the thin upright blue line is whole; A has a brown smear with a point on it
+26 alike
+27 alike  both have the same false patch with straight sides at the top
+28 alike  B has more grain, nothing else
+29 B  A has a grid left of the glint
+30 alike
+31 alike
+32 A  the drawing in the grey ring is there; B is smooth
+33 A  B has lines under the middle glint
+34 B  A has more of a grid and a yellow wedge
+35 A  B has lines under the top left glint; slight
+36 B  A has a green grid over the dark hollow
+37 A  B has a false pale patch upper middle
+38 A  B has lines under the glints
+39 A  B has a grid left of the glint
+40 alike
+41 A  B is blurred
+42 A  the thin upright blue line is whole; B has a brown smear with a point on it
+43 A  B has a yellow smear under the white
+44 alike
+45 A  B is blurred
+46 alike  A has more grain, nothing else
+47 alike
+48 A  B has a ring round the middle glint and a purple patch
+49 alike

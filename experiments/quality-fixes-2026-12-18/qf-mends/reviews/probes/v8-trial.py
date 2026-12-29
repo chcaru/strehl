@@ -1,0 +1,12 @@
+"""A trial in memory on the file after the round: (a) the newer final's light at 3926,5507, r 3, fading over 4 px; (b) other shapes of the disc at 4068,5270 laid on the file of before the round, to see whether the soft light at 4068,5267
+goes; (c) 4206,4224, r 2. Heights, lights added, fallen tops within 16 px. Then the grid by the call and by the rule of r19 on the whole trial file with (a), and px moved."""
+from base3 import *
+N, B, C = (arr(q) for q in (NEWER, BEFORE, BOTH)); h = 24; i, j = np.mgrid[-h:h + 1, -h:h + 1]
+def soft(r, f): t = np.clip((r + f - np.hypot(i, j)) / f, 0, 1); return (t * t * (3 - 2 * t))[..., None]
+def fell(n, e, x, y): a, b = ff(n), mx(ff(e)); t = (a == mx(a)) & (a >= 6) & (b < .8 * a); t[:8] = t[-8:] = 0; t[:, :8] = t[:, -8:] = 0; return [(int(x + v - h), int(y + u - h), 'rgb'[c], round(float(a[u, v, c])), round(float(b[u, v, c]))) for u, v, c in np.argwhere(t)]
+def at(e, x, y, u, v): return mx(ff(e))[v - y + h, u - x + h].round().astype(int).tolist()
+for (x, y), base_, shapes, look in (((3926, 5507), C, ((3, 4),), ((3926, 5507), (3919, 5506))), ((4068, 5270), B, ((3, 4), (2, 3), (1, 3), (1, 2), (0, 3)), ((4068, 5270), (4068, 5267))), ((4206, 4224), C, ((2, 3),), ((4206, 4224),))):
+    n, b = crop(N, x, y, h), crop(base_, x, y, h); print((x, y), 'newer', [at(n, x, y, *p) for p in look], 'without the disc', [at(b, x, y, *p) for p in look], 'fallen', fell(n, b, x, y))
+    for r, f in shapes: e = b + soft(r, f) * (n - b); d = (ff(e) - np.maximum(ff(n), ff(b)))[h - 12:h + 13, h - 12:h + 13]; u = np.unravel_index(d.argmax(), d.shape); print(f'   r{r} over {f}:', [at(e, x, y, *p) for p in look], 'fallen', len(fell(n, e, x, y)), '| highest light that neither has', round(float(d.max()), 1), 'at', (int(x + u[1] - 12), int(y + u[0] - 12)), '| px over 1 step', int((np.abs(e - b).max(-1) > 1).sum()))
+T_ = np.array(C); x, y = 3926, 5507; s = np.s_[y - Y - h:y - Y + h + 1, x - h:x + h + 1]; w = soft(3, 4); T_[s] = np.round(np.float32(T_[s]) + w * (np.float32(N[s]) - np.float32(T_[s]))).astype(np.uint16); print('trial: px that differ from the file', int((T_[s] != C[s]).any(-1).sum()), 'most', round(float(np.abs(np.int32(T_[s]) - np.int32(C[s])).max() / 257), 1), 'black lit', int(((T_[s].max(-1) > 0) & (N[s].max(-1) == 0)).sum()))
+src = (pathlib.Path(__file__).parent / 'r19-grid.py').read_text('utf-8').replace('from base import *', ''); g = dict(globals()); g['pic'] = lambda n: N if n == 'newer' else T_; exec(compile(src, 'r19', 'exec'), g)
