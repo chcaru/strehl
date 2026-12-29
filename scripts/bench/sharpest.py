@@ -293,6 +293,7 @@ def sharpest(w, at=None, into=None):
         shots have: lost and drawing do. Hear a small sharp thing in a circle that is mostly plain: .thing speaks for
         most of what it was given, so give it the px of the thing. Beside something sharp a blurred thing borrows its sharpness, 4 px far. The plane of a shot is that of the most detail in the
         whole circle: of two depths in it, one; so take the circle small.
+        Know where a plain array is from: as into=, a merge of another place is refused, and an array of another place of the same size is not.
     Not yet:
         profile: the light across an edge and its half slope. By hand: sharpest(w, at=...).light, and numpy along the line that crosses the edge.
     Near: lost, along, window, nearer, fallen, through

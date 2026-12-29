@@ -1,4 +1,5 @@
 """The fourth round's lines 1b to 1i, on two photographs: python -B lines-4.py plants|grain|own|mends three|beetle [always|never]. Line 1c: lines-4.py smeared all. The second lot of 1i: lines-4.py second three|beetle
+Line 3h: lines-4.py specks three, with a program and one turn on the graphics card. The others take neither.
 Lines 3d and 3e: lines-4.py given three|beetle [always|never]. Lines 3a and 3b: lines-4.py seen all. Lines 3f and 3g: lines-4.py discs all
 
 The heights here are the count's own and call nothing of the bench: the brightest px within 1 px, less the median of the ring from 2.8 to 5.6 px, in one colour. Which bench is
@@ -378,6 +379,52 @@ def discs(_, how):
         print(f'   the disc at {x},{y}: {gives} of {asked} lights in it given back')
 
 
+def specks(_, how=None):
+    """3h, and 2b on a real mend: the mend at 3176,1508 made anew, one turn on the graphics card, with places that `lost` gave; then what is laid, asked and compared takes its light."""
+    import importlib
+    from bench import fallen, fold, lost, nearer, render, sharpest
+    case = importlib.import_module('lines-3')
+    w, v = case.opened('three'), case.merge('three')
+    if how == 'saved':                                                          # the light of the one fold that was allowed
+        kept = np.load(OUT / 'specks.npz')
+        return laid(w, kept['light'], kept['laid'])
+    x0, y0 = w.where(0, 0)
+    found = lost(w, at='grid', master=v, most=None)
+    some = found.only(*(k for k, p in enumerate(found.places) if (p.x, p.y) in (case.MEND, *case.CUT['three'])))
+    case.room()
+    with render.held('tb-near3 line 3h', need=14):
+        a = fold(w, case.ONE, inside=some, into=v, filled_by=w.build)
+    print(a, flush=True)
+    np.savez(OUT / 'specks.npz', light=a.light, laid=a.laid)
+    spots = [(y - y0, x - x0, c) for x, y in case.SPECKS[:2] for c in range(3)]
+    high, grain = stands(w, spots)
+    planes = holds(high, grain)
+    for (i, j, c), q, k in zip(spots, high, planes):
+        shot = float(q[k]) if k >= 0 else float(q.max())
+        old, new = (tall(root(np.asarray(u, np.float32)[i - 6:i + 7, j - 6:j + 7]), 6, 6, c) for u in (v, a.light))
+        print(f'   {j + x0},{i + y0} {COL[c]}: before {old:.2f}, after {new:.2f}, its shot {shot:.2f}' + (f' in plane {w.numbers[k]}' if k >= 0 else ', and no shot holds it by the count\'s words') + f': {new / shot:.2f} of the shot', flush=True)
+    print('taken, 2b:', nearer(a.before, a, a, shots=w).count, '|', repr(sharpest(w, at=a, into=a.before))[:120], '|', fallen(a.before, a, shots=w).counts, flush=True)
+    laid(w, a.light, a.laid)
+
+
+def picture():
+    """The scarab's finished picture. A finish takes no answer before it has asked: so it asks, and is given the answers that the lane gave which finished this merge."""
+    from bench import stack, through
+    S = stack('G:/strehl-work/qf-scarabglints/mixed-final/master.tiff')
+    try:
+        return through('green-scarab-a2', on=S)
+    except Exception as why:
+        print(type(why).__name__, ': it asked about this merge, and is given the answers that its lane gave')
+        return through('green-scarab-a2', on=S, **json.loads(pathlib.Path('G:/strehl-work/qf-scarabglints/final/answers.json').read_text('utf-8')))
+
+
+def laid(w, light, mask):
+    """The mended light goes into the finished picture by its mask."""
+    t = picture()
+    got = t.lay((w, light, mask), bare=True)
+    print('laid:', got.codes.shape, '; the marks:', [m for m in got.marks if 'place' in m or 'bare' in m][:3])
+
+
 def made(how, w, some, back):
     """The made answers: every light is named and real, or false, or nothing is named."""
     P = collections.namedtuple('P', 'x y colour before after says')
@@ -434,7 +481,7 @@ def main():
                     found = fallen(*((b, a) if back else (a, b)), shots=w, **turned).all
                     keep(f'{what}-{which}-{name}-{"back" if back else "on"}', found)
                 tell(name, w, some, found, back)
-    elif what in ('given', 'seen', 'discs'):
+    elif what in ('given', 'seen', 'discs', 'specks'):
         globals()[what](which, how)
     elif what == 'grain':
         from bench import fallen

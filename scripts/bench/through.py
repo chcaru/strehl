@@ -289,7 +289,8 @@ def through(finish, *, on=None, let=None, take=None):
         is much wider or darker than the merge's looks a little other than a whole picture of such shots would. A place that the finish had filled or covered keeps the
         finish's light, .drawn says how many px. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
         restoration are not on it. A shot has its own grain, and the look may lift it. Only finishes in `finishes/`, whose last row
-        reads one full-size light.
+        reads one full-size light. Know where a plain array is from: light that fold, finish or sharpest gave is refused over another place, turn or photograph, and an array of
+        another place of the same size is laid without a word.
     Not yet:
         a shot of a picture that Develop finished: judge(..., like=develop(S, settings)) does that.
     Near: judge, remake, fold, finish, sheet, sharpest

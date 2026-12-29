@@ -602,6 +602,22 @@ class OnePixel(Windows):
         old += (np.exp(-((i - 30) ** 2 + (j - 30) ** 2) / 8) * 60)[..., None]
         new = 40 + (old - 40) * .7
         self.assertFalse([s for s in bench.fallen(np.uint16(old * 257), np.uint16(new * 257)).all if s.small])
+        cone = np.repeat(np.float32(40 + 60 * np.maximum(1 - np.hypot(i - 30, j - 30) / 6, 0))[..., None], 3, 2)
+        self.assertEqual(bench.fallen(np.uint16(cone * 257), np.uint16(np.minimum(cone, 88) * 257)).all, [])         # its very point is cut off, and its mean keeps over four fifths
+
+    def test_two_px_alike_are_one_light(self):
+        old = np.zeros((61, 61, 3), np.float32) + 5
+        old[30, 30:32, 2] += 9
+        one, = points.specks(old, np.full_like(old, 5.), np.ones((61, 61), bool), 1.)
+        self.assertEqual(one, (30, 30, 2, 9., 0., True))
+
+    def test_a_plane_holds_a_small_light_only_over_its_grain_and_not_at_every_depth(self):
+        tips, grain = np.zeros(40), np.full(40, .2)
+        tips[19:22] = .7, .9, .7                                                # under five grains
+        self.assertIsNone(points.holds(tips, grain))
+        self.assertEqual(points.holds(tips * 2, grain), 20)
+        self.assertIsNone(points.holds(tips * 2 * (np.arange(40) == 20), grain))
+        self.assertIsNone(points.holds(np.full(40, 1.8), grain))
 
     def took(self, before, light, *finished):
         return near._took(self.w, before, light, np.ones((N, N), np.float32), *finished)[0]
@@ -1264,7 +1280,7 @@ class ThroughAFinish(unittest.TestCase):
             self.t.lay((w, 20, a), bare=True)
         want = quiet(self.t.lay, (w, light, spot), bare=True)
         self.assertEqual(quiet(self.t.lay, (w, of(w, 'fold'), spot), bare=True).key, want.key)
-        self.assertEqual(quiet(self.t.lay, (w, of(w, 'finish'), spot)).key, want.key)
+        self.assertTrue((quiet(self.t.lay, (w, of(w, 'finish'), spot)).codes != self.t.codes).any())       # its own finished light goes in
 
     def test_the_sharpest_shot_goes_through_the_finish(self):
         a = bench.sharpest(self.w, at=(150, 260, 24))
@@ -1325,9 +1341,11 @@ class ThroughAFinish(unittest.TestCase):
         self.assertIn('with other light laid in', str(s.said))
         self.assertIn('without the glint layer', str(s.said))
         for name, column in (('a file', str(self.kept.files[0])), ('through', self.t)):            # no Develop made these whole, and the foot says no such thing
-            s = bench.sheet(self.top / f'{name}.png', {name: column}, [('The place', (150, 260), 'as it is')], size=60)
-            self.assertIn('each as it was made', str(s.said))
-            self.assertNotIn('as Strehl develops it', str(s.said))
+            page, typed = sys.modules['bench.sheet']._Page, []
+            with mock.patch.object(page, 'type', autospec=True, side_effect=lambda it, text, *a, type=page.type, **k: (typed.append(text), type(it, text, *a, **k))[1]):
+                bench.sheet(self.top / f'{name}.png', {name: column}, [('The place', (150, 260), 'as it is')], size=60)
+            self.assertIn('finished pictures, each as it was made', typed)
+            self.assertNotIn('as Strehl develops it', typed)
 
     def test_px_of_another_merge_go_in_where_a_mask_says_and_nothing_else_moves(self):
         """The other merge is this one at half its light. Two islands of a mask from it, and a shot beside them, in one lay."""

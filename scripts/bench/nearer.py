@@ -129,7 +129,7 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
     Costs: every plane of each window is read twice. No card.
     Cannot: see a small thing that a mend dimmed inside a place that is better as a whole: fallen(old, new, shots=w) does. Judge a glint. Say what a finish did to a place, where it was given merges. Say that a place is good: it
         says that it is nearer one shot, and of two depths in one part it takes the one with more fine detail. Where a control passes at three places or more and over a tenth, it says that it is blind.
-        A reader's eye it does not replace: judge.
+        A reader's eye it does not replace: judge. Know where a plain array is from: what fold gave is refused over another place, and an array of another place of the same size is not.
     Near: fallen, judge, lost, fold, through
     """
     windows = list(shots) if isinstance(shots, (list, tuple)) else [shots]

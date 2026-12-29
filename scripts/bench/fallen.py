@@ -135,7 +135,7 @@ class Fallen:
             every += self._told(found, fell, one, other)
         real = [p for p in every if p.says == REAL]
         for k, p in enumerate(every):                                           # another colour of the same thing
-            if p.says == OPEN and p.shot is not None and p.after < p.before and any(np.hypot(p.x - s.x, p.y - s.y) <= SAME and abs(p.plane - s.plane) <= NIGH for s in real):
+            if p.says == OPEN and p.shot is not None and not p.small and p.after < p.before and any(np.hypot(p.x - s.x, p.y - s.y) <= SAME and abs(p.plane - s.plane) <= NIGH for s in real):
                 every[k] = p._replace(says=REAL)
                 self._of[every[k]] = self._of[p]
         every.sort(key=lambda p: (p.after > p.before, p.says == OPEN and p.shot is None, -abs(p.before - p.after)))
@@ -176,7 +176,7 @@ class Fallen:
                         says, best, shot, itself = OPEN, int(tips.argmax()), round(float(tips.max()), 2), False
                     if k is not None and speck[5] and stands and abs(stands[0] - k) <= points.AGREE and (not held or tips[k] >= (tip1 + tip2) / 2):
                         says, best, shot, itself = REAL if fell else TRUE, k, round(float(tips[k]), 2), True
-                    elif says in (REAL, TRUE) and k is None or says == BLUR and tips.max() >= points.HAS * tip1:
+                    elif says in (REAL, TRUE) and k is None and not itself or says == BLUR and tips.max() >= points.HAS * tip1:
                         says, itself = OPEN, False
                     elif says == OPEN and held and tips.max() < points.FAINT * tip1:
                         says = BLUR if fell else FALSE

@@ -943,7 +943,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, finished=None, 
         is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask.
         What the merge held of another depth and the mend took is given back, where no planes were named: drawing in squares of 16 px, and small lights one by one, at their own size, each
         colour by itself. .laid is 0 there. A small light is given back only where its own shot holds it: where the mend made the light itself, 3 x 3 px of it, darker by a fifth than it was, and than
-        that shot, in steps of the finished picture; or where it is a speck of one to three px across, two planes in a row hold it, and under half of its height is left. It is not given back where only what
+        that shot, in steps of the finished picture; or where it is a speck of one to four px across, two planes in a row hold it, and under half of its height is left. It is not given back where only what
         lies round it got brighter, where the old merge had it much brighter than the shot, and where one plane alone has it, as a hit on the sensor. finished= gives the steps. Without it they
         are taken as .87 of the root of light, from the finishes of two beetles: that gives back too much over 120 steps, and too little under 60. The print says which of the two it was, what was
         given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in

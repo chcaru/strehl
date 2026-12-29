@@ -217,8 +217,8 @@ def _took(w, before, light, laid, finished=None):
     """The small lights that a mend dimmed though the planes show them, at whatever depth: (those that get the old light back, those that do not, with `sure` where a plane has them as things of
     their own, how many others fell). None is a light that the merge holds as the plane does: there only a glow over it went.
     By two rules, and both ask what the SHOT holds. `points.darker`: the light itself is darker now than it was, and than its shot. In the steps of the finished picture, read off `finished` round
-    the light, or without one in the root of light. And of a speck of one to three px across, whose level is mostly that of its ground: under half of its height is left, of the old one and of the shot's,
-    two planes that follow each other hold it, and its own px went down and not only the ring came up."""
+    the light, or without one in the root of light. And of a speck of one to four px across, whose level is mostly that of its ground: under half of its height is left, of the old one and of the shot's,
+    two planes that follow each other hold it, by its brightest px or by its mean, and its own px went down and not only the ring came up."""
     on = cv2.dilate((laid > 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
     was = points.root(before)
     is_ = points.root(light)
@@ -229,8 +229,10 @@ def _took(w, before, light, laid, finished=None):
     of = lambda i, j, c: next((q for q in small if q[2] == c and abs(q[0] - i) <= 2 and abs(q[1] - j) <= 2), None)
     for (i, j, c), (told, *_, (tip1, tip2, tips, grain, levels)) in zip(at, points.asked(w, at, was, other=is_)):
         speck = of(i, j, c)
-        k = points.holds(tips, grain) if speck and speck[5] else None
-        if k is not None and told and abs(told[0] - k) <= points.AGREE and .7 < tips[k] / tip1 < 1.5 and points.gone(tip1, tip2, tips[k], float(points.patch(was[..., c], i, j, 1).max() - points.patch(is_[..., c], i, j, 1).max())):
+        k = points.holds(tips, grain) if speck and speck[5] and told else None
+        if k is None or abs(told[0] - k) > points.AGREE or not .7 < tips[k] / tip1 < 1.5:       # a px that the next plane has blurred is seen there by its mean
+            k = told[0] if speck and speck[5] and told and told[2] and .7 < told[1] / max(a[i, j, c], 1e-6) < 1.5 else None
+        if k is not None and points.gone(tip1, tip2, tips[k], float(points.patch(was[..., c], i, j, 1).max() - points.patch(is_[..., c], i, j, 1).max())):
             sure.append(points.Light(*w.where(i, j), points.COLOURS[c], *(round(float(v), 2) for v in (tip1, tip2)), w.numbers[k], round(float(tips[k]), 2), True, small=True))
             continue
         if told is None or b[i, j, c] >= points.DIMMED * told[1]:
@@ -299,7 +301,7 @@ def _says(a, give, by_steps=False):
         out.append(many(a.spared, 'in its places are', 'in its places is') + f' sharp at another depth and kept the light from before, .spared: {some(a.spared)}.')
     if give and (a.spared or a.dimmed):
         out.append('Given back is what its own shot holds and the mend made darker by a fifth, ' + ('in steps read off the finished picture that you gave' if by_steps else
-                   'taken as .87 of the root of light, for no finished picture was given: in the brightest light too much, in the dark too little') + ', or a speck of one to three px across that is all but gone.')
+                   'taken as .87 of the root of light, for no finished picture was given: in the brightest light too much, in the dark too little') + ', or a speck of one to four px across that is all but gone.')
     sure, doubt = [s for s in a.dimmed if s.sure], [s for s in a.dimmed if not s.sure]
     if sure:
         out.append(many(sure, 'that are sharp at another depth stand lower now', 'that is sharp at another depth stands lower now') + (
