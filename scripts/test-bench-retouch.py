@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -561,6 +562,17 @@ class Moves(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'a thing of its own.*and 0\.27 is let through'):
             retouch(file, speck, along=[(20, 100), (400, 100)], out=out, why='a fibre')
         self.assertFalse(out.exists())
+
+    def test_what_is_drawn_stays_inside_its_mask_and_the_page_says_how_to_prove_it(self):
+        """The proof that stands on the page of `retouch`, as it stands there: true for what the call wrote, and false for one value beside it."""
+        page = ' '.join(sys.modules['bench.help'].parts('retouch')['Gives'].split())
+        proof = re.search(r'numpy\.array_equal\(before\[.*?\], after\[.*?\]\)', page)[0]
+        r = retouch(self.file, (360, 200, 7), out=self.out(), why='a crumb')
+        names = {'numpy': np, 'before': self.a, 'after': self.read(r), 'r': r}
+        self.assertTrue(eval(proof, names))
+        self.assertGreater((r.marks > 0).sum(), 50)
+        names['after'][0, 0, 0] += 1
+        self.assertFalse(eval(proof, names))
 
     def test_a_ring_and_a_stranger_are_refused(self):
         p = self.parts()

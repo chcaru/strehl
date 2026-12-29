@@ -109,7 +109,8 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
         r.without(1, out=to + '/back.png')               # the first picture again
     Gives: a retouched picture: .file, .record, .steps, one dict for each with its mark and px, .edges, what new_edges says of this step, which refuses to say 0 without sharp=, .marks [y, x], what each px is, 0 for captured. .where(x, y) names the place in the first picture
         whose light lies there now, so window(..., at=r.where(x, y)) opens its shots; with part= the part that lies below. .carry(a) takes a mask or a map of the first picture along. .view(box) shows what was moved in blue
-        and what was drawn in amber. .without(step, out=) takes one step out, or several, or 'all'.
+        and what was drawn in amber. .without(step, out=) takes one step out, or several, or 'all'. The proof that nothing else changed, with both files read in:
+        numpy.array_equal(before[r.marks == 0], after[r.marks == 0])
     Costs: seconds to a minute, and the memory of the picture three times. No card.
     Cannot: bring back what no light shows: a drawn foot is a guess, and its mark says so. Turn a part out of the page. Tear a wing in half so that what lies behind shines through. Know which px a finish held in the light that it takes, or whether that light brought hard edges along, without sharp=: both are told as not known.
         A part cut across skin shows its cut: cut where the animal has an edge, at a joint or under a rim. Name a leg no wider than it is where

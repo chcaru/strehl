@@ -426,6 +426,17 @@ class Pages(unittest.TestCase):
             self.assertRegex(desktop.read_text(encoding='utf-8'), r'\| Ctrl Z / Ctrl Shift Z \| everywhere \| undo')
         self.assertIn('Undo is not built', said(None))
 
+    def test_the_proof_by_hand_for_what_you_draw_proves_it(self):
+        """It stood under the way by hand while `retouch` was planned, and stands on its page now."""
+        proof = re.search(r'numpy\.array_equal\(before\[.*?\], after\[.*?\]\)', ' '.join(H.parts('retouch')['Gives'].split()))[0]
+        before, marks = np.arange(48.0).reshape(4, 4, 3), np.zeros((4, 4), np.uint8)
+        marks[1:3, 1:3] = 3
+        after = before + 0.5 * (marks > 0)[..., None]
+        names = {'numpy': np, 'before': before, 'after': after, 'r': mock.Mock(marks=marks)}
+        self.assertTrue(eval(proof, names))
+        after[0, 0, 0] += 1                                         # one value outside the marks
+        self.assertFalse(eval(proof, names))
+
     def test_a_file_named_for_the_way_by_hand_is_there(self):
         self.assertEqual([(p.name, key) for p in H._planned().values() for key in p.tonight if not H._tonight([key])], [])
         named = re.findall(r'experiments/[\w./-]+', ' '.join(h for p in H._planned().values() for h in p.hand))
