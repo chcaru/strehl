@@ -9,6 +9,7 @@ import collections
 import cv2
 import numpy as np
 
+from . import points
 from .drawing import ALIKE, FALLS, FAR, FLOOR, _band, _blur
 
 HOLDS = .9                      # a plane belongs where it draws so much of what the two sharpest share, or more: then their merge does too
@@ -16,14 +17,19 @@ LEAST, MOST = 3, 9              # planes that are merged for one place
 ASIDE = MOST // 2               # so many planes to each side of the sharpest are looked at
 RIM = 12                        # pixels read round a place, for the blurs
 YIELD = .7, 12                  # the edge may lie so far inside r: at this share of it, and at most so many pixels
+ROOM = 16                       # a place that `lost` named may end so many pixels past its r, where the thing in it ends there
+STEEP = 3                       # the edge may go in or out by so many half pixels for each px of the way round
+RUN, CUT = 6, .085              # it cuts a thing where the merges differ by so much of their light along so many px of it
+SIDES = 'right', 'below right', 'below', 'below left', 'left', 'above left', 'above', 'above right'
+SPARED = 5                      # pixels to each side of a small light that is given back: its own size and the ring that it stands over
 WIDE = 200                      # pixels: a larger radius is refused, for no few planes are sharp all over so large a place
 
 MARKS = 'for this photograph only', 'not timed', 'not cleared'                  # what a merge with inside= says wherever it goes
 
-Near = collections.namedtuple('Near', 'x y r planes best sure')
+Near = collections.namedtuple('Near', 'x y r planes best sure cut', defaults=('',))
 Near.__doc__ = """A place that was merged of its own planes: x, y and r, `planes`, the numbers of the stack that were merged there,
 `best`, the sharpest pair's first, None where you named them, and `sure`, whether that pair stands out as something that is sharp does; True too where you
-named the plane, for then nobody asked."""
+named the plane, for then nobody asked. `cut`: the sides at which something goes on past its edge, and how far the two merges differ there; '' where nothing does."""
 
 
 def places(w, inside):
@@ -65,31 +71,57 @@ def disc(w, x, y, r, at):
     return np.clip((r - np.hypot(i + y0 - y, j + x0 - x)) / 2 + .5, 0, 1).astype(np.float32)
 
 
-def edge(m, x, y, r, before, after, corner):
-    """The place's mask again, its edge moved inwards to where the two merges differ least: a line round the middle, found in one go."""
+def way(x, y, r, before, after, corner, room=0):
+    """The line round a place along which the two merges differ least, in each colour by itself, found in one go: (angles, how far out it runs, how far the two differ
+    across it, each 0 to 1 of the light there and [angle, colour]). It stays within r, or goes up to `room` px farther out: a thing that goes on past r is taken whole."""
     inner = max(YIELD[0] * r, r - YIELD[1])
-    n, at = int(np.ceil(2 * np.pi * r)), np.arange(inner, r - .99, .5, np.float32)
+    a, at = np.arange(int(np.ceil(2 * np.pi * r))), np.arange(inner, r + room - .99 * (not room), .5, np.float32)
+    a, i, j = a * 2 * np.pi / len(a), y - corner[1], x - corner[0]
     if len(at) < 2:
-        return m
-    a = np.arange(n) * 2 * np.pi / n
-    i, j = y - corner[1], x - corner[0]
-    off = np.abs(after - before).sum(-1) / (np.maximum(_blur((before + after).sum(-1) / 2, 3.), 0) + 3 * FLOOR)
-    cost = cv2.remap(_blur(off, .7), (j + np.cos(a)[:, None] * at).astype(np.float32), (i + np.sin(a)[:, None] * at).astype(np.float32),
-                     cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) + 1e-3
-    best, came = np.zeros(len(at)), []
+        at = np.float32([r])
+    off = (_blur(after, 1.2) - _blur(before, 1.2)) / (np.maximum(_blur(np.maximum(before, after), 3.), 0) + 2 * FLOOR)
+    look = lambda v, far: cv2.remap(np.ascontiguousarray(v), (j + np.cos(a)[:, None] * far).astype(np.float32), (i + np.sin(a)[:, None] * far).astype(np.float32),
+                                    cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    cost = look(np.abs(off).max(-1), at) + 1e-3 + 1e-3 * np.abs(at - r)
+    best, came, n = np.zeros(len(at)), [], len(a)
     for row in np.concatenate([cost, cost, cost]):                              # thrice round, and the middle one is kept: so it closes
-        three = np.stack([np.r_[np.inf, best[:-1]] + 1e-3, best, np.r_[best[1:], np.inf] + 1e-3])
-        came.append(three.argmin(0) - 1)
-        best = three.min(0) + row
+        steps = np.full((2 * STEEP + 1, len(at)), np.inf)
+        for d in range(-STEEP, STEEP + 1):                                      # it came from so many half pixels farther in
+            steps[d + STEEP, max(d, 0):len(at) + min(d, 0)] = best[max(-d, 0):len(at) - max(d, 0)] + 2e-3 * abs(d)
+        came.append(steps.argmin(0) - STEEP)
+        best = steps.min(0) + row
     k, path = int(best.argmin()), []
     for back in came[::-1]:
         path.append(k)
-        k += back[k]
+        k -= back[k]
     radius = _blur(np.float32(at[path[::-1]])[None], 1.)[0, n:2 * n]
+    three = np.stack([look(off, (radius + d)[:, None])[:, 0] for d in (-2, 0, 2)])
+    goes_on = (np.sign(three) == np.sign(three[1])).all(0)                      # what lies on the line alone is no thing that it cuts
+    return a, radius, np.where(goes_on, np.abs(three).min(0), 0)
+
+
+def edge(m, x, y, r, before, after, corner, line=None):
+    """The place's mask again, its edge moved to where the two merges differ least: `line`, as `way` gives it."""
+    a, radius, _ = line or way(x, y, r, before, after, corner)
+    if (radius == r).all():
+        return m
     p, q = np.indices(m.shape)
-    p, q = p - i, q - j
+    p, q = p - (y - corner[1]), q - (x - corner[0])
     far = np.interp(np.arctan2(p, q) % (2 * np.pi), np.r_[a, 2 * np.pi], np.r_[radius, radius[0]])
     return np.clip((far - np.hypot(p, q)) / 2 + .5, 0, 1).astype(np.float32)
+
+
+def cut(a, radius, off):
+    """The sides at which something goes on past the edge of a place, the worst first, two at most: 'left 21 %, below 9 %', in shares of the light there."""
+    wide = max(int(round(RUN * len(a) / (2 * np.pi * float(radius.mean())))), 1)
+    step = np.mean([np.roll(off, -d, 0) for d in range(wide)], 0).max(-1)       # over RUN px of the edge, from each on
+    side = ((a + wide / 2 * (a[1] if len(a) > 1 else 0)) / (np.pi / 4) + .5).astype(int) % 8
+    found = sorted(((float(step[side == q].max()), q) for q in range(8) if (side == q).any()), reverse=True)
+    out = []
+    for v, q in found:
+        if v >= CUT and len(out) < 2 and all(min((q - o) % 8, (o - q) % 8) > 1 for _, o in out):
+            out.append((v, q))
+    return ', '.join(f'{SIDES[q]} {100 * v:.0f} %' for v, q in out)
 
 
 def sharp(w, cuts, about=None):
@@ -168,12 +200,124 @@ def _box(w, x, y, r):
     return tuple(slice(max(int(np.floor(c - r)) - RIM, 0), min(int(np.ceil(c + r)) + RIM + 1, n)) for c, n in zip((i, j), w.shape))
 
 
+def _part(w, boxes):
+    """The window again, no wider than these places and what the cells of `lost` want round them, and where that lies in its place."""
+    from . import Window, _upright
+    from .grid import CELL
+    low = [max(min(b[q].start for b in boxes) - 2 * CELL, 0) for q in (0, 1)]
+    high = [min(max(b[q].stop for b in boxes) + 2 * CELL, w.shape[q]) for q in (0, 1)]
+    x, y = w.where(*low)
+    size = w._size[::-1] if w.turn % 2 else w._size
+    v = Window(w.folder, w.program, w.store, w.turn, list(_upright((x, y, high[1] - low[1], high[0] - low[0]), size, -w.turn)))
+    return v, tuple(slice(a, b) for a, b in zip(low, high))
+
+
+def _took(w, before, light, laid):
+    """The small lights that a mend dimmed though the planes show them, at whatever depth: (those that are things of their own, those in doubt, how many
+    others fell). None is a light that the merge holds as the plane does: there only a glow over it went."""
+    on = cv2.dilate((laid > 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    was = points.root(before)
+    at, a, b = points.fell(was, points.root(light), on, points.LEAST, points.DIMMED)
+    had, now, sure, doubt, others = points.height(was), points.height(points.root(light)), [], [], 0
+    for (i, j, c), told in zip(at.tolist(), points.asked(w, at.tolist(), was)):
+        if told is None or b[i, j, c] >= points.DIMMED * told[1]:
+            others += told is None
+            continue
+        k, high, itself = told
+        # A ring round a glint is a thing in some plane too. Where the glint is sharp now it stands in the ring's place, higher than it and than all that was there.
+        round_ = np.s_[max(i - 3, 0):i + 4, max(j - 3, 0):j + 4, c]
+        itself &= .7 < high / a[i, j, c] < 1.5 and now[round_].max() <= max(high, had[round_].max())
+        one = points.Light(*w.where(i, j), points.COLOURS[c], *(round(float(v), 2) for v in (a[i, j, c], b[i, j, c])), w.numbers[k], round(high, 2), itself)
+        (sure if itself else doubt).append(one)
+    return sure, doubt, others
+
+
+def _spared(w, inside, boxes, before, light, laid, give):
+    """A mended merge once more, with what the mend took of another depth given back, and the lists of the small lights: (light, laid, spared, dimmed, how many others
+    fell, how many cells of drawing are lost that were not). Not `give`: somebody named the planes, and nothing is given back."""
+    from .grid import CELL, Grid
+    v, at = _part(w, boxes)
+    if hasattr(inside, 'spared'):
+        grid, v, at = inside, w, np.s_[0:w.shape[0], 0:w.shape[1]]
+    elif min(v.shape) >= 2 * CELL:
+        grid = Grid(v, before[at], CELL, 0)
+    else:
+        grid = None
+    light, laid, lost = light.copy(), laid.copy(), 0
+    if grid is not None and give:
+        light[at], laid[at] = grid.spared(v, before[at], light[at], laid[at])
+    spared = []
+    v, at = _part(w, boxes)
+    for _ in range(3 if give else 1):                                           # what was given back may itself lay an edge over a light beside it
+        sure, dimmed, others = _took(v, before[at], light[at], laid[at])
+        if not give:
+            break
+        mine = [s for s in sure if s[:3] not in {q[:3] for q in spared}]
+        if not mine:
+            break
+        spared += mine
+        for s in mine:
+            i, j = s.y - w.where(0, 0)[1], s.x - w.where(0, 0)[0]
+            c = tuple(slice(max(q - SPARED - 2, 0), q + SPARED + 3) for q in (i, j))
+            m = disc(w, s.x, s.y, SPARED, tuple(slice(q.start, min(q.stop, n)) for q, n in zip(c, w.shape)))
+            light[c] += m[..., None] * (before[c] - light[c])
+            laid[c] *= 1 - m
+    dimmed = sure + dimmed
+    if grid is not None and not give:
+        had = {c[:2] for c in grid.cells}
+        g = Grid(v, light[at], grid.cell, 0)
+        lost = sum(c[:2] not in had for c in g.cells)
+    return light, laid, spared, dimmed, others, lost
+
+
+def _says(a, give):
+    """What a mend gave back and what it dimmed, in lines for the print."""
+    one = lambda s: f'{s.x}, {s.y} {s.colour} ({s.before:g}, else {s.after:g}; plane {s.plane}: {s.shot:g})'
+    some = lambda q: '; '.join(map(one, q[:6])) + (f'; and {len(q) - 6} more' if len(q) > 6 else '')
+    many = lambda q, words, word: f'{len(q)} small light{"s" * (len(q) > 1)} {words if len(q) > 1 else word}'
+    out = []
+    if a.spared:
+        out.append(many(a.spared, 'in its places are', 'in its places is') + f' sharp at another depth and kept the light from before, .spared: {some(a.spared)}.')
+    sure, doubt = [s for s in a.dimmed if s.sure], [s for s in a.dimmed if not s.sure]
+    if sure:
+        out.append(many(sure, 'that are sharp at another depth stand lower now', 'that is sharp at another depth stands lower now') + (
+            ', for you named the planes' if not give else '') + f', .dimmed: {some(sure)}.')
+    if doubt:
+        out.append(many(doubt, 'more stand', 'more stands') + f' lower now, and may be a piece of a blurred glint or a thing: look, .dimmed: {some(doubt)}.')
+    if a.others:
+        out.append(f'{a.others} other{"s" * (a.others > 1)} fell that no plane shows: pieces of smears, or grain.')
+    if a.taken:
+        out.append(f'{a.taken} cells of 16 px lost drawing that the merge had held: you named the planes, and nothing was given back.')
+    return out
+
+
+class Nears(list):
+    """The places of a mend, a `Near` each. `laid`: the mask that the mend used, [i, j] over the window's place. A mend may end past its r, or inside it: so what is
+    laid elsewhere by these takes the mask, and a part of the list, which has none, is refused there."""
+
+    def __init__(self, some, laid):
+        super().__init__(some)
+        self.laid = laid
+
+
+def masked(inside):
+    """The mask of what somebody gave as places, where it has one: the answer of fold(w, inside=...), its .near, or what sharpest(w, at=[...], into=...) gave. None for circles."""
+    laid = getattr(inside, 'laid', None)
+    if isinstance(laid, np.ndarray):
+        return laid
+    if isinstance(inside, Near) or isinstance(inside, (list, tuple)) and any(isinstance(q, Near) for q in inside):
+        raise ValueError('a part of .near has no mask, and a mend may end up to 16 px past its r: a circle of r would cut it there. Give the answer of fold itself, '
+                         'a.laid, or a mask of your own; or (x, y, r) if you mean the circle')
+    return None
+
+
 def folded(w, recipe, inside, planes, into, how):
     """fold(w, recipe, inside=..., planes=..., into=...): see its page."""
     from . import _same_place, _spans, fold
     some, mask = places(w, inside)
+    room = ROOM if hasattr(inside, 'spared') else 0                             # a place of your own ends where you said
     if mask is None:
-        cuts = [(at := _box(w, x, y, r), disc(w, x, y, r, at)) for x, y, r, _ in some]
+        cuts = [(at := _box(w, x, y, r + room), disc(w, x, y, r, at)) for x, y, r, _ in some]
     else:
         i, j = np.flatnonzero(mask.any(1)), np.flatnonzero(mask.any(0))
         at = tuple(slice(max(int(v[0]) - RIM, 0), min(int(v[-1]) + RIM + 1, n)) for v, n in zip((i, j), w.shape))
@@ -207,14 +351,22 @@ def folded(w, recipe, inside, planes, into, how):
         for q, (n, (at, m)) in enumerate(zip(want, cuts)):
             if n.planes == group:
                 if mask is None:                                                # where two places overlap, the one that a pixel lies deeper in has it
-                    m = edge(m, n.x, n.y, n.r, before[at], one.light[at], w.where(at[0].start, at[1].start))
+                    corner = w.where(at[0].start, at[1].start)
+                    line = way(n.x, n.y, n.r, before[at], one.light[at], corner, room)
+                    m, want[q] = edge(m, n.x, n.y, n.r, before[at], one.light[at], corner, line), n._replace(cut=cut(*line))
                     m = m * np.clip(1 - (off[q] - depth[at]) / 2, 0, 1)
                 light[at] += m[..., None] * (one.light[at] - light[at])
                 np.maximum(laid[at], m, out=laid[at])
-    if hasattr(inside, 'spared'):
-        light, laid = inside.spared(w, before, light, laid)
+    give = named is None
+    light, laid, *told = _spared(w, inside, [at for at, _ in cuts], before, light, laid, give)
     a = first
-    a.light, a.laid, a.near = light, laid, want
+    a.light, a.laid, a.near, a.before = light, laid, Nears(want, laid), before
+    a.spared, a.dimmed, a.others, a.taken = told
+    a._took = _says(a, give)
+    ends = [n for n in want if n.cut]
+    if ends:
+        a._took.append(f'{len(ends)} of its {len(want)} places {"end" if len(ends) > 1 else "ends"} in the middle of something, .near[k].cut: ' + '; '.join(
+            f'{n.x:g}, {n.y:g} {n.cut}' for n in sorted(ends, key=lambda n: -int(n.cut.split(" %")[0].split()[-1]))[:6]) + '. Look there, and take a larger place or a mask.')
     a.chosen = a.winner = a.sure = a.equal = None                              # those were of one merge of a few planes
     a._numbers = a.numbers = list(getattr(base, 'numbers', None) or w.numbers)
     a._of, a._plain = len(w.numbers), None

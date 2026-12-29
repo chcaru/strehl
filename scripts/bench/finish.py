@@ -42,7 +42,7 @@ class Finish:
         px, py, pw, ph = w._place
         if px < x + left or py < y + top or px + pw > x + right or py + ph > y + bottom:
             raise ValueError(f'this place lies within {out} pixels of a cut edge of what was kept, and is not true there. '
-                             'Open it again with a smaller size, or with its middle further in')
+                             'w.inner is all of the window that lies far enough in; or open it again with a smaller size, or with its middle further in')
         beyond = ((px + pw, x + wide, w._size[0]), (py + ph, y + high, w._size[1]))
         off = min([at - side for at, side in ((px, x), (py, y)) if side]
                   + [end - at for at, end, all_ in beyond if end < all_], default=self.edge)
@@ -186,7 +186,7 @@ def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None
         look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
         keeps it. Layers of S before the curve lie over it as over the photograph. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
         how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
-        warns.
+        warns. w.inner opens all of a kept window that it takes, up to 256 px from its cut edges.
         .warnings lists what the engine warned of on the way, in its own words, and they are printed too.
     Costs: a fold, and seconds more. It takes no lock, as `fold` does not: see its page. On the card it took 6.3 GB of
         commit at its peak, for windows of 151 planes, 4344 x 2478 pixels, and 182 planes, 2004 x 1800. A wider place

@@ -265,7 +265,7 @@ def _job(work, what, **job):
     for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
         env[k] = '4'                                    # each thread of these keeps memory
     with open(log, 'w', encoding='utf-8') as out, pace.Started(
-            [sys.executable, '-B', str(pathlib.Path(__file__).with_name('rows.py')), str(file)], env=env, stdout=out,
+            [sys.executable, '-B', str(pathlib.Path(__file__).with_name('rows.py')), str(file)], what=what, env=env, stdout=out,
             stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=work, creationflags=pace.BELOW_NORMAL) as p:
         p.wait()
     said = log.read_text('utf-8', errors='replace')
