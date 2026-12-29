@@ -32,7 +32,7 @@ def clean(k, edge=False, tiles=range(len(TILES)), beyond=0):
     for (x, y), sharp, colours, seed in some:
         patch = cv2.copyMakeBorder(_texture(seed), OUT, OUT, OUT, OUT, cv2.BORDER_CONSTANT, value=0)
         patch = soft(patch, 0 if k is None else 1.2 * abs(k - sharp))
-        y0, x0 = max(y, 0), max(x, -OUT)                                         # what of the patch lies on the drawn ground
+        y0, x0 = max(y, 0), max(x, 0)                                            # what of the patch lies on the drawn ground
         at = patch[y0 - y:, x0 - x:]
         its = light[y0:y0 + at.shape[0], x0:x0 + at.shape[1]]
         its += at[:its.shape[0], :its.shape[1], None] * np.float32(colours)

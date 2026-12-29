@@ -138,8 +138,8 @@ blue are measured on `w.whole`, and the page says so.
 
 **The edge.** Beyond the edge of a plane its outermost pixel goes on. In the outermost 12 px of even ground
 the noise is 1.4 to 2.4 times that of the average, and 2.3 to 6 times after the smoothing: lines are drawn out
-there. The tile across the left edge is off the truth by 4 to 9 steps in the 8 columns that not all planes
-reach, and by 3 to 4 beside them.
+there. The tile across the left edge: NOT MEASURED YET. The first figures were of even ground, for a fault in
+`scene.py` had left the tile undrawn. The picture showed it. The other figures of line 11 do not touch it.
 
 **12 e, told: six planes** give 1.006, 1.018, 1.007 for line 1 a and .998, .998, 1.000 for line 2 a.
 
