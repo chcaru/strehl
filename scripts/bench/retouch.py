@@ -91,6 +91,7 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
         why (words): what was wrong. It stands in the record.
         by (where the light comes from): nothing, for a part with joints=, the part itself, which is *moved*; for a fault, skin from near by. retouch.twin(part), the other side, mirrored; another part;
             retouch.other(file, part, animal='...'); retouch.given(array, who='...', at=(x, y)). All these are *drawn*, but for given(mark='chosen'), another plane of the same capture.
+            Light of 8 bits is brought to a picture of 16, or the other way round, and the answer says so. Given light is laid as it is: no joints=, strength= or light= goes with it.
         joints (a list of x, y): where the joints of the part shall lie, as many as it has; without it, its own. retouch.flipped(part, line) turns them over the animal's middle line.
         strength (0 to 1): how far the joints go, from as they lie to joints=. Never two legs at once.
         under (a part, or a list): what stays on top of the part that is laid.
@@ -112,7 +113,7 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
         and what was drawn in amber. .without(step, out=) takes one step out, or several, or 'all'. The proof that nothing else changed, with both files read in:
         numpy.array_equal(before[r.marks == 0], after[r.marks == 0])
     Costs: seconds to a minute, and the memory of the picture three times. No card.
-    Cannot: bring back what no light shows: a drawn foot is a guess, and its mark says so. Turn a part out of the page. Tear a wing in half so that what lies behind shines through. Know which px a finish held in the light that it takes, or whether that light brought hard edges along, without sharp=: both are told as not known.
+    Cannot: bring back what no light shows: a drawn foot is a guess, and its mark says so. Turn a part out of the page: that is refused, unless only ground would leave it. Tear a wing in half so that what lies behind shines through. Know which px a finish held in the light that it takes, or whether that light brought hard edges along, without sharp=: both are told as not known.
         A part cut across skin shows its cut: cut where the animal has an edge, at a joint or under a rim. Name a leg no wider than it is where
         it leaves the body, or a chip of the body turns with it. Guess how the edge of the body ran under a leg: name both in a body, and it goes on as you named it.
         It gives a file, and no layer in Develop.
@@ -295,6 +296,7 @@ def _do(a, step, ground):
     v = before[..., :3].astype(np.float32)
     if step['by'] == 'itself' and all(np.abs(np.subtract(p['p'], p['q'])).max() < 1e-9 for p in step['pieces']):      # it goes nowhere: then its rim is not blended anew either
         return dict(box=box, before=before, giver=None, mark=np.zeros((h, w), np.uint8), show=np.zeros((h, w), np.float32))
+    _stays_on_the_page(a, step, ground)
     X, Y = _grid(box)
     each, show = _masks(step, X, Y)
     lights, part, still = [], [], np.zeros((h, w), bool)
@@ -337,6 +339,22 @@ def _do(a, step, ground):
     fill = np.where(skin, MARKS.index('drawn'), MARKS.index('ground'))
     mark = np.where(differs, np.where((show >= .5) | ~gone, MARKS.index(step['mark']), fill), 0).astype(np.uint8)
     return dict(box=box, before=before, giver=giver, mark=mark, show=show)
+
+
+def _stays_on_the_page(a, step, ground):
+    """Refuses a part of which some would lie outside the picture. The ground that was named with it may."""
+    H, W = a.shape[:2]
+    for p, name in zip(step['pieces'], step['names']):
+        i, j = np.nonzero(p['mask'] > .5)
+        i, j = i + p['at'][1], j + p['at'][0]
+        x, y = _there(p, j, i)
+        out = (x < -.5) | (y < -.5) | (x > W - .5) | (y > H - .5)
+        if not out.any():
+            continue
+        src, (l, t) = step['giver'] if step['giver'] is not None else (a[..., :3], (0, 0))
+        light = np.asarray(src[np.clip(i[out] - t, 0, src.shape[0] - 1), np.clip(j[out] - l, 0, src.shape[1] - 1)], np.float32)
+        if n := int((np.abs(light - ground[0]).max(-1) > ground[1]).sum()):
+            raise ValueError(f'{n} px of {name!r} would lie outside the picture, and be lost. Nothing was written. Turn it less, or take a picture with more ground round the animal')
 
 
 def _gain(v, giver, show, ground, step):
@@ -508,7 +526,7 @@ class Retouched:
             raise ValueError(f'strength goes from 0, as it lies, to 1, as joints= says; not {strength!r}')
         base, asked = _opened(what)
         a = _read(base)
-        ask = _asked(where, by, joints, strength, under, along, light, pattern, str(why), max((s['n'] for s in asked), default=0) + 1, (a.shape[1], a.shape[0]))
+        ask = _asked(where, by, joints, strength, under, along, light, pattern, str(why), max((s['n'] for s in asked), default=0) + 1, (a.shape[1], a.shape[0]), a.dtype)
         self._write(base, a, [*asked, ask], out, sharp, True)
 
     @classmethod
@@ -636,13 +654,14 @@ class Retouched:
         return '\n'.join([*out, f'the record: {self.record}'])
 
 
-def _asked(where, by, joints, strength, under, along, light, pattern, why, n, size):
+def _asked(where, by, joints, strength, under, along, light, pattern, why, n, size, dtype):
     """What the call was asked, in numbers and small arrays, every place that of the FIRST picture but for joints=, which are where the part shall lie. A step is built from this each time the picture is made."""
     named = hasattr(where, 'step') and bool(getattr(where, 'name', None))
     ask = dict(n=n, why=why, strength=float(strength), light=light, pattern=pattern, along=None if along is None else J.chain(along, 'line').tolist())
     if not named or by is None and joints is None and where.joints is None:
         if by is not None or joints is not None:
             raise ValueError("a part is turned or drawn by its name and its joints: field(file, 'left foot', points, joints=[(x, y), ...])")
+        _idle('a cover takes its skin and its light from near by', **{'strength=': strength != 1, 'under=': under is not None, 'light=': light != 'own'})
         if named:
             m, at = _crop(where, size)
         else:
@@ -651,6 +670,7 @@ def _asked(where, by, joints, strength, under, along, light, pattern, why, n, si
         return ask | dict(kind='cover', name=where.name if named else 'a crumb' if isinstance(where, Crumb) else 'a fault', mask=m, at=_ints(at))
     if along is not None:
         raise ValueError('along= is for a cover: name the fault alone, without by= and joints=')
+    _idle('a part that is laid is no cover', **{'pattern=': pattern is not None})
     if where.joints is None and joints is None:
         raise ValueError(f'{where.name!r} has no joints: field(..., joints=[(x, y), ...]) names them, from the end where it hangs on to its tip')
     if by is None and joints is None:
@@ -671,18 +691,40 @@ def _asked(where, by, joints, strength, under, along, light, pattern, why, n, si
     if by.kind == 'given':
         if by.light.ndim != 3 or by.light.shape[2] != 3:
             raise ValueError(f'given light is [y, x, 3], not {by.light.shape}')
-        return ask | dict(giver=[by.light, _ints(by.at)])
+        _idle('given light is laid as you hand it in, at the place that at= names', **{'joints=': joints is not None, 'strength=': strength != 1, 'light=': light != 'own'})
+        codes, depth = _codes(by.light, dtype, 'the light that you give')
+        return ask | dict(giver=[codes, _ints(by.at)], depth=depth)
     lender = by.part
     if getattr(lender, 'joints', None) is None:
         raise ValueError('the part that lends its light has no joints: field(..., joints=[...]) names them, the same ones as here and in the same order')
     if len(lender.joints) != len(joints if joints is not None else where.joints):
         raise ValueError(f'{lender.name!r} has {len(lender.joints)} joints, and they are laid onto {len(joints if joints is not None else where.joints)}: name the same stretch on both')
+    if where.joints is None or joints is not None and len(joints) != len(where.joints):
+        _idle(f'{where.name!r} itself has not as many joints as joints= names, so there is no way from as it lies to there', **{'strength=': strength != 1})
     if by.kind != 'other':
         return ask | dict(lender=part(lender))
     src = _read(dict(path=pathlib.Path(by.file)))
     m, at = _crop(lender, (src.shape[1], src.shape[0]))
     l, t = max(at[0] - ROOM, 0), max(at[1] - ROOM, 0)
-    return ask | dict(lender=dict(name=lender.name, joints=J.chain(lender.joints).tolist(), mask=m, at=_ints(at)), giver=[np.array(src[t:at[1] + m.shape[0] + ROOM, l:at[0] + m.shape[1] + ROOM, :3]), [l, t]])
+    src, depth = _codes(src[t:at[1] + m.shape[0] + ROOM, l:at[0] + m.shape[1] + ROOM, :3], dtype, pathlib.Path(by.file).name)
+    return ask | dict(lender=dict(name=lender.name, joints=J.chain(lender.joints).tolist(), mask=m, at=_ints(at)), giver=[np.array(src), [l, t]], depth=depth)
+
+
+def _idle(because, **asked):
+    """Refuses what a step would do nothing with: dropped in silence it would seem to be done."""
+    if some := [k for k, on in asked.items() if on]:
+        raise ValueError(f'{because}: {" and ".join(some)} would do nothing here. Leave {"it" if len(some) == 1 else "them"} out')
+
+
+def _codes(light, dtype, whose):
+    """(light in the codes of the picture, what is told of it). 8 bits and 16 show the same light at 257 times the code; other numbers say not what they mean, and are refused."""
+    if light.dtype == dtype:
+        return light, None
+    if light.dtype not in (np.uint8, np.uint16):
+        raise ValueError(f'{whose}: {light.dtype}. Light comes as the codes of a finished picture, in uint8 or uint16')
+    bits = [8 * np.dtype(d).itemsize for d in (light.dtype, dtype)]
+    out = light.astype(np.uint16) * 257 if bits[1] == 16 else np.rint(light / 257)
+    return out.astype(dtype), f'{whose}: {bits[0]} bits, brought to the {bits[1]} of this picture' + ', so a smooth place may show steps' * (bits[1] > bits[0])
 
 
 def _stays(part, size):
@@ -717,7 +759,7 @@ def _made(ask, steps, size):
         m, at = _on(steps, ask['mask'], ask['at'], size)
         return out | dict(by='near', mark='drawn', box=[*_ints(at), m.shape[1], m.shape[0]], mask=m, told=[])
     lies = lambda p: _on(steps, p['mask'], p['at'], size)
-    where, told, names = ask['where'], [], [ask['name']]
+    where, told, names = ask['where'], [ask['depth']] if ask.get('depth') else [], [ask['name']]
     here = _points(steps, where['joints']) if where['joints'] else None
     to = np.array(ask['to'], np.float64) if ask['to'] else here
     clear, said = [lies(where)], ''

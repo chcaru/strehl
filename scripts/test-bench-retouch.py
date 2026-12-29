@@ -439,7 +439,7 @@ class Moves(unittest.TestCase):
 
     def test_one_leg_over_another(self):
         """R4: the upper one answers, and the one below by its name."""
-        shift = self.right - self.right[2] + self.left[2] + (12, -8)
+        shift = self.right - self.right[2] + self.left[1] + (12, -8)             # all of it on the page
         r = retouch(self.file, self.leg('right'), joints=shift, out=self.out(), why='laid over')
         x, y = (int(v) for v in shift[2])
         p = r.where(x, y)
@@ -584,6 +584,46 @@ class Moves(unittest.TestCase):
         with mock.patch.object(RT.closed, 'areas', lambda: [desk]), self.assertRaisesRegex(ValueError, 'which is closed'):
             retouch(self.file, (360, 260, 7), out=desk / 'a.tiff', why='a crumb')
         self.assertEqual([p.name for p in (*lies.iterdir(), *desk.iterdir())], ['fold.tif'])
+
+    def test_light_of_another_depth_is_brought_to_the_codes_of_the_picture(self):
+        """The same foot out of a file of 8 bits and out of one of 16, and the other way round; and light of which nobody can tell what its numbers mean."""
+        eight, foot = self.out(), lambda f: bench.field(f, 'foot', round_(self.left[2:]), joints=self.left[2:], edge=2)
+        small = np.uint8(np.rint(self.a / 257))
+        tifffile.imwrite(eight, small, photometric='rgb')
+        lay = lambda f, by: retouch(f, foot(f), by=by, out=self.out(), why='torn off')
+        for f, lender, at in ((self.file, eight, 257), (eight, self.file, 1)):
+            same, got = (lay(f, retouch.other(g, foot(g), animal='a second one')) for g in (f, lender))
+            off = np.abs(self.read(same).astype(float) - self.read(got))[self.inside(self.left[2:], 16)] / at
+            self.assertLess(np.percentile(off, 99), 2)                          # steps of 255. A few px of the rim may fall on the other side of what counts as ground
+            self.assertIn('bits, brought to the', repr(got))
+            self.assertNotIn('bits, brought to the', repr(same))
+        cut = np.s_[260:420, 60:160]
+        got = lay(self.file, retouch.given(small[cut], 'the test', at=(60, 260)))
+        self.assertGreater(self.read(got)[int(self.left[3][1]) - 40, int(self.left[3][0]) + 12].max(), 257 * 20)        # no light near black
+        self.assertIn('8 bits, brought to the 16', repr(got))
+        self.assertIn('8 bits, brought to the 16', Path(got.record).read_text('utf-8'))
+        with self.assertRaisesRegex(ValueError, 'uint8 or uint16'):
+            lay(self.file, retouch.given(self.a[cut] / 65535, 'the test', at=(60, 260)))
+
+    def test_a_part_that_would_leave_the_page_is_refused(self):
+        out = self.out()
+        with self.assertRaisesRegex(ValueError, r"px of 'left leg' would lie outside the picture"):
+            retouch(self.file, self.leg(), joints=self.left - (110, 0), out=out, why='too far')
+        self.assertFalse(out.exists())
+        edge = retouch(self.file, self.leg(), joints=self.left - (76, 0), out=out, why='to the edge')      # the ground named with it leaves the page, and none of the leg
+        self.assertLess(int(np.nonzero((self.read(edge) > 0).any((0, 2)))[0][0]), 5)
+
+    def test_what_would_do_nothing_is_refused_and_not_dropped(self):
+        light = retouch.given(self.a[260:420, 60:160], 'the test', at=(60, 260))
+        lay = lambda **more: retouch(self.file, self.leg(), out=self.out(), why='x', **more)
+        for more, word in ((dict(by=light, joints=self.left), 'joints='), (dict(by=light, strength=.5), 'strength='), (dict(by=light, light='place'), 'light='), (dict(joints=self.left, pattern=True), 'pattern=')):
+            with self.subTest(word), self.assertRaisesRegex(ValueError, word + '.* would do nothing here'):
+                lay(**more)
+        with self.assertRaisesRegex(ValueError, 'strength= and under= would do nothing here'):
+            retouch(self.file, (360, 260, 7), out=self.out(), why='x', strength=.5, under=self.leg())
+        short = bench.field(self.file, 'stump', round_(self.left), joints=self.left[:2])
+        with self.assertRaisesRegex(ValueError, 'strength= would do nothing here'):
+            retouch(self.file, short, by=retouch.twin(self.leg('right')), joints=self.left, strength=.5, out=self.out(), why='x')
 
     def test_a_ring_and_a_stranger_are_refused(self):
         p = self.parts()
