@@ -33,11 +33,13 @@ Before, 5 of the 36 cards had a file beside them, and 4 of those do something to
 Mended in a commit of their own, cdb9b01d2, each with a test that failed first on main's code.
 
 1. `from.main` on a card, which no signature covers, chose another function than the one that was read. Now
-the text alone chooses. 2. The author of a program could sign it, under any name. Now a card tells which
-branch wrote its text, that branch cannot sign it, and `python scripts/shelf.py --signed main` lists each
-new row with its commit. A name stays a claim. 3. A tool that is refused for everybody, or that went up
-into the bench, was offered as the cure once a program lay beside it. Now it is not, and one that is
-offered tells its first harm in the same line.
+   the text alone chooses.
+2. The author of a program could sign it, under any name. Now a card tells which
+   branch wrote its text, that branch cannot sign it, and `python scripts/shelf.py --signed main` lists each
+   new row with its commit. A name stays a claim.
+3. A tool that is refused for everybody, or that went up
+   into the bench, was offered as the cure once a program lay beside it. Now it is not, and one that is
+   offered tells its first harm in the same line.
 
 `needs.margin` on a card is held against the number in the program's text, `MARGIN`.
 
@@ -86,7 +88,7 @@ number and by the eye:**
 
 | Card | The number | What one sees |
 | --- | --- | --- |
-| mend | colour 45 % nearer, 50 % asked: **missed** | the blot is weaker and still there; no rim |
+| mend | colour 45 % nearer, 50 % asked: **missed** | the blot is weaker and still there; its rim is not yet looked at in native px |
 | outline | 99.6 % of the animal; 1.8 % of the ground, 1 % allowed: **missed** | a rim of ground along legs and hairs |
 | things-tree | 23 and 18 things where the eye counts nine, and four to sixteen: **missed** | specks count as much as glints |
 | peel-glow | 29 and 10 % less haze, 30 % asked: **missed** | on skin, black patches with hard edges |
@@ -184,4 +186,4 @@ are taken: twelve more fit only at 20 KB each. **So none has moved in, and C5 is
 - The history's twin loads `pure` and not `split`, which gives three parts and no light.
 - A row holds `by`, one of the three names that the shelf gives its own agents.
 - While a flag stood that barred it, one fold of the made beetle was started, and stopped at once by the
-  one who had started it. The lane's own starter refuses such a start since. 
+  one who had started it. The lane's own starter refuses such a start since.
