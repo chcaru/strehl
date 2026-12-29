@@ -295,8 +295,8 @@ started under a flag.
 
 ## What was written by hand
 
-262 lines in twelve throwaway scripts: ten probes (214) and two first walks (48). They call the bench 59 times,
-by 16 different names (counted by name with `grep`). The `steps`, `panes` and pulled-apart pages among them
+**408 lines in 23 throwaway scripts, against 76 calls of the bench** (by 16 names, counted with `grep`): 262 lines
+until the lines were met, 146 after that, for the search, for line K and for the pages of help. The `steps`, `panes` and pulled-apart pages among them
 are this step's own. The edits of the code and the tests are not counted.
 
 | What the lines did | Lines | The call that would have saved them |
@@ -307,8 +307,13 @@ are this step's own. The edits of the code and the tests are not counted.
 | Asked how one written page differs from another, line by line of its `.svg` | 24 | A comparison of two pages |
 | Planted a full disk | 13 | None: a test holds it now |
 | Walked through the new calls once | 48 | None: it is a walk |
+| Found out which words of a new page tip a tie between two other calls | 76 | `asked.py taken` says "not by one line, but by 70 of the new ones together" and stops there. It could try each word of them |
+| Wrote the two files of line K, and changed two names over | 40 | None: a test holds the second now |
+| Asked thirty plain questions and counted how many find their call | 15 | `python scripts/asked.py questions FILE`. Every lane is asked for this count, and none has a call for it |
+| Asked a page of help whether it is whole, and which of its lines are too long | 8 | `python scripts/asked.py page NAME`, or `help.faults` with the widths in it: only `test-help.py` knows them |
+| Drew the plate once to look at it | 7 | None |
 
-None of these calls is built. `c.check()` is the one worth building: it needs a browser or a reader of PDF on
+None of these calls is built. `questions FILE` is the cheapest of them, and `c.check()` the most worth: it needs a browser or a reader of PDF on
 the PC, and every page that is sent to somebody would gain by it.
 
 **Time to a first result.** 28 minutes from the start to the first thing that somebody can repeat with one
