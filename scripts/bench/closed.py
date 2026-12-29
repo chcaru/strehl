@@ -12,6 +12,7 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import sys
 import tempfile
 import threading
@@ -26,11 +27,35 @@ CAPTURES = 'strehlcaptures'                          # the folder where the rece
 READ_ONLY = ('STREHL_CAPTURE_CHECKS',)
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
 NO_ROOM = 8, 14, 1450, 1455                         # Windows' numbers for: there is no memory to give
+NO_NAME = 123, 161                                  # and for: nothing can have such a name
 _told = set()                                       # what a person was told in it
 
 
 class Closed(ValueError):
     """Nothing is written there."""
+
+
+class Unseen(Closed):
+    """Nobody can look there now. So nobody can say that no shots lie there, and nothing is written or deleted there either."""
+
+
+def _look(at, do):
+    """What `do` sees, None where there is nothing. A look that is refused says nothing about what lies there. So it looks again, for two seconds,
+    and for half a minute where this PC has no memory to give; then it refuses."""
+    n = 0
+    while True:
+        try:
+            return do()
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        except (OSError, MemoryError) as why:
+            if getattr(why, 'winerror', None) in NO_NAME or getattr(why, 'errno', None) == errno.ENAMETOOLONG:
+                return None
+            n += 20 if no_room(why) else 1
+            if n >= 600 or n >= 100 and not no_room(why):
+                raise Unseen(f'{at} cannot be looked at now, so nobody can say whether shots lie there: {type(why).__name__}: {why}. Nothing is '
+                             'written or deleted there. Call again; if it stays so, see who may list that folder, or name another place') from None
+            time.sleep(1 if no_room(why) else .02)
 
 
 def areas():
@@ -41,11 +66,16 @@ def areas():
 
 
 def is_capture(folder):
-    try:
+    """Whether shots lie in a folder. Unseen where nobody can say it."""
+    def ask():
         with os.scandir(folder) as there:
             return any(_shot(p.name) and (p.name.lower() == JOURNAL or p.is_file()) for p in there)
-    except OSError:
-        return False
+    return bool(_look(folder, ask))
+
+
+def listed(folder):
+    """What lies in a folder; nothing where there is none. Unseen where nobody can say it."""
+    return _look(folder, lambda: list(os.scandir(folder))) or []
 
 
 def _shot(name):
@@ -54,7 +84,7 @@ def _shot(name):
 
 def refuse(path):
     """Refuse a path in a closed place. Gives back where the path leads."""
-    real = pathlib.Path(os.path.realpath(path))
+    real = _look(path, lambda: pathlib.Path(os.path.realpath(path)))
     if os.name == 'nt' and any(':' in part for part in real.parts[1:]):
         raise Closed(f'{path} names a place behind a colon, which Windows hides inside another file. Take a plain name')
     if CAPTURES in (part.casefold() for part in real.parts):
@@ -86,9 +116,9 @@ def safe(file):
     """A file that is written where it lies, or added to: refused as `refuse` does, and where it has a second name, a hard link. That may be the
     name of a shot, and no path tells."""
     real = refuse(file)
-    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
-        if real.is_file() and real.stat().st_nlink > 1:
-            raise Closed(f'{file} has a second name somewhere, a hard link, so what is written into it is written there too. Move it away, and call again')
+    its = _look(file, lambda: os.stat(real))
+    if its and stat.S_ISREG(its.st_mode) and its.st_nlink > 1:
+        raise Closed(f'{file} has a second name somewhere, a hard link, so what is written into it is written there too. Move it away, and call again')
     return pathlib.Path(file)
 
 
@@ -114,12 +144,18 @@ def discard(folder):
     job. One in a closed place stays, and so does one that is a link, one in which shots lie at any depth, and one that cannot be listed to
     the end; that is said."""
     folder, why, unread = pathlib.Path(folder), '', []
-    if not os.path.lexists(folder):
-        return True
+    try:
+        if not _look(folder, lambda: os.lstat(folder)):
+            return True
+        refuse(folder)
+    except Unseen as unseen:
+        why = str(unseen)
+    except (OSError, MemoryError, ValueError):
+        why = 'nothing is deleted there'
     if os.path.islink(folder) or os.path.isjunction(folder):
         why = 'it is a link to somewhere else'
-    elif not may(folder):
-        why = 'nothing is deleted there'
+    elif why:
+        pass
     elif shots := next((at for at, files in _within(folder, unread.append) if any(_shot(n) for n in files)), None):
         why = f'{shots} holds shots'
     elif unread:
@@ -146,8 +182,8 @@ def home(tell=True):
 @functools.lru_cache(1)
 def _register():
     try:
-        return tomllib.loads(REGISTER.read_text('utf-8'))
-    except OSError:
+        return tomllib.loads(read(REGISTER).decode('utf-8'))
+    except FileNotFoundError:
         return {}
 
 
@@ -156,9 +192,8 @@ def _by_another_road(real, area):
     if not real.drive.startswith('\\\\') or not area.is_dir():
         return False
     for folder in (real, *real.parents):
-        with contextlib.suppress(OSError):
-            if os.path.samefile(folder, area):
-                return True
+        if _look(folder, lambda: os.path.samefile(folder, area)):
+            return True
     return False
 
 

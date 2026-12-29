@@ -1099,6 +1099,123 @@ class Whole(unittest.TestCase):
                 with self.assertRaises(render.Refused, msg=(name, word)):
                     render.refuse_writes(['strehl', 'stack', self.shots, name, *([word] if word != name else []), '--out', one / 'p.tiff'], {})
 
+    def blind(self, *folders):
+        """(a question for `failing`, the times that it said no): these folders cannot be listed, the first `looks` times."""
+        folders, told = [os.path.normcase(os.path.realpath(f)) for f in folders], [0]
+
+        def ask(event, path, way='denied', looks=1e9):
+            if event in ('os.scandir', 'os.listdir') and os.path.normcase(os.path.realpath(path)) in folders and told[0] < looks:
+                told[0] += 1
+                return WAYS[way]()
+        return ask, told
+
+    def test_who_cannot_look_writes_nothing_and_deletes_nothing(self):
+        """A folder of shots that nobody can list now: what lies below it is closed all the same. It says so, after so many looks and no more."""
+        (one, seen), (program, starts) = self.rig(), self.maker()
+        below = one / 'deep' / 'mine'
+        (below / 'made').mkdir(parents=True)
+        (below / 'made' / 'x').write_text('mine')
+        before, mine = seen(), self.root / 'mine'
+        mine.mkdir()
+        calls = {'refuse': lambda: pace.closed.refuse(below / 'x'), 'may': lambda: pace.closed.may(below), 'discard': lambda: pace.closed.discard(below / 'made'),
+                 'a render': lambda: render.fold(self.shots, program=program, out=below), 'a window': lambda: self.window(store=below),
+                 'run': lambda: render.run('job', 2, [program, 'stack', self.shots, '--out', below / 'p.tiff', '--linear-master', mine / 'm.tiff']),
+                 'a home': lambda: mock.patch.dict(os.environ, BENCH_HOME=str(below))(lambda: render.fold(self.shots, program=program))(),
+                 'locks': lambda: mock.patch.dict(os.environ, BENCH_LOCKS=str(below))(pace.locks)(),
+                 'a folder beside it': lambda: render.fold(self.shots, program=program, out=one.parent)}
+        for way in WAYS:
+            for name, call in calls.items():
+                with self.subTest(name, way=way), contextlib.redirect_stderr(io.StringIO()) as said:
+                    ask, told = self.blind(one)
+                    got = self.failing(call, lambda *what: ask(*what, way))
+                    if name in ('may', 'discard'):
+                        self.assertFalse(got)
+                    if name != 'may':
+                        self.assertRegex(said.getvalue() if name == 'discard' else str(got), r'one cannot be looked at now, so nobody can say whether shots lie there: \w+')
+                    self.assertTrue(1 < told[0] <= 100, told)
+        self.assertEqual((seen(), starts(), self.stacks()), (before, 0, []))
+        ask, told = self.blind(one)                                             # and one that can be looked at again after a moment
+        self.assertIn('lies in the capture folder', str(self.failing(calls['refuse'], lambda *what: ask(*what, looks=9))))
+        self.assertEqual(told[0], 9)
+        ask, told = self.blind(mine)
+        self.assertEqual(self.failing(lambda: pace.closed.refuse(mine / 'x'), lambda *what: ask(*what, looks=9)), Path(os.path.realpath(mine / 'x')))
+        for nothing in (mine / 'not' / 'there', self.program / 'x', *([mine / 'a|b'] if os.name == 'nt' else [])):
+            self.assertFalse(pace.closed.is_capture(nothing))
+
+    def test_a_name_that_cannot_be_read_is_no_plain_file(self):
+        """Its other name may be that of a shot."""
+        file, real, looks = self.root / 'mine.txt', os.stat, [0]
+        file.write_text('mine')
+
+        def closed(path, *a, **k):
+            if str(path).endswith('mine.txt'):
+                looks[0] += 1
+                raise PermissionError(13, 'Access is denied')
+            return real(path, *a, **k)
+        with mock.patch.object(pace.closed.os, 'stat', closed):
+            self.assertIn('cannot be looked at now', str(self.failing(lambda: pace.closed.safe(file), lambda *_: None)))
+        self.assertTrue(1 < looks[0] <= 100)
+
+    @unittest.skipUnless(os.name == 'nt', 'a drive of another PC has such a name in Windows')
+    def test_a_road_over_the_network_that_cannot_be_compared_is_closed(self):
+        with mock.patch.object(pace.closed.os.path, 'samefile', side_effect=PermissionError(13, 'Access is denied')):
+            self.assertIn('cannot be looked at now', str(self.failing(lambda: pace.closed._by_another_road(Path('//pc/share/mine'), self.root), lambda *_: None)))
+
+    def test_where_nobody_can_look_only_the_very_file_from_the_start_gets_its_name(self):
+        part = self.root / 'part'
+        part.mkdir()
+        (part / render.BEGUN).write_text('mine')
+        begun = os.stat(part / render.BEGUN)
+        (part / render.BEGUN).rename(self.root / 'mine')
+        (part / render.BEGUN).write_text("somebody's")
+        ask, _ = self.blind(part)
+        self.assertIsInstance(self.failing(lambda: render._mark(part, begun, {}, bool), ask), render.Refused)
+        self.assertEqual([(p.name, p.read_text()) for p in part.iterdir()], [(render.BEGUN, "somebody's")])
+
+    def test_a_job_whose_folder_cannot_be_looked_at_any_more_keeps_what_it_has(self):
+        """The render has ended well, and then nobody can list the folder that it lies in, or one above it. Nothing new is written there and nothing is
+        deleted: the file from before the start gets the name that says it. The next call takes it up when one can look, and starts no engine before."""
+        program, starts = self.maker()
+        for n, (above, way) in enumerate(((a, w) for a in (0, 1, 2) for w in WAYS), 1):
+            out, exit_, kept, got = self.root / f'out-{n}', pace.Started.__exit__, {}, None
+            ask, told = self.blind()
+            fold = lambda: render.fold(self.shots, program=program, out=out)
+
+            def ended(its, *given):
+                nonlocal ask
+                exit_(its, *given)
+                part = next(out.rglob('master.tiff')).parent
+                kept.update({p.name: p.read_bytes() for p in part.iterdir() if p.name != 'render.log'})
+                ask, _ = self.blind([part, *part.parents][above])
+            with self.subTest(above=above, way=way):
+                with mock.patch.object(pace.Started, '__exit__', ended):
+                    got = self.failing(fold, lambda *what: ask(*what, way))
+                self.assertRegex(str(got), 'ended well.*cannot be looked at now.*\nNothing of it was deleted.*Type the same call again')
+                part = next(out.rglob('master.tiff')).parent
+                self.assertEqual({p.name: p.read_bytes() for p in part.iterdir() if p.name != 'render.log'},
+                                 {render.ENDED if k == render.BEGUN else k: v for k, v in kept.items()})
+                self.assertEqual((list(self.locks.glob('gpu*.lock')), list(self.locks.glob('queue/*.txt'))), ([], []))
+                again = self.failing(fold, lambda *what: ask(*what, way))
+                self.assertRegex(str(again), 'cannot be looked at now')
+                self.assertEqual(starts(), n)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    then = fold()
+                self.assertEqual((then['exit'], then['again'], then['capture_unchanged'], len(then['master']), starts()), (0, False, True, 64, n))
+
+    def test_the_watcher_gives_back_when_it_can_look_again(self):
+        """The lock of a job that was killed, in a folder below one that cannot be listed for a while; and one that never can be."""
+        pid, born = self.dead(), time.time() - 9
+        for looks, stays in ((250, False), (1e9, True)):
+            lock, ticket = self.locks / 'gpu.lock', self.locks / 'queue' / '1-lane-1.txt'
+            for at in (lock, ticket.parent):
+                at.mkdir(parents=True, exist_ok=True)
+            for file in (lock / 'owner.txt', ticket):
+                file.write_text(f'a job\nborn {pid} {born}\n')
+            ask, told = self.blind(self.locks.parent)
+            with mock.patch.object(render.psutil, 'process_iter', lambda: ()):           # it ends what the dead one started: here nothing
+                self.assertIsNone(self.failing(lambda: render._watch(pid, born), lambda *what: ask(*what, looks=looks)))
+            self.assertEqual((lock.exists(), ticket.exists()), (stays, stays), told)
+
     def test_a_place_is_judged_at_every_call(self):
         """A store, a lock folder or a home that this process has used, into which shots came: nothing more is written there."""
         used = self.root / 'captures' / 'two'
@@ -1266,7 +1383,7 @@ class Whole(unittest.TestCase):
             _planted[0] = hook
             try:
                 return call()
-            except (render.Refused, RuntimeError, MemoryError) as why:
+            except (render.Refused, RuntimeError, MemoryError, ValueError) as why:
                 return why
             finally:
                 _planted[0] = None

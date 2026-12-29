@@ -116,9 +116,11 @@ def _in_words(why):
 
 @contextlib.contextmanager
 def _no_traceback():
-    """A PC without memory is a refusal, and no fault of a program."""
+    """A PC without memory is a refusal, and no fault of a program; so is a place that is closed, whoever asked for it."""
     try:
         yield
+    except closed.Closed as why:
+        raise Refused(str(why)) from None
     except (OSError, MemoryError) as why:
         if not closed.no_room(why):
             raise
@@ -238,9 +240,13 @@ def refuse_closed(stack):
 
 # ---- a heavy job in its turn ----
 
+def _lock_folder():
+    return pathlib.Path(os.environ['BENCH_LOCKS']) if os.environ.get('BENCH_LOCKS') else None
+
+
 def _holds(pid, began):
-    """Whether a process has a ticket, a lock or the sign."""
-    root = locks()
+    """Whether a process has a ticket, a lock or the sign. It only reads, so it does not ask whether one may write there."""
+    root = _lock_folder()
     return root is not None and any(pace.written_by(file) == (pid, began) for file in (
         *root.glob('gpu*.lock/owner.txt'), *root.glob('queue/*.txt'), *root.glob('whole/*.txt'), root / 'quiet.flag'))
 
@@ -251,16 +257,17 @@ def _drop(pid, began):
     def ours(file):                             # what it says, if that is ours. Read once: at the next look a living job may stand there
         text = pace._sure(file)
         return text if pace.names(text) == (pid, began) else None
-    if locks() is None:
+    root = _lock_folder()                       # what is taken away there is asked for piece by piece: see `may` in closed.py
+    if root is None:
         return
-    for lock in locks().glob('gpu*.lock'):
+    for lock in root.glob('gpu*.lock'):
         if text := ours(lock / 'owner.txt'):
             pace.give_back(lock, text)
-    for ticket in (*(locks() / 'queue').glob('*.txt'), *(locks() / 'whole').glob('*.txt')):
+    for ticket in (*(root / 'queue').glob('*.txt'), *(root / 'whole').glob('*.txt')):
         if ours(ticket):
             pace.away(ticket)
-    if text := ours(locks() / 'quiet.flag'):    # the sign of a whole job; the keeper's own has no line of `born`
-        pace._take_away(locks() / 'quiet.flag', text)
+    if text := ours(root / 'quiet.flag'):       # the sign of a whole job; the keeper's own has no line of `born`
+        pace._take_away(root / 'quiet.flag', text)
 
 
 def _guard():
@@ -288,7 +295,11 @@ def _watch(pid, born):
             c = psutil.Process(child)
             if abs(c.create_time() - started) < 1 and child != os.getpid():
                 c.kill()
-    _drop(pid, born)
+    for _ in range(30):                         # what lies where nobody can look now stays; then the next job that waits takes it away
+        _drop(pid, born)
+        if not _holds(pid, born):
+            break
+        time.sleep(1)
 
 
 @contextlib.contextmanager
@@ -616,6 +627,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         seen = json.loads(closed.read(part / ENDED))
         seen.pop('work', None)                  # an older version wrote it down
         work, before = base / 'work' / part.name, seen.pop('before')
+        refuse_place(part)                      # hours may have gone since
         if 'capture_unchanged' not in seen:
             seen['capture_unchanged'] = before == [list(row) for row in listing(folder)]
         if not seen['capture_unchanged']:       # it is still arriving, or something wrote there: nobody can say what this is
@@ -675,15 +687,18 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     def left():
         """A render of this very thing that ended well and has no record yet."""
         for part in sorted(place.parent.glob(name + '.part-*')):
-            if not closed.may(part):                # a link to somewhere else
-                continue
             try:
+                closed.refuse(part)
                 if ENDED not in os.listdir(part):           # it runs now, or was ended
                     continue
                 its = json.loads(closed.read(part / ENDED))
                 same = its['key'] == key and its['shots'] == shots
             except FileNotFoundError:           # it has just got its name
                 continue
+            except closed.Closed as why:
+                if not isinstance(why, closed.Unseen):
+                    continue                    # a link to somewhere else
+                raise Refused('%s may hold a finished render of this. %s Nothing was started.' % (part, why)) from None
             except (OSError, MemoryError, ValueError, LookupError, TypeError) as why:
                 raise Refused('%s holds a render that ended well, and what it is cannot be read now: %s. Nothing was started. Call again; if it '
                               'stays so, move that folder away to have this rendered.' % (part, _in_words(why))) from None
@@ -731,17 +746,18 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             before = listing(folder)
             its = {'key': key, 'shots': shots, 'label': label, 'before': before, 'exit': 0, 'stopped': ''}
             (part / BEGUN).write_text(json.dumps(its), 'utf-8')     # what it is, while there is room to say so
+            begun = os.stat(part / BEGUN)
             seen = watched(command, env, part / 'render.log', None, label, folder, cost.kind)
             ended = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
             if ended:
-                _mark(part, its | seen, lambda: before == listing(folder))
+                _mark(part, begun, its | seen, lambda: before == listing(folder))
         if not ended:
             seen |= {'key': key, 'shots': shots, 'label': label, 'master': None, 'capture_unchanged': before == listing(folder)}
             if not seen['capture_unchanged']:
                 seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
             kept = True                         # its log says why
             return put(part, work, seen, False) | {'again': True}
-    except (OSError, MemoryError, Refused) as why:
+    except (OSError, MemoryError, closed.Closed, Refused) as why:
         if ended:
             raise stands(part, why) from None
         if kept:
@@ -755,11 +771,18 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     return up(part, True)
 
 
-def _mark(part, all_, unchanged):
+def _mark(part, begun, all_, unchanged):
     """Say in the folder that its render ended well. Giving a name takes no room: where all that was seen cannot be written any more, what was
-    written before the start still says what it is."""
-    with contextlib.suppress(OSError, MemoryError):     # where this PC cannot even look now: it was looked at before the start
-        refuse_place(part)
+    written before the start still says what it is. Where nobody can look now nothing is written: `begun`, the very file that lay there when the
+    place was judged, gets its other name, and that is all."""
+    try:
+        closed.refuse(part)
+    except closed.Unseen as why:
+        if not os.path.samestat(os.stat(part / BEGUN), begun):
+            raise Refused(str(why)) from None
+        return closed.patiently(lambda: os.rename(part / BEGUN, part / ENDED))
+    except closed.Closed as why:
+        raise Refused(str(why)) from None
     with contextlib.suppress(OSError, MemoryError):
         whole_ = part / (BEGUN + '.new')
         with contextlib.suppress(OSError):

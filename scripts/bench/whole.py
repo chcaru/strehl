@@ -158,11 +158,10 @@ def apart(path, name):
     """Refuse a folder for what a whole job writes where it lies in a folder with shots, or holds one: then a file or a folder of the bench would
     come to lie among captures. A made stack in the store lies one folder deeper."""
     real = closed.refuse(path)
-    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
-        for its in os.scandir(real):
-            if its.is_dir() and closed.is_capture(its.path):
-                raise closed.Closed(f'{name} is {path}, and that holds the capture folder {its.name}. Captures are only read, and nothing is laid beside them; '
-                                    'name a folder of your own. Nothing was started')
+    for its in closed.listed(real):
+        if its.is_dir() and closed.is_capture(its.path):
+            raise closed.Closed(f'{name} is {path}, and that holds the capture folder {its.name}. Captures are only read, and nothing is laid beside them; '
+                                'name a folder of your own. Nothing was started')
     return real
 
 

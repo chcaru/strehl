@@ -241,7 +241,7 @@ def _gate(root):
         try:
             at.enter_context(closed.alone(root / 'whole' / '.sweep', 10))
             got = True
-        except OSError:                             # TimeoutError too
+        except (OSError, closed.Closed):            # TimeoutError too; and nobody can look there now
             got = False
         yield got
 
