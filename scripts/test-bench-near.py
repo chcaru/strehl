@@ -316,6 +316,22 @@ class WhatAMendTakes(Speck):
         alone = np.float32(np.hypot(i - y, j - x) < 1.6) * 80                   # the picture had nothing beside it: then the brighter one took its place
         self.assertIsNone(ask(alone))
 
+    def test_a_ring_whose_glint_is_sharp_now_is_not_given_back(self):
+        """In a far plane the glint is a ring, small and gone 10 planes on, a thing by its shape. The mend has the glint itself in its place, and that stays whole."""
+        i, j = np.indices((N, N))
+        x, y = 128, 214                                                         # inside the place, off the hair
+        far = np.hypot(i - y, j - x)
+        glint, ring = np.float32(far < 1.2) * 5000, np.float32(np.exp(-((far - 3) / .8) ** 2)) * 700
+        planes, light = animal()
+        planes = [p + (glint if abs(k - 10) < 3 else soft(ring, .5 * abs(k - 22)) if abs(k - 22) < 7 else 0 * ring)[..., None] for k, p in enumerate(planes)]
+        w = kept(Path(self.room.name) / 'ring-and-glint', planes, light + ring[..., None])
+        broken = light + ring[..., None]
+        self.asked = []
+        with mock.patch.object(bench, 'fold', self.fold):
+            a = near.folded(w, None, (*HAIR, 34, 30), None, broken, {})
+        self.assertEqual([s for s in a.spared if np.hypot(s.x - x, s.y - y) < 6], [])
+        self.assertGreater(float(a.light[y, x].min()), 4000)
+
     def test_a_list_of_places_spares_it_too(self):
         """Fault 2. One rule, whoever named the place."""
         broken = self.broken()
@@ -488,9 +504,175 @@ class WhatFell(Speck):
     def test_what_is_not_of_one_size_and_kind_is_refused(self):
         old, new = self.pictures()
         for words, a, b, more in (('not of one size', old, new[1:], {}), ('one is a finished picture', old, self.true, {'shots': self.w}), ('give that window', self.true, self.true, {}),
-                                  ('8 or 16 bits', old.astype(np.int32), new, {}), ('over 0', old, new, {'least': 0})):
+                                  ('8 or 16 bits', old.astype(np.int32), new, {}), ('over 0', old, new, {'least': 0}),
+                                  ('whose place is', self.true[1:], self.true[1:], {'shots': self.w})):
             with self.assertRaisesRegex(ValueError, words):
                 bench.fallen(a, b, **more)
+
+
+class OnePixel(Windows):
+    """Lights of one and two px, whose mean within 1.3 px says little: a change smears them, or puts them where no plane has them. And what a mend gives back of small lights."""
+    SPOTS = {'one': (200, 60), 'two': (260, 300), 'hit': (60, 320), 'made': (340, 330)}
+    UP = 900.
+
+    @classmethod
+    def setUpClass(cls):
+        cls.room = tempfile.TemporaryDirectory(prefix='bench-near-', dir=os.environ.get('STREHL_TEST_TMP'))
+        planes, cls.true = animal()
+        spots = np.zeros((N, N), np.float32)
+        for name in ('one', 'two'):
+            x, y = cls.SPOTS[name]
+            spots[y, x:x + 1 + (name == 'two')] = cls.UP
+        for k, p in enumerate(planes):
+            p[..., 2] += soft(spots, .25 * abs(k - 22))
+        x, y = cls.SPOTS['hit']
+        planes[15][y, x, 2] += cls.UP                                           # one plane alone has it: a hit on the sensor, or grain
+        cls.plain = cls.true.copy()
+        cls.true[..., 2] += spots
+        cls.w = kept(Path(cls.room.name) / 'kept', planes, cls.true)
+
+    def at(self, some, name, r=2.9):
+        x, y = self.SPOTS[name]
+        return [s for s in some if np.hypot(s.x - x, s.y - y) <= r and s.colour == 'blue']
+
+    def smeared(self, light, s=.8):
+        out = light.copy()
+        out[..., 2] = soft(light[..., 2], s)
+        return out
+
+    def with_(self, light, *names, up=None):
+        out = light.copy()
+        for name in names:
+            x, y = self.SPOTS[name]
+            out[y, x, 2] += up or self.UP
+        return out
+
+    def says(self, old, new, name, **more):
+        out = [bench.fallen(old, new, shots=self.w)]
+        out += [bench.fallen(show(old), show(new), shots=self.w, merges=(old, new)) for show in FINISHES]
+        return [{s.says for s in self.at(found.all, name)} for found in out]
+
+    def test_a_smeared_light_of_one_or_two_px_is_named_and_the_planes_say_that_it_is_real(self):
+        old, new = self.true, self.smeared(self.true)
+        for name in ('one', 'two'):
+            for some, word in ((self.says(old, new, name), 'fell and is real'), (self.says(new, old, name), 'added and is real')):
+                for said in some:
+                    self.assertFalse(said & {'fell and is blur', 'added and is false'})
+                for said in some[:2]:                                           # the third has local contrast, and turns a light round where its ground went up
+                    self.assertEqual(said, {word})
+        dim = np.uint16(np.clip(points.root(old) * 6, 0, 255) * 257), np.uint16(np.clip(points.root(new) * 6, 0, 255) * 257)
+        x, y = self.SPOTS['one']
+        dim = [np.where(np.arange(3) == 2, v, 0).astype(np.uint16) for v in dim]
+        self.assertTrue(self.at(bench.fallen(*dim).all, 'one'))
+        one, *_ = self.at(bench.fallen(*dim).all, 'one')
+        a = points.patch(dim[0][..., 2] / 257., y, x)
+        if one.small:                                                           # its heights are of the px itself then
+            self.assertAlmostEqual(one.before, float(points.tip(a)), delta=.2)
+
+    def test_the_mean_of_a_faint_one_is_under_least_and_it_is_named_all_the_same(self):
+        i, j = np.indices((61, 61))
+        old = np.zeros((61, 61, 3), np.float32) + 40
+        old[30, 30, 2] += 21                                                    # as the light that a picture lane found: 21 at the px, and its mean under 6
+        new = old.copy()
+        new[..., 2] = soft(old[..., 2], .8)
+        old, new = (np.uint16(v * 257) for v in (old, new))
+        self.assertLess(points.height(old / 257.).max(), 6)
+        one, = bench.fallen(old, new).all
+        self.assertEqual((one.x, one.y, one.colour, one.small, one.before), (30, 30, 'blue', True, 21.))
+        self.assertLess(one.after, .8 * 21)
+
+    def test_what_one_plane_alone_has_is_not_real(self):
+        with_it = self.with_(self.true, 'hit')
+        for old, new, word in ((with_it, self.true, 'fell and is real'), (self.true, with_it, 'added and is real')):
+            for said in self.says(old, new, 'hit'):
+                self.assertTrue(said)
+                self.assertNotIn(word, said)
+
+    def test_a_light_of_one_px_that_no_plane_has_is_false_and_its_loss_is_none(self):
+        with_it = self.with_(self.true, 'made', up=4000)
+        for some, word in ((self.says(self.true, with_it, 'made'), 'added and is false'), (self.says(with_it, self.true, 'made'), 'fell and is blur')):
+            for said in some:                                                   # and pieces of the ring that the measure sees round so strong a one are open
+                self.assertIn(word, said)
+                self.assertLessEqual(said, {word, 'the shots do not settle it'})
+
+    def test_the_px_of_a_broad_light_is_not_asked(self):
+        """What the mean measure sees is its own: a broad light that is a little dimmer is not told twice, nor called small."""
+        i, j = np.indices((61, 61))
+        old = np.zeros((61, 61, 3), np.float32) + 40
+        old += (np.exp(-((i - 30) ** 2 + (j - 30) ** 2) / 8) * 60)[..., None]
+        new = 40 + (old - 40) * .7
+        self.assertFalse([s for s in bench.fallen(np.uint16(old * 257), np.uint16(new * 257)).all if s.small])
+
+    def took(self, before, light, *finished):
+        return near._took(self.w, before, light, np.ones((N, N), np.float32), *finished)[0]
+
+    def test_a_mend_gives_back_a_speck_that_is_all_but_gone_and_no_other(self):
+        """Given back: what two planes hold and the mend wiped. Not: what one plane alone has, what none has, and a light round which only the ring came up."""
+        old = self.with_(self.true, 'hit', 'made')
+        sure = self.took(old, self.plain)
+        self.assertTrue(self.at(sure, 'one') and self.at(sure, 'two'))
+        self.assertFalse(self.at(sure, 'hit') + self.at(sure, 'made'))
+        x, y = self.SPOTS['one']
+        far = np.hypot(*(q - c for q, c in zip(np.indices((N, N)), (y, x))))
+        ring = self.true.copy()
+        ring[..., 2] = np.where((far > 1.5) & (far < 8), ring[..., 2] + .7 * self.UP, ring[..., 2])
+        self.assertLess(points.tip(points.patch(points.root(ring)[..., 2], y, x)), .5 * points.tip(points.patch(points.root(self.true)[..., 2], y, x)))
+        self.assertFalse(self.at(self.took(self.true, ring), 'one'))
+
+    def broad(self, *levels):
+        """A window with a light 5 px across, sharp in plane 42 at the last of these levels, and merges with it at the others."""
+        x, y = 200, 330
+        i, j = np.indices((N, N))
+        spot = np.float32(np.hypot(i - y, j - x) < 2.6)
+        planes, light = animal()
+        of = lambda level, s=0: soft(spot * (level - 250), s)
+        for k, p in enumerate(planes):
+            p[..., 2] += of(levels[-1], .5 * abs(k - 22))
+        out = []
+        for level in levels:
+            out.append(light.copy())
+            out[-1][..., 2] += of(level)
+        w = kept(Path(self.room.name) / ('broad-' + '-'.join(map(str, levels))), planes, light)
+        near_ = lambda some: [s for s in some if np.hypot(s.x - x, s.y - y) < 4 and s.colour == 'blue']
+        return lambda old, new, *more: near_(near._took(w, out[old], out[new], np.ones((N, N), np.float32), *(bench._finished(w, more[0](out[old])),) if more else ())[0])
+
+    def test_a_light_is_given_back_only_where_the_shot_holds_it(self):
+        """Rule C: its own level under that of the old one, and of the shot. One that the old merge had much brighter than its shot is not given back when the mend has it as the shot does."""
+        ask = self.broad(2400, 1200, 1200)
+        self.assertFalse(ask(0, 1))                                             # the old one was twice the shot
+        ask = self.broad(2400, 1200, 2400)
+        self.assertTrue(ask(0, 1))
+        ask = self.broad(2400, 1900, 2400)                                      # .89 of its root: darker by a little
+        self.assertFalse(ask(0, 1))
+
+    def test_with_the_finished_picture_its_steps_decide(self):
+        """The same mend under two finishes. On the flat shoulder of the one the light hardly loses a step, and the other shows the loss."""
+        ask = self.broad(3000, 2000, 3000)
+        shoulder = lambda a: SHOW(255 * (1 - np.exp(-np.maximum(a, 0) / 500)))
+        steep = lambda a: SHOW(255 * np.maximum(a, 0) / 4000)
+        self.assertTrue(ask(0, 1))                                              # by the root of light, .82
+        self.assertTrue(ask(0, 1, steep))
+        self.assertFalse(ask(0, 1, shoulder))
+
+    def test_the_mend_says_which_scale_it_used_and_refuses_what_does_not_cover(self):
+        x, y = self.SPOTS['one']
+        self.asked = []
+        with mock.patch.object(bench, 'fold', self.fold):
+            for finished, words in ((None, 'no finished picture was given'), (FINISHES[0](self.true), 'steps read off the finished picture')):
+                a = near.folded(self.w, None, (*HAIR, 34, 30), None, self.wiped(HAIR), {}, finished=bench._finished(self.w, finished))
+                b = near.folded(self.w, None, (x, y, 20, 21), None, self.true, {}, finished=bench._finished(self.w, finished))
+                self.assertIn(words, repr(b) + repr(a))
+        with self.assertRaisesRegex(ValueError, 'covers the place'):
+            bench._finished(self.w, FINISHES[0](self.true)[:200])
+        with self.assertRaisesRegex(ValueError, 'goes with inside='):
+            bench.fold(self.w, finished=FINISHES[0](self.true))
+
+    def test_a_picture_lane_asks_the_same_rules_of_three_finished_squares(self):
+        flat = np.zeros((25, 25), np.float32) + 60
+        light = lambda px, r=0.: flat + np.float32(np.hypot(*np.mgrid[-12:13, -12:13]) <= r) * px
+        for old, new, shot, want in ((light(60), flat, light(60), True), (light(60), flat, flat, False), (light(60), light(40), light(60), False), (light(120, 3), light(30, 3), light(120, 3), True),
+                                     (light(120, 3), light(30, 3), light(30, 3), False), (light(120, 3), light(100, 3), light(120, 3), False)):
+            self.assertEqual(bool(points.wanted(old, new, shot)), want)
 
 
 class HowSharp(Speck):
@@ -589,6 +771,51 @@ class ManyShots(Speck):
         with mock.patch.dict(os.environ):
             os.environ.pop('BENCH_STORE', None)
             self.assertEqual(lost(again(), at='grid', master=broken).cells, first.cells)
+
+    def readings(self, calls, *, spoil=False, file=None):
+        """What each call gives with a store of its own for all of them, and what it gives with no store at all. `spoil`: what the first one kept says from then on that nothing is drawn anywhere.
+        `file`: under what path the code of the grid stands from the second call on."""
+        plain = []
+        with mock.patch.dict(os.environ):
+            os.environ.pop('BENCH_STORE', None)
+            plain = [call() for call in calls]
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as store, mock.patch.dict(os.environ, {'BENCH_STORE': store}), mock.patch.object(GR, 'LARGE', 0):
+            out = [calls[0]()]
+            if spoil:
+                one, = Path(store, 'readings').iterdir()
+                with np.load(one) as z:
+                    all_ = {n: z[n] * 0 for n in z.files}
+                np.savez(one, **all_)
+            with mock.patch.object(GR, '__file__', str(file or GR.__file__)):
+                out += [call() for call in calls[1:]]
+        return plain, out
+
+    def test_what_is_kept_is_of_one_place_one_turn_and_one_size_of_cell(self):
+        """The same window's folder, opened at two places of one size, two turns, or asked with two cells: each gets its own answer."""
+        def ask(place=(0, 0), turn=0, cell=16):
+            w = bench.Window(self.w.folder, self.w.program, self.w.store, turn, [*place, 300, 300])
+            x, y = w.where(0, 0)
+            whole = np.rot90(self.broken(), turn)
+            return lambda: [c[:3] for c in lost(w, at='grid', master=np.array(whole[y:y + 300, x:x + 300]), size=cell).cells]
+        for what, other in (('place', ask(place=(40, 60))), ('turn', ask(turn=2)), ('cell', ask(cell=24))):
+            with self.subTest(what):
+                plain, got = self.readings([ask(), other])
+                self.assertTrue(plain[0] and plain[1])
+                self.assertNotEqual(plain[0], plain[1])
+                self.assertEqual(got, plain)
+
+    def test_what_an_older_code_kept_is_not_read(self):
+        """The kept file is spoiled by hand. The same code goes by it, so it was read; another code asks the planes again and is right."""
+        ask = lambda: [c[:3] for c in lost(bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn), at='grid', master=self.broken()).cells]
+        plain, got = self.readings([ask, ask], spoil=True)
+        self.assertTrue(plain[0])
+        self.assertEqual(got, [plain[0], []])
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as there:
+            for name in ('grid', 'drawing', 'measure', '__init__'):
+                Path(there, f'{name}.py').write_bytes(Path(GR.__file__).with_name(f'{name}.py').read_bytes())
+            Path(there, 'drawing.py').write_bytes(Path(there, 'drawing.py').read_bytes() + b'\n# another code\n')
+            plain, got = self.readings([ask, ask], spoil=True, file=Path(there, 'grid.py'))
+        self.assertEqual(got, plain)
 
     def test_all_that_finish_may_take_is_one_word(self):
         whole = self.w.inner
@@ -895,6 +1122,89 @@ WHITE = 14848.
 CAMERA = np.float32([[.5, .05, .02], [.1, .9, .1], [.03, .04, .6]])              # the merge's colours to the camera's
 
 
+def strangers(w):
+    """[(what, a window)] of one size with `w` that are not of its place, its turn, or its photograph; and `w` itself remembers all three from now on."""
+    w.about['stack'] = {'made': 'C:/a-folder/of-somebody'}
+    at = lambda q, size, place: (setattr(q, '_size', size), setattr(q, '_place', place), q)[-1]
+    x, y, a, b = w._place
+    fresh = lambda turn=w.turn: bench.Window(w.folder, w.program, w.store, turn, [x, y, a, b])
+    beside, turned, other = at(fresh(), [w._size[0] + 40, w._size[1]], [x + 40, y, a, b]), fresh(w.turn + 2), fresh()
+    w._size = list(beside._size)
+    turned._size = list(beside._size)
+    other._size = list(beside._size)
+    for q in (beside, turned):
+        q.about['stack'] = dict(w.about['stack'])
+    other.about['stack'] = {'made': 'C:/another-folder/of-somebody'}
+    return [('place', beside), ('turn', turned), ('photograph', other)]
+
+
+def folded_of(w, light):
+    a = bench.Folded.__new__(bench.Folded)
+    a.light, a._place_of, a.numbers, a._of, a.warnings, a.same_build = light, bench._whose(w), w.numbers, len(w.numbers), [], True
+    return a
+
+
+class LightOfAnotherPlace(Windows):
+    """Two places of one size have one shape. Light that remembers its place is refused over another one, in words that name both by px."""
+
+    def refuses(self, call):
+        """`call(light)` is asked with light of three strange windows, and with all that is of this place."""
+        w = bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn)
+        for what, other in strangers(w):
+            a = folded_of(other, self.true)
+            with self.subTest(what), self.assertRaisesRegex(ValueError, 'another window') as why:
+                call(w, a)
+            for q in (w, other):
+                self.assertIn(str(q.where(0, 0)), str(why.exception))
+            self.assertNotIn('folder', str(why.exception))
+        turned = folded_of(w, self.true)
+        turned.same_build = False                                               # and a fold by another build that was let in
+        w.turn += 1
+        w.turn -= 1
+        for what, a in (('fold', folded_of(w, self.true)), ('turned and back', turned), ('array', self.true), ('whole', w.whole)):
+            with self.subTest(what):
+                call(w, a)
+
+    def test_fallen_refuses_it(self):
+        self.refuses(lambda w, a: bench.fallen(a, self.true, shots=w))
+        self.refuses(lambda w, a: bench.fallen(self.true, a, shots=w))
+
+    def test_fallen_refuses_it_as_a_merge_under_a_finish(self):
+        f = FINISHES[0](self.true)
+        self.refuses(lambda w, a: bench.fallen(f, f, shots=w, merges=(self.true, a)))
+        self.refuses(lambda w, a: bench.fallen(f, f, shots=w, merges=(a, self.true)))
+
+    def test_nearer_refuses_it(self):
+        self.refuses(lambda w, a: bench.nearer(a, self.true, (*HAIR, 20), shots=w))
+        self.refuses(lambda w, a: bench.nearer(self.true, a, (*HAIR, 20), shots=w))
+
+    def test_nearer_refuses_a_mend_of_another_place(self):
+        def ask(w, a):
+            if isinstance(a, np.ndarray):
+                a = folded_of(w, a)
+            a.laid = near.disc(w, *HAIR, 20, np.s_[0:N, 0:N])
+            a.near = near.Nears([near.Near(*map(float, HAIR), 20., (20,), 20, True, '')], a.laid)
+            bench.nearer(self.true, self.true, a, shots=w)
+        self.refuses(ask)
+
+    def test_the_shots_of_many_places_are_not_laid_into_it(self):
+        self.refuses(lambda w, a: bench.sharpest(w, at=[(*HAIR, 20)], into=a))
+
+    def test_the_shots_and_the_places_of_a_mend_remember_theirs(self):
+        w, beside = (bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn, [x, 60, 300, 300]) for x in (0, 40))
+        for q in (w, beside):
+            q.about['stack'] = {'made': 1}
+        s = bench.sharpest(beside, at=[(*HAIR, 20)])
+        with self.assertRaisesRegex(ValueError, 'another window'):
+            bench.fallen(w.whole, s, shots=w)
+        self.asked = []
+        with mock.patch.object(bench, 'fold', self.fold):
+            a = near.folded(beside, None, (*HAIR, 20), None, beside.whole, {})
+        for q in (a, a.near):
+            with self.assertRaisesRegex(ValueError, 'another window'):
+                bench.nearer(w.whole, w.whole, q, shots=w)
+
+
 class ThroughAFinish(unittest.TestCase):
     """The drawn animal of test-bench-remake.py, its finish of seven rows, and a window over the whole of it: plane 21 is the merge, 20 is darker."""
 
@@ -928,6 +1238,33 @@ class ThroughAFinish(unittest.TestCase):
         self.assertGreater(own, 0)                                              # the filled crumbs kept the light of the finish
         codes, _ = self.t.run([(0, 0, self.m * 1.01, np.ones(self.m.shape[:2], np.float32))])
         self.assertGreater(int((codes != self.t.codes).sum()), 1000)            # and a hundredth more light is seen
+
+    def test_light_of_another_place_is_not_laid(self):
+        """Of a fold, of what finish gave, and the mask of a mend. Two places of one size have one shape."""
+        from bench.finish import Finish
+        w = bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn)
+        size, light, spot = list(w._size), np.array(w.whole, np.float32), (150, 260, 20)
+        laid = near.disc(w, *spot, np.s_[0:w.shape[0], 0:w.shape[1]])
+
+        def of(other, how):
+            a = folded_of(other, light) if how != 'finish' else Finish.__new__(Finish)
+            if how == 'finish':
+                a.light, a.marks, a._w, a._place_of = light, [], other, bench._whose(other)
+            return a
+        some = strangers(w)
+        for q in (w, *(q for _, q in some)):                                    # the photograph is as large as it is
+            q._size = size
+        for what, other in some:
+            for how in ('fold', 'finish'):
+                with self.subTest(what, how=how), self.assertRaisesRegex(ValueError, 'another window'):
+                    self.t.lay((w, of(other, how), spot), bare=how == 'fold')
+        a = of(some[0][1], 'fold')
+        a.laid, a.near = laid, near.Nears([near.Near(150., 260., 20., (20,), 20, True, '')], laid)
+        with self.assertRaisesRegex(ValueError, 'another window'):
+            self.t.lay((w, 20, a), bare=True)
+        want = quiet(self.t.lay, (w, light, spot), bare=True)
+        self.assertEqual(quiet(self.t.lay, (w, of(w, 'fold'), spot), bare=True).key, want.key)
+        self.assertEqual(quiet(self.t.lay, (w, of(w, 'finish'), spot)).key, want.key)
 
     def test_the_sharpest_shot_goes_through_the_finish(self):
         a = bench.sharpest(self.w, at=(150, 260, 24))
@@ -987,6 +1324,10 @@ class ThroughAFinish(unittest.TestCase):
         self.assertTrue((a != b).any())
         self.assertIn('with other light laid in', str(s.said))
         self.assertIn('without the glint layer', str(s.said))
+        for name, column in (('a file', str(self.kept.files[0])), ('through', self.t)):            # no Develop made these whole, and the foot says no such thing
+            s = bench.sheet(self.top / f'{name}.png', {name: column}, [('The place', (150, 260), 'as it is')], size=60)
+            self.assertIn('each as it was made', str(s.said))
+            self.assertNotIn('as Strehl develops it', str(s.said))
 
     def test_px_of_another_merge_go_in_where_a_mask_says_and_nothing_else_moves(self):
         """The other merge is this one at half its light. Two islands of a mask from it, and a shot beside them, in one lay."""

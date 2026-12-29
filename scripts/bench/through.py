@@ -71,6 +71,7 @@ class Through:
         `inside`: the answer of fold(w, inside=...) or its .near, by the mask that it used; (x, y, r) or a list, as for fold; a mask; left out, the whole place. `bare=True` takes a merge as fold gave it too, in the camera's colours,
         without the glint layer and the restoration: at glints it differs from the finished picture though nothing was mended.
         Or (other, inside): the px of another whole merge of this photograph, other = stack(its master). No window is needed; `inside` may be a mask of the whole photograph."""
+        from . import _same_place
         from .finish import Finish
         from .rule import marks_of_light
         parts, words, marks, seal = [], [], [], hashlib.sha256()
@@ -90,6 +91,8 @@ class Through:
             size = tuple(w._size[::-1] if w.turn % 2 else w._size)
             if size != tuple(self.S.size):
                 raise ValueError(f'the window is of a picture of {size}, and this photograph is {tuple(self.S.size)}')
+            for known in (light, inside):                                       # two places of one size have one shape
+                _same_place(w, known)
             if isinstance(light, (int, np.integer)):
                 if light not in w.numbers:
                     raise ValueError(f'plane {light} is not in this window: it holds {w.numbers[0]} to {w.numbers[-1]}')

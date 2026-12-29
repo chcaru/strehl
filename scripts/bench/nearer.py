@@ -5,7 +5,7 @@ import pathlib
 import cv2
 import numpy as np
 
-from . import closed, near, points
+from . import _same_place, closed, near, points
 from .drawing import _blur
 from .fallen import _Picture
 from .help import call
@@ -146,6 +146,8 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
         raise ValueError('sharp= is a finished picture of the same size and place as the two')
     if a.a.shape[:2] != b.a.shape[:2] or tuple(a.corner) != tuple(b.corner):
         raise ValueError(f'the two are not of one size and place: {a.a.shape[1]} x {a.a.shape[0]} px from {tuple(a.corner)} on, and {b.a.shape[1]} x {b.a.shape[0]} from {tuple(b.corner)}')
+    if len(windows) == 1:
+        _same_place(windows[0], inside)
     some, laid = _parts(inside, windows[0])
     if laid is not None and (len(windows) > 1 or laid.shape != windows[0].shape):
         raise ValueError('the mask of a mend lies over the place of one window: give the window that it was made in, shots=w, and ask each window by itself; or give the places as (x, y, r)')

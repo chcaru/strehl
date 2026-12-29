@@ -4,7 +4,7 @@ import pathlib
 import cv2
 import numpy as np
 
-from . import closed, points
+from . import _same_place, closed, points
 from . import photograph as ph
 from .help import call
 
@@ -61,6 +61,8 @@ class _Picture:
         elif hasattr(what, 'codes') and hasattr(what, 'corner'):                # what through gave
             what, self.corner = what.codes, what.corner
         elif hasattr(what, 'light') and not isinstance(what, np.ndarray):
+            if w is not None:
+                _same_place(w, what)                                            # two places of one size have one shape
             what = what.light
         else:
             self.corner = corner or (0, 0)
@@ -153,10 +155,10 @@ class Fallen:
             for q, got in zip(mine, points.asked(w, at, square(a), [bool(found[q][5]) for q in mine], other=square(b))):
                 told[q] = w, *got
         out, digits, held = [], 2 if one.light else 1, one.light or self._merges is not None
-        for q, (x, y, c, has, lacks, long, around) in enumerate(found):
+        for q, (x, y, c, has, lacks, long, around, speck, small) in enumerate(found):
             w, plane, shot, itself, says = None, None, None, False, NOBODY
             if q in told:
-                w, stands, (mine, k1), (its, k2), best, sharp, (stood, _, high1, high2, shown) = told[q]
+                w, stands, (mine, k1), (its, k2), best, sharp, (stood, _, high1, high2, shown), (tip1, tip2, tips, grain, _) = told[q]
                 alike = held and stood > LOW                                    # what the finish alone made has no witness among the shots
                 if stands:
                     best, shot, itself = stands[0], round(stands[1], 2), stands[2]
@@ -168,9 +170,19 @@ class Fallen:
                     says, best = REAL if fell else TRUE, best if itself else k1
                 elif alike and its >= SAID and its - mine >= MORE and high2 < points.HAS * stood and (fell or not shown):          # what any plane shows was not made up
                     says, best = BLUR if fell else FALSE, k2
+                if speck:                                                       # a few px: the brightest is asked, a plane beside it bears it out, and what lies round it names the same plane
+                    k = points.holds(tips, grain)
+                    if small:
+                        says, best, shot, itself = OPEN, int(tips.argmax()), round(float(tips.max()), 2), False
+                    if k is not None and speck[5] and stands and abs(stands[0] - k) <= points.AGREE and (not held or tips[k] >= (tip1 + tip2) / 2):
+                        says, best, shot, itself = REAL if fell else TRUE, k, round(float(tips[k]), 2), True
+                    elif says in (REAL, TRUE) and k is None or says == BLUR and tips.max() >= points.HAS * tip1:
+                        says, itself = OPEN, False
+                    elif says == OPEN and held and tips.max() < points.FAINT * tip1:
+                        says = BLUR if fell else FALSE
                 plane = None if best is None else w.numbers[best]
             has, lacks = round(has, digits), round(lacks, digits)
-            light = points.Light(x, y, points.COLOURS[c], *((has, lacks) if fell else (lacks, has)), plane, shot, bool(itself), long, says)
+            light = points.Light(x, y, points.COLOURS[c], *((has, lacks) if fell else (lacks, has)), plane, shot, bool(itself), long, says, small)
             self._of[light] = w
             out.append(light)
         return out
@@ -195,12 +207,19 @@ class Fallen:
                     asked += int((points.tops(points.height(a), least) & on[..., None]).sum())
                     lines, over = Fallen._lines(a, b, on, least, share)
                     here, was, now = points.fell(a, b, on, least, share)
+                    small = points.specks(a, b, on, points.TIPS * least, share)
                     sharp = points.height(b)
                     for i, j, c in here.tolist():
                         if not over[i, j, c]:
                             s = np.s_[max(i - 3, 0):i + 4, max(j - 3, 0):j + 4, c]
-                            found.append((j + at[1].start + old.corner[0], i + at[0].start + old.corner[1], c, float(was[i, j, c]), float(now[i, j, c]), 0, float(sharp[s].max())))
-                    found += [(j + at[1].start + old.corner[0], i + at[0].start + old.corner[1], c, u, v, long, 0.) for i, j, c, u, v, long in lines]
+                            its = [q_ for q_ in small if q_[2] == c and abs(q_[0] - i) <= 2 and abs(q_[1] - j) <= 2]
+                            small = [q_ for q_ in small if q_ not in its]
+                            found.append((j + at[1].start + old.corner[0], i + at[0].start + old.corner[1], c, float(was[i, j, c]), float(now[i, j, c]), 0, float(sharp[s].max()), its[0] if its else None, False))
+                    for one in small:
+                        i, j, c, has, lacks, _ = one
+                        if not over[i, j, c]:
+                            found.append((j + at[1].start + old.corner[0], i + at[0].start + old.corner[1], c, has, lacks, 0, 0., one, True))
+                    found += [(j + at[1].start + old.corner[0], i + at[0].start + old.corner[1], c, u, v, long, 0., None, False) for i, j, c, u, v, long in lines]
         return sorted(found, key=lambda f: f[4] - f[3]), count, asked
 
     @staticmethod

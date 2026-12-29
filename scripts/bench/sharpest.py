@@ -8,7 +8,7 @@ import pathlib
 import cv2
 import numpy as np
 
-from . import closed, near
+from . import _same_place, _whose, closed, near
 from .drawing import FLOOR, _blur, _finest
 from .help import call
 from .points import root
@@ -213,6 +213,8 @@ class Shots:
     `t.lay((w, finished, this))` is the finished picture with every shot in it: what a mend shall come near to."""
 
     def __init__(self, w, places, into):
+        _same_place(w, into)
+        self._place_of = _whose(w)
         base = w.whole if into is None else np.asarray(getattr(into, 'light', into), np.float32)
         if base.shape != (*w.shape, 3):
             raise ValueError(f'into= is a merge over the place of this window, {(*w.shape, 3)}, and this is {base.shape}')
