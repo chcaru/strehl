@@ -2,8 +2,9 @@
 
 First written before any stack was made from arrays. Then read by one who is not the author, whose words
 ([reviews/lines-read.md](reviews/lines-read.md)) were put in before any line was measured; until then
-only trial stacks of plain noise had been folded, to see that the engine takes them. The lines are not
-changed after that; a line that fails is reported as failed, with what was measured. The bold sentences are those of
+only trial stacks of plain noise had been folded, to see that the engine takes them. The reader then ruled
+on five departures (the second part of that file), and that is in here as well. The lines are not changed
+after that; a line that fails is reported as failed, with what was measured. The bold sentences are those of
 the [design](../../../docs/proposals/2026-12-agent-toolbox-4.md), section 15, row S7. The figures are
 this lane's own.
 
@@ -148,7 +149,8 @@ above white, and light so dark that all of it lies under one step. A share or a 
 sizes. An iterator that gives nothing the second time it is needed.
 
 Besides: a function that hands back the same buffer each time, filled anew. Either the planes come out
-right, or it is refused. It must never make a stack of 24 copies of the last plane. A picture whose axes
+right, or it is refused. It must never make a stack of 24 copies of the last plane. The same plane twice in one
+stack, value for value, is refused or named with both numbers: its noise is one and is counted as two. A picture whose axes
 can be read in two ways, as 3 x 1000 x 3: refused, and the sentence says how to type the order. Too little
 room on the disk: refused before the first byte, with what it needs and what there is. A program too old
 for `strehl window`: refused before the first byte.
@@ -255,9 +257,21 @@ plane given twice, whose noise would be nought. Twin: the sound pair is taken wi
 
 Without a noise and without a pair: a refusal that names the two ways to go on, with the line to type for
 each. With a noise given and no share at each size: it is taken, and the print, the head and every note
-beside a picture say "noise counted as white" and "thresholds reckoned, not measured". With a noise that the
-caller calls a guess: "noise not measured". Must fail: the same reading of the stack of line 3, which brought
+beside a picture say "noise counted as white" and "the gate's limits: at the finest sizes measured on made
+noise of the noise that was given, at the coarser ones reckoned; none measured on this stack". The print says
+how many sizes are which, and the head says it size by size. With a noise that the caller calls a guess:
+"noise not measured". Must fail: the same reading of the stack of line 3, which brought
 both, finds none of these words. b is held with bounds on both sides, as lines 1 and 2 now are.
+
+The limits hang on the number of planes, the noise's share at each size, the placement and the size of the
+picture, and on nothing else. Two stacks with the same of these and with different pictures have the same limits,
+number for number, and so have two whose noise differs only in its amount. Must fail: another share, another
+number of planes.
+
+A plant, before line 1 is read: the four-shot stack of line 3, its noise and share handed in and its thresholds
+left out. The limits that the call finds are told beside those that the engine measured for the same stack, size
+by size, as ratios. A ratio outside .9 to 1.1 at one of the measured sizes is told as a finding, with what it
+does to lines 1 and 2.
 
 ## 11. Planes that do not lie on each other
 
@@ -271,6 +285,13 @@ Where a plane does not reach the picture's edge: the outermost 12 px of the merg
 ground: the mean is no more than 3 standard errors, in each colour. Must fail: the same with the missing
 pixels taken as nought. The example on the page is run as it stands, and it is the one whose turned sign
 fails.
+
+Besides, in the same outermost 12 px on even ground: the ratios of 1 a and 1 b are told, in all three colours,
+beside those of the strip. And one textured tile lies across the picture's edge: its rim outside of what all
+planes reach is told against the truth, and looked at. The print, the head and the master's record give the
+rectangle that all planes reach, and say that the picture outside it is not from all of them. The page gives the
+line that crops to it. No variance is raised at such pixels to keep a plane from being chosen there: that would
+be a noise that nobody gave.
 
 ## 12. The whole picture
 
@@ -292,6 +313,15 @@ c. With all of them off, the master is the merge over white, to within one step 
 at every pixel. Must fail: a master with the restoration on. `stack(...)` takes the master, and the record
 beside it says the mark and what the merge owes.
 
+d. The first six planes of the drawn scene: the call makes the stack, and says before the merge, where the
+number is known, that it will have no master and why, in one sentence with both numbers. `finish` and `stack`
+refuse in one plain sentence that names seven; no name of a switch and no "depth map" stands in it. Line 7 holds
+for this stack too. Twin: the first seven planes have a master, and `stack` opens it. Must fail: the same six
+handed to the engine's finish without the call's own check.
+
+e. Lines 1 a and 2 a on those six planes and the six tiles that are sharp in them are told, passed or not. The
+page says what they were.
+
 ## 13. Large stacks do not fill the memory
 
 24 planes of 3000 x 2000 px, given one by one by a function. Passed: this Python never holds more than
@@ -301,6 +331,12 @@ the same planes handed over as one array pass .5 GB.
 
 One stack of the real size is asked for by a thing that would draw 131 planes of 9500 x 6300 px. Where the
 disk or the memory lacks the room, the call says both figures before the first plane is asked for.
+
+For a generator the call says at the first plane what each plane takes, and how many planes the disk and the
+memory have room for. It looks again before each plane that it writes. Where the room ends it stops in one
+sentence, with the count so far, and leaves nothing that could be opened. The page says: give a list, or a thing
+with `.shape`, and it is told before the first plane. Tried with a room that is said to be too small, never with
+a disk that is filled.
 
 ## 14. Nothing else is worse
 
@@ -323,10 +359,6 @@ one field more in a camera's head.
 - Line 8, a store that falls back to `TEMP`: this call has no such road. Without `BENCH_STORE` or `store=` it
   refuses, as `window` does. The four refusals are held for `BENCH_STORE` and for `store=`.
 - Line 11, a plane that does not reach the edge "has no say there": the engine has no way to leave one plane
-  out at some pixels. There its outermost pixel goes on, the print says from where to where all planes reach,
-  and the measure at the edge is kept as the reader wrote it.
-- Line 13, the thing that would draw 131 planes has to say its size, as arrays on a disk do with `.shape`. A
-  generator says none; for it the figures are said at its first plane.
-- Line 10, "thresholds reckoned, not measured": the call measures them on made noise of the kind that was
-  given, as the engine measures its own, for the first four sizes. So the words are "thresholds measured on
-  made noise, not on this stack". The words "noise counted as white" stand as asked.
+  out at some pixels. There its outermost pixel goes on, and the lines above measure what that does.
+
+The reader has ruled on these: they stand as they are written here.

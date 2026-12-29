@@ -279,3 +279,102 @@ A camera's stack stays the reference for quality. These lines say that arrays go
 unharmed. They do not say that a merge of placed planes is as good as one that gathers from the shots: for
 planes that had to be moved, line 11 already gives away 15 parts in 100 of the detail. The page should say
 that in one sentence.
+
+# Second reading: the five departures, and stacks of few planes
+
+Read: `lines.md` at `391f90593`. The words of the first reading are in it as they were asked. Beside it the
+lane's unfinished `scripts/bench/arrays.py`, which is in no commit and was changing while it was read, and the
+engine's gate (`pyramid.rs`, `gatefloor.rs`) and finish (`window-finish.rs`, `depth-guide.rs`) on main
+`2e07d6ec9`. Nothing was run. What the code does is VERIFIED by reading.
+
+- **6, no `name=`: STANDS.** What the caller writes in `what=` stands in the mark alone and names no file.
+- **8, no fallback to `TEMP`: STANDS.** `needs` refuses where neither `store=` nor `BENCH_STORE` is a folder.
+- **10, thresholds: CHANGE**, the words only. The way is right.
+- **11, the outermost pixel goes on: CHANGE**, one measure more.
+- **13, a `.shape`: STANDS for a thing that has one. CHANGE** what is said of a generator.
+
+With these words pasted, the lines may stand. No third reading is needed.
+
+## 10. Is it a second noise model?
+
+No. The gate's three limits are ratios without a unit: the strongest plane over the others, the sum over its
+parts. The amount of noise falls out of them. What goes in is the number of planes and the noise's share at each
+size, and both come from the one noise that was given or measured from the pair. The engine does the same for a
+camera: it folds made noise through each plane's own path and reads the same percentiles. So nothing is estimated
+from the stack, and nothing beside the injected model is used. That holds as long as the picture never goes in,
+and a line should hold it.
+
+"Measured on made noise" is true of the first four sizes only. The coarser ones are reckoned, in the engine too.
+
+*The words are: "the gate's limits: at the finest sizes measured on made noise of the noise that was given, at
+the coarser ones reckoned; none measured on this stack". The print says how many sizes are which, and the head
+says it size by size.*
+
+*The limits hang on the number of planes, the noise's share at each size, the placement and the size of the
+picture, and on nothing else. Two stacks with the same of these and with different pictures have the same limits,
+number for number, and so have two whose noise differs only in its amount. Must fail: another share, another
+number of planes.*
+
+*A plant, before line 1 is read: the four-shot stack of line 3, its noise and share handed in and its thresholds
+left out. The limits that the call finds are told beside those that the engine measured for the same stack, size
+by size, as ratios. A ratio outside .9 to 1.1 at one of the measured sizes is told as a finding, with what it does
+to lines 1 and 2.*
+
+One small thing to look at: the engine measures at four sizes or at one fewer than the picture has, whichever is
+less. The draft takes four, or all. They differ only in the smallest pictures.
+
+## 11. The outermost pixel that goes on
+
+The reason is right: where the gate averages, the engine takes all planes alike. But the measure that was asked
+for cannot see this way of doing it fail. On even ground a pixel that goes on has the right mean. What it does
+wrong is to draw lines: the noise, or the detail, of the last row is pulled out over up to 6 px.
+
+*The mean at the edge stays. Besides, in the same outermost 12 px on even ground: the ratios of 1 a and 1 b are
+told, in all three colours, beside those of the strip. And one textured tile lies across the picture's edge: its
+rim outside of what all planes reach is told against the truth, and looked at.*
+
+*The print, the head and the master's record give the rectangle that all planes reach, and say that the picture
+outside it is not from all of them. The page gives the line that crops to it. No variance is raised at such pixels to keep a plane
+from being chosen there: that would be a noise that nobody gave.*
+
+## 13. A generator
+
+It has no size, and it has no number of planes either. The draft looks for room for two planes then. So "the
+figures are said at its first plane" cannot be kept as it is written.
+
+*For a generator the call says at the first plane what each plane takes, and how many planes the disk and the
+memory have room for. It looks again before each plane that it writes. Where the room ends it stops in one
+sentence, with the count so far, and leaves nothing that could be opened. The page says: give a list, or a thing
+with `.shape`, and it is told before the first plane.*
+
+*Tried with a room that is said to be too small, never with a disk that is filled.*
+
+## Fewer than seven planes
+
+The cause: the engine's finish always starts its measurement of depth, also where the glint layer and the
+restoration are off, and that measurement refuses fewer than seven planes. It is the finish alone; the merge takes
+two. `finish(w, light=...)` goes the same way and is refused too.
+
+A caller with two to six planes must be told before the merge runs, and in what words he goes on. The page:
+
+*Two planes make a stack. Seven make a photograph. With two to six, `window`, `fold`, `lost`, `why`, `along`,
+`by_size` and `replay` work, and `w.whole` is the merge as linear light in steps over black. There is no master,
+so `finish`, `stack`, and with them `develop`, `look` on a photograph and `measure`, do not take it. Do not give a plane twice, or an empty one, to reach
+seven: the merge counts each as a new look with noise of its own.*
+
+A line has to hold it, for it is a hole in "the whole picture":
+
+*12 d. The first six planes of the drawn scene: the call makes the stack, and says before the merge, where the
+number is known, that it will have no master and why, in one sentence with both numbers. `finish` and `stack`
+refuse in one plain sentence that names seven; no name of a switch and no "depth map" stands in it. Line 7 holds
+for this stack too. Twin: the first seven planes have a master, and `stack` opens it. Must fail: the same six
+handed to the engine's finish without the call's own check.*
+
+*12 e. Lines 1 a and 2 a on those six planes and the six tiles that are sharp in them are told, passed or not. The
+page says what they were.*
+
+*6, besides: the same plane twice in one stack, value for value, is refused or named with both numbers. Its noise
+is one and is counted as two.*
+
+If the engine is ever changed so that a finish without restoration and glint layer measures no depth, 12 d is
+written anew. That is not asked of this lane.
