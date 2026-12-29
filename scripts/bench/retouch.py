@@ -836,6 +836,8 @@ def _target(base, out):
     if _kind(out) != _kind(base['path']):
         raise ValueError(f'the new file is of the same kind as the old one, {base["path"].suffix}, not {out.suffix}')
     closed.refuse(out)
+    if out.parent.is_dir() and any(p.suffix.lower() in ('.tif', '.tiff') and ph.is_master(p) for p in out.parent.iterdir()):
+        raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
     for p in (out, *(out.with_name(out.stem + e) for e in ('.retouch.json', '.retouch.npz', '.marks.png'))):
         if p.exists():
             raise FileExistsError(f'{p} is there already. Name a new file')

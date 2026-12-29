@@ -574,6 +574,17 @@ class Moves(unittest.TestCase):
         names['after'][0, 0, 0] += 1
         self.assertFalse(eval(proof, names))
 
+    def test_each_closed_place_is_tried_once_and_refused(self):
+        """R14: beside a master, and in what Strehl's desktop keeps. Over a file and among captures: test_files_are_refused."""
+        lies, desk = self.to / 'with-a-master', self.to / 'desk'
+        lies.mkdir(), desk.mkdir()
+        tifffile.imwrite(lies / 'fold.tif', self.a[:9, :9], photometric='rgb', metadata=None, description='Strehl scene-linear master v1; made for a test')
+        with self.assertRaisesRegex(ValueError, 'beside a master'):
+            retouch(self.file, (360, 260, 7), out=lies / 'a.tiff', why='a crumb')
+        with mock.patch.object(RT.closed, 'areas', lambda: [desk]), self.assertRaisesRegex(ValueError, 'which is closed'):
+            retouch(self.file, (360, 260, 7), out=desk / 'a.tiff', why='a crumb')
+        self.assertEqual([p.name for p in (*lies.iterdir(), *desk.iterdir())], ['fold.tif'])
+
     def test_a_ring_and_a_stranger_are_refused(self):
         p = self.parts()
         with self.assertRaisesRegex(ValueError, 'ring'):
