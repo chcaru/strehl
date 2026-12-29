@@ -1,0 +1,442 @@
+# Where each tool is run on a real start, what shows the fault there, and by how much a number must fall. Written before any tool of
+# this lane ran on any of these starts. Read off before: the three windows and the three finished pictures as they are, ruled, and the
+# mean light of eleven boxes. checks/places.py runs them and works the numbers out from before.npy and after.npy alone.
+#
+# start    S the green scarab, B the black jewel beetle, D the dragonfly: kept windows. S# is a window of the green scarab that holds
+#          the numbers of its whole picture. WS, WC are the finished green scarab and Cyphogastra of 2026-12-24, WS26 the green scarab
+#          of 2026-12-26. MC is a merge of the Cyphogastra before its finish. All W and M are read small.
+# number   off    how far the colour of a disc stands off the ring round it, as a share of its light          [x, y, r]
+#          over   how much lighter a disc is than the ring round it, as a share of the ring; its size counts   [x, y, r]
+#          mean   the mean light of a box                                                                     [x0, y0, x1, y1]
+#          fine   the fine drawing in a box, as a share of its light                                          [x0, y0, x1, y1]
+#          pair   how many stops two boxes differ; its size counts                                            [box, box]
+#          white  the share of px with a colour over 1                                                        none
+#          told   a number that the tool itself says, for a tool that measures                                the name
+# falls    the least share that the number falls by. rises: the least factor it rises to. between: for `told`.
+# stays    boxes, and by what share at most their mean light may change. 0 means bit for bit.
+# Pixels are those of the start as it is handed over, from its upper left corner.
+
+[[run]]
+tool = "mend"
+start = "D"
+given = ["spots=[(957, 1017, 14)]"]
+shows = "a smooth purple blot where the wing about it is grey blue and has a grain"
+number = "off"
+at = [957, 1017, 8]
+falls = 0.5
+stays = [[[890, 950, 915, 1080], 0], [[1000, 950, 1030, 1080], 0]]
+
+[[run]]
+tool = "referee"
+start = "S"
+shows = "a merge that lost its grain. It is asked twice: of the merge as it is, and of the same merge blurred by 2 px"
+number = "told"
+at = "held"
+against = "blurred"
+falls = 0.2
+
+[[run]]
+tool = "referee"
+start = "D"
+shows = "the same"
+number = "told"
+at = "held"
+against = "blurred"
+falls = 0.2
+
+[[run]]
+tool = "compare-parts"
+start = "WS"
+given = ["other=WS26"]
+shows = "two finishes of one picture. A look before showed that two px in a million differ, so nothing should be named"
+number = "told"
+at = "edges"
+between = [0, 0]
+
+[[run]]
+tool = "compare-parts"
+start = "MS-unset"
+given = ["other=MS-ring"]
+shows = "two merges of the green scarab, without and with three switches. Not in the table: added here before any run, since the pair there is one picture"
+number = "told"
+at = "parts"
+between = [1, 6]
+
+[[run]]
+tool = "plant"
+start = "S"
+shows = "how faint a hair still shows. It is asked twice: of the merge, and of the merge blurred by 2 px, where less noise lets a fainter one show"
+number = "told"
+at = "hair"
+against = "blurred"
+falls = 0.1
+
+[[run]]
+tool = "plant"
+start = "D"
+shows = "the same"
+number = "told"
+at = "hair"
+against = "blurred"
+falls = 0.1
+
+[[run]]
+tool = "outline"
+start = "WS"
+shows = "the animal on its black ground. The finish cut the ground to 0, so what is over 0 is the animal"
+number = "covers"
+at = []
+between = [0.97, 1.0]
+ground_taken = 0.01
+
+[[run]]
+tool = "dust-list"
+start = "B"
+given = ["crumbs=[(396, 520, 8)]"]
+shows = "a yellow crumb on dark ground"
+number = "over"
+at = [396, 520, 4]
+falls = 0.7
+stays = [[[420, 500, 460, 560], 0], [[330, 500, 372, 560], 0]]
+
+[[run]]
+tool = "dust-list"
+start = "D"
+given = ["crumbs=[(949, 475, 9)]", "strokes=[([(927, 466), (965, 448)], 16)]"]
+shows = "a small white crumb and a long cream one, on the wing"
+number = "over"
+at = [949, 475, 5]
+falls = 0.7
+stays = [[[990, 430, 1030, 520], 0], [[850, 430, 900, 520], 0]]
+
+[[run]]
+tool = "light-map"
+start = "WS"
+shows = "the right wing case is darker than the left"
+number = "pair"
+at = [[180, 250, 290, 500], [310, 250, 420, 500]]
+falls = 0.5
+stays = [[[180, 250, 290, 500], 0.03]]
+
+[[run]]
+tool = "ground"
+start = "D"
+shows = "the black corner under the wing is not black"
+number = "mean"
+at = [1400, 2960, 1480, 3040]
+falls = 0.9
+stays = [[[520, 1100, 560, 1160], 0]]
+
+[[run]]
+tool = "ground"
+start = "MC"
+shows = "the ground of a merge before its finish is not black"
+number = "mean"
+at = [10, 10, 60, 60]
+falls = 0.9
+stays = [[[250, 300, 350, 400], 0]]
+
+[[run]]
+tool = "square-count"
+start = "S"
+shows = "how many glints are squares. The first ten places are looked at by eye, and six or more must be squares, or none is named"
+number = "eye"
+at = "places"
+
+[[run]]
+tool = "square-count"
+start = "D"
+shows = "the same"
+number = "eye"
+at = "places"
+
+[[run]]
+tool = "peel-glow"
+start = "B"
+shows = "the haze under the bright pad"
+number = "mean"
+at = [300, 390, 340, 420]
+falls = 0.3
+stays = [[[300, 350, 350, 362], 0.01]]
+
+[[run]]
+tool = "peel-glow"
+start = "S"
+shows = "the haze on the black ground beside the bright rim"
+number = "mean"
+at = [520, 700, 560, 780]
+falls = 0.3
+stays = [[[340, 500, 350, 510], 0.01]]
+
+[[run]]
+tool = "roll-off"
+start = "S"
+shows = "light over white in one colour, which a screen cuts off"
+number = "white"
+at = []
+falls = 1.0
+stays = [[[520, 700, 560, 780], 0]]
+
+[[run]]
+tool = "roll-off"
+start = "D"
+shows = "the same, in the blue cells"
+number = "white"
+at = []
+falls = 1.0
+stays = [[[1400, 2960, 1480, 3040], 0]]
+
+[[run]]
+tool = "like-these"
+start = "D"
+given = ["touches=[(555, 1125), (640, 1531), (647, 1571)]", "others=[(1056, 1584), (800, 1500)]"]
+shows = "three touches in the bright blue cells. The rest of them is to be found, and the dark wing is not"
+number = "mask"
+at = [[634, 1735, 680, 1755], [1000, 1450, 1060, 1550]]
+between = [0.8, 0.1]
+
+[[run]]
+tool = "like-these"
+start = "S"
+given = ["touches=[(350, 505), (178, 580), (235, 587)]", "others=[(470, 640), (600, 540)]"]
+shows = "three touches on yellow glints. Another yellow glint is to be found, and the black ground is not"
+number = "mask"
+at = [[45, 540, 65, 550], [640, 720, 700, 790]]
+between = [0.8, 0.1]
+
+[[run]]
+tool = "things-tree"
+start = "S"
+shows = "the yellow glints. By eye there are about nine in the box from (0, 200) to (250, 400)"
+number = "in box"
+at = [0, 200, 250, 400]
+between = [6, 14]
+
+[[run]]
+tool = "things-tree"
+start = "B"
+shows = "bright things on dark ground. By eye there are between four and sixteen in the box from (300, 480) to (500, 560)"
+number = "in box"
+at = [300, 480, 500, 560]
+between = [4, 16]
+
+[[run]]
+tool = "lay"
+start = "WS"
+given = ["joints=[(415, 215), (478, 305), (555, 370), (568, 430)]", "to=[(415, 215), (490, 285), (575, 330), (598, 385)]", "width=34"]
+shows = "the right middle leg, laid further up. Its old end is a place that must be black ground afterwards"
+number = "mean"
+at = [558, 395, 572, 425]
+falls = 0.7
+stays = [[[180, 250, 290, 500], 0]]
+
+[[run]]
+tool = "detail"
+start = "S"
+given = ["spot=(350, 505)", "to=(680, 640)", "r=40"]
+shows = "one glint, three times as large, on the black ground. Its middle is the middle of the glint"
+number = "enlarged"
+at = [350, 505, 680, 640, 3]
+
+[[run]]
+tool = "detail"
+start = "D"
+given = ["spot=(945, 460)", "to=(1250, 700)", "r=60"]
+shows = "one crumb of the wing, three times as large"
+number = "enlarged"
+at = [945, 460, 1250, 700, 3]
+
+[[run]]
+tool = "legend"
+start = "S"
+given = ["um_per_px=2.0", "words='green scarab'"]
+shows = "a bar for a scale that is typed here for the test, and is not that of the animal"
+number = "drawn"
+at = "marks"
+
+[[run]]
+tool = "legend"
+start = "D"
+given = ["um_per_px=2.0", "words='dragonfly wing'"]
+shows = "the same"
+number = "drawn"
+at = "marks"
+
+[[run]]
+tool = "pointers"
+start = "WS"
+given = ["names=[('head', 295, 115), ('pronotum', 290, 160), ('scutellum', 295, 215), ('wing case', 230, 380), ('hind leg', 465, 470), ('claw', 590, 425)]"]
+shows = "six names. No line may cross another"
+number = "told"
+at = "crossings"
+between = [0, 0]
+
+[[run]]
+tool = "spotlight"
+start = "S"
+given = ["spot=(350, 505, 40)"]
+shows = "one glint is to stand out: the rest falls to a quarter"
+number = "mean"
+at = [0, 0, 200, 200]
+falls = 0.7
+stays = [[[340, 495, 360, 515], 0]]
+
+[[run]]
+tool = "spotlight"
+start = "D"
+given = ["box=(520, 850, 700, 1700)"]
+shows = "the blue cells are to stand out"
+number = "mean"
+at = [1000, 2000, 1400, 2400]
+falls = 0.7
+stays = [[[540, 1000, 640, 1500], 0]]
+
+[[run]]
+tool = "focus-chosen"
+start = "S"
+given = ["spot=(80, 230)"]
+shows = "one crumb between the glints is to be sharp, and what lies deeper is to go soft"
+number = "fine"
+at = [700, 420, 780, 500]
+falls = 0.3
+keeps_fine = [[60, 210, 110, 260], 0.6]
+
+[[run]]
+tool = "focus-chosen"
+start = "B"
+given = ["spot=(300, 235)"]
+shows = "the knob in the pit is to be sharp, and the blue skin below soft"
+number = "fine"
+at = [330, 610, 430, 670]
+falls = 0.3
+keeps_fine = [[275, 205, 330, 270], 0.6]
+
+[[run]]
+tool = "focus-chosen"
+start = "D"
+given = ["spot=(945, 460)"]
+shows = "one crumb of the wing is to be sharp. Which part goes soft is not known beforehand, so only the first is asked"
+number = "none"
+at = []
+keeps_fine = [[920, 440, 970, 485], 0.6]
+
+[[run]]
+tool = "even-planes"
+start = "S"
+shows = "the skin between two glints lies under their glare: its fine drawing is to stand out more"
+number = "fine"
+at = [100, 290, 135, 325]
+rises = 1.2
+
+[[run]]
+tool = "even-planes"
+start = "D"
+shows = "the dark wing beside the bright blue cells lies under their glare"
+number = "fine"
+at = [720, 1180, 780, 1260]
+rises = 1.2
+
+[[run]]
+tool = "lantern"
+start = "S"
+shows = "the leg and the crumbs under the rim lie deep, and are to be lighter. The wing case is near, and stays"
+number = "mean"
+at = [735, 430, 775, 520]
+rises = 1.5
+stays = [[[100, 400, 200, 500], 0.1]]
+
+[[run]]
+tool = "lantern"
+start = "B"
+shows = "how deep each part lies is not known beforehand, so this run counts only if something is lighter and nothing is darker"
+number = "lighter"
+at = []
+
+[[run]]
+tool = "lantern"
+start = "D"
+shows = "the same"
+number = "lighter"
+at = []
+
+[[run]]
+tool = "haze"
+start = "S"
+shows = "a line of the merge: equal to the bench's own fold with it, and not to the one without"
+number = "fold"
+at = []
+
+[[run]]
+tool = "haze"
+start = "D"
+shows = "the same"
+number = "fold"
+at = []
+
+[[run]]
+tool = "glint-ring"
+start = "S#"
+shows = "a line after the merge: equal to the bench's own finish with it, and not to the one without"
+number = "finish"
+at = []
+
+[[run]]
+tool = "pit-range"
+start = "S#"
+shows = "a line of the merge: equal to the bench's own fold with it, and not to the one without"
+number = "fold"
+at = []
+
+[[run]]
+tool = "pure"
+start = "S"
+shows = "light over white in the yellow glints"
+number = "white"
+at = []
+falls = 0.5
+
+[[run]]
+tool = "pure"
+start = "D"
+shows = "light over white in the blue cells"
+number = "white"
+at = []
+falls = 0.5
+
+[[run]]
+tool = "soft-floor"
+start = "S"
+shows = "the black ground is not black"
+number = "mean"
+at = [660, 730, 700, 790]
+falls = 0.9
+stays = [[[340, 500, 350, 510], 0.02]]
+
+[[run]]
+tool = "soft-floor"
+start = "B"
+shows = "the same"
+number = "mean"
+at = [300, 520, 340, 540]
+falls = 0.5
+stays = [[[300, 350, 350, 362], 0.02]]
+
+[[run]]
+tool = "split"
+start = "S"
+given = ["lift=1"]
+shows = "the wide light of a dark place is to come up by a stop, and all put together again. The fine drawing is to keep its share"
+number = "mean"
+at = [600, 520, 640, 560]
+rises = 1.5
+keeps_fine = [[600, 20, 700, 120], 0.8]
+
+[[run]]
+tool = "split"
+start = "D"
+given = ["lift=1"]
+shows = "the same"
+number = "mean"
+at = [1000, 2000, 1400, 2400]
+rises = 1.5
+keeps_fine = [[1000, 2000, 1400, 2400], 0.8]

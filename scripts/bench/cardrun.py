@@ -345,8 +345,11 @@ def _merged(t, s):
         light = seen(s.w)[0]
         return light, light, {'nothing': 'the recipe of this window holds this line already'}
     lines, after = dict(t), any(k.startswith(('STREHL_GLINT_LAYER', 'STREHL_RESTORE')) for k in t)
+    by, told = {}, {'through': 'finish' if after else 'fold'}
+    program = os.environ.get('BENCH_PROGRAM')
+    if program and not closed.sha(program).startswith(s.w.build[:12]):     # before and after are of one build all the same
+        by, told['filled by'] = {'filled_by': s.w.build[:12]}, 'another build than the one that folds: for a look only'
+    a, b = (merge(s.w, r, **by) for merge in [finish if after else fold] for r in (s.w.recipe, s.w.recipe | lines))
     if after:
-        a, b = finish(s.w), finish(s.w, s.w.recipe | lines)
-        return a.light, b.light, {'through': 'finish'}
-    a, b = fold(s.w), fold(s.w, s.w.recipe | lines)
-    return seen(s.w, a.light)[0], seen(s.w, b.light)[0], {'through': 'fold'}
+        return a.light, b.light, told
+    return seen(s.w, a.light)[0], seen(s.w, b.light)[0], told

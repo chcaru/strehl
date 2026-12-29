@@ -13,12 +13,16 @@ import os
 import pathlib
 from pathlib import Path
 import py_compile
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import types
 import unittest
+import urllib.parse
+import urllib.request
 
 import cv2
 import numpy as np
@@ -28,8 +32,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-importlib.import_module('bench')
-S, SH = sys.modules['bench.studies'], sys.modules['bench.shelf']
+bench = importlib.import_module('bench')
+S, SH, B = sys.modules['bench.studies'], sys.modules['bench.shelf'], sys.modules['bench.beside']
+EDGE = Path(os.environ.get('ProgramFiles(x86)', 'C:/Program Files (x86)')) / 'Microsoft/Edge/Application/msedge.exe'
 NAMES = sorted(p.parent.name for p in (REPO / 'studies').glob('*/study.toml'))
 H, W = 1200, 900
 
@@ -684,6 +689,241 @@ class Form(Case):
         wrong = S.check([self.made(self.temp / 'z')])
         self.assertTrue(any('never typed' in w for w in wrong), wrong)
         self.assertFalse(any('own.txt' in w for w in wrong), wrong)
+
+
+class Beside(Case):
+    """A study made of a photograph lies in that photograph's folder in BENCH_HOME, and one page shows them all."""
+
+    def setUp(self):
+        super().setUp()
+        before = os.environ.get('BENCH_HOME')
+        self.addCleanup(lambda: os.environ.pop('BENCH_HOME', None) if before is None else os.environ.__setitem__('BENCH_HOME', before))
+        (self.temp / 'far').mkdir()                                            # its own folder: nothing that a test lays down is beside it
+        self.home = self.temp / 'far/home'
+        self.home.mkdir()
+        os.environ['BENCH_HOME'] = str(self.home)
+
+    def photo(self, folder, name='beetle.tif', light=1.):
+        d = self.temp / folder
+        d.mkdir(exist_ok=True)
+        return self.stack(tiff(d / name, self.light * .01 * light, master=True))
+
+    def stack(self, which):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return bench.stack(str(which))
+
+    def laid(self, photo, study='star-chart', **files):
+        """What a run leaves, without the run: for the tests that ask about folders, records and the page."""
+        s = S.find(study)
+        with contextlib.redirect_stdout(io.StringIO()):
+            place, _ = S._claim(s, None, B.of(photo))
+        (place / '.program').rmdir()
+        for name, body in (files or {'chart.jpg': None}).items():
+            if body is None:
+                cv2.imencode('.jpg', np.full((300, 500, 3), 90, np.uint8))[1].tofile(str(place / name))
+            else:
+                (place / name).write_bytes(body)
+        (place / 'made.json').write_text(json.dumps({'study': s.name, 'text': s.mark, 'files': sorted(files or ['chart.jpg'])}), 'utf-8')
+        B.keep(photo, s, S.shared(), {'master': photo.master, 'turn': 1}, place)
+        return place
+
+    def states(self):
+        return {one['folder'].name: one['state'] for one in B.kept()}
+
+    def test_a_run_lies_in_the_folder_of_its_photograph_and_is_made_again_from_there(self):
+        photo = self.photo('a')
+        beside = sorted((f.name, f.stat().st_size, f.stat().st_mtime_ns) for f in photo.master.parent.iterdir())
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            got = S.studies('star-chart', on=photo)
+        self.assertTrue(got, got.lacks)
+        self.assertEqual(got.folder, B.of(photo) / 'star-chart-1')
+        self.assertTrue(got.folder.is_relative_to(self.home))
+        self.assertIn(B.VIEW, out.getvalue())
+        note = json.loads((got.folder / B.NOTE).read_text('utf-8'))
+        self.assertEqual((note['text'], note['master'][1]), (S.find('star-chart').mark, bench.photograph.fingerprint(photo.master)))
+        self.assertEqual((got.folder / 'program/star-chart/make.py').read_bytes(), S.find('star-chart').files['make.py'])
+        self.assertTrue((got.folder / 'program/kit.py').is_file())
+        self.assertFalse(any(f.stat().st_size == photo.master.stat().st_size for f in got.folder.rglob('*') if f.is_file()))
+        self.assertEqual(beside, sorted((f.name, f.stat().st_size, f.stat().st_mtime_ns) for f in photo.master.parent.iterdir()))
+        with contextlib.redirect_stdout(io.StringIO()):
+            twice = B.again(got.folder, self.temp / 'twice')
+        pictures = [f.name for f in got.files if f.suffix in ('.jpg', '.png', '.tif', '.svg')]
+        self.assertTrue(pictures)
+        for n in pictures:
+            self.assertEqual((got.folder / n).read_bytes(), (twice.folder / n).read_bytes(), n)
+        tiff(photo.master, self.light * .02, master=True)                      # another merge under the same name
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(S.Refused, 'no longer as they were: beetle.tif'):
+            B.again(got.folder, self.temp / 'thrice')
+        self.assertFalse((self.temp / 'thrice').exists())
+
+    def test_without_a_home_it_goes_where_it_went(self):
+        photo = self.photo('a')
+        del os.environ['BENCH_HOME']
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = S.studies('star-chart', on=photo)
+        self.assertEqual(got.folder, self.temp / 'store/studies/star-chart-1')
+        self.assertFalse((got.folder / B.NOTE).exists())
+        with self.assertRaisesRegex(S.Refused, 'BENCH_HOME'):
+            S.studies(view=True)
+
+    def test_two_files_of_one_name_and_one_file_of_two_names(self):
+        a, b = self.photo('a'), self.photo('b')
+        self.assertNotEqual(B.of(a), B.of(b))
+        for road in (self.temp / 'b/../a/beetle.tif', str(self.temp / 'a/beetle.tif').upper() if os.name == 'nt' else self.temp / 'a/./beetle.tif'):
+            self.assertEqual(B.of(self.stack(road)), B.of(a))
+
+    def test_a_home_among_shots_or_in_the_library_is_refused(self):
+        photo = self.photo('a')
+        shot = self.temp / 'near/some-capture'
+        shot.mkdir(parents=True)
+        (shot / 'events.jsonl').write_text('{}')
+        (self.temp / 'near/home').mkdir()
+        user = self.temp / 'user'
+        (user / 'Pictures/Strehl').mkdir(parents=True)
+        before = os.environ.get('USERPROFILE'), os.environ.get('HOME')
+        self.addCleanup(lambda: [os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v) for k, v in zip(('USERPROFILE', 'HOME'), before)])
+        os.environ['USERPROFILE'] = os.environ['HOME'] = str(user)
+        homes = [shot, shot / 'home', self.temp / 'near/home', user / 'Pictures/Strehl', user / 'Pictures/Strehl/beetle.studies']
+        if os.name == 'nt':
+            import _winapi
+            _winapi.CreateJunction(str(user / 'Pictures/Strehl'), str(self.temp / 'far/road'))
+            homes.append(self.temp / 'far/road')
+        for home in homes:
+            with self.subTest(home.name), self.assertRaisesRegex(S.Refused, 'capture folder|which is closed'):
+                os.environ['BENCH_HOME'] = str(home)
+                S.studies('star-chart', on=photo)
+        self.assertEqual([f.name for f in shot.iterdir()], ['events.jsonl'])
+        self.assertEqual(list((user / 'Pictures/Strehl').iterdir()), [])
+
+    def test_two_at_once_and_a_cleared_home_lose_nothing(self):
+        photo, got = self.photo('a'), []
+        many = [threading.Thread(target=lambda: got.append(self.laid(photo))) for _ in range(6)]
+        [t.start() for t in many], [t.join() for t in many]
+        self.assertEqual(len({*got}), 6)
+        (self.home / 'strehl-recipe-0123456789ab').mkdir()
+        with contextlib.redirect_stdout(io.StringIO()):
+            bench.clear_home()
+        self.assertEqual(sorted(self.states()), sorted(p.name for p in got))
+        self.assertEqual({*self.states().values()}, {''})
+
+    def test_an_older_version_a_lost_one_and_a_damaged_one_are_told(self):
+        old, moved, lost, far = (self.photo(n, f'{n}.tif', k + 1) for k, n in enumerate('abcd'))
+        kinds = 'star-chart', 'rooms', 'two-lights', 'two-eyes'
+        for photo, kind in zip((old, moved, lost, far), kinds):
+            self.laid(photo, kind)
+        self.assertEqual({*self.states().values()}, {''})                      # the twin: nothing is said of one that is as it was
+        tiff(old.master, self.light * .05, master=True)
+        moved.master.rename(moved.master.with_name('b-renamed.tif'))
+        lost.master.unlink()
+        note = B.of(far) / 'two-eyes-1' / B.NOTE
+        note.write_text(note.read_text('utf-8').replace(json.dumps(str(far.master))[1:3], 'Q:' if not Path('Q:/').exists() else 'B:'), 'utf-8')
+        broken = self.laid(old, 'silver-under-ink')
+        (broken / B.NOTE).write_text('{"photograph": ', 'utf-8')
+        empty = self.laid(old, 'compass-beetle')
+        (empty / B.NOTE).write_text('{"master": "x"}', 'utf-8')
+        said = self.states()
+        self.assertIn('older version', said['star-chart-1'])
+        self.assertIn('not where it was', said['rooms-1'])
+        self.assertIn('not where it was', said['two-lights-1'])
+        if os.name == 'nt':
+            self.assertIn('cannot be looked at', said['two-eyes-1'])
+        self.assertIn('damaged', said['silver-under-ink-1'])
+        self.assertIn('damaged', said['compass-beetle-1'])
+        page = B.view().read_text('utf-8')
+        for word in ('older version', 'not where it was', 'damaged'):
+            self.assertIn(word, page)
+
+    def test_changed_settings_make_an_older_version(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            photo = bench.stack('made with settings')
+        self.laid(photo)
+        self.assertEqual(self.states(), {'star-chart-1': ''})
+        file = photo.settings_file
+        file.write_text(file.read_text('utf-8') + ' ', 'utf-8')
+        self.assertIn('settings have changed', self.states()['star-chart-1'])
+
+    def test_a_page_that_cannot_be_written_takes_no_study_away(self):
+        (self.home / 'studies' / B.VIEW).mkdir(parents=True)
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as wrong:
+            got = S.studies('star-chart', on=self.photo('a'))
+        self.assertTrue(got)
+        self.assertIn('was not written', wrong.getvalue())
+        self.assertEqual(self.states(), {'star-chart-1': ''})
+
+    def seen(self, page):
+        """The page in a browser without a network: (the pictures that loaded, those that did not, what it asked for, its text, its links)."""
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest('NOT CHECKED: playwright is not installed')
+        if not EDGE.is_file():
+            self.skipTest('NOT CHECKED: no Edge on this PC')
+        asked = []
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=str(EDGE), headless=True, args=['--disable-gpu'])
+            try:
+                tab = b.new_context(offline=True).new_page()
+                tab.on('request', lambda r: asked.append(r.url))
+                tab.goto(page.as_uri())
+                tab.wait_for_load_state('load')
+                some = tab.evaluate('[...document.images].map(i => [i.src, i.complete && i.naturalWidth > 0])')
+                return ([s for s, good in some if good], [s for s, good in some if not good], asked, tab.inner_text('body'),
+                        tab.evaluate('[...document.links].map(a => a.href)'))
+            finally:
+                b.close()
+
+    def faults(self, page):
+        """What is wrong with the page as a browser shows it, counted against the folders themselves."""
+        good, bad, asked, text, links = self.seen(page)
+        on_disk = [d for d in (self.home / 'studies').glob('*/*/') if not d.parent.name.startswith('.')]
+        boxes = page.read_text('utf-8').count('<div class="one">')
+        at = self.home.resolve().as_uri()
+        wrong = [f'{len(bad)} pictures did not load'] if bad else []
+        wrong += [f'{boxes} boxes for {len(on_disk)} studies and {len(NAMES)} kinds'] if boxes != len(on_disk) + len(NAMES) else []
+        wrong += [f'asked for {u}' for u in asked if not u.startswith(at)]
+        wrong += [f'the link {u} leads nowhere' for u in links if not Path(urllib.request.url2pathname(urllib.parse.urlparse(u).path)).is_file()]
+        wrong += ['a path of this PC in its text'] if re.search(r'[A-Za-z]:[\\/]|\\\\', text) else []
+        return wrong, text, good
+
+    def test_the_page_opens_from_disk_and_shows_every_study_and_kind(self):
+        for photo, kind in ((self.photo('a'), 'star-chart'), (self.photo('b'), 'rooms')):
+            self.laid(photo, kind)
+        self.laid(self.photo('b'), 'the-making', **{'words.txt': b'no picture', 'made.html': b'<script>document.title = "ran"</script>'})
+        broken = self.laid(self.photo('a'), 'two-eyes')
+        (broken / B.NOTE).write_text('{', 'utf-8')
+        page = B.view()
+        wrong, text, good = self.faults(page)
+        self.assertEqual(wrong, [])
+        self.assertEqual(len(good), len(NAMES) + 3)
+        for word in ('no picture to show', 'damaged', 'made of 1 of your photographs', *NAMES):
+            self.assertIn(word, text)
+        self.assertNotIn('<script', page.read_text('utf-8'))
+        next((page.parent / '.view').glob('*.jpg')).unlink()                   # it must fail: a picture taken away, and a study that the page lacks
+        self.assertIn('did not load', ' '.join(self.faults(page)[0]))
+        page = B.view()
+        self.assertEqual(self.faults(page)[0], [])
+        self.laid(self.photo('b'), 'ink-and-varnish')
+        self.assertIn('boxes for', ' '.join(self.faults(page)[0]))
+
+    def test_no_name_breaks_the_page(self):
+        names = ["a<b>&'c", 'K\u00e4fer #1 100% ?', 'left \u202eright', 'long' * 40] if os.name != 'nt' else ["a&'c", 'K\u00e4fer #1 100%', 'left \u202eright', 'long' * 40]
+        for n in names:
+            photo = self.photo('a', 'beetle.tif')
+            photo.name = n + '<b>?"'                                           # a name out of stacks.json may hold what no file may
+            place = self.laid(photo, 'star-chart', **{n[:150] + '.jpg': None})
+            note = json.loads((place / B.NOTE).read_text('utf-8'))
+            note['answers'] = f'A sentence with <script>alert(1)</script> "{n}" & more.'
+            (place / B.NOTE).write_text(json.dumps(note), 'utf-8')
+        wrong, text, good = self.faults(B.view())
+        self.assertEqual(wrong, [])
+        self.assertEqual(len(good), len(NAMES) + len(names))
+        self.assertIn('<script>alert(1)</script>', text)                       # as words
+
+    def test_the_command_writes_the_page(self):
+        self.laid(self.photo('a'))
+        got = subprocess.run([sys.executable, '-B', str(HERE / 'studies.py'), '--view'], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(got.returncode, 0, got.stderr)
+        self.assertTrue((self.home / 'studies' / B.VIEW).is_file())
 
 
 class Found(Case):
