@@ -163,8 +163,7 @@ def drawn(page, out, stands, view, k, light):
     for name, panes in rows:
         for n in panes:
             way, its = place[n], by_pane.get(n, [])
-            parts.append(Part(n, stands[n].get('group'), [mk.Sheet(its, way, (W, H), n, '')] if turned and its else
-                              [moved(m, way[2], way[5]) for m in its]))
+            parts.append(Part(n, stands[n].get('group'), [mk.Sheet(its, way, (W, H), n, '')] if its else []))
     parts.append(Part(TIES, None, [moved(m, ox, oy) for m in ties]))
     return Drawing(size, parts, {name: place[panes[0]] for name, panes in rows}, rows)
 

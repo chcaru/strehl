@@ -40,7 +40,7 @@ def page(marks, size, k, ground, mine=None):
 
 
 def _strips(marks, w, h, k, ground, mine):
-    """The rows of a page, some at a time. One with sheets that are turned is drawn whole, so that each sheet is made once and let go."""
+    """The rows of a page, some at a time. One that is pulled apart is drawn whole, so that each sheet is made once and let go."""
     step = max(h, 1) if any(isinstance(m, Sheet) for m in marks) else STRIP
     for y in range(0, h, step):
         yield y, _strip(marks, (w, min(step, h - y)), y, k, ground, mine)
@@ -113,7 +113,22 @@ def _strip(marks, size, top, k, ground, mine):
     w, h = size
     out = np.empty((h, w, len(ground)), np.float32)
     out[:] = ground
-    down = np.array([0, top])
+    _draw(out, marks, top, k, mine)
+    return out
+
+
+def _straight(out, m, top, k, mine):
+    """A sheet that lies straight, a whole number of dots from the edge: its rows are drawn as those of a page are, so no dot of it is another."""
+    x, y = round(m.way[2] * k), round(m.way[5] * k) - top
+    w, h = (round(v * k) for v in m.size)
+    for a in range(0, h, STRIP):
+        if y + a >= 0 and x >= 0:
+            _draw(out[y + a:y + min(a + STRIP, h), x:x + w], m.marks, a, k, mine)
+
+
+def _draw(out, marks, top, k, mine):
+    h, w = out.shape[:2]
+    size, down = (w, h), np.array([0, top])
     for m in marks:
         if isinstance(m, Image):
             _over(out, m.codes, round(m.box[0] * k), round(m.box[1] * k) - top, m.cover, m.strength)
@@ -129,8 +144,7 @@ def _strip(marks, size, top, k, ground, mine):
             for x, y, cover in _typed(m, k, faces.face(m.face, mine), down, size):
                 _over(out, m.rgb, x, y, cover, m.strength)
         elif isinstance(m, Sheet):
-            _turned(out, m, top, k, mine)
-    return out
+            (_straight if (*m.way[:2], *m.way[3:5]) == (1, 0, 0, 1) else _turned)(out, m, top, k, mine)
 
 
 def _typed(m, k, f, down, size):

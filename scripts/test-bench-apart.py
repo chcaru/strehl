@@ -670,9 +670,13 @@ PAPER = {'page': (100, 80)}
 
 
 class Pile(unittest.TestCase):
-    """Lines G, H and I: pages without a step, so they need no program."""
+    """Lines G, H and I: pages without a step, so they need no program. Each test has a store of its own: a page keeps the view that it had."""
 
     many = 0
+
+    def setUp(self):
+        Pile.many += 1
+        self.enterContext(pages.at(Path(HOME.name) / f'pile-{Pile.many}'))
 
     def begun(self, **page):
         Pile.many += 1
@@ -707,6 +711,7 @@ class Pile(unittest.TestCase):
             x, y = way[2] * k, way[5] * k
             if abs(x - round(x)) > 1e-6 or abs(y - round(y)) > 1e-6:
                 wrong.append(name)
+                seen_ += W * H
                 continue
             cut = np.s_[round(y):round(y) + H, round(x):round(x) + W]
             free = ~round_[cut]
@@ -720,8 +725,7 @@ class Pile(unittest.TestCase):
         c = self.plate()
         before, by_hand = json.loads(c.file.read_text('utf-8')), quiet(c.by_hand, Path(HOME.name) / 'flat.html')[0].read_bytes()
         bar = lambda: [line for line in repr(c).splitlines() if line.startswith("  'bar'")]
-        flat_bar, reach = bar(), lambda d: np.ptp(np.vstack([m.points for p in d.parts if p.name == 'bar' for m in p.marks if hasattr(m, 'points')]), 0)
-        flat_reach = reach(self.drawing(c))
+        flat_bar, flat_reach = bar(), self.reach(c, self.drawing(c), 'bar')
         c.apart = 1
         d = self.drawing(c)
         self.assertEqual([n for n, _ in d.sheets], ['beetle', 'names', 'title', 'below'])
@@ -732,20 +736,22 @@ class Pile(unittest.TestCase):
             self.assertAlmostEqual(d.ways[n][2] - d.ways['beetle'][2], i * step, delta=.5 / K)
         self.assertEqual(self.cuts(c, d, d.sheets), [])
         self.assertEqual(bar(), flat_bar)
-        np.testing.assert_allclose(reach(d), flat_reach, atol=1e-9)
-        smaller = d._replace(parts=[p._replace(marks=[MARKS.Sheet(p.marks, (.99, 0, .01 * d.ways['title'][2], 0, .99, .01 * d.ways['title'][5]), d.size, 'title', '')])
-                                    if p.name == 'title' else p for p in d.parts])
-        self.assertEqual(self.cuts(c, smaller, d.sheets), ['title'])
-        off = d._replace(ways=d.ways | {'title': (*d.ways['title'][:2], d.ways['title'][2] + .04, *d.ways['title'][3:])},
-                         parts=[p._replace(marks=[apart.moved(m, .04, 0) for m in p.marks]) if p.name == 'title' else p for p in d.parts])
-        self.assertEqual(self.cuts(c, off, d.sheets), ['title'])
+        self.assertAlmostEqual(self.reach(c, d, 'bar'), flat_reach, 9)
+        x, y = d.ways['title'][2], d.ways['title'][5]
+
+        def title(way):
+            return d._replace(ways=d.ways | {'title': (1, 0, way[2], 0, 1, way[5])},
+                              parts=[p._replace(marks=[p.marks[0]._replace(way=way)]) if p.name == 'title' else p for p in d.parts])
+        self.assertEqual(self.cuts(c, title((1, 0, x, 0, 1, y)), d.sheets), [])
+        self.assertEqual(self.cuts(c, title((.99, 0, x, 0, .99, y)), d.sheets), ['title'])                 # 1 in 100 smaller
+        self.assertEqual(self.cuts(c, title((1, 0, x + .04, 0, 1, y)), d.sheets), ['title'])               # half a dot aside
         after = json.loads(c.file.read_text('utf-8'))
         for d_ in (before, after):
             d_['code'].pop('view', None)
         self.assertEqual(after, before)
         self.assertEqual(quiet(c.by_hand, Path(HOME.name) / 'apart.html')[0].read_bytes(), by_hand)
-        c.apart = (0, 90)
-        self.assertIn('90 mm down', repr(c))
+        c.apart = (0, 120)                          # more than the page is high: nearer, the next sheet would cover this one
+        self.assertIn('120 mm down', repr(c))
         self.assertEqual(self.cuts(c, self.drawing(c), d.sheets), [])
 
     def dots(self, places, view):
@@ -821,14 +827,15 @@ class Pile(unittest.TestCase):
             d = self.drawing(c)
             short = {n: reach(d, n) / flat[n] for n in ('bar', 'along')}
             with self.subTest(view):
-                self.assertLess(short['along'], .999)
+                if view[0]:                         # tilted alone, what lies across is as long as it was
+                    self.assertLess(short['along'], .999)
                 self.assertAlmostEqual(short['bar'] / short['along'], 1, delta=1 / 200)
                 words = ' '.join(m.text for p in d.parts if p.name == apart.TIES for m in p.marks if hasattr(m, 'text')).replace('\n', ' ')
                 self.assertIn('true along itself only', words)
                 self.assertEqual(repr(c).count('no depth of the animal'), 1)
 
     def reach(self, c, d, name):
-        """From end to end of what a pane draws in lines, in mm."""
+        """From end to end of the longest line that a pane draws, in mm: of a bar that is its length, and not its end marks."""
         out = []
 
         def walk(marks, way=(1, 0, 0, 0, 1, 0)):
@@ -836,10 +843,10 @@ class Pile(unittest.TestCase):
                 if isinstance(m, MARKS.Sheet):
                     walk(m.marks, m.way)
                 elif hasattr(m, 'points'):
-                    out.extend(apart.go(way, *p) for p in m.points)
+                    p, q = (np.array(apart.go(way, *m.points[i])) for i in (0, -1))
+                    out.append(float(np.hypot(*(p - q))))
         walk([m for p in d.parts if p.name == name for m in p.marks])
-        out = np.array(out)
-        return float(np.hypot(*(out[None] - out[:, None]).T).max())
+        return max(out)
 
     def test_other_programs_draw_the_turned_page(self):
         compose_tests = other('test-bench-compose')
@@ -847,7 +854,9 @@ class Pile(unittest.TestCase):
             v for v in vars(compose_tests).values() if isinstance(v, type) and hasattr(v, 'pdf_page'))
         it = case('test_a_pdf_is_the_page')
         self.addCleanup(it.doCleanups)
-        c = self.plate()
+        self.enterContext(pages.at(compose_tests.HOME.name))
+        it.setUp()
+        c = it.full()                               # the page that those bounds were made for
         c.apart, c.turn, c.tilt = 1, 52, 8
         ours = quiet(c.picture, 300)[0] / 257.
         view = it.pdf_page(quiet(c.write, Path(HOME.name) / 'turned.pdf')[0])
@@ -901,7 +910,8 @@ class Pile(unittest.TestCase):
                 ties = next(p for p in d.parts if p.name == apart.TIES)
                 x, y, a = draw.layer(ties.marks, d.size, K)
                 end = np.round(np.multiply(got['mirror to beetle'][1], K) - (x, y)).astype(int)
-                self.assertGreater(a[end[1] - 14:end[1] + 15, end[0] - 14:end[0] + 15, 3].max(), 0)              # and it is drawn there
+                r, s = np.maximum(end[::-1] - 14, 0), end[::-1] + 15
+                self.assertGreater(a[r[0]:s[0], r[1]:s[1], 3].max(), 0)                                          # and it is drawn there
                 names = {m.key: m.text for m in ties.marks if hasattr(m, 'text') and m.key}
                 self.assertLessEqual({n for n, _ in d.sheets}, set(names))
         c = self.begun(page=(120, 110))
@@ -968,61 +978,68 @@ class Shown(Of):
                     there = differ(R[i], R[i + 1])
                     rows, columns = np.nonzero(there)
                     self.assertEqual(int((a[..., 3] > 0).sum()), len(rows))
-                    self.assertTrue((a[rows + oy - y, columns + ox - x, 3] == 65535).all())
+                    self.assertTrue((a[rows + oy - y, columns + ox - x, 3] > 0).all())                    # these and no other
                     if show == 'mask':
-                        self.assertTrue((a[rows + oy - y, columns + ox - x, :3] == 65535).all())
+                        self.assertTrue((a[rows + oy - y, columns + ox - x] == 65535).all())
 
 
 class Merges(Of):
     """Line M."""
 
-    @contextlib.contextmanager
-    def made(self, steps_=False):
-        store = self.store()
-        with pages.at(store):
-            S = quiet(bench.stack, 'made', author=pages.AGENT)[0]
-            if steps_:
-                for do in pages.PILES['one']:
-                    quiet(do, S)
-                S = quiet(bench.stack, 'made', author=pages.AGENT)[0]
-            yield S, store
-
-    def reference(self, store, how, master=None):
+    def reference(self, store, how, name, master):
         """The export of a copy, with that render as its master."""
         to = self.store()
-        shutil.copytree(store, to)
-        return exported(to, how, name='made', master=master)
+        if name == 'made with settings':            # its folder alone: the bench's notes name a master by where it lies
+            pages.copied(store, to)
+        else:
+            shutil.copytree(store, to)
+        return exported(to, how, name=name, master=master)
+
+    def held(self, S, store, how, on, steps_):
+        import tifffile
+        files = {bench.photograph.label(p, S): tifffile.imread(p) for p in S.renders}
+        self.assertGreater(int((files['layer-off'] != files[on]).any(-1).sum()), 0)
+        want, without = self.reference(store, how, S.name, on), self.reference(store, how, S.name, 'layer-off')
+        self.assertTrue(differ(want, without).any())
+        c = quiet(lambda: compose_call(S, 'merges', S.steps(merges=['layer-off', on])))[0]
+        kept = self.panes(c)
+        names = list(kept)
+        self.assertEqual(names, ['merge: layer-off', f'merge: {on}', *steps_])
+        np.testing.assert_array_equal(quiet(c.picture)[0], want)
+        said = repr(c)
+        self.assertIn('STREHL_GLINT_LAYER=off', said)
+        self.assertIn('STREHL_GLINT_LAYER_RING=layer', said)
+        self.assertTrue(differ(self.laid(kept, [n for n in names if n != names[1]]), want).any())          # that sheet left out by hand
+        quiet(c.pane, names[1], None)
+        np.testing.assert_array_equal(quiet(c.picture)[0], without)
+        if steps_:                                  # the panes above kept as they were
+            self.assertTrue(differ(self.laid(kept, [n for n in names if n != names[1]]), without).any())
+        else:
+            np.testing.assert_array_equal(kept[names[0]][1], without)
+        c = quiet(lambda: compose_call(S, 'nobody', S.steps(merges=['nobody-knows', on])))[0]
+        self.assertRegex(repr(c), "'merge: nobody-knows' is .*nobody knows with which switches")
 
     def test_a_switch_of_the_merge(self):
-        import tifffile
-        for with_steps, how in ((False, 'the settings file'), (True, 'the history')):
-            with self.subTest(steps=with_steps), self.made(with_steps) as (S, store):
-                files = {p.parent.name: tifffile.imread(p) for p in S.renders}
-                self.assertGreater(int((files['layer-off'] != files['layer-on']).any(-1).sum()), 0)
-                on, off = self.reference(store, how, 'layer-on'), self.reference(store, how, 'layer-off')
-                self.assertTrue(differ(on, off).any())
-                c = quiet(lambda: compose_call(S, 'merges', S.steps(merges=['layer-off', 'layer-on'])))[0]
-                kept = self.panes(c)
-                names = list(kept)
-                self.assertEqual(names[:2], ['merge: layer-off', 'merge: layer-on'])
-                self.assertEqual(len(names), 5 if with_steps else 2)
-                np.testing.assert_array_equal(quiet(c.picture)[0], on)
-                said = repr(c)
-                self.assertIn('STREHL_GLINT_LAYER_RING=layer', said)
-                self.assertIn('STREHL_GLINT_LAYER=off', said)
-                self.assertTrue(differ(self.laid(kept, [n for n in names if n != 'merge: layer-on']), on).any())
-                quiet(c.pane, 'merge: layer-on', None)
-                np.testing.assert_array_equal(quiet(c.picture)[0], off)
-                if with_steps:                      # the panes above kept as they were
-                    self.assertTrue(differ(self.laid(kept, [n for n in names if n != 'merge: layer-on']), off).any())
-                else:
-                    np.testing.assert_array_equal(kept['merge: layer-off'][1], off)
-                c = quiet(lambda: compose_call(S, 'nobody', S.steps(merges=['nobody-knows', 'layer-on'])))[0]
-                self.assertIn('nobody knows with which switches', repr(c))
+        store = self.store()
+        with pages.at(store):
+            self.held(quiet(bench.stack, 'made', author=pages.AGENT)[0], store, 'the settings file', 'layer-on', [])
+
+    def test_a_switch_of_the_merge_under_steps(self):
+        with self.photograph('one') as (S, folder):
+            of = folder.parent / 'its-renders'
+            quiet(bench.small.made, of)
+            for name in ('layer-off', 'nobody-knows'):
+                shutil.copytree(of / name, folder / name)
+            shutil.copyfile(of / 'layer-on' / 'run.json', folder / 'run.json')
+            shutil.rmtree(of)
+            S = quiet(pages.opened)[0]
+            S.master = str(folder / 'master.tiff')
+            self.held(S, folder.parent, 'the history', bench.photograph.label(S.master, S), [n for n, *_ in pages.SHEETS['one']])
 
     def test_a_render_of_another_size(self):
         import tifffile
-        with self.made() as (S, store):
+        with pages.at(self.store()):
+            S = quiet(bench.stack, 'made')[0]
             file = next(p for p in S.renders if p.parent.name == 'nobody-knows')
             a = tifffile.imread(file)
             file.unlink()
