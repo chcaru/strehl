@@ -1,0 +1,338 @@
+"""A page as a file with layers: written from its panes, read back by their names, and held against a page."""
+import hashlib
+import json
+import pathlib
+import re
+import tempfile
+from xml.sax.saxutils import escape, unescape
+
+import numpy as np
+
+from . import apart, draw, laid, psd, steps
+from . import marks as mk
+from .help import call
+
+FORM = 1
+PICTURES = ('Its layers are pictures: words, lines and places can no longer be changed as such. To hide or take out the layer of a step does not undo '
+            'that step in the photograph.')
+SPACE = 'urn:strehl:layers'
+
+
+@call
+def panes(file):
+    """Opens a file with layers, .psd or .psb, and gives them by name: what each shows, where it lies, and what somebody changed.
+
+    When: Somebody had the layered file in another program, and I want to know what is in it now, and what they did to it.
+    Changes: nothing, and it never asks.
+    Group: Beside the calls
+    Asked as: layered file, psd, psb, layers of a file, read the layers, open a layered file, what is in this file, came back from an editor,
+        what did they change, name of each layer, groups
+    Arguments:
+        file (a path): written by c.write('x.psd') of compose, or by another program.
+    Example:
+        import tempfile
+        S = stack('made')
+        with compose(S, 'plate', page=(120, 110)) as c:
+            c.pane('beetle', S, box=(30, 6, 60, 90))
+            c.pane('mirror', 'violet mirror', on='beetle', at=(380, 420), source='seen')
+        file = c.write(tempfile.mkdtemp() + '/plate.psd')
+        p = panes(file)
+        p['mirror'].box                                  # left, top, width, height in mm
+        p['mirror'].dots                                 # [y, x, red green blue cover], codes
+        p.against(c)                                     # what differs from the page, layer by layer, and whose change it was
+    Gives: a list of layers, the lowest first. Each has .name, .group (the folder it lies in, or None), .box in mm, .place in dots,
+        .dots, .source (where its words come from), .what (what it is, in words), .hidden, .opacity, and .odd, what this reader
+        does not draw. p['a name'] is one of them; p.flat() is the flat picture inside, p.lost whether the table that compose
+        puts into its files is gone, p.against(c) the list of what differs from a page.
+    Costs: a second. The dots of a layer are read when they are asked for. .against draws the page once.
+    Cannot: read colours other than red, green and blue of 8 or 16 bits. It draws no mask, no effect and no way of blending: .odd names
+        them. A layer that was renamed and moved as well is told as one that is gone and one that is new.
+        An editor: UNTRIED. Nobody has opened such a file in a program with layers yet. Pillow and ffmpeg have read the
+        8 bit layers and the flat pictures; a .psb was read by nothing but this bench.
+    Not yet:
+        lay it back: take what somebody changed in the file into the page. Change the page, by its code or c.hand.
+    Near: compose, look, develop
+    """
+    path = pathlib.Path(file)
+    if not path.is_file():
+        raise FileNotFoundError(f'{path}: no such file')
+    try:
+        return Panes(path, psd.read(path))
+    except ValueError as why:
+        raise ValueError(f'{path.name} cannot be read: {why}') from None
+
+
+class Pane:
+    """One layer of a file: see help(panes)."""
+
+    def __init__(self, layer, row, k):
+        self._layer, self.row, self.name = layer, row or {}, layer.name
+        self.group = '/'.join(layer.group) or None
+        self.place = layer.x, layer.y, layer.w, layer.h
+        self.box = tuple(v / k for v in self.place) if k else None
+        self.hidden, self.opacity, self.odd = layer.hidden, layer.opacity, layer.odd
+        self.source, self.what, self.note = self.row.get('source', []), self.row.get('what', ''), self.row.get('note', '')
+
+    @property
+    def dots(self):
+        return self._layer.dots()
+
+    def __repr__(self):
+        at = '%.4g, %.4g mm, %.4g x %.4g' % self.box if self.box and self.place[2] else 'empty' if not self.place[2] else '%d, %d dots, %d x %d' % self.place
+        more = [f'in {self.group!r}'] if self.group else []
+        more += [self.what] if self.what else []
+        more += ['hidden'] if self.hidden else []
+        more += [f'{100 * self.opacity:.0f} in 100 of it shows'] if self.opacity < 1 else []
+        more += [self.note] if self.note else []
+        return f'{self.name!r} at {at}' + ''.join(f'; {m}' for m in [*more, *self.odd])
+
+
+class Panes(list):
+    """The layers of a file, the lowest first: see help(panes)."""
+
+    def __init__(self, path, file):
+        self.path, self._file, self.bits, self.dots = path, file, file.bits, file.dots
+        self.table = _table(file.xmp)
+        self.lost = self.table is None
+        rows = {}
+        for r in (self.table or {}).get('layers', []):
+            rows.setdefault(r['name'], r)
+        self.wide, self.high = file.width, file.height
+        self.size = tuple(v / file.dots for v in (file.width, file.height)) if file.dots else None
+        super().__init__(Pane(layer, rows.get(layer.name), file.dots) for layer in file.layers)
+
+    def __getitem__(self, what):
+        if not isinstance(what, str):
+            return super().__getitem__(what)
+        hits = [p for p in self if p.name == what]
+        if len(hits) != 1:
+            raise LookupError(f'{len(hits) or "no"} layer{"s are" if len(hits) > 1 else " is"} called {what!r}. There are: {", ".join(repr(p.name) for p in self)}')
+        return hits[0]
+
+    def flat(self):
+        """The flat picture of the whole file, [y, x, red green blue], codes."""
+        return self._file.flat()
+
+    def against(self, c):
+        """What differs between this file and a page of compose, a line for each: which layer, what was done to it, and whether the file was
+        changed or the page. The page is drawn as it stands now, in the view and with the dots of the file."""
+        return Differs(_differs(self, c))
+
+    def __repr__(self):
+        size = '%.4g x %.4g mm, ' % self.size if self.size else ''
+        said = [f'{self.path.name}: {size}{self.wide} x {self.high} dots of {self.bits} bits, {len(self)} layer{"s" if len(self) != 1 else ""}, the lowest first.']
+        said += [f'  {p!r}' for p in self]
+        if self.lost:
+            said.append('  It has no table of the bench: another program wrote it, or saved it without. Names, places and dots are what is known.')
+        else:
+            said += [f'  {line}' for line in self.table.get('said', [])]
+        return '\n'.join(said)
+
+
+class Differs(list):
+    """What p.against(c) found, a sentence each. Empty: nothing differs."""
+
+    def __repr__(self):
+        return '\n'.join(self) if self else 'Nothing differs.'
+
+
+# ---- written -----------------------------------------------------------------------------------------------
+
+def _eight(a):
+    return ((a.astype(np.uint32) + 128) // 257).astype(np.uint8)
+
+
+def _layers(page, drawing, k, bits):
+    """The layers of a page, the lowest first: (a part, a function that gives its left and top dot and its dots)."""
+    mine, W, H = page._setting('faces', None), *(round(v * k) for v in drawing.size)
+    ground = np.uint16(np.round(np.float32(mk.rgb(page._setting('colour', 'black'))) * 65535))
+    kind = (lambda a: a) if bits == 16 else _eight
+
+    def whole():
+        a = np.full((H, W, 4), 65535, np.uint16)
+        a[..., :3] = ground
+        return 0, 0, kind(a)
+
+    def of(part):
+        def dots():
+            x, y, a = draw.layer(part.marks, drawing.size, k, mine)
+            return x, y, kind(a)
+        return dots
+    yield apart.Part(apart.GROUND, None, []), whole
+    for part in drawing.parts:
+        yield part, of(part)
+
+
+def _known(x, y, a):
+    """A layer's dots by a number that says nothing of where they lie, of how the layer is cut, or of colours that nobody sees; and where they begin."""
+    there = a[..., 3] > 0
+    rows, columns = np.flatnonzero(there.any(1)), np.flatnonzero(there.any(0))
+    if not len(rows):
+        return '', None
+    y0, y1, x0, x1 = int(rows[0]), int(rows[-1]) + 1, int(columns[0]), int(columns[-1]) + 1
+    sha = hashlib.sha256(f'{y1 - y0} {x1 - x0} {a.dtype.itemsize}'.encode())
+    for top in range(y0, y1, 256):
+        part = a[top:min(top + 256, y1), x0:x1].copy()
+        part[~there[top:min(top + 256, y1), x0:x1]] = 0
+        sha.update(part.tobytes())
+    return sha.hexdigest(), [x + x0, y + y0, x1 - x0, y1 - y0]
+
+
+def write(part, page, drawing, k, bits, big):
+    """The file, and what there is to say of it: its size in words, and lines."""
+    from . import vector
+    W, H = (round(v * k) for v in drawing.size)
+    if max(W, H) > psd.LIMIT and not big:
+        raise ValueError(f'the page has {W} x {H} dots, and a .psd ends at {psd.LIMIT:,} a side. Name it .psb, or take fewer dots, dpi=')
+    stands = page._stand(page._read())
+    rows, layers, folder = [], [], None
+
+    def noted(one, dots):
+        def made():
+            x, y, a = dots()
+            sha, place = _known(x, y, a)
+            rows.append(_row(one, stands.get(one.name), sha, place, k))
+            return x, y, a
+        return made
+    for one, dots in _layers(page, drawing, k, bits):
+        if one.group != folder:
+            layers += [psd.Layer(folder, None, psd.OPEN)] if folder else []
+            layers += [psd.Layer('</Layer group>', None, psd.END)] if one.group else []
+            folder = one.group
+        layers.append(psd.Layer(one.name, noted(one, dots)))
+    layers += [psd.Layer(folder, None, psd.OPEN)] if folder else []
+    said = _said(page, stands)
+    view = page._view()
+    flat = page._dots(drawing, k)
+    flat = flat if bits == 16 else _eight(flat)
+
+    def xmp():
+        table = {'form': FORM, 'bits': bits, 'dots a mm': k, 'view': {'apart': view[0], 'turn': view[1], 'tilt': view[2]},
+                 'size': list(drawing.size), 'page': list(page.size), 'said': said, 'layers': rows,
+                 'sheets': [{'name': n, 'panes': some, 'way': list(drawing.ways[n]) if drawing.ways else [1, 0, 0, 0, 1, 0]} for n, some in drawing.sheets]}
+        return (f'<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+                f'<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:strehl="{SPACE}">'
+                f'<dc:title><rdf:Alt><rdf:li xml:lang="x-default">{escape(page.name)}</rdf:li></rdf:Alt></dc:title>'
+                f'<dc:description><rdf:Alt><rdf:li xml:lang="x-default">{escape(" ".join(said))}</rdf:li></rdf:Alt></dc:description>'
+                f'<strehl:layers>{escape(json.dumps(table))}</strehl:layers></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>').encode()
+    with tempfile.NamedTemporaryFile(prefix='layers-', suffix='.part', dir=part.parent) as spare:
+        psd.write(part, flat, layers, dots=k, icc=vector._srgb(), xmp=xmp, spare=spare, big=big)
+    about = [f'  {r["name"]!r}: {r["what"]}' + (f'. {r["note"]}' if r['note'] else '') for r in rows if r['name'] not in apart.OWN]
+    off = [n for n, p in stands.items() if p.get('off')]
+    about += [f'  not in the file, for it is off: {", ".join(map(repr, off))}'] if off else []
+    about += [f'  {line}' for line in said]
+    about.append('  Read the names and the words before you send it: they are in the file as they were typed.')
+    return f'{W} x {H} dots of {bits} bits, {len(rows)} layers', about
+
+
+def _row(one, p, sha, place, k):
+    """What the table says of a layer."""
+    row = {'name': one.name, 'group': one.group, 'what': '', 'source': [], 'note': '', 'sha': sha, 'place': place, 'box': place and [v / k for v in place]}
+    if p is None:
+        return row | {'what': {apart.GROUND: 'the colour of the page', apart.FRAMES: 'the edges of the sheets',
+                               apart.TIES: 'what belongs together, and the name of each sheet'}[one.name]}
+    words = [t for _, t, _, _ in laid.worded({'': p})]
+    note = []
+    if steps.is_step(p):
+        note += [f'its light is {", ".join(p["of"]["marks"])}'] if p['of'].get('marks') else []
+        note += ['to take this layer out does not undo the step'] if p['of']['ns'] else []
+    if p['kind'] == 'pen' and any(m['mark'] == 'behind' and not m.get('off') for m in p['marks'].values()):
+        note.append(f'the light that it changes lies in the layer {p.get("on")!r}, and moves with that one')
+    return row | {'what': apart.what(p), 'kind': p['kind'], 'source': apart.sources(p), 'text': words, 'note': '; '.join(note)}
+
+
+def _said(page, stands):
+    """What the file says of itself as a whole."""
+    from .history import marks_of
+    said = [PICTURES]
+    if any(p['kind'] == 'picture' and p['of']['of'] in ('photograph', 'step') and not p.get('off') for p in stands.values()):
+        marks = marks_of(page.S)
+        said.append(f'Marks of the photograph: {", ".join(marks) or "none"}.')
+        said += [f'Owed: {w}.' for w in marks.owed]
+        said += [f'Nobody says {w}.' for w in marks.unknown]
+    return [_no_path(line) for line in said]
+
+
+def _no_path(line):
+    """A file goes to others: what tells where something lies on this PC does not go along."""
+    return re.sub(r"(?:[A-Za-z]:[\\/]|\\\\|/(?=[^\s/]+/))[^\s'\",;]*", 'a file of this PC', line)
+
+
+# ---- held against a page -----------------------------------------------------------------------------------
+
+def _table(xmp):
+    """The bench's own table in a file, or None."""
+    m = re.search(r'<strehl:layers>(.*?)</strehl:layers>', xmp.decode('utf-8', 'replace'), re.S)
+    try:
+        table = json.loads(unescape(m[1])) if m else None
+        return table if isinstance(table, dict) and table.get('form') == FORM and all('name' in r for r in table['layers']) else None
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def _differs(p, c):
+    k = p.dots or c.dpi / 25.4
+    table = p.table
+    if table:
+        k = table['dots a mm']
+    was = tuple(table['view'][w] for w in ('apart', 'turn', 'tilt')) if table else c._view()
+    out = []
+    if table and list(np.ravel(was)) != list(np.ravel(c._view())):
+        out.append('the page is looked at in another way since: it is held against the file in the view that the file has')
+    drawing, _ = c._drawn(k, was)
+    if (round(drawing.size[0] * k), round(drawing.size[1] * k)) != (p.wide, p.high):
+        out.append(f'the page is {drawing.size[0]:.4g} x {drawing.size[1]:.4g} mm now, and the file has {p.wide / k:.4g} x {p.high / k:.4g}')
+    mine = []
+    for one, dots in _layers(c, drawing, k, p.bits):
+        sha, place = _known(*dots())
+        mine.append({'name': one.name, 'group': one.group, 'sha': sha, 'place': place})
+    theirs = []
+    for q in p:
+        sha, place = _known(q.place[0], q.place[1], q.dots)
+        theirs.append({'name': q.name, 'group': q.group, 'sha': sha, 'place': place, 'pane': q})
+    if not table:
+        # Whose change it was nobody can tell then: the file is held against the page as it stands.
+        return out + _between(mine, theirs, 'Against the page, ')
+    then = table['layers']
+    return out + _between(then, theirs, 'In the file, ') + _between(then, mine, 'The page has changed since: ')
+
+
+def _between(old, new, begin):
+    """What was done to the layers `old` to make them `new`, a sentence each. Layers of one name are taken in their order."""
+    said, left, there = [], [], list(new)
+    pairs = []
+    for a in old:
+        b = next((b for b in there if b['name'] == a['name']), None)
+        if b is None:
+            left.append(a)
+        else:
+            there.remove(b)
+            pairs.append((a, b))
+    for a in left:
+        b = next((b for b in there if b['sha'] == a['sha'] and a['sha'] and b['place'] == a['place'] and b['group'] == a['group']), None)
+        if b is not None:
+            there.remove(b)
+            pairs.append((a, b))
+            said.append(f'{a["name"]!r} is called {b["name"]!r}')
+        else:
+            said.append(f'{a["name"]!r} is not there')
+    said += [f'{b["name"]!r} is new' for b in there]
+    for a, b in pairs:
+        name = b['name']
+        if a['sha'] != b['sha']:
+            said.append(f'{name!r} has other dots' if a['sha'] and b['sha'] else f'{name!r} is empty' if a['sha'] else f'{name!r} was empty, and is not')
+        elif a['place'] != b['place']:
+            x, y = b['place'][0] - a['place'][0], b['place'][1] - a['place'][1]
+            said.append(f'{name!r} lies {abs(x)} dots to the {"right" if x > 0 else "left"} and {abs(y)} {"down" if y > 0 else "up"} of where it lay')
+        if a['group'] != b['group']:
+            said.append(f'{name!r} lies in {b["group"]!r}, not in {a["group"]!r}' if b['group'] and a['group'] else
+                        f'{name!r} lies in {b["group"]!r}' if b['group'] else f'{name!r} lies no more in {a["group"]!r}')
+        q = b.get('pane')
+        if q is not None:
+            said += [f'{name!r} is hidden'] if q.hidden else []
+            said += [f'{name!r} shows only {100 * q.opacity:.0f} in 100'] if q.opacity < 1 else []
+            said += [f'{name!r}: {odd}' for odd in q.odd]
+    order = [id(b) for b in new if any(b is y for _, y in pairs)]
+    if [id(b) for a in old for x, b in pairs if x is a] != order:
+        said.append('the layers lie in another order')
+    return [f'{begin}{line}' for line in said]

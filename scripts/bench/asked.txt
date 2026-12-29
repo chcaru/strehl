@@ -1234,6 +1234,19 @@ write the species under the photograph
 an A3 page to print with a caption
 arrange several views on one page
 draw a circle round the spot and a line to a note
+pull the layers apart
+pull a page apart into its layers
+an exploded view of the plate
+the parts of the page floating one behind the other
+show how the picture was put together, seen from the side
+a separation like in old printing, one sheet for each colour of work
+lift the labels off the beetle and tie them with threads
+write a file with layers for photoshop
+save it with layers
+a psd of the plate
+every label on a layer of its own
+export for affinity with the layers kept
+give the designer a file where the bar and the names can be switched off
 
 [remake]
 do the same finishing once more
@@ -3117,7 +3130,6 @@ travel from front to back
 fly over the beetle
 an mp4 for social media
 a gif
-pull the layers apart
 a moving picture
 an interactive page
 fade from one shot to the next
@@ -3285,6 +3297,36 @@ remember this state
 do not let anybody change the eye again
 freeze this part
 store it under a name so I find it again
+
+[panes]
+open a layered file and list its layers
+what is in this psd
+read the layers of a photoshop file
+the file came back from the designer, what did they change
+which layer did they move
+the names of the layers in the file
+get one layer out of a psd as pixels
+is the layered file still the same as my page
+compare the file with layers to the plate
+did somebody paint on the scale bar in the layered file
+look into a psb
+which folder of the file holds the labels
+somebody renamed a layer, find out which
+
+[steps]
+show me one step after the other
+what did each step do to the picture
+the picture before and after every step
+how was this picture made, step by step
+I took this photograph over, what has been done to it so far
+show each step of the picture as a sheet
+which pixels did the third step change
+how would it look without the exposure step
+lay the edits on top of each other as sheets
+list the steps with who did them
+an overview of all edits, one by one
+what did the switch of the merge change under my edits
+what does the layer on the leg do by itself
 
 [undo]
 go back one step

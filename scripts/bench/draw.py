@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from . import faces
-from .marks import Area, Image, Line, Words
+from .marks import Area, Image, Line, Sheet, Words
 
 TILE = 256
 STRIP = 1024                                        # rows of a page that are drawn at a time
@@ -34,16 +34,84 @@ def page(marks, size, k, ground, mine=None):
     """All marks, one over the other, as sRGB codes of 16 bits, [y, x, 3], at `k` pixels a mm."""
     w, h = (round(v * k) for v in size)
     out = np.empty((h, w, 3), np.uint16)
-    for y in range(0, h, STRIP):
-        out[y:y + STRIP] = codes(_strip(marks, (w, min(STRIP, h - y)), y, k, ground, mine))
+    for y, a in _strips(marks, w, h, k, ground, mine):
+        out[y:y + len(a)] = codes(a)
     return out
+
+
+def _strips(marks, w, h, k, ground, mine):
+    """The rows of a page, some at a time. One with sheets that are turned is drawn whole, so that each sheet is made once and let go."""
+    step = max(h, 1) if any(isinstance(m, Sheet) for m in marks) else STRIP
+    for y in range(0, h, step):
+        yield y, _strip(marks, (w, min(step, h - y)), y, k, ground, mine)
+
+
+def layer(marks, size, k, mine=None):
+    """The marks alone, on nothing: (x, y, codes of 16 bits [h, w, red green blue cover]), cut to where they cover anything. The
+    colour is the mark's own and not mixed with what lies under it."""
+    w, h = (round(v * k) for v in size)
+    strips, box = [], None
+    for y, a in _strips(marks, w, h, k, (0, 0, 0, 0), mine):
+        cover = a[..., 3]
+        rows, columns = np.flatnonzero((cover > 0).any(1)), np.flatnonzero((cover > 0).any(0))
+        if not len(rows):
+            continue
+        a[..., :3] /= np.maximum(cover, np.float32(1e-9))[..., None]
+        here = y + int(rows[0]), y + int(rows[-1]) + 1, int(columns[0]), int(columns[-1]) + 1
+        box = here if box is None else (box[0], here[1], min(box[2], here[2]), max(box[3], here[3]))
+        strips.append((here, codes(a[here[0] - y:here[1] - y, here[2]:here[3]])))
+    if box is None:
+        return 0, 0, np.zeros((0, 0, 4), np.uint16)
+    y0, y1, x0, x1 = box
+    out = np.zeros((y1 - y0, x1 - x0, 4), np.uint16)
+    while strips:
+        (a, b, c, d), part = strips.pop()
+        out[a - y0:b - y0, c - x0:d - x0] = part
+    return x0, y0, out
+
+
+def _turned(out, m, top, k, mine):
+    """A sheet that is seen from the side. It is drawn flat, and then each dot of the drawing takes the mean of four places of it."""
+    x, y, dots = layer(m.marks, m.size, k, mine)
+    down, across = dots.shape[:2]
+    if not down:
+        return
+    p, q, r, s, t, u = m.way
+    ends = np.array([(p * i + q * j + r * k, s * i + t * j + u * k) for i in (x - 1, x + across + 1) for j in (y - 1, y + down + 1)])
+    x0, y0 = np.maximum(np.floor(ends.min(0)).astype(int), (0, top))
+    x1, y1 = np.minimum(np.ceil(ends.max(0)).astype(int), (out.shape[1], top + out.shape[0]))
+    if x0 >= x1 or y0 >= y1:
+        return
+    back = np.linalg.inv(np.array([[p, q], [s, t]]))
+    for v in range(y0, y1, TILE):
+        for h in range(x0, x1, 4 * TILE):
+            wide, high = int(min(4 * TILE, x1 - h)), int(min(TILE, y1 - v))
+            # From the middle of half a dot of the drawing to the middle of a dot of the sheet.
+            start = back @ (np.array([h + .25, v + .25]) - np.array([r, u]) * k) - (x, y) - .5
+            far = np.array([start + back @ q for q in ((0, 0), (wide, 0), (0, high), (wide, high))])
+            lo = np.maximum(np.floor(far.min(0)).astype(int) - 2, -1)          # what of the sheet these dots show, with an empty dot round it
+            hi = np.minimum(np.ceil(far.max(0)).astype(int) + 3, (across + 1, down + 1))
+            if (lo >= hi).any():
+                continue
+            a = np.zeros((hi[1] - lo[1], hi[0] - lo[0], 4), np.float32)
+            (left, top_), (right, low) = np.maximum(lo, 0), np.minimum(hi, (across, down))
+            a[top_ - lo[1]:low - lo[1], left - lo[0]:right - lo[0]] = dots[top_:low, left:right] / np.float32(65535)
+            a[..., :3] *= a[..., 3:]
+            start = start - lo
+            fine = cv2.warpAffine(a, np.column_stack([back / 2, start]), (2 * wide, 2 * high), borderMode=cv2.BORDER_CONSTANT,
+                                  flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+            b = cv2.resize(fine, (wide, high), interpolation=cv2.INTER_AREA)
+            here = out[v - top:v - top + high, h:h + wide]
+            here *= 1 - b[..., 3:]
+            here += b[..., :out.shape[2]]
 
 
 def _strip(marks, size, top, k, ground, mine):
     """The rows of a page from `top` on, codes from 0 to 1. Marks are laid over in sRGB codes, as a browser and a reader of PDF
-    do it, so that the three writers agree."""
+    do it, so that the three writers agree. With a fourth number in `ground` they lie on nothing: it is how much they cover, and the
+    colours are weighed with it."""
     w, h = size
-    out = np.empty((h, w, 3), np.float32)
+    out = np.empty((h, w, len(ground)), np.float32)
     out[:] = ground
     down = np.array([0, top])
     for m in marks:
@@ -60,6 +128,8 @@ def _strip(marks, size, top, k, ground, mine):
         elif isinstance(m, Words):
             for x, y, cover in _typed(m, k, faces.face(m.face, mine), down, size):
                 _over(out, m.rgb, x, y, cover, m.strength)
+        elif isinstance(m, Sheet):
+            _turned(out, m, top, k, mine)
     return out
 
 
@@ -87,6 +157,8 @@ def _over(out, a, x, y, cover, strength=1.0):
         return
     here, inside = out[y0:y1, x0:x1], np.s_[y0 - y:y1 - y, x0 - x:x1 - x]
     a = a[inside] / np.float32(65535) if picture else np.float32(a)
+    if out.shape[2] == 4:
+        a = np.concatenate([a, np.ones((*a.shape[:-1], 1), np.float32)], -1)
     if cover is None and strength == 1:
         here[:] = a
         return

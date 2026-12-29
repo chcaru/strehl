@@ -64,6 +64,9 @@ def key(S, of):
     if of['of'] == 'kept':
         note = S.state.get('pictures', {}).get(of['name']) or S.entry.get(of['name'])
         return ph.digest('kept', of['name'], note, S.state.get('frame'))
+    if of['of'] == 'step':
+        from .steps import picture
+        return picture(S, of).key + ph.digest(S.state.get('frame'))
     return ph.digest(of)
 
 
@@ -93,6 +96,9 @@ class Source:
                 if ph.fingerprint(path) != of['sha']:
                     raise ValueError(f'{path.name} is another picture than the one that was laid on the page. Lay it on anew: c.pane(...)')
                 p = Finished(path, S)
+            elif of['of'] == 'step':
+                from .steps import picture
+                p, said = picture(S, of), 'the photograph, its steps one over the other'
             else:
                 p, said = now(S) if of['of'] == 'photograph' else (named(S, of['name']), '')
             if isinstance(p, Finished):
@@ -108,8 +114,8 @@ class Source:
                 file, self.frame = p.finished()
                 self.a = ph.opened(file)
                 self.master = ph.fingerprint(p.S.master) if not p.code else None
-                self.what = 'the photograph' if of['of'] == 'photograph' else f'{of["name"]!r}'
-            self.said = said if of['of'] == 'photograph' else \
+                self.what = 'the photograph' if of['of'] in ('photograph', 'step') else f'{of["name"]!r}'
+            self.said = said if of['of'] in ('photograph', 'step') else \
                 f'{of["name"]!r}, which stays as it was kept' if of['of'] == 'kept' else f'the file {p.path.name}' + (
                     '' if self.master else ', taken for the whole picture because it has its size' if p.frame else
                     ", and nobody knows its frame: its places are its own x, y, and not the master's")
@@ -328,6 +334,42 @@ class Drawer:
             self.told.append(f'{self.name!r} lies outside the page')
             part = None
         return w, h, part
+
+    def step(self, q, under, strength, show='after'):
+        """A step of the photograph: the picture after it, only where it is another than the one before, so that a pile of them is the picture
+        itself. With `show` what it did is drawn there instead."""
+        w, h, part = self.window(q)
+        if part is None:
+            return
+        y0, y1, x0, x1 = part
+        last = {}
+
+        def two(*at):
+            if at not in last:
+                last.clear()
+                here = y0 + at[0], y0 + at[1], x0 + at[2], x0 + at[3]
+                last[at] = tuple(draw.shrunk(p.source.a, p.rect, w, h, here) for p in (q, under))
+            return last[at]
+
+        def did(*at):
+            """How much lighter it made each dot, in stops, and whether anything changed there at all."""
+            from .look import _light
+            a, b = two(*at)
+            stops = np.log2((_light(a) + np.float32(1e-4)) / (_light(b) + np.float32(1e-4)))
+            return np.take_along_axis(stops, np.abs(stops).argmax(-1)[..., None], -1)[..., 0], (a != b).any(-1)
+
+        def paint(name, a, b, c, d):
+            return np.broadcast_to(np.uint16(np.round(np.float32(self.rgb(name)) * 65535)), (b - a, d - c, 3))
+        shape = y1 - y0, x1 - x0
+        cover = draw.Lazy(shape, lambda *at: np.not_equal(*two(*at)).any(-1).astype(np.float32))
+        codes = draw.Lazy((*shape, 3), lambda *at: two(*at)[0])
+        if show == 'did':                           # full at one stop, and a fifth at least, so that nothing changed unseen
+            codes = draw.Lazy((*shape, 3), lambda *at: np.where(did(*at)[0][..., None] < 0, paint('blue', *at), paint('amber', *at)))
+            cover = draw.Lazy(shape, lambda *at: (lambda far, there: (np.clip(.2 + .8 * np.abs(far), 0, 1) * there).astype(np.float32))(*did(*at)))
+        elif show == 'mask':
+            codes = draw.Lazy((*shape, 3), lambda *at: paint('white', *at))
+        box = q.box if shape == (h, w) else (q.box[0] + x0 / self.k, q.box[1] + y0 / self.k, shape[1] / self.k, shape[0] / self.k)
+        self.out.append(mk.Image(box, codes, cover, strength, self.name, ''))
 
     def picture(self, q, behind, strength, key=''):
         w, h, part = self.window(q)

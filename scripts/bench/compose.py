@@ -13,7 +13,7 @@ import time
 
 import numpy as np
 
-from . import byhand, closed, draw, faces, laid, scale, vector
+from . import apart, byhand, closed, draw, faces, laid, scale, steps, vector
 from . import marks as mk
 from . import photograph as ph
 from .help import call
@@ -23,6 +23,7 @@ FORM = 1
 WAIT = 20                                           # seconds for another program to let go of a page
 FAR = 4                                             # a picture's box may be so many times as large as its page
 A_DOT = 40                                          # bytes of memory for each dot of a page, with all that is laid on it
+KINDS = ('.png', '.svg', '.pdf', '.psd', '.psb')
 PICTURES = ('.tif', '.tiff', '.png', '.jpg', '.jpeg')
 FIELDS = {                                          # what a hand may change, on each kind of pane and of mark
     'words': ('at', 'box', 'text', 'size', 'source', 'colour', 'face', 'align', 'turn', 'z', 'strength'),
@@ -41,10 +42,11 @@ CHECKED = {
 
 
 @call
-def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
+def compose(S, name, steps=None, *, page=None, colour=None, faces=None, dpi=None):
     """Lays pictures, words with their sources, lines and drawings on a page in millimetres.
 
-    When: I want a plate: the beetle with the names of its parts, a size bar, two details, and room for my own words.
+    When: I want a plate: the beetle with the names of its parts, a size bar, two details, and room for my own words. Or I
+        want to show how a picture was made: its steps, or the panes of a page, pulled apart; or a file with layers.
     Changes: nothing of the photograph. It keeps the page as a file, photographs/<name>/pages/<page>/page.json in
         BENCH_STORE; delete that folder, and the page is gone. What your hand moved, retyped or took away stays so when
         the code runs again, and c.undo(by=...) takes back one hand's last change. .write, .by_hand and develop(c, out=)
@@ -53,10 +55,13 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
     Group: Change the picture
     Asked as: plate, label, labels, name the parts, legend, scale bar, size, how big, how large, millimetres, pointer, arrow,
         arrows, text, title, caption, write on it, draw, outline, poster, book, page, layout, print, inset, detail beside it,
-        annotate, names of the body parts, ring round it
+        annotate, names of the body parts, ring round it, exploded, explode, pulled apart, separation, layers apart, layered
+        file, psd, photoshop, how it was made, seen from the side
     Arguments:
         S (a photograph): from stack(...).
         name (a word): the page's. The same name again opens the same page.
+        steps (S.steps()): lays every step of the photograph as a sheet, one over the other. Flat it is the photograph,
+            pixel for pixel, and the page is as large as that at one dot a pixel. It needs a history that is kept.
         page (width, height in mm): how large it is. Without it what the page has, or 210 x 297.
         colour (a colour): of the page itself. 'black' if nobody named one.
         faces (a dict): your own type files, {'serif': 'a.ttf'}, for serif, italic, narrow and narrow bold. A file of many
@@ -74,6 +79,10 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         c.hand('mirror', text='violet mirror', by='its person')              # and this stands when the block runs again
         file = c.write(tempfile.mkdtemp() + '/plate.png')
         c.picture()
+        c.apart, c.turn, c.tilt = 1, 52, 8                                   # every pane a sheet, seen from the side
+        c.write(file.parent / 'apart.png')
+        c.apart = c.turn = c.tilt = 0                                        # pressed flat: the plate again
+        c.write(file.parent / 'plate.psd')                                   # one layer for each pane, under its name
     Gives: a composition: .pane(name, what, ...), .hand(name, by=...), .bar(...), .sources(...), .write(file), .by_hand(file),
         .read(text), .undo(by=...), .said, .at(pane, x, y), .where(mm, mm). help(c) says what each is. c alone
         prints what is on it, what a hand changed, and what to look at: a pointer that ends where the picture
@@ -83,6 +92,15 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         lays in the lines that they copy there.
         A place on a pane that hangs on the photograph is the master's x, y. A word's source is 'seen' (you read it
         off the picture: a small ring), 'record: which', 'given: by whom', 'open' (an amber frame), or none, for a title.
+        c.apart = 1 pulls it apart: each pane is a sheet, one page's width from the one under it, true to size, with a thread
+        from every pointer to its place. c.apart = (dx, dy) goes that way in mm. c.turn and c.tilt, in degrees, look at the
+        pile from the side; then a length is shortened with its sheet, and the call says by how much. All at 0 is flat.
+        group='a word' makes several panes one sheet and one folder, and c.pane('a word', None) takes them all away.
+        c.pane('a step', None) shows the photograph without that step and leaves the photograph alone; c.take_over() then
+        takes it back there too. .write('x.psd'), or .psb for a large one, is a file with layers, 16 bits or bits=8.
+    Which picture a pane of S shows: the photograph with every step that S.history() lists as on, within what its person
+        allows. develop(S) reads the settings file instead, where a slider that was moved through the history stands only
+        once Strehl's desktop was opened on it. The page `steps` says how to write the picture that you see here.
     Costs: a full develop for a photograph that nobody developed yet; then seconds, and at most 40 bytes of
         memory for each dot of the page, beside the picture files themselves. A page that needs more than half of the free memory
         is refused. The file of a page is small; an array
@@ -93,15 +111,18 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         yours made, nobody can say how many pixels of which master it shows: there a bar counts pixels, and
         gives no millimetres. For a file of the photograph alone take develop. A whole plate with the names of the
         parts at its sides is made already: studies('labelled-plate').
+        In a file with layers all is pictures: no word can be retyped there, a light under a pane is baked into the picture
+        that it lights, and to take out the layer of a step does not undo it. An editor: UNTRIED. Pillow and ffmpeg have
+        read its flat picture and Pillow its layers of 8 bits; a .psb was read by nothing but the bench.
     Not yet:
-        steps: the photograph's own steps as panes, pulled apart. Lay kept pictures side by side, one pane each.
-    Near: develop, field, offer, studies
+        a pile that turns under a finger: c.turn and c.tilt are stills. Write one .png for each view.
+    Near: panes, develop, field, offer, studies
     """
     if not isinstance(S, ph.Stack):
         raise TypeError(f'compose takes a photograph, from stack(...), not {type(S).__name__}. A finished file lies on a page as a pane: '
                         "c.pane('beetle', 'its path', box=...)")
     c = Composition(S, name)
-    c._begin(page, colour, faces, dpi)
+    c._begin(page, colour, faces, dpi, steps)
     return c
 
 
@@ -116,7 +137,7 @@ class Composition:
         own = plain == self.name and plain and not ph._DEVICES.fullmatch(plain)
         self.folder = S.folder / 'pages' / (plain if own else f'{plain}-{ph.digest(self.name)[:6]}'.lstrip('-'))
         self.file = self.folder / 'page.json'
-        self._run, self._kept, self._told = None, {}, None
+        self._run, self._kept, self._told, self._first = None, {}, None, []
 
     # ---- the file ----
 
@@ -131,6 +152,9 @@ class Composition:
             for name, why in self._wrong(d).items():
                 if name not in before:
                     raise ValueError(f'{name!r}: {why}. Nothing was changed')
+            if why := steps.refused(self.S, self._stand(d)):        # a page takes no step back that the photograph would not let go of
+                from .history import Refused
+                raise Refused(f'{why[1]}. On the page {why[0]!r} was not switched off, and nothing was changed')
             ph.write(self.file, d)
         self._told = None
 
@@ -150,7 +174,15 @@ class Composition:
         """The panes that cannot be drawn as they stand, and why."""
         return {n: why for n, p in self._stand(d).items() if (why := _amiss(p))}
 
-    def _begin(self, page, colour, faces_, dpi):
+    def _begin(self, page, colour, faces_, dpi, its=None):
+        if its is not None and not isinstance(its, steps.Steps):
+            raise TypeError(f'after the name come the steps of the photograph, S.steps(), not {type(its).__name__}. Everything else is laid by '
+                            'c.pane(...)')
+        if its is not None and page is None and not self._setting('page', None):
+            # A dot of the page for each pixel, as an export has them.
+            W, H = self.S.frame.size if self.S.frame else self.S.size
+            k = (dpi or self.dpi) / 25.4
+            page = W / k, H / k
         if page is not None:
             page = [mk.number(v, 'page', 1, 5000) for v in page]
             if len(page) != 2:
@@ -164,6 +196,16 @@ class Composition:
                                                  [str(pathlib.Path(v[0]).resolve()), dict(v[1])] for k, v in faces_.items()})):
                 if v is not None:
                     code[key] = v
+        if its is not None:
+            for sheet in its.sheets:
+                self.pane(sheet.name, sheet)
+            self._first = [sheet.name for sheet in its.sheets]
+            with self._open() as d:                 # a sheet of an earlier run, of a step that is no more
+                for name, p in d['panes'].items():
+                    code = p['code']
+                    if code and code['kind'] == 'picture' and code['of']['of'] == 'step' and name not in self._first and not code.get('off'):
+                        code['off'] = 'not named by the last run'
+                        p['seal'] = _seal(code)
 
     def _setting(self, key, otherwise):
         return self._read()['code'].get(key) or otherwise
@@ -179,7 +221,7 @@ class Composition:
         return self._setting('dpi', DPI)
 
     def __enter__(self):
-        self._run = []
+        self._run = list(self._first)
         return self
 
     def __exit__(self, kind, *_):
@@ -198,7 +240,7 @@ class Composition:
     # ---- what the code says ----
 
     def pane(self, name, what=None, *, text=None, box=None, on=None, at=None, size=None, source=None, face=None, colour=None, align=None,
-             turn=None, z=None, strength=None):
+             turn=None, z=None, strength=None, group=None):
         """Lays one thing on the page. The same name again means that thing anew, and what a hand did to it stands.
 
         What it is follows from `what` alone: the photograph itself, S, as it stands now; the name of a kept picture, or a file, which
@@ -211,20 +253,27 @@ class Composition:
             a pointer    c.pane('eye?', 'eye', on='beetle', at=(380, 420), source='seen')
                          on: the picture; at: where it ends. Without box Strehl places the words beside the picture
             over a picture  c.pane('small', lambda g: g.picture(S, (32, 8, 15, 20)))
+            a step       c.pane('relief', S.steps()[2])                      the photograph after it, only where it changed anything
         Of words `size` is in points, `face` serif, italic, narrow or narrow bold, `source` where they come from. `z` counts panes from
-        the back; without it they lie in the order in which the code names them."""
+        the back; without it they lie in the order in which the code names them. Panes with one `group`, a word, are one sheet when the
+        page is pulled apart and one folder in a layered file, and c.pane('that word', None) takes all of them away. A step of the photograph
+        that is taken away is left out of the picture, which is developed without it; one of its person's is not."""
         name = str(name)
+        if name in apart.OWN:
+            raise ValueError(f'{name!r} is what a page pulled apart draws by itself. Take another name')
         if text is not None:
             if what is not None or not isinstance(text, str):
                 raise TypeError("text= is the words themselves, and stands instead of what: c.pane('eye?', text='eye', ...)")
         elif what is None:
-            if any(v is not None for v in (box, on, at, size, source, face, colour, align, turn, z, strength)):
+            if any(v is not None for v in (box, on, at, size, source, face, colour, align, turn, z, strength, group)):
                 raise TypeError(f'c.pane({name!r}, None, ...) takes the pane away. To change it say again what lies on it')
             with self._open() as d:
-                if name not in d['panes']:
+                some = [name] if name in d['panes'] else [n for n, p in d['panes'].items() if (p['code'] or {}).get('group') == name]
+                if not some:
                     raise LookupError(f'no pane is called {name!r}. There are: {", ".join(d["panes"]) or "none yet"}')
-                d['panes'][name]['code'] = code = (d['panes'][name]['code'] or {}) | {'off': 'taken away by the code'}
-                d['panes'][name]['seal'] = _seal(code)
+                for n in some:
+                    d['panes'][n]['code'] = code = (d['panes'][n]['code'] or {}) | {'off': 'taken away by the code'}
+                    d['panes'][n]['seal'] = _seal(code)
             return
         given = dict(box=box, on=on, at=at, size=size, source=source, face=face, colour=colour, align=align, turn=turn, z=z,
                      strength=strength)
@@ -238,6 +287,7 @@ class Composition:
                 raise TypeError(f'{k}= is for {", ".join(n for n, f in FIELDS.items() if k in f)}; {name!r} is {_a(code["kind"])}')
             code[k] = self.type_size(v) if k == 'size' and code['kind'] == 'words' else CHECKED[k](v)
         self._fits(code)
+        self._grouped(name, code, group)
         if code['kind'] == 'picture':
             if (at is None) != (size is None):
                 raise TypeError('a detail needs both: at=, its middle, and size=, how many pixels of the master it is wide')
@@ -250,7 +300,7 @@ class Composition:
         code['on'] = on
         self._said(name, code)
 
-    def bar(self, name='bar', *, on, box=None, length=None, colour=None, z=None):
+    def bar(self, name='bar', *, on, box=None, length=None, colour=None, z=None, group=None):
         """A size bar for the picture `on`. Nobody types how long it is drawn: that comes from S.scale and from how large the
         picture lies on the page, each time it is drawn. Without a scale it counts pixels of the master, and says so.
         `length` in mm of the subject; without it a round one, near a fifth of the picture."""
@@ -259,14 +309,68 @@ class Composition:
         if source and not (source.sure and scale.of(self.S, source.master)):
             raise ValueError(f'a bar of {length:g} mm cannot be drawn on {on!r}: {laid.strange(source, self.S)}. Without length= it counts '
                              'pixels')
-        self._said(str(name), {'kind': 'bar', 'on': on} | {k: CHECKED[k](v) for k, v in dict(
-            box=box, length=length, colour=colour, z=z).items() if v is not None})
+        code = {'kind': 'bar', 'on': on} | {k: CHECKED[k](v) for k, v in dict(box=box, length=length, colour=colour, z=z).items() if v is not None}
+        self._grouped(str(name), code, group)
+        self._said(str(name), code)
 
-    def sources(self, name='sources', *, box, size=7, colour='dim', z=None):
+    def sources(self, name='sources', *, box, size=7, colour='dim', z=None, group=None):
         """Where the words on the page come from, as a few lines that follow the page: what the ring means, each record, who
         gave what, and what is open."""
-        self._said(str(name), {'kind': 'sources'} | {k: CHECKED[k](v) for k, v in dict(
-            box=box, size=size, colour=colour, z=z).items() if v is not None})
+        code = {'kind': 'sources'} | {k: CHECKED[k](v) for k, v in dict(box=box, size=size, colour=colour, z=z).items() if v is not None}
+        self._grouped(str(name), code, group)
+        self._said(str(name), code)
+
+    def _grouped(self, name, code, group):
+        """The word that makes some panes one sheet, checked: no pane is called as a group is, for c.pane(word, None) would mean both."""
+        panes = self._read()['panes']
+        if any((p['code'] or {}).get('group') == name for n, p in panes.items() if n != name):
+            raise ValueError(f'{name!r} is a group on this page. Take another name for the pane')
+        if group is None:
+            return
+        group = str(group)
+        if not group.strip() or group in panes or group == name or group in apart.OWN:
+            raise ValueError(f'group={group!r}: a word that is no pane\'s name' + (', and there is a pane of that name' if group in panes or group == name else ''))
+        code['group'] = group
+
+    # ---- pulled apart ----
+
+    def _view(self):
+        view = self._read()['code'].get('view', {})
+        return view.get('apart', 0), view.get('turn', 0), view.get('tilt', 0)
+
+    def _look_from(self, **what):
+        with self._open() as d:
+            d['code']['view'] = d['code'].get('view', {}) | what
+
+    @property
+    def apart(self):
+        """How far each sheet lies from the one under it, in widths of the page: 0 is the flat page. A pair is a way in mm, (right, down). A
+        sheet is a pane, or all panes of one group."""
+        return self._view()[0]
+
+    @apart.setter
+    def apart(self, v):
+        self._look_from(apart=[mk.number(x, 'apart', -5000, 5000) for x in v] if np.ndim(v) else mk.number(v, 'apart', 0, 20))
+        if np.ndim(v) and len(v) != 2:
+            raise ValueError('apart= is a number, in widths of the page, or a pair in mm, (right, down)')
+
+    @property
+    def turn(self):
+        """Degrees that the pile is turned about its height, -80 to 80: above 0 the higher sheets lie to the right."""
+        return self._view()[1]
+
+    @turn.setter
+    def turn(self, v):
+        self._look_from(turn=mk.number(v, 'turn', -80, 80))
+
+    @property
+    def tilt(self):
+        """Degrees that the pile is tilted, -60 to 60: above 0 the higher sheets lie lower on the drawing."""
+        return self._view()[2]
+
+    @tilt.setter
+    def tilt(self, v):
+        self._look_from(tilt=mk.number(v, 'tilt', -60, 60))
 
     def _what(self, name, what, given):
         """What was handed to a pane, as the file keeps it."""
@@ -278,6 +382,12 @@ class Composition:
             if not pen.marks:
                 raise ValueError(f'the function {getattr(what, "__name__", "")} drew nothing')
             return {'kind': 'pen', 'marks': pen.marks}
+        if getattr(what, '_called', '') == 'step':
+            what = what if isinstance(what, steps.Leaf) else next((s for s in steps.of(self.S).sheets if what.n in s.ns), None)
+            if what is None:
+                raise ValueError(f'the step {name!r} has no sheet: it is not on, or it changes nothing that Develop reads. S.steps() says which')
+            if what.S.name != self.S.name:
+                raise ValueError(f'this page belongs to {self.S.name}, and that step to {what.S.name}')
         if not isinstance(what, str) or self._names_a_picture(what):
             for k in ('on', 'source', 'face', 'align', 'turn'):
                 if given[k] is not None:            # what fits only words, and what names a picture: nobody guesses which was meant
@@ -309,6 +419,8 @@ class Composition:
         """A picture as the file keeps it: the live photograph, a kept name, a file by what is in it, or an array laid beside
         the page."""
         from .develop import Finished, Picture
+        if isinstance(what, steps.Leaf):
+            return what.of()
         if isinstance(what, ph.Stack):
             if what.name != self.S.name:
                 raise ValueError(f'this page belongs to {self.S.name}. A picture of {what.name} lies on it as a file: '
@@ -535,7 +647,7 @@ class Composition:
                 it['source'] = _sourced(p['code'] or {}, p['hand'] if hand else {})
             it['order'] = (it.get('z', named.get(name, len(named) + i)), named.get(name, len(named) + i))
             out[name] = it
-        return dict(sorted(out.items(), key=lambda kv: kv[1]['order']))
+        return steps.resolved(dict(sorted(out.items(), key=lambda kv: kv[1]['order'])))
 
     def _fits(self, p):
         """Refuses a picture's box that is far larger than the page: it was typed in pixels."""
@@ -582,8 +694,34 @@ class Composition:
             self._kept[key] = laid.Source(self, of)
         return self._kept[key]
 
-    def _lay(self, k=None):
-        """All marks of the page, in mm, and what there is to say about them."""
+    def _drawn(self, k=None, view=None):
+        """The page as it is looked at, flat or pulled apart: an apart.Drawing, and what there is to say about it."""
+        k, view = k or self.dpi / 25.4, view or self._view()
+        lies = apart.flat(view)
+        out, told = self._lay(k, flat=lies)
+        stands = self._stand(self._read())
+        if lies:
+            return apart.pressed(self, out, stands), told
+        shows = {n: p | {'shows': p['of']['show']} if steps.is_step(p) and p['of']['ns'] else p for n, p in stands.items()}
+        drawing = apart.drawn(self, out, shows, view, k, sum(mk.rgb(self._setting('colour', 'black'))) > 1.5)
+        self._room(k, drawing.size)
+        return drawing, told
+
+    def _develops(self, stands):
+        """Says how many pictures of steps are still to be developed, and refuses where the disk has no room for them."""
+        import shutil
+        many, size = steps.needed(self.S, stands)
+        if not many:
+            return
+        free = shutil.disk_usage(self.S.folder).free
+        if 2 * size > free:
+            raise MemoryError(f'{many} pictures of the steps are not made yet and take {size / 1e9:.1f} GB on disk. {free / 1e9:.1f} GB are free there')
+        if size > 1e8:
+            print(f'  {many} pictures of the steps are not made yet: a develop each, and {size / 1e9:.1f} GB on disk')
+
+    def _lay(self, k=None, flat=True):
+        """All marks of the page, in mm and lying flat, and what there is to say about them. Without `flat` the steps of the photograph are drawn
+        as S.steps(show=) asked, and not as pictures."""
         d = self._read()
         k = k or self.dpi / 25.4
         self._room(k)
@@ -596,6 +734,7 @@ class Composition:
         for name, p in stands.items():
             if p.get('kind') == 'picture' and not p.get('off'):
                 places[name] = self._place(p)
+        self._develops(stands)
         for p in stands.values():
             if p.get('kind') == 'pen' and not p.get('off') and p['on'] in places:
                 behind.setdefault(p['on'], []).extend(m for m in p['marks'].values() if m['mark'] == 'behind' and not m.get('off'))
@@ -607,7 +746,11 @@ class Composition:
                 told.append(f'{name!r} hangs on {on!r}, which is not on the page: it is not drawn')
                 continue
             it = laid.Drawer(self, name, places.get(on), light, k, out, told)
-            if p['kind'] == 'picture':
+            if p.get('under'):
+                it.step(places[name], self._place(p | {'of': p['under']}), p.get('strength', 1), 'after' if flat else p['of']['show'])
+                if name in behind:
+                    told.append(f'{name!r} is a step, and no light is laid under it: hang that on a picture of the whole')
+            elif p['kind'] == 'picture':
                 it.picture(places[name], behind.get(name, []), p.get('strength', 1))
             elif p['kind'] == 'pen':
                 it.pen(p['marks'], p.get('strength', 1))
@@ -620,6 +763,7 @@ class Composition:
         shown = {n: p for n, p in stands.items() if not p.get('off')}
         if any(s == 'seen' for _, _, s, _ in laid.worded(shown)) and not any(p['kind'] == 'sources' for p in shown.values()):
             told.append("nothing on the page says what the small ring beside a word means. c.sources(box=...) lists where the words come from")
+        told += self._of_steps(stands, flat)
         words = [m for m in out if isinstance(m, mk.Words) and m.line]
         for i, a in enumerate(out):                 # what is laid down later hides what lies under it
             for b in out[i + 1:] if isinstance(a, mk.Words) and a.line else ():
@@ -634,53 +778,89 @@ class Composition:
                 told.append(f'{a.pane!r} runs over the edge of the page')
         return out, list(dict.fromkeys(told))
 
-    def _room(self, k):
+    def _of_steps(self, stands, flat):
+        """What there is to say about the steps on a page."""
+        mine = {n: p for n, p in stands.items() if steps.is_step(p)}
+        if not mine:
+            return []
+        told = []
+        if flat and any(p['of']['show'] != 'after' and p['of']['ns'] and not p.get('off') for p in mine.values()):
+            told.append('the page is flat, so its steps are pictures and it is the photograph. What they did, as show= asked, is seen once it is '
+                        'pulled apart, c.apart = 1')
+        if self.S.frame:
+            told.append('the steps are seen under the frame of the photograph, S.frame, as an export has it')
+        new = steps.since(self.S, stands)
+        if new:
+            told.append(f'the photograph has {"a step" if len(new) == 1 else "steps"} that no sheet here shows: '
+                        f'{", ".join(str(r.n) for r in new)}. compose(S, {self.name!r}, S.steps()) lays them too')
+        told += steps.late(self.S, steps.switched_off(stands))
+        its = steps.of(self.S)
+        if any(not p['of']['ns'] and not p['of'].get('render') and not p.get('off') for p in mine.values()):
+            told += [*its.left, *its.noticed]
+        return told
+
+    def _room(self, k, size=None):
         """Refuses a page that this PC has no memory for, before a dot of it is drawn."""
         import psutil
-        w, h = (round(v * k) for v in self.size)
+        w, h = (round(v * k) for v in size or self.size)
         need, free = w * h * A_DOT, psutil.virtual_memory().available
         if need > free / 2:
-            raise MemoryError(f'a page of {self.size[0]:g} x {self.size[1]:g} mm at {k * 25.4:.0f} dots an inch has {w} x {h} dots and takes '
+            wide, high = size or self.size
+            raise MemoryError(f'a page of {wide:g} x {high:g} mm at {k * 25.4:.0f} dots an inch has {w} x {h} dots and takes '
                               f'about {need / 1e9:.1f} GB. {free / 1e9:.1f} GB are free here. Take fewer dots, dpi=')
 
     # ---- what comes out ----
 
     def picture(self, dpi=None):
-        """The page as it stands, [y, x, red green blue], sRGB codes of 16 bits."""
+        """The page as it stands, flat or pulled apart, [y, x, red green blue], sRGB codes of 16 bits."""
         k = (dpi or self.dpi) / 25.4
-        out, self._told = self._lay(k)
-        return draw.page(out, self.size, k, mk.rgb(self._setting('colour', 'black')), self._setting('faces', None))
+        drawing, self._told = self._drawn(k)
+        return self._dots(drawing, k)
 
-    def write(self, out, *, dpi=None, outlines=False):
+    def _dots(self, drawing, k):
+        return draw.page([m for p in drawing.parts for m in p.marks], drawing.size, k, mk.rgb(self._setting('colour', 'black')), self._setting('faces', None))
+
+    def write(self, out, *, dpi=None, outlines=False, bits=None):
         """Writes the page as a new file that prints at its size in mm: .png, 16 bits; .svg or .pdf, where lines are lines, words
         can be searched, and pictures have 8 bits and `dpi` dots an inch. `outlines=True` turns the words of these two into
-        shapes, for a program that does not read the type inside a file. An old file is never written over, and none goes into a
+        shapes, for a program that does not read the type inside a file. .psd is a file with layers, one for each pane under its name and one folder
+        for each group, and the whole page flat behind them: 16 bits, or `bits=8` for a program that reads no more; .psb is the same for
+        more than 30,000 dots a side or 2 GB. panes(file) reads it back. An old file is never written over, and none goes into a
         capture, into what Strehl's desktop keeps, or beside a master."""
-        out = self._new(out, ('.png', '.svg', '.pdf'))
+        out = self._new(out, KINDS)
         kind = out.suffix.lower()
-        if outlines and kind == '.png':
-            raise ValueError('outlines= is for .svg and .pdf: a .png holds dots')
+        layered = kind in ('.psd', '.psb')
+        if outlines and kind not in ('.svg', '.pdf'):
+            raise ValueError(f'outlines= is for .svg and .pdf: a {kind} holds dots')
+        if bits is not None and (not layered or bits not in (8, 16)):
+            raise ValueError('bits= is for .psd and .psb, 8 or 16')
         part, about, dots = out.with_name(f'{out.name}.{os.getpid()}.part'), [], dpi or self.dpi
         try:
-            if kind == '.png':
-                a = self.picture(dpi)
+            if layered:
+                from .panes import write
+                drawing, self._told = self._drawn(dots / 25.4)
+                size, about = write(part, self, drawing, dots / 25.4, bits or 16, kind == '.psb')
+            elif kind == '.png':
+                drawing, self._told = self._drawn(dots / 25.4)
+                a = self._dots(drawing, dots / 25.4)
                 size = f'{a.shape[1]} x {a.shape[0]} pixels'
                 draw.png(part, a, dots / 25.4)
                 del a
             else:
-                marks, self._told = self._lay(dots / 25.4)
+                drawing, self._told = self._drawn(dots / 25.4)
+                marks = [m for p in drawing.parts for m in p.marks]
                 mine, ground = self._setting('faces', None), mk.rgb(self._setting('colour', 'black'))
                 if kind == '.svg':
                     with open(part, 'w', encoding='utf-8', newline='\n') as file:
-                        vector.svg(file, marks, self.size, ground, mine, self.name, outlines)
+                        vector.svg(file, marks, drawing.size, ground, mine, self.name, outlines)
                 else:
-                    vector.pdf(part, marks, self.size, ground, mine, self.name, outlines)
+                    vector.pdf(part, marks, drawing.size, ground, mine, self.name, outlines)
                 about = [f'  {line}' for line in vector.said(marks, mine, outlines)]
                 size = f'pictures at {dots:g} dots an inch, {part.stat().st_size / 1e6:.1f} MB'
             _put_down(part, out)
         finally:
             part.unlink(missing_ok=True)
-        print('\n'.join([f'{out}: {self.size[0]:g} x {self.size[1]:g} mm, {size}', *about, self.said]))
+        print('\n'.join([f'{out}: {drawing.size[0]:g} x {drawing.size[1]:g} mm, {size}', *about, self.said]))
         return out
 
     def by_hand(self, out, *, dpi=200):
@@ -713,6 +893,12 @@ class Composition:
         many = len(rows)
         print(f'{many} {"change" if many == 1 else "changes"} by {by} laid in.\n{self.said}')
 
+    def take_over(self, why=''):
+        """Takes back in the photograph what is switched off on this page: the steps of agents, all of them or none, each by an undo of its own
+        with its line in the history. Then develop(S) is what the page shows. Gives the numbers of those lines: undo(S, step=a number)
+        brings that step back."""
+        return steps.taken_over(self, why)
+
     def _new(self, out, kinds):
         """Where a new file goes: checked, and its folder made."""
         out = pathlib.Path(out).resolve()
@@ -739,9 +925,12 @@ class Composition:
                 (many('picture'), 'picture', 'pictures'), (many('words'), 'pane of words', 'panes of words'),
                 (many('pen'), 'drawing', 'drawings'), (many('bar'), 'size bar', 'size bars')) if n) + '.']
         for name, p in on.items():
-            if p['kind'] == 'picture':
+            if steps.is_step(p):
+                out.append(f'  {steps.spoken(self, name, p)}.')
+            elif p['kind'] == 'picture':
                 out.append(f'  {name!r} shows {self._source(p["of"]).said}.')
-                cut = '' if p.get('size') else self._source(p['of']).cut
+            if p['kind'] == 'picture':
+                cut = '' if p.get('size') or p.get('under') else self._source(p['of']).cut
                 if cut:
                     out.append(f'  What {name!r} shows runs out of its frame {cut}. What lies beyond no picture says: leave it open on the page, or '
                                'name a record.')
@@ -758,8 +947,11 @@ class Composition:
             s = scale.of(self.S, source.master) if source.sure else None
             out.append(f'  {name!r}: {s.said}.' if s else f'  {name!r} counts pixels of {"the master" if source.sure else source.what}: '
                        f'{laid.strange(source, self.S)}.')
+        view = self._view()
+        if not apart.flat(view):
+            out.append(f'  {apart.said(view, self.size, len(apart.sheets(stands, self._lay()[0])))}.')
         if self._told is None:
-            self._told = self._lay()[1]
+            self._told = self._drawn()[1]
         out += [f'  Look: {t}.' for t in self._told]
         return '\n'.join(out)
 
