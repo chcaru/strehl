@@ -2,6 +2,7 @@
 such a stack is asked at the end, where BENCH_PROGRAM names a built strehl. Run: python scripts/test-bench-arrays.py"""
 import contextlib
 import hashlib
+import importlib
 import io
 import json
 import os
@@ -615,7 +616,23 @@ class Engine(unittest.TestCase):
         for name in 'planes.bin', 'whole.f32':
             self.assertEqual(closed.sha(w.folder / name), closed.sha(v.folder / name), name)
 
+    def test_a_window_folded_in_pieces_out_and_in_again(self):
+        """Without the restoration the engine folds in pieces and keeps no half-stacks: a list that says both ends its card's fold."""
+        m = quiet(bench.made_stack)
+        w = quiet(window, m.stack, at=m.places['pit'], size=200, store=m.store, switches={'STREHL_OPTICAL_RESTORE': 'off'})
+        w = quiet(window, w.folder, turn=0).wide
+        a = w.about
+        self.assertLess(a['per_chunk'], len(a['frames']))
+        given = dict(white=a['white'] - a['black'], variance=[q[::2, ::2] for q in w.variance], share=w.noise, gate=a['thresholds'])
+        v = quiet(stack_from, w.planes, pieces=a['per_chunk'], **given)
+        self.assertEqual(v.about['halves'], a['halves'])
+        for name in 'planes.bin', 'whole.f32':
+            self.assertEqual(closed.sha(w.folder / name), closed.sha(v.folder / name), name)
+        five = quiet(stack_from, w.planes, pieces=5, **given)
+        self.assertTrue(np.array_equal(quiet(bench.fold, five, on='processor').light, five.whole))
+
     def test_the_finish_and_the_photograph_say_what_they_are(self):
+        from bench.renders import Row
         for a in (quiet(bench.finish, self.w), quiet(bench.finish, self.w, light=self.w.whole), quiet(bench.finish, self.w, light=np.array(self.w.whole))):
             self.assertEqual(a.marks[0], A.SAYS)
         whole, inner = self.w.whole.clip(0), np.s_[8:-8, 8:-8]      # nothing under black; green as it was folded; red and blue as every master has them
@@ -627,8 +644,35 @@ class Engine(unittest.TestCase):
         S = quiet(bench.stack, self.w.folder)
         self.assertEqual((S.turn, S.size), (0, (W, H)))
         self.assertIn("not a camera's", S.description)
-        from bench.renders import Row
+        self.assertIn('NO CAMERA', repr(S))
+        file = quiet(bench.develop, S, {'exposure': .3}, out=self.store / 'out' / 'a.tiff').file
+        self.assertIn(A.SAYS.upper(), Row(file, S).marks)
+        self.assertIn(A.SAYS, quiet(bench.develop, S, {'exposure': .3}).said)
+        self.assertIn(A.SAYS, quiet(bench.look, S, at=(100, 100), size=64).said)
+        alone = self.store / 'alone' / 'some-name.tiff'         # without its record and its name: the picture itself says it
+        alone.parent.mkdir()
+        shutil.copyfile(S.master, alone)
+        S = quiet(bench.stack, alone)
+        self.assertEqual((S.marks, S.turn), ([A.SAYS], 0))
         self.assertIn(A.SAYS.upper(), Row(S.master, S).marks)
+        self.assertEqual(quiet(bench.stack, 'made').marks, [])
+
+    def test_a_page_and_a_study_say_whose_picture_it_is(self):
+        studies = importlib.import_module('bench.studies')      # the call has the module's name
+        S = quiet(bench.stack, self.w.folder)
+        with quiet(bench.compose, S, 'plate', page=(80, 80)) as c:
+            c.pane('photograph', S, box=(10, 10, 60, 60))
+        quiet(c.write, self.store / 'plate.png')
+        self.assertIn(A.SAYS, repr(c))
+        del c                                                   # it holds the picture's file open
+        self.assertEqual(A.of_files([S.master]), [A.SAYS])
+        self.assertEqual(A.of_files([self.store / 'plate.png', quiet(bench.stack, 'made').master, self.store / 'none.tiff']), [])
+        out = self.store / 'study'
+        out.mkdir()
+        for origin, under in ([A.SAYS], f"{A.SAYS[0].upper()}{A.SAYS[1:]}. A film"), ([], 'A film'):
+            (out / 'made.json').write_text(json.dumps({'files': [], 'marks': 'A film'}))
+            studies._note(types.SimpleNamespace(name='any', mark='any'), out, .5, origin)
+            self.assertEqual(studies.Made('any', folder=out).marks, under)
 
     def test_the_engine_itself_refuses_a_finish_of_six(self):
         w = quiet(stack_from, self.planes[:6], white=WHITE, noise=SPREAD)

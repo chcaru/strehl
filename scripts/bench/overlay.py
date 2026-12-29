@@ -369,7 +369,7 @@ def of_picture(S, picture, settings, *, after, inside, detail, covers):
     else:
         source, stands = Beneath(other, picture.settings), Beneath(S, settings)
         marks = list(dict.fromkeys(m for q, _ in source.over for m in q['marks']))
-        said = f'master {ph.label(other.master, other)}, without its own settings, which lie after this place'
+        said = f'master {ph.called(other)}, without its own settings, which lie after this place'
     under_it = {} if as_it_is(picture) else picture.settings
     owed = list(dict.fromkeys(w for q in under_it.get('layers', []) if after or q['curve'] == 'before' for w in q.get('owed', [])))
     size = (picture.wide, picture.high) if isinstance(picture, Finished) else other.size

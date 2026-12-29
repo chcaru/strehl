@@ -26,7 +26,7 @@ import threading
 import time
 import tomllib
 
-from . import closed, loosen as _loose, pace, render
+from . import arrays, closed, loosen as _loose, pace, render
 from .help import call
 from .shelf import Refused, shelf as _search
 
@@ -450,7 +450,7 @@ def run(s, given, out=None):
         return Made(s.name, (over or later)[0], later=True)
     if code:
         raise Refused(f'{s.name} ended with {code}. The end of what it said:\n' + '\n'.join(said.strip().splitlines()[-6:]))
-    _note(s, out, most[0])
+    _note(s, out, most[0], arrays.of_files(f for k in takes if k in given for f in (given[k] if isinstance(given[k], (list, tuple)) else [given[k]])))
     return Made(s.name, folder=out, said=said)
 
 
@@ -475,11 +475,13 @@ def _start(s, ours, out, line):
     return said, p.returncode, over, most
 
 
-def _note(s, out, most):
-    """What the runner knows and the program may not: how much memory was held, which text of it ran, and the number of this run."""
+def _note(s, out, most, origin=()):
+    """What the runner knows and the program may not: how much memory was held, which text of it ran, the number of this run, and that a picture is of no camera (`origin`)."""
     file = out / 'made.json'
     told = json.loads(file.read_text('utf-8')) if file.is_file() else {'files': sorted(f.name for f in out.iterdir())}
     told['numbers'] = told.get('numbers', {}) | {'memory_gb': round(max(most, told.get('numbers', {}).get('memory_gb') or 0), 2)}
+    if origin:
+        told['marks'] = '. '.join([*(m[0].upper() + m[1:] for m in origin), *([told['marks']] if told.get('marks') else [])])
     file.write_text(json.dumps(told | {'study': s.name, 'text': s.mark, 'run': secrets.token_hex(8)}, indent=1), 'utf-8')
 
 

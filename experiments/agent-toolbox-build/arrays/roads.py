@@ -14,6 +14,7 @@ import tempfile
 import time
 import traceback
 
+import cv2
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve()
@@ -21,6 +22,29 @@ SCRIPTS = str(HERE.parents[3] / 'scripts')
 sys.path[:0] = [SCRIPTS, str(HERE.parent)]
 SAYS = 'arrays, not a camera'
 STORE = pathlib.Path(os.environ.get('BENCH_STORE', '.'))
+
+
+RULE = '''fn bounds(h: Here) -> vec2f {
+    return vec2f(1.0, 1.0);
+}'''
+
+
+TRIAL = 'the mark is looked for; nothing beside the mask can be compared in these'
+
+
+def on_black(b):
+    """Nine planes of a disc with glints on black: the study wants a dark ground."""
+    lot = np.random.default_rng(3)
+    y, x = np.mgrid[:800, :1000]
+    body = ((x - 500) / 330) ** 2 + ((y - 400) / 230) ** 2 < 1
+    light = np.zeros((800, 1000, 3), np.float32)
+    skin = cv2.GaussianBlur(lot.standard_normal(body.shape).astype(np.float32), (0, 0), 1.5)
+    light[body] = (2500 * (1 + .15 * skin / skin.std()))[body][:, None] * np.float32([.8, 1, .7])
+    for px, py in zip(lot.integers(250, 750, 300), lot.integers(250, 550, 300)):
+        if body[py, px]:
+            cv2.circle(light, (int(px), int(py)), 2, (13000, 14000, 12500), -1)
+    planes = [np.clip(cv2.GaussianBlur(light, (0, 0), .1 + abs(k - 4)) + lot.standard_normal(light.shape, np.float32) * np.sqrt(.4 * light + 2), 0, None) for k in range(9)]
+    return b.stack_from(planes, white=14848, noise=(.4, 1.4), what='a disc on black')
 
 
 def small(n=8, seed=5, high=400, wide=480):
@@ -80,7 +104,7 @@ def line_7(other):
         road(f'{name}: opened in a new process, whole and as a piece', lambda: [anew(of.folder), anew(of.folder, at=(100, 100), size=128)])
         road(f'{name}: wide, inner', lambda: [repr(of.wide), repr(of.inner), str(of.wide.marks), str(of.inner.marks)])
         road(f'{name}: fold, of some planes, under a switch, without the clamp', lambda: [repr(b.fold(of)), repr(b.fold(of, planes=[2, 3, 4])), repr(b.fold(of, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})), repr(b.fold(of, without='clamp'))])
-        road(f'{name}: fold with inside=, with a rule', lambda: [repr(b.fold(of, inside=(100, 100, 40))), repr(b.fold(of, rule='plane > 1.0'))])
+        road(f'{name}: fold with inside=, with a rule', lambda: [repr(b.fold(of, inside=(100, 100, 40))), repr(b.fold(of, rule=RULE))])
         road(f'{name}: arms, replay, by_size', lambda: [repr(b.arms(of, {'today': {}, 'three': {'planes': [2, 3, 4]}})['three']), b.arms(of, {'today': {}, 'three': {'planes': [2, 3, 4]}})['three']._source, b.replay(of)._source])
         copy = lasting / f'copy-{len(of.frames)}' / 'elsewhere'
         shutil.copytree(of.folder, copy)
@@ -101,7 +125,7 @@ def line_7(other):
     road('develop: the record beside the file', lambda: written('whole'))
     road('develop: made smaller', lambda: written('smaller', size=300))
     road('look: what it says of its sides', lambda: str(b.look(S, at=(100, 100), size=128).said) + repr(b.look(S, at=(100, 100), size=128)))
-    road('sheet: its foot', lambda: repr(b.sheet(lasting / 'sheet.png', {'planes': 'sharp', 'the merge': fold, 'finished': b.finish(w)}, [('a place', (100, 100))], w=w)) + str(b.sheet(lasting / 'sheet-2.png', {'the merge': fold}, [('a place', (100, 100))], w=w).said))
+    road('sheet: its foot', lambda: repr(b.sheet(lasting / 'sheet.png', {'one plane': 'sharp', 'the merge': fold}, [('a place', (100, 100))], w=w)) + str(b.sheet(lasting / 'sheet-2.png', {'the merge': fold}, [('a place', (100, 100))], w=w).said))
 
     def page():
         with b.compose(S, 'plate', page=(80, 80)) as c:
@@ -114,6 +138,10 @@ def line_7(other):
         row = b.offer(S, ['plain', 'bright'], ask='Which?')
         return [repr(row)]
     road('offer: its row', offered)
+    def studied():
+        made = b.studies('silver-under-ink', on=b.stack(on_black(b).folder))
+        return [repr(made), (made.folder / 'made.json').read_text('utf-8')]
+    road('a study: what has to stand under it, and its note', studied)
     bare = lasting / 'moved.tiff'
     shutil.copyfile(w.folder / 'not-a-cameras.tiff', bare)
     road('its master alone, without its record: what the picture itself says', lambda: [b.stack(bare).description, repr(b.stack(bare))])
@@ -123,14 +151,23 @@ def line_7(other):
     with tifffile.TiffFile(nobodys, mode='r+b') as t:
         tag = t.pages[0].tags['ImageDescription']
         tag.overwrite(tag.value.replace(" Planes from arrays, not a camera's.", ''))
+    note_ = pathlib.Path(f'{S.master}.made.toml').read_text('utf-8')
+    note_ = re.sub('^marks = .*$', 'marks = []', note_, flags=re.M).replace(hashlib.sha256(S.master.read_bytes()).hexdigest(), hashlib.sha256(nobodys.read_bytes()).hexdigest())
+    pathlib.Path(f'{nobodys}.made.toml').write_text(note_.replace('not-a-cameras.tiff', 'nobodys.tiff'), 'utf-8')
+    b.stack(nobodys).turn = 0                                              # it stands as the other does
     road('the master that stands for a camera\'s has no mark', lambda: repr(b.stack(nobodys)), False)
     half = np.zeros((400, 480), np.float32)
     half[100:300, 100:300] = 1
-    road('mix with it, both ways round', lambda: [' '.join(note(b.mix(nobodys, S.master, half, lasting / 'mix').file)), ' '.join(note(b.mix(S.master, nobodys, half, lasting / 'mix-2').file))])
+    road('mix with it, both ways round', lambda: [' '.join(note(b.mix(nobodys, S.master, half, lasting / 'mix', trial=TRIAL).file)), ' '.join(note(b.mix(S.master, nobodys, half, lasting / 'mix-2', trial=TRIAL).file))])
+    def read():
+        deck = b.judge(lasting / 'deck', {'a': fold, 'b': b.fold(w, planes=[2, 3, 4])}, shots=w)
+        return [repr(deck.read({n: 'alike' for n in range(1, deck.cards + 1)}, by='nobody: the mark is looked for'))]
+    road("the blind judge's key, by what it says once it is read", read)
+    road('a row of the shelf', lambda: ['it names a kind of subject in the words of a person, and no photograph: nothing in it can say this'])
     road('keep_recipe: refused, and nothing is written into the stack', lambda: b.keep_recipe(w.folder, 'a-try', what='a try'), 'refused')
     road('d: the merge of one as the light of another', lambda: b.finish(v, light=fold), 'refused')
     for name, call in {'peek': lambda: b.peek(w.folder), 'lost, shots=True': lambda: b.lost(w, (100, 100), size=96, shots=True), 'sharpest': lambda: b.sharpest(w, at=(100, 100), into=fold), 'remake': lambda: b.remake(w.folder),
-                       'price': lambda: b.price(w, fold, {'three': b.fold(w, planes=[2, 3, 4])}), 'judge': lambda: b.judge(lasting / 'deck', {'a': fold, 'b': b.fold(w, planes=[2, 3, 4])}, shots=w), 'nearer': lambda: b.nearer(fold, fold, fold, shots=w),
+                       'price': lambda: b.price(w, fold, {'three': b.fold(w, planes=[2, 3, 4])}), 'nearer': lambda: b.nearer(fold, fold, fold, shots=w),
                        'fallen': lambda: b.fallen(fold, fold, shots=w), 'windows': lambda: b.windows(S), 'first_look': lambda: b.first_look(S.master), 'lies_on': lambda: b.lies_on(S.master, S.master), 'drawing': lambda: b.drawing(w, {'a': fold}),
                        'texture': lambda: b.texture(w, (100, 100)), 'foreign': lambda: b.foreign(w, (100, 100)), 'refused': lambda: b.refused(w)}.items():
         try:

@@ -1,7 +1,10 @@
 """Lines 3, 4 and 14 of lines.md: the made stacks, as files and as arrays, and against the bench of another commit.
 
-    python answers.py take SCRIPTS OUT          the answers on the made stacks' own windows, by the bench in the folder SCRIPTS (that of main, or this one)
-    python answers.py judge MAINS OURS          line 14: what the two takings differ in; then lines 3 and 4, by this bench, against MAINS
+    python answers.py take SCRIPTS OUT NAME     the answers on one made stack's own windows, by the bench in the folder SCRIPTS (that of main, or this one)
+    python answers.py judge MAINS OURS PART     '14': what the two takings differ in; or the NAME of a made stack: lines 3 and 4 on it, by this bench, against MAINS;
+                                                or 'upside': the input of line 4 that must fail
+
+NAME is stack, single, crossed or unrestored: one in each run, for a run with all four held more than 2.5 GB.
 
 BENCH_STORE and BENCH_PROGRAM set. Each taking wants a store of its own that is empty."""
 import hashlib
@@ -46,6 +49,19 @@ def asked(b, w, at):
     return out
 
 
+def folded(b, m, w):
+    """The merges of line 4 at the pit and the glint."""
+    out = []
+    for x, y in places(m)[:2]:
+        v = b.window(w.folder, at=(x, y), size=128, turn=0)
+        for k in dict(planes=range(3, 9)), dict(planes=[2, 9, 10]), dict(inside=(x, y, 40)), dict(without='clamp'), dict(without='gate'):
+            try:
+                out.append(b.fold(v, **k).light)
+            except (ValueError, RuntimeError) as why:                               # an answer too
+                out.append(f'{next(iter(k))}: {why}')
+    return out
+
+
 def same(a, b):
     if isinstance(a, dict):
         return isinstance(b, dict) and a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
@@ -63,24 +79,23 @@ def whole(b, m, name):
     return b.window(w.folder, turn=0).wide
 
 
-def take(scripts, out):
+def take(scripts, out, name):
     sys.path.insert(0, str(scripts))
     import bench as b
     m, out = b.made_stack(), pathlib.Path(out)
-    out.mkdir()
-    got = {}
-    for name in STACKS:
+    out.mkdir(exist_ok=True)
+    with open(out / f'{name}.pickle', 'xb') as file:            # never over another taking
         w = whole(b, m, name)
-        its = got[name] = {'folder': w.folder.name, 'note': pathlib.Path(w._note).name if w._note else None,
+        its = {'folder': w.folder.name, 'note': pathlib.Path(w._note).name if w._note else None,
                            'files': {p.name: sha(p) for p in sorted(w.folder.iterdir()) if p.is_file() and p.name in ('window.json', 'planes.bin', 'whole.f32')},
                            'head': json.loads((w.folder / 'window.json').read_text())}
         its['card'], its['processor'] = b.fold(w).light, b.fold(w, on='processor').light
         if name in ('stack', 'crossed'):
             its['finish'] = b.finish(w).light
             its['asked'] = [asked(b, w, p) for p in places(m)]
-            its['folds'] = [b.fold(b.window(w.folder, at=p, size=128, turn=0), **k).light for p in places(m)[:2] for k in (dict(planes=range(3, 9)), dict(planes=[2, 9, 10]))]
+            its['folds'] = folded(b, m, w)
         print(name, w.folder.name, w.shape, f'{len(w.frames)} planes, {w.about["per_chunk"]} in a piece, whole: {w.is_whole}', flush=True)
-    (out / 'answers.pickle').write_bytes(pickle.dumps(got))
+        pickle.dump(its, file)
 
 
 def head(a, b):
@@ -88,13 +103,16 @@ def head(a, b):
     return sorted(k for k in {*a, *b} if a.get(k, 'none') != b.get(k, 'none'))
 
 
-def judge(mains, ours):
-    mains, ours = (pickle.loads((pathlib.Path(p) / 'answers.pickle').read_bytes()) for p in (mains, ours))
+def judge(mains, ours, part):
+    mains, ours = ({n: pickle.loads((pathlib.Path(p) / f'{n}.pickle').read_bytes()) for n in (STACKS if part == '14' else ['stack'])} for p in (mains, ours))
     ok = lambda v: 'passed' if v else 'NOT MET'
-    print('LINE 14. This bench against the other, on the stacks as shots')
-    for name in mains:
+    if part == '14':
+        print('LINE 14. This bench against the other, on the stacks as shots')
+    for name in STACKS if part == '14' else ():
         a, b = mains[name], ours[name]
         print(f'  {name}: ' + ', '.join(f'{k} {"the same" if same(a[k], b[k]) else "NOT THE SAME"}' for k in a) + (f'; the heads differ in {head(a["head"], b["head"])}' if a['head'] != b['head'] else ''))
+    if part == '14':
+        return
     sys.path.insert(0, str(HERE.parents[3] / 'scripts'))
     import bench as b
     m, mine = b.made_stack(), []
@@ -106,7 +124,17 @@ def judge(mains, ours):
         mine.append(v.folder)
         return v
     try:
+        if part == 'upside':                                                         # a run of its own, for its memory
+            w = whole(b, m, 'stack')
+            v = through(w, planes=list(w.planes)[::-1], variance=[q[::2, ::2] for q in w.variance][::-1], share=np.asarray(w.noise)[::-1])
+            n = 0
+            for p, theirs in zip(places(m), mains['stack']['asked']):
+                got = asked(b, v, p)
+                n += sum(same(got[q], theirs[q]) for q in got)
+            print(f'LINE 4, must fail, the planes upside down in order: {n} of 25 the same: {ok(n < 25)}')
         for name, line in ('stack', '3 a'), ('single', '3 b'), ('crossed', '3 a, the third stack'), ('unrestored', '3 a, folded in pieces'):
+            if name != part:
+                continue
             w = whole(b, m, name)
             before = {p.name: sha(p) for p in w.folder.iterdir() if p.is_file()}
             v = through(w)
@@ -116,6 +144,11 @@ def judge(mains, ours):
                   f'    the heads differ in: {", ".join(head(w.about, v.about))}; the window handed out is as it was: {before == {p.name: sha(p) for p in w.folder.iterdir() if p.is_file()}}')
             if name == 'stack':
                 kept, given = w, v
+        if part == 'unrestored':
+            n = int((np.fromfile(through(w, pieces=None).folder / 'whole.f32', '<f4') != old).sum())
+            print(f'    must fail, the same planes said to be one piece: {n} values differ {"" if n else "NOT JUDGED for it: it changes no byte here"}')
+        if part != 'stack':
+            return
         print('  What must fail, on the four-shot stack: how many values of the merge differ')
         w = kept
         old = np.fromfile(w.folder / 'whole.f32', '<f4')
@@ -127,10 +160,12 @@ def judge(mains, ours):
             print(f'    {what}: {n} {"" if n else "NOT JUDGED for it: it changes no byte here"}')
         x, y = places(m)[0]
         piece = b.window(w.folder, at=(x, y), size=SIZE, turn=0)
-        v = through(piece)
+        n = b.arrays.levels(SIZE // 2, SIZE // 2)                                  # a smaller picture has fewer sizes of detail
+        fewer = dict(share=np.asarray(piece.noise)[:, :n], gate=piece.about['thresholds'][:n])
+        v = through(piece, **fewer)
         print(f'LINE 3 c. A piece of {SIZE} px: against the camera\'s window opened there, away from the cut edges by 128 px: '
               f'{int((v.whole[128:-128, 128:-128] != piece.whole[128:-128, 128:-128]).sum())} values differ, the most {abs(v.whole - piece.whole)[128:-128, 128:-128].max():.3f} steps')
-        its = through(piece)
+        its = through(piece, **fewer)
         own = b.fold(b.window(its.folder, turn=0)).light
         print(f'    against a fold of that piece\'s own planes: {int((own != v.whole).sum())} differ {ok(np.array_equal(own, v.whole))}')
         good = {q: 0 for q in ('lost', 'why', 'along', 'by_size', 'replay')}
@@ -143,15 +178,12 @@ def judge(mains, ours):
                     print(f'    {q} at {p}: parts that differ: {[k for k, (s, t) in enumerate(zip(got[q], theirs[q])) if not same(s, t)]}')
         n = sum(good.values())
         print(f'LINE 4. The same answers as the other bench gives on the stack of files: {good}, {n} of 25 {ok(n == 25)}')
-        folds = [b.fold(b.window(given.folder, at=p, size=128, turn=0), **k).light for p in places(m)[:2] for k in (dict(planes=range(3, 9)), dict(planes=[2, 9, 10]))]
-        print(f'    fold with planes= and a list, at two places: {sum(same(s, t) for s, t in zip(folds, mains["stack"]["folds"]))} of 4 the same')
-        upside = through(kept, planes=list(kept.planes)[::-1], variance=[q[::2, ::2] for q in kept.variance][::-1], share=np.asarray(kept.noise)[::-1])
-        n = sum(same(asked(b, upside, p)[q], t[q]) for p, t in zip(places(m), mains['stack']['asked']) for q in good)
-        print(f'    must fail, the planes upside down in order: {n} of 25 the same: {ok(n < 25)}')
+        folds = folded(b, m, given)
+        print(f'    fold with planes=, a list, inside= and without=, at two places: {sum(same(s, t) for s, t in zip(folds, mains["stack"]["folds"]))} of {len(folds)} the same, and of the others: {[t for t in folds if isinstance(t, str)]}')
     finally:
         for f in set(mine):
             shutil.rmtree(f, ignore_errors=True)
 
 
 if __name__ == '__main__':
-    {'take': take, 'judge': judge}[sys.argv[1]](*sys.argv[2:4])
+    {'take': take, 'judge': judge}[sys.argv[1]](*sys.argv[2:5])

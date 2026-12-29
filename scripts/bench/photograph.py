@@ -275,6 +275,12 @@ class Stack:
             self.lying = (page.imagewidth, page.imagelength)
             self.description = page.tags['ImageDescription'].value
 
+    @property
+    def marks(self):
+        """The words that its pictures carry where its master is no camera's; empty for a camera's."""
+        from .arrays import of_master
+        return of_master(self._master, self.description)
+
     # ---- what is remembered ----
 
     @property
@@ -350,7 +356,7 @@ class Stack:
     def turn(self):
         """Quarter turns to the left that stand the master upright."""
         known = self.state.get('turn', self.entry.get('turn'))
-        return known if known is not None else (1 if self.lying[0] > self.lying[1] else 0)
+        return known if known is not None else (1 if self.lying[0] > self.lying[1] and not self.marks else 0)          # arrays stand as they are given
 
     @turn.setter
     def turn(self, quarters):
@@ -359,7 +365,7 @@ class Stack:
     @property
     def upright(self):
         """'given' or 'guessed'."""
-        return 'given' if self.state.get('turn', self.entry.get('turn')) is not None else 'guessed'
+        return 'given' if self.state.get('turn', self.entry.get('turn')) is not None or self.marks else 'guessed'
 
     @property
     def size(self):
@@ -471,6 +477,7 @@ class Stack:
                  f'{self._begun}, {age(self._master.stat().st_mtime)}.']
         if len(self.renders) > 1:
             lines.append('  renders(S) shows them side by side and what each was made from. Do that first.')
+        lines += [f'  THIS IS NO CAMERA\'S PICTURE: {m}.' for m in self.marks]
         if self.upright == 'guessed':
             lines.append('  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.')
         lines.append('  Settings: ' + ("its person's own" if self.entry.get('settings') else
@@ -564,6 +571,11 @@ def _masters(places):
             seen.add(p.resolve())
             out.append(p)
     return out
+
+
+def called(S):
+    """The master of a photograph as a sentence names it: a stack from arrays is called one wherever its picture is spoken of."""
+    return label(S.master, S) + (f' ({", ".join(S.marks)})' if S.marks else '')
 
 
 def label(path, S):

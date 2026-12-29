@@ -100,6 +100,27 @@ def stands(path):
     return {'turn': 0} if path.name == FILE or _mark_in(path if path.is_dir() else path.parent) else {}
 
 
+def of_master(file, description):
+    """[SAYS] for a master that was made of arrays: by its name, by what the picture itself says, or by the record beside it. Any of the three is enough."""
+    note = pathlib.Path(f'{file}.made.toml')
+    return [SAYS] if pathlib.Path(file).name == FILE or SAYS in description.lower() or note.is_file() and SAYS.upper() in note.read_text('utf-8', 'replace') else []
+
+
+def of_files(files):
+    """[SAYS] when one of these files is such a master; what is no TIFF says nothing."""
+    import tifffile
+    for file in map(pathlib.Path, files):
+        if file.suffix.lower() in ('.tif', '.tiff') and file.is_file():
+            try:
+                with tifffile.TiffFile(file) as t:
+                    said = t.pages[0].description
+            except tifffile.TiffFileError:
+                said = ''
+            if of_master(file, said):
+                return [SAYS]
+    return []
+
+
 # ---- the arrays ----
 
 def _array(given, k):
@@ -571,6 +592,7 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
         The same arrays with the same words give the same stack again. The same values in another kind of number are another stack with the same light.
         THAT IT IS NO CAMERA'S goes with it: into every print, every merge and finish of it, the record beside every file that develop writes, and the name and the description of its
         master. A picture without its record whose description another program took away says it no more. Somebody who writes false names of shots into the list is not stopped.
+        On even ground the merge of 24 drawn planes had 1.03 to 1.10 times the noise of the average of all, up to 1.22 where neighbours shared their noise.
         A window of a camera's stack, handed out and in again, gives the same merge to the byte:
         w = window(folder, turn=0).wide; a = w.about; stack_from(w.planes, white=a['white'] - a['black'], variance=[v[::2, ::2] for v in w.variance], share=w.noise,
         gate=a['thresholds'], pieces=a['per_chunk'], mosaic=len(a['sites']) == 4).
@@ -811,7 +833,9 @@ def _about(frames, seen, cells, sites, of_noise, laid, colours, share, gate, pie
     sentence, warned = colours.says(len(sites) == 4)
     mark = {'says': SAYS, 'marks': words, 'noise': says, 'gate': of_gate, 'placed': laid.says(*size[:2]), 'colours': sentence, 'warned': warned, 'planes': seen}
     return {'form': 3, 'stack': ['arrays', hashlib.sha256(json.dumps(seen).encode()).hexdigest()], 'cover': SAYS, 'domain': SAYS, 'map_sha256': None,
-            'rect': [0, 0, w, h], 'grid': [w, h], 'planes': len(sites), 'sites': sites, 'black': 0., 'white': float(white), 'per_chunk': int(pieces or n), 'halves': True,
+            'rect': [0, 0, w, h], 'grid': [w, h], 'planes': len(sites), 'sites': sites, 'black': 0., 'white': float(white), 'per_chunk': min(int(pieces or n), n),
+            'halves': int(pieces or n) >= n,            # as the engine: two half-stacks only where all planes are one piece
+           
             'merge': MERGE, 'switches': {}, 'recipe': {}, 'frames': frames, 'thresholds': thresholds, MARK: mark} | ({'noise': of_noise.line} if of_noise.line else {})
 
 

@@ -79,18 +79,24 @@ numbers of a cell are red, green, blue. No line was changed after its figure was
 | 2 a, detail kept, the middle tile | .999, .999, .999 | .95 to 1.05 | met |
 | 2 b, the least and the most of 24 tiles | .995 to 1.003 | .90 to 1.05 | met |
 | 2 c, what else is in the tiles, the most | .998 | 1.1 | met |
+| 3 a, a window out and in again: four-shot, crossed, and one folded in pieces | 0 of 3,750,000 values differ, each | 0 | met |
+| 3 b, the same with one shot a plane | 0 of 1,250,000 | 0 | met |
+| 3 c, a piece of 512 px, against a fold of its own planes | 0 | 0 | met |
+| 3, the fields of the list that differ | the mark, the names, the key, and seven more | no more | **NOT MET** |
+| 4, the questions, against main's bench | 25 of 25 | 25 | met |
 | 5, `why` names the sharp plane | 24 of 24, and none at 6 even places | 24 and 6 | met |
 | 6, refusals and neighbours | in the tests | all | met |
+| 7, the mark on every road | 39 of 40 roads that were walked, and no kept recipe | all | **NOT MET** |
 | 8, nothing written elsewhere | none of 185 names | none | met |
 | 9, cut off at four moments, and two at once | never opened, one whole stack | the same | met |
 | 10 a, the variance measured from a pair | .996 to 1.013 | .93 to 1.07 | met |
 | 10 b, line 1 with smoothed noise | a: 1.034, 1.218, 1.028; b: 1.072, 1.267, 1.069 | 1.15; 1.25 | **NOT MET** in green |
 | 10 b, line 2 with smoothed noise | .997 to 1.002 | as line 2 | met |
-| 11, line 1 a | 1.048, 1.133, 1.049 | 1.15 | met, at the second try |
-| 11, line 1 b | 1.143, 1.304, 1.190 | 1.25 | **NOT MET** in green |
-| 11, line 1 c | +5.3, +3.2, -2.9 errors | 3 errors | **NOT MET** in red and green |
+| 11, line 1 a | 1.048, 1.131, 1.049 | 1.15 | met, at the second try |
+| 11, line 1 b | 1.141, 1.255, 1.185 | 1.25 | **NOT MET** in green |
+| 11, line 1 c | +2.0, -1.3, -3.02 errors | 3 errors | **NOT MET** in blue |
 | 11, detail kept: middle, least | .973, .959 | .85, .80 | met |
-| 11, the mean at the bottom edge | -3.7, +1.0, -.2 errors | 3 errors | **NOT MET** in red |
+| 11, the mean at the bottom edge | -4.0, +.9, +.1 errors | 3 errors | **NOT MET** in red |
 | 11, the mean at the right edge | -1.6, -2.5, +1.3 errors | 3 errors | met |
 | 12 a, the colour of the master | -.0017, -.0014 off | .01 | met |
 | 12 b, lines 1 a and 2 a in the master | 1.33, 1.10, 1.20; 1.36, 1.00, 1.21 | 1.15; 1.05 | **NOT MET** in red and blue |
@@ -98,6 +104,8 @@ numbers of a cell are red, green, blue. No line was changed after its figure was
 | 12 d, six planes, seven planes | refused in words that name seven; opened | the same | met |
 | 13, memory of this Python | .19 GB; as one array 1.82 | .5 | met |
 | 13, the engine's memory | 2.88 GB, foretold 3.2 | no more than a quarter over | met |
+| 14, a camera's window, under both benches | the same planes, merge, finish, answers and folds | the same | met |
+| 14, the other test sets | NOT RUN YET | all well | open |
 
 Every input that must fail did fail: noise given ten times too low (1 a: 3.1, 4.0, 3.1), ten times too
 high (2 a: .13), black 5 steps wrong, a foreign texture, the planes in an order by lot (2 of 24), the
@@ -136,10 +144,49 @@ camera is off. The engine has a setting without that step, `STREHL_CARRY_RGB=raw
 window does not read it. PROPOSED, not built: let `strehl window --finish` read it. Until then red and
 blue are measured on `w.whole`, and the page says so.
 
-**The edge.** Beyond the edge of a plane its outermost pixel goes on. In the outermost 12 px of even ground
-the noise is 1.4 to 2.4 times that of the average, and 2.3 to 6 times after the smoothing: lines are drawn out
-there. The tile across the left edge: NOT MEASURED YET. The first figures were of even ground, for a fault in
-`scene.py` had left the tile undrawn. The picture showed it. The other figures of line 11 do not touch it.
+**The edge.** Beyond the edge of a plane its outermost pixel goes on. In the outermost 12 px of even
+ground the noise is 1.4 to 2.4 times that of the average, and 2.3 to 6 times after the smoothing: lines
+are drawn out there. One tile lies across the left edge. In the 8 columns that not all planes reach the
+merge is off the truth by 14.8, 21.3 and 16.6 steps, beside them by 15.1, 21.2 and 16.6, and the sharp
+plane itself by the same. So the rim of that tile is the sharp plane, as its inside is:
+`pictures/across-the-edge.png`, the truth, the average and the merge.
+
+**Line 11 was read three times.** At first a fault in `scene.py` had left that tile undrawn; the picture
+showed it, and a sentence on it was taken back. Then the tile was drawn and counted as even ground, for a
+fault in the script: 1 a read 4.3. The figures above are of the strip beside it, as the script had meant
+from the start. Those of the first reading, on the whole strip without the tile, were 1.048, 1.133, 1.049
+for 1 a, 1.143, 1.304, 1.190 for 1 b and +5.3, +3.2, -2.9 errors for 1 c. What is met and what is not is
+the same in both but for the colours of 1 c.
+
+**3: a fault that the line found.** A stack said to be folded in pieces, `pieces=`, ended the engine's
+card fold. The list said two half-stacks as well, and the engine keeps those only where all planes are one
+piece. The lane's own tests had not tried it. It is mended, with a test that failed first. Must fail, and
+did: one value moved by 200 steps changed 797,347 values of the merge, the share left out 3,133,666, the
+thresholds left out 707,280, twice the noise 3,255,683, other pieces 2,274,276, one piece for a stack in
+pieces 2,432,062. NOT TRIED: a camera's stack so large that the engine folds it in one piece and keeps no
+half-stacks. The call cannot say that.
+
+**3: the list.** Besides the mark, the key and the stack's names (`stack`, `cover`, `domain`,
+`map_sha256`, `place`), these differ: `black` and `white`, for the light is handed on over black; `noise`,
+for the variances are given and no camera's line; `switches`, for none was set. No byte of the merge hangs
+on them here. The line had said that nothing else would differ, and that was wrong.
+
+**3 c, told.** Against the camera's window opened at that place, 127,312 values differ away from the cut
+edges, by up to 713 steps. A picture of 512 px has five sizes of detail and the whole has six, so the two
+are other merges. A piece is no small whole.
+
+**4.** `lost`, `why`, `along`, `by_size` and `replay` at five places. Must fail: the planes upside down, 0
+of 25 the same. Ten folds with `planes=`, `inside=` and `without=` at two places are the same too.
+
+**7: what is missing.** Two of the line's roads do not carry the mark. A row of the shelf names a kind of
+subject in a person's words, and no photograph: nothing in it can say this. And no recipe is kept of such
+a stack (below). The first walk, of 37 roads, found 26, and some of the misses were real: the print of the
+photograph, the record beside a file that `develop` wrote, what `look` and `offer` say, a page of
+`compose`, a study, the counts of `judge`, and a master that lies alone. Each now says it. The rest were
+faults of the script. Told, and not mended: `peek`, `remake`, `sharpest`, `nearer`, `texture`, `foreign`,
+`windows` and `lies_on` end in an error on such a stack, or want other arguments than this walk gave, and
+only some of them say that it has no shots. The bench of `2e07d6ec9` opens no such stack: it ends in
+`KeyError: 'place'`, a stop but no plain word.
 
 **12 e, told: six planes** give 1.006, 1.018, 1.007 for line 1 a and .998, .998, 1.000 for line 2 a.
 
@@ -194,7 +241,7 @@ With `BENCH_STORE` and `BENCH_PROGRAM` set, from the repository:
 | --- | --- |
 | `python experiments/agent-toolbox-build/arrays/colours.py [a new folder]` | detail in one colour |
 | `python experiments/agent-toolbox-build/arrays/judge.py [1 5 10 11 12]` | the lines on the drawn scene |
-| `python experiments/agent-toolbox-build/arrays/answers.py take SCRIPTS OUT`, then `judge` | lines 3, 4 and 14 |
+| `python experiments/agent-toolbox-build/arrays/answers.py take SCRIPTS OUT NAME`, then `judge` | lines 3, 4 and 14 |
 | `python experiments/agent-toolbox-build/arrays/roads.py [OTHER SCRIPTS]` | lines 7, 8 and 9, in a new empty store |
 | `python experiments/agent-toolbox-build/arrays/large.py` | line 13 |
 | `python scripts/test-bench-arrays.py` | the tests, line 6 among them |

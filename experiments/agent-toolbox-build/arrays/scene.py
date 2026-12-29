@@ -60,9 +60,10 @@ def average(planes):
 
 # ---- line 1 ----
 
-def ground(light, mean, cut=STRIP):
-    """For each colour: (a) the spread over that of the average, (b) the same after a smoothing of 4 px, (c) the mean less the truth, in standard errors and in parts of the light."""
-    out = []
+def ground(light, mean, cut=None):
+    """For each colour: (a) the spread over that of the average, (b) the same after a smoothing of 4 px, (c) the mean less the truth, in standard errors and in parts of the light.
+    Without `cut` it is the strip as it stands now: line 11 moves it."""
+    out, cut = [], STRIP if cut is None else cut
     for c in range(3):
         its, base = (np.asarray(v[cut][..., c] - GROUND[c], np.float64) for v in (light, mean))
         error = its.std() / np.sqrt(its.size)
