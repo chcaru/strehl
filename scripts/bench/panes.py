@@ -44,6 +44,15 @@ def panes(file):
         .dots, .source (where its words come from), .what (what it is, in words), .hidden, .opacity, and .odd, what this reader
         does not draw. p['a name'] is one of them; p.flat() is the flat picture inside, p.lost whether the table that compose
         puts into its files is gone, p.against(c) the list of what differs from a page.
+        A source is a list. 'seen': somebody read the word off the picture, and nobody has checked it. 'open': nobody has said yet, so
+        the word on the page is a question. 'record: which' names the paper that says it, 'given: by whom' the person. An empty
+        list: the file says no source, as for a title, a size bar, a picture or the list of sources.
+        Without this call, in any program that reads the format: the layers have their names, and the rest is a table inside the
+        file. It lies in the file's XMP (image resource 1060) in the element strehl:layers, of the namespace urn:strehl:layers, as
+        JSON with the signs escaped as XML asks. Its "layers" are one row for each layer, the lowest first. The "name" of a row is
+        the name of its layer, letter by letter; "what" says what it is, "source" where its words come from, "text" the words
+        themselves, "group" its folder, "box" and "place" where it lies in mm and in dots, "note" what else to know. "said", beside
+        "layers", is about the whole file. Which editors show this table, and which keep it when they save: UNTRIED.
     Costs: a second. The dots of a layer are read when they are asked for. .against draws the page once.
     Cannot: read colours other than red, green and blue of 8 or 16 bits. It draws no mask, no effect and no way of blending: .odd names
         them. A layer that was renamed and moved as well is told as one that is gone and one that is new.
