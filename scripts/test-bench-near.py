@@ -1221,6 +1221,74 @@ class LightOfAnotherPlace(Windows):
                 bench.nearer(w.whole, w.whole, q, shots=w)
 
 
+class AFinishThatCutsAtBlack(unittest.TestCase):
+    """The drawn animal with deep teal skin, whose red lies below black at every second px. Its finish fills the crumbs, and a row after that tones one square and cuts all colours of a box at black. The cut hides nothing."""
+    BOX, SQUARE = np.s_[240:330, 105:195], np.s_[250:270, 160:180]
+
+    @classmethod
+    def setUpClass(cls):
+        drawn = old.animal
+
+        def teal(new=False):
+            m = drawn(new)
+            skin = np.zeros(m.shape[:2], bool)
+            skin[cls.BOX] = m[cls.BOX][..., 0] < .4                             # all but the crumb
+            m[skin] = m[skin] * np.float32((0, 1, 4)) + np.float32((.004, 0, 0))
+            skin[(np.indices(skin.shape).sum(0) % 2) == 0] = False
+            m[skin, 0] = -.002
+            return m
+        start, patch = "if sys.argv[1] == 'find':", """if sys.argv[1] == 'patch':
+    out = np.load(D + 'up-clean.npy'); s = out[250:270, 160:180]; s *= .9; b = out[240:330, 105:195]
+    np.maximum(b, 0, out=b); np.save(D + 'patched.npy', out); sys.exit()
+"""
+        assert start in old.DUST and "'up-clean.npy'" in old.LOOK
+        rows = [r for r in old.ROWS if r[0] != 'look'] + [('patch', 'light', 'toned', 'dust.py', ['patch'], ['up.npy', 'up-clean.npy'], ['patched.npy'], ''),
+                                                          *((*r[:5], [q.replace('up-clean', 'patched') for q in r[5]], *r[6:]) for r in old.ROWS if r[0] == 'look')]
+        card = old.card
+        with mock.patch.multiple(old, animal=teal, DUST=old.DUST.replace(start, patch + start), LOOK=old.LOOK.replace('up-clean', 'patched'), card=lambda notes: card(rows, notes)):
+            old.Remake.setUpClass.__func__(cls)
+        cls.m = teal()
+        light = cls.m @ CAMERA * WHITE
+        cls.w = kept(cls.top / 'kept-window', [light * .5, light, light], light)
+        cls.S = bench.stack(cls.old)
+        cls.t = quiet(bench.through, 'drawn-animal', on=cls.S)
+        cls.now = np.load(cls.t._folder / cls.t._told['light'])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.t = None
+        old.Remake.tearDownClass.__func__(cls)
+
+    def test_a_mend_takes_every_px_that_was_only_cut_at_black(self):
+        x, y = 150, 305                                                         # no crumb and no tone within 20 px
+        self.assertGreater(int((self.m[y - 10:y + 11, x - 10:x + 11, 0] < 0).sum()), 200)
+        self.assertEqual(float(self.now[y - 10:y + 11, x - 10:x + 11, 0].min()), 0)       # the finish did cut them
+        a = quiet(self.t.lay, (self.w, 20, (x, y, 20)), bare=True)
+        self.assertEqual(a.drawn, 0)
+        self.assertGreater(float((a.at(x, y, 20) != self.t.at(x, y, 20)).any(-1).mean()), .99)       # half as bright, at every px
+
+    def test_what_was_filled_or_toned_stays_held(self):
+        """Green and blue are nowhere below black: so a px in which one of them changed was filled or toned."""
+        changed = (np.abs(self.now - self.m)[..., 1:] > 1e-5 * np.abs(self.m[..., 1:]) + 1e-7).any(-1)
+        self.assertTrue(changed[self.SQUARE].all())
+        self.assertGreater(int(changed.sum()), 400 + 3 * 100)                   # the square and three crumbs
+        whole = np.ones(self.m.shape[:2], np.float32)
+        codes, own = self.t.run([(0, 0, self.m * .5, whole)])
+        self.assertEqual(own, int(changed.sum()))
+        x, y = 170, 260
+        a = quiet(self.t.lay, (self.w, 20, (x, y, 24)), bare=True)
+        np.testing.assert_array_equal(a.at(x, y, 20), self.t.at(x, y, 20))
+
+    def test_a_store_of_the_form_before_is_asked_again_and_the_finish_does_not_run(self):
+        held = self.t._folder / 'held.npy'
+        was = held.read_bytes()
+        held.unlink()
+        np.save(self.t._folder / 'drawn.npy', np.ones(self.m.shape[:2], bool))
+        with mock.patch.object(R, '_make', side_effect=AssertionError('the finish ran')):
+            quiet(bench.through, 'drawn-animal', on=self.S)
+        self.assertEqual(held.read_bytes(), was)
+
+
 class ThroughAFinish(unittest.TestCase):
     """The drawn animal of test-bench-remake.py, its finish of seven rows, and a window over the whole of it: plane 21 is the merge, 20 is darker."""
 
@@ -1449,6 +1517,14 @@ class ThroughAFinish(unittest.TestCase):
         np.testing.assert_array_equal(a.at(x, y, 8), self.t.at(x, y, 8))
         self.assertGreater(a.drawn, 60)
         self.assertIn('kept the light of the finish', repr(a))
+
+    def test_a_finish_that_cuts_nothing_at_black_holds_what_it_held(self):
+        """To the px: every px that a row changed."""
+        now = np.load(self.t._folder / self.t._told['light'])
+        self.assertGreaterEqual(float(self.m.min()), 0)
+        changed = (np.abs(now - self.m) > 1e-5 * np.abs(self.m) + 1e-7).any(-1)
+        self.assertGreater(int(changed.sum()), 300)
+        np.testing.assert_array_equal(np.load(self.t._folder / 'held.npy'), changed)
 
     def test_judge_takes_two_of_them_and_shots_go_through_the_finish(self):
         """The square of a shot on a card is that shot through the finish; and a picture from elsewhere is refused."""

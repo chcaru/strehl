@@ -21,6 +21,7 @@ made = importlib.import_module(f'{__package__}.remake')   # the file: `bench.rem
 ROOM = 5e9                      # bytes that a last row may need on the disk, beside what is kept
 SAME = 1e-5                     # by so much of its light a pixel may part from the merge and is still the merge's: programs count in steps and back
 LACKS = 'without the glint layer and the restoration'
+HELD = 'held.npy'               # which px keep the light of the finish, whatever is laid
 RIM = 48                        # pixels round a place that go through the finish with it, for what the look reads round a pixel
 
 
@@ -74,7 +75,7 @@ class Through:
         from . import _same_place
         from .finish import Finish
         from .rule import marks_of_light
-        parts, words, marks, seal = [], [], [], hashlib.sha256()
+        parts, words, marks, seal = [], [], [], hashlib.sha256(HELD.encode())
         for one in some:
             if isinstance(one, tuple) and len(one) == 2 and isinstance(one[0], ph.Stack):
                 mine, what = self._of_another(*one)
@@ -185,7 +186,7 @@ class Through:
                 shutil.copyfile(self._folder / name, work / name)
             for name in last['gives']:                  # a row before it may have made the folder
                 (work / name).parent.mkdir(parents=True, exist_ok=True)
-            up, own, kept = np.load(work / t['light'], mmap_mode='r+'), np.load(self._folder / 'drawn.npy', mmap_mode='r'), 0
+            up, own, kept = np.load(work / t['light'], mmap_mode='r+'), np.load(self._folder / HELD, mmap_mode='r'), 0
             for i, j, light, m in parts:
                 on = np.s_[i:i + light.shape[0], j:j + light.shape[1]]
                 hold = np.asarray(own[on])
@@ -287,7 +288,7 @@ def through(finish, *, on=None, let=None, take=None):
         .lay, however many places are in it; so lay all in one go. .files runs that row once more. The green scarab keeps 2 GB on the disk and 0.4 GB for each .lay. No card.
     Cannot: change what the finish measured over the whole picture, its outline or its wide level of light: those stay as the finished picture has them. So a shot whose light
         is much wider or darker than the merge's looks a little other than a whole picture of such shots would. A place that the finish had filled or covered keeps the
-        finish's light, .drawn says how many px. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
+        finish's light, .drawn says how many px. What it only cut at black is not held. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
         restoration are not on it. A shot has its own grain, and the look may lift it. Only finishes in `finishes/`, whose last row
         reads one full-size light. Know where a plain array is from: light that fold, finish or sharpest gave is refused over another place, turn or photograph, and an array of
         another place of the same size is laid without a word.
@@ -313,7 +314,22 @@ def through(finish, *, on=None, let=None, take=None):
             made._make(f, S, None, made._Words(let, take), [], look=keep)
         except made.Asks as why:
             raise made.Asks(f'{why}\nAnswer them here, through(..., let=, take=), as for remake.', why.asks, why.sheets) from None
+    if not (folder / HELD).is_file():                   # kept by an earlier form of this call, which also held what was only cut at black: asked again of the two lights that are here
+        _held(S, folder, json.loads((folder / 'told.json').read_text('utf-8'))['light'])
     return Through(f, S, folder)
+
+
+def _held(S, folder, light):
+    """Which px a row of the finish filled, covered or toned: there its light stays, whatever is laid. A colour below black that a row only cut at black is none of these:
+    nothing was laid there, and it hides nothing. So a px whose only change is that cut is not held."""
+    up, now = np.rot90(ph.opened(S.master), S.turn), np.load(folder / light, mmap_mode='r')
+    own = np.zeros(up.shape[:2], bool)
+    for y in range(0, len(own), 256):
+        a, b = np.asarray(up[y:y + 256], np.float32), np.asarray(now[y:y + 256], np.float32)
+        own[y:y + 256] = ((np.abs(a - b) > SAME * np.abs(a) + 1e-7) & ~((a < 0) & (b == 0))).any(-1)
+    with closed.new(folder / HELD) as part, open(part, 'wb') as f:
+        np.save(f, own)
+    return own
 
 
 def _keep(run, shas, f, S, folder):
@@ -325,13 +341,6 @@ def _keep(run, shas, f, S, folder):
     light = [n for n in reads if shape(n) == (h, w, 3)]
     if not last.get('program') or len(light) != 1:
         raise Refused(f'the last row of {f.name} reads {len(light)} full-size lights, and one is needed to lay another in its place')
-    up, now, own = ph.opened(S.master), np.load(work / light[0], mmap_mode='r'), np.zeros((h, w), bool)
-    up = np.rot90(up, S.turn)
-    for y in range(0, h, 256):
-        a, b = np.asarray(up[y:y + 256], np.float32), np.asarray(now[y:y + 256], np.float32)
-        own[y:y + 256] = (np.abs(a - b) > SAME * np.abs(a) + 1e-7).any(-1)
-    del now, a, b                                       # Windows moves no file that is still open
-    np.save(folder / 'drawn.npy', own)
     box = [0, 0]
     if 'margin' in f.card:
         box = [v - f.card['margin'] for v in made._job(work, 'the count', check='counted', file=f.card['animal'])[0]['animal'][1]]
@@ -339,4 +348,5 @@ def _keep(run, shas, f, S, folder):
     np.save(folder / 'picture.npy', codes)
     for n in reads:
         closed.patiently(lambda: os.replace(work / n, folder / n))
+    own = _held(S, folder, light[0])
     ph.write(folder / 'told.json', {'reads': reads, 'light': light[0], 'frame': box, 'corner': corner, 'same': f.kept.get('pixels') == shas, 'px of its own': int(own.sum())})
