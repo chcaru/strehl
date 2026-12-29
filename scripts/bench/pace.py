@@ -1278,6 +1278,7 @@ def _make(api, job, program, line, _, __, inherits, flags, env, folder, start):
             s.flags, s.show, s.streams = start.dwFlags, start.wShowWindow, (W.HANDLE * 3)(*(int(h) if h else None for h in (
                 start.hStdInput, start.hStdOutput, start.hStdError)))
         said = env and ctypes.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in sorted(env.items(), key=lambda kv: kv[0].upper())) + '\0')
+        sys.audit('_winapi.CreateProcess', program, line, folder)       # as Python's own does: who listens for programs hears of this one too
         # 0x80000: the longer form of `Start`; 0x400: the environment in wide letters
         if not api.CreateProcessW(program, ctypes.create_unicode_buffer(line), None, None, bool(inherits or handles), flags | 0x80000 | 0x400, said,
                                   folder and os.fspath(folder), ctypes.byref(s), ctypes.byref(made)):

@@ -301,8 +301,9 @@ def _heard(event, given):
             if given[0].split('.')[0] in UNTOLD and not one.row:
                 raise ImportError(f'{given[0]} writes files and tells nobody: it is not loaded while a stack is named')
         elif event == 'ctypes.dlsym':
-            # `pace.py` reads its tickets so, with a call that opens only what is there and only to read.
-            if not one.row and WINDOWS.search(str(given[1])) and not (given[1] == 'CreateFileW' and _who('ctypes').f_globals.get('__name__') == 'bench.pace'):
+            # `pace.py` reads its tickets so, with a call that opens only what is there and only to read. It makes its programs so too, and tells of
+            # each as Python's own call does: what is asked below of a program is asked of those.
+            if not one.row and WINDOWS.search(str(given[1])) and not (given[1] in ('CreateFileW', 'CreateProcessW') and _who('ctypes').f_globals.get('__name__') == 'bench.pace'):
                 one.stop(f'it asked Windows for {given[1]}, by which a file is changed unheard,')
         elif event in ('subprocess.Popen', '_winapi.CreateProcess'):
             words, at = (given[1], given[2]) if event == 'subprocess.Popen' else (given[1] or given[0], given[2])

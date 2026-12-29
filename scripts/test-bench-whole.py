@@ -2368,6 +2368,29 @@ class Whole(unittest.TestCase):
                             psutil.Process(pid).kill()
                     self.assertEqual(left, [])
 
+    @unittest.skipIf(os.name != 'nt', 'elsewhere Python starts it itself')
+    def test_whoever_listens_for_programs_hears_of_ours(self):
+        """The guard of a stack listens so, while a recipe is laid. It lets this way of starting one through, and judges its words as ever."""
+        p = self.child(f"""
+from bench import withstack_make as make
+heard = []
+sys.addaudithook(lambda event, given: heard.append(given) if event == '_winapi.CreateProcess' else None)
+def start(*words):
+    with pace.Started([sys.executable, '-c', 'pass', *words]) as p:
+        p.wait()
+with make.guard({str(self.shots)!r}):
+    start('a word')
+print('heard', len(heard), 'a word' in heard[0][1], flush=True)
+try:
+    with make.guard({str(self.shots)!r}):
+        start(os.path.join({str(self.shots)!r}, 'new.txt'))
+except (PermissionError, make.Refused) as why:
+    print('refused', why, flush=True)
+""", self.shots, 8)
+        p.wait(LONG)
+        p.reader.join(5)
+        self.assertRegex('\n'.join(p.said), '(?s)heard 1 True.*refused .*started a program that nobody named')
+
     def test_the_watcher_ends_nothing_of_a_program_that_ended_by_itself(self):
         """Somebody opens a window, starts a viewer that is to stay, and is done."""
         w = self.child(WINDOW + "\nimport subprocess\np = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'], creationflags=0x8 | 0x200)\n"
