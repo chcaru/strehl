@@ -24,6 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench                                                       # noqa: E402
 from bench.detail import blur                                      # noqa: E402
+from bench import held                                               # noqa: E402
 
 import bench.strength as S                                         # noqa: E402
 
@@ -893,19 +894,11 @@ class Unrestored(unittest.TestCase):
 
 # What a picture lane would type. The first two of each were not led there on the day that two lanes wrote these calls by hand, or name what
 # they called it: an arm, a cost, a crop. The last is the root's.
-TYPED = {
-    'price': ('is there a net beside the glints', 'mesh of one pixel on and one off', 'what does an arm cost', 'price of the arm', 'what else moved between two arms', "compare an arm with today's merge"),
-    'fold': ('leave out planes', 'merge without some planes', 'fold only the planes near the sharp one', 'leave out the planes far from the sharp one'),
-    'sheet': ('crops of planes and merges in one light', 'crops of the single shots beside the arms', 'sharp shot, today and the arms side by side'),
-    'noise_in': ('grain in dark plain skin', 'grain against the noise model', 'is the arm noisier than today'),
-    'judge': ('decide between two arms', 'which of two arms is nearer to the shots'),
-    'arms': ('fold several sets of switches', 'compare arms', 'try many switches at one place', 'does the new flag change anything here'),
-    'drawing': ('how strongly the merge draws', 'modulation by band', 'strength of the finest detail', 'how sharp is the merge against the single shots', 'is the picture softer than the frames it was made from'),
-    'finish': ('restoration off', 'finish without the restoration'),
-    'replay': ('replay a smaller place of a kept window', 'replay a smaller piece of a window'),
-    'queue': ('one turn on the card for a test program', 'hold the card for my own program', 'wait for the card with a build', 'the queue for builds and the card'),
-    'switches': ('add a switch to the engine', 'where is the register of switches', 'I added a new switch'),
-    'render': ('render a whole stack with a switch', 'whole render under another recipe')}
+# What picture lanes typed: scripts/held-questions.txt has it, where `python scripts/asked.py taken` finds it too.
+TYPED = {}
+for _q, _names, _ in held.rows(Path(__file__).resolve().parents[1], 'test-bench-arms'):
+    if 'STREHL_' not in _q:
+        TYPED.setdefault(*_names, []).append(_q)
 
 
 class Words(unittest.TestCase):
