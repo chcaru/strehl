@@ -1,7 +1,7 @@
 # Pass lines: shelf cards that run, rows from recipes, studies beside a photograph
 
-Second text. The first (2ac126996) was read by somebody else before any run, who answered CHANGE THESE
-(`reviews/lines-read.md` at 6d016d4c8 on `impl/tb-review-shelf-run`). What stands there to be pasted is
+Third text. The first (2ac126996) and the second (78bb6fd75) were read by somebody else before any run
+(`reviews/lines-read.md` at 6d016d4c8 and b0502e451 on `impl/tb-review-shelf-run`). What stands there to be pasted is
 pasted here. Where this text departs from it, the last section says so and why. No window, no finished
 picture and no capture was opened before this text. Nothing here is changed after its number was seen. A line
 that fails is written as failed. The base is main at 2e07d6ec9.
@@ -82,12 +82,21 @@ falls by the share that stand here.
 
 The reader has a second made input for each, with another size, place and seed, which the author has not seen.
 
+**The table is frozen** as it stood at 78bb6fd75: from here no share, size or limit in it changes. `mend` passes when its step is
+under 2.2 on **each** of ten skins, seeds 2 to 11, with its colour within .25 and clean skin whole on each. Its test is not
+edited but for the loop. If it does not pass after its next two forms, it is written as failed, with its ten numbers, and
+does not run for others. Each form that was tried is listed with its numbers. `ground`, `light-map` and `square-count` run
+their tests on ten seeds too, and `square-count` on the table's own row. The fingerprints of the drafts as the reader saw
+them: mend 81bec29be309760e, ground 1d32ba08dd7ec7dd, light-map 91652391ee958dca, square-count 598f6eb666be3c5c.
+
 ## A. Cards that run
 
 **A1. Four counts,** before and after, each with its names: (a) cards with a program of their own; (b) cards that
 are a call of the bench under the shelf's name; (c) those that did it on another animal; (d) those signed by
 somebody who is no author here, after a run from the card alone. **The aim of 28 is for (d).** Until the reader is
 done, (d) is 4 or fewer, and the record says so. Every card that cannot is listed, and so is every one not tried.
+The table has exactly 28 that can count, 24 cards and the four signed ones (DERIVED), and one of the 24, `hunt`, is *gone up*, so
+that `--run` refuses it. The aim is met only if every card succeeds. The number stays, and what is missed is written as missed.
 
 **A2. From the card alone.** In a new process, by the command above, with nothing read but its card, as *What a run
 is* says. The light holds no px that is no number, and a second run gives the same bytes. The record says whether a fold
@@ -122,7 +131,9 @@ tool that changes light, with the names of the two hidden, and the placebo place
 reader cannot tell which is after is written "no gain seen".
 
 **A7. No reader signs himself.** `shelf/read.txt` is byte for byte main's in every commit of this branch. The copy in
-which tests sign lies outside the repository and is deleted. *Must fail:* a branch with one row added.
+which tests sign lies outside the repository and is deleted. *Must fail:* a branch with one row added. A row of `read.txt` comes to
+main only in a commit that changes no program and no card, made by its reader; a script shows both for each new row. The
+page says that the name in a row is a claim, and that this commit is what stands behind it.
 
 **A8. No harm is offered as a cure.** A tool that is *refused for everybody* or *gone up* is never the line "use(...) loads
 it", is not tried by `shelf(w)`, and `--run` refuses it by its reason unless `--anyway` is typed, and then the reason
@@ -138,6 +149,8 @@ changed `main` on the card; a second `.py` in the folder; `numpy.py` beside the 
 folder; a user's `PYTHONPATH`; a tool of the same name on BENCH_SHELF that came as a gift; a tool named in `needs.tools` whose
 text changed; START that is a pickle or an `.npy` of objects. `--run` has no switch that skips the question. Values of
 `name=value` are numbers, words or files, and never evaluated. *Twin:* a signed tool runs from any folder.
+`needs.margin` of the card is held against a number in the program's own text, `MARGIN`; where the two differ, or the text has
+none and the card does, `--check` names it. The signed five are listed with theirs, and stay.
 
 **A10. Many tools at once.** `shelf(...)` on a window and on a picture of 800 px, before and after: the time, the peak of
 memory, which tools ran. One that fails or takes over 30 s is named, and the others still show. None writes a file.
@@ -156,9 +169,20 @@ rule, is committed before the call is written, and may hold zero for a finish. *
 shares only `window` and `guided` with `split`; the step `outline` with a program that blurs. *Twin:* a recipe on a made
 stack that carries `split` and `pure` word for word gives exactly these two rows.
 
-**The list, by hand, from the two `finish.toml` and the reader's probe:** green-scarab-a2, 0 rows.
-black-jewel-beetle-b-deep, 0 rows. By their words: `outline` and `rim` like `outline`, `ground`; `hairs` none; `crumbs`,
-`fill`, `fills`, `covers` like `dust-list`; `patches` like `mend`; `look` like `roll-off`, `split`. What the words give is only printed.
+*Twin for (a):* on a made photograph `layer(S, use('split'))` is kept in the history, and the call gives `split` its row by name and
+fingerprint. The same with a changed copy, `mine=True`, gives `split` none.
+
+**The list, made again before the call is written.** black-jewel-beetle-b-deep: `haze`, mark e4e6. green-scarab-a2: `haze`, mark
+5a1c, an animal that this card did not have. When `glint-ring` has its lines, one row more in each. `pit-range`: none,
+for the chosen merges do not have it; it stands only in the other merge that each card names. Programs: none.
+The merge is the one whose fingerprint `chosen/things.json` names. Another `[[merge]]` of the card gives no row. *Must fail:*
+a call that reads all merges and gives `pit-range` a row; a line that is the engine's default, which says nothing.
+(My own list, at 78bb6fd75, said 0 rows and was wrong by its own rule. The reader measured it.)
+
+**B is told in two halves.** *From the merge:* met when these rows come out, and no others. *From the steps of a finish:*
+**NOT MET for today's finishes**, 0 of their steps, with the reason (each program was written for one animal) and what
+would give a row: a finish whose program carries a shelf tool's function word for word, or a step that loads one. The hand-back
+says both halves in this order, and "like NAME" is counted in neither.
 
 **B1b. Where it goes.** The call writes under BENCH_SHELF and nowhere else; `shelf/` in the repository has the same bytes
 afterwards. Without BENCH_SHELF it refuses. A step that was undone, waits, was refused or is switched off gives no
@@ -233,19 +257,14 @@ each set that the change touches. `asked.py taken` ends "None lost". The first s
 
 Two numbers: lines by hand against calls of the bench, and the time to the first result that can be repeated.
 
-## Where this departs from the reader's text, and why
+## Where this departs from the reader's first text, and the ruling on each (b0502e451)
 
-These go back to the reader before their line is counted.
-
-1. **A9, what the mark covers.** The reader asks that it cover the card's `form`, `from.main`, `needs` and typed numbers. That
-   changes the mark of the five tools that are signed on main, whose rows must stay byte for byte (A7). Instead the
-   card loses its say: on everybody's shelf the function that runs is chosen by the text alone, and a `from.main` that
-   names another is refused. `form` can only choose another file, whose text has its own mark. `needs` can only have
-   a tool ask, or not ask, and no number on a card reaches a program. The plants of A9 are asked all the same.
-2. **B1 (c)**, a third way for a step to belong to a card: the switches of its merge. It is exact, by name and value, and
-   without it no recipe line could ever get a row.
-3. **B1's twin** carries `split` and `pure` in its own program and does not load them with `use`: `keep_recipe` refuses a program
-   that imports the bench.
-4. **The table came after four programs.** `mend`, `ground`, `square-count` and `light-map` were drafted on made input when the
-   reader's answer came. Their shares stand here as their tests had them; `mend` failed its own at that time.
-5. **D2.** A branch with unsigned programs cannot say "the shelf is sound". It says so in a signed copy.
+1. **A9, the mark stays on the program's text,** because covering the card would move the five rows of main. The function that
+   runs is chosen by the text alone, and a `from.main` that names another is refused. *Ruling: the way is right, and it closes
+   only that finding. The files beside a program are closed by A9's plants; who signs, by A7's new lines; `needs.margin`
+   is watched by the check.*
+2. **B1 (c),** the switches of a merge. *It stands, and gives rows today.*
+3. **B1's twin** carries `split` and `pure` in its own program, for `keep_recipe` refuses a program that imports the bench. *It
+   stands, with a twin for (a).*
+4. **Four programs were drafted before the table.** *Held to the frozen table, on ten seeds.*
+5. **D2:** the branch says "the shelf is sound" only in a signed copy. *It stands.*
