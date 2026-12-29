@@ -395,15 +395,42 @@ def outside(path):
     return real
 
 
+def _person():
+    """The home of the person whose program this is, asked of Windows by the program's own token: a name in a path proves nothing, and USERPROFILE, which
+    Python goes by, can be set by anybody. '' where it does not say."""
+    import ctypes
+    from ctypes import wintypes
+    kernel, token, size, home = ctypes.WinDLL('kernel32'), wintypes.HANDLE(), wintypes.DWORD(1024), ctypes.create_unicode_buffer(1024)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    if not ctypes.WinDLL('advapi32').OpenProcessToken(wintypes.HANDLE(kernel.GetCurrentProcess()), 8, ctypes.byref(token)):               # to look
+        return ''
+    ctypes.WinDLL('userenv').GetUserProfileDirectoryW(token, home, ctypes.byref(size))
+    kernel.CloseHandle(token)
+    return home.value
+
+
+def _for_everybody(real):
+    """Whether this is Windows' own folder for temporary files, of this person, and no link. Every program leaves its things there, folders of shots
+    too; it is no folder of captures. On another system no folder counts as that."""
+    if os.name != 'nt' or not (home := _person()):
+        return False
+    same = lambda a: os.path.normcase(os.path.abspath(a))
+    at = os.path.join(home, 'AppData/Local/Temp')
+    return same(at) == same(truly(at)) == same(real)
+
+
 def apart(path, what):
-    """Refuse a folder for the bench's own work that lies in a folder of shots or of recipes, or that holds one, wherever a link leads."""
-    real = pathlib.Path(truly(path))
+    """Refuse a folder for the bench's own work that lies in a folder of shots or of recipes, or that holds one, wherever a link leads. What lies in
+    Windows' own folder for temporary files does not hinder TEMP: a new folder there comes to lie among no captures. It hinders each other place."""
+    real, names = pathlib.Path(truly(path)), {'TEMP': ('TEMP', 'TMP'), 'TMP': ('TEMP', 'TMP'), '/tmp': ('TMPDIR',)}.get(what, (what,))
+    how = 'Name another place' if what == 'this working folder' else (
+        'Make an empty folder, away from all shots, and name it, before the call: ' + ''.join(f'os.environ[{n!r}] = ' for n in names) + 'its path')
     if CAPTURES in (part.casefold() for part in real.parts):
-        raise Refused(f'nothing is written among the captures of the rig, and {what} lies there: name another place')
+        raise Refused(f'nothing is written among the captures of the rig, and {what} lies there. {how}')
     if any(_shots_in(at) for at in (real, *real.parents)):
-        raise Refused(f'nothing is written among shots: {what} lies under a folder that holds shots or a recipe. Name another place')
-    if real.is_dir() and any(_shots_in(os.path.join(real, n)) for n in os.listdir(real)):
-        raise Refused(f'nothing is written beside shots: {what} holds a folder of shots or of recipes. Name another place')
+        raise Refused(f'nothing is written among shots: {what} lies under a folder that holds shots or a recipe. {how}')
+    if real.is_dir() and not (what in ('TEMP', 'TMP') and _for_everybody(real)) and any(_shots_in(os.path.join(real, n)) for n in os.listdir(real)):
+        raise Refused(f'nothing is written beside shots: {what} holds a folder of shots or of recipes. {how}')
     return real
 
 

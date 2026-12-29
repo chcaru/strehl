@@ -19,7 +19,9 @@ How a call carries its help, for whoever builds the next one:
     `help(thing)` reads them. Take your line out of `planned.py`.
  9. Give it a block in `asked.txt`: a dozen ways in which people ask for it who do not know it. The search
     of this file reads them, and a test counts them.
-10. Run `python scripts/test-help.py`, with BENCH_PROGRAM naming a built strehl.
+10. Before you hand back: `python scripts/asked.py taken`. It names each kept question that your words took from another
+    call, and the line that did it.
+11. Run `python scripts/test-help.py`, with BENCH_PROGRAM naming a built strehl.
 """
 import ast
 import builtins
@@ -193,6 +195,33 @@ PYTHON = (                                      # `python scripts/bench python`:
     ('A TIFF packed with LZW or JPEG', 'it is read only where the package imagecodecs is here too. Nothing here imports it, so the list '
      'has it not. The refusal of tifffile names it.'),
     ('The rest', SETUP))
+TAKEN = (                                       # `python scripts/bench taken`: for a lane that brings ways of asking
+    'Whoever gives a call its ways of asking may take a question that led to another call. This names each such question and the line that '
+    'took it, before a test fails. In the folder of the repository, on your branch: python scripts/asked.py taken',
+    ('What it holds against each other', 'your tree, as its files stand now, and the commit where it left main. --tree names another tree, --against another '
+     'commit or a folder with a whole tree. The questions are the kept ones of the tree before: PHRASES of scripts/test-help.py, the sets in '
+     'experiments/agent-toolbox-build/find, and what the other test sets ask, in scripts/held-questions.txt.'),
+    ('What it says', 'the figure before and after, which is how often the first name is right where the search voices no doubt. Then LOST: each question that was '
+     'answered rightly and no longer is, the name it had, the name it has, and the line of asked.txt, of same-words.txt or of a page that took it, with '
+     'its number; and whether a narrower wording would have kept it. Under that, what changed and lost nothing, what was nearly taken, and '
+     'new lines that lie near a kept question of another call. A question that a test asks and that stands on no list is named as not looked at.'),
+    ('How it ends', 'with 1 when a question is lost or one of a test stands on no list, with 0 when neither is so, with 2 when it could not look.'),
+    ('What to do then', 'say the line with words that are of your call alone, or leave it out. Do not move a number of asked.py, do not reword a kept question, and '
+     'do not take one out.'),
+    ('What it cannot', 'know a question that nobody kept: "None lost" is said of the kept ones alone. If main has gone on, merge it first; it says so. '
+     'Where several lines take a question together it names the fewest that it found.'))
+GATHERED = (                                    # `python scripts/bench gathered`: the questions of use
+    'What you ask the bench in your own words is written down in the folder that BENCH_STORE names, one line a question, in asked-questions.txt: the date, '
+    'the question, how sure the answer was, and the calls that it named. Nothing is sent anywhere.',
+    ('What is left out', 'whatever looks like a path or like the name of a folder, before the line is written; what stands in quotes; and a word that '
+     'the bench does not know, where it looks like a name. [...] stands there then. It takes out too much rather than too little.'),
+    ('Where nothing is written', 'without BENCH_STORE, in a capture folder, in the folders of the desktop, in a repository. BENCH_ASKED_LOG=off switches it off. '
+     'To take it back, delete the file.'),
+    ('To read them', 'python scripts/asked.py gathered STORE, and more stores after it. It prints each question once, those that found nothing first.'),
+    ('What it is for', 'a person reads them, says which call was right, and puts the question into PHRASES of scripts/test-help.py by hand. No program adds one.'))
+STAYS = (                                       # on the page, and not in what the search reads: it was frozen when this was added
+    'What stays', 'a name that is a plain word, as in "kestrel looks soft at the eye", and most names that begin a question: no rule can tell these '
+    'from other words. Read the file before you give it to anybody.')
 PYTHON_ASKED = ('python', 'install', 'requirements', 'requirements.txt', 'pip', 'packages', 'what do i need', 'what does it need', 'setup', 'set up',
                 'which versions', 'imagecodecs')
 RENDERS = ('from bench import render, stack',
@@ -220,15 +249,17 @@ def help(what=None, *, run=False):
     """Shows every call on one screen, the page of one, or the nearest to what you want.
 
     When: I do not know what there is, or what it is called.
-    Changes: nothing. A search that finds nothing is written down on this PC, for whoever mends the help.
+    Changes: no picture. It writes your question, without paths, into the file asked-questions.txt in the folder of BENCH_STORE.
+        One that finds nothing goes into help-found-nothing.txt too. To take that back, delete the file; BENCH_ASKED_LOG=off stops it.
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
-        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', 'render', 'switches', 'python', or a thing in your hand): nothing
+        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', 'render', 'switches', 'python', 'taken', 'gathered', or a thing in your hand): nothing
             gives the one screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what
             cannot be taken back; 'queue' how to share a graphics card, 'disk' what may be
             deleted, 'render' how a whole stack is rendered under a switch, 'switches' where
-            the engine's switches are listed, 'python' what to install; the name of a switch has its page; a window or a merge says what it holds.
+            the engine's switches are listed, 'python' what to install, 'taken' which question your new ways of asking
+            take from another call, 'gathered' what people asked; the name of a switch has its page; a window or a merge says what it holds.
         run (True or False): with a call, runs its example here and now.
     Example:
         help('this pit looks painted')
@@ -253,6 +284,10 @@ def help(what=None, *, run=False):
         text = whole_render()
     elif isinstance(what, str) and what == 'switches':
         text = _rows('THE SWITCHES OF THE ENGINE, AND WHO CHANGES THEIR LIST.', SWITCHES)
+    elif isinstance(what, str) and what == 'taken':
+        text = _rows('WHICH QUESTION A NEW WAY OF ASKING TAKES FROM ANOTHER CALL.', TAKEN)
+    elif isinstance(what, str) and what == 'gathered':
+        text = _rows('WHAT PEOPLE ASKED THE BENCH, FOR WHOEVER MENDS THE HELP.', (*GATHERED[:2], STAYS, *GATHERED[2:]))
     elif isinstance(what, str) and _of_python(what):
         text = python()
     elif isinstance(what, str) and name not in CALLS and _switches_in(what)[0]:
@@ -283,6 +318,8 @@ WEIGH = {'arms': '', 'price': 'what each costs', 'drawing': '', 'judge': '',
 WHOLE = ('first_look', 'lies_on', 'mix', 'pieces', 'stripes')              # on whole renders
 CLEAN = ('outline', 'crumbs', 'cover')                          # on a finished picture
 
+SIGN = " Sign: stack(name, author='...')."
+
 
 def screen():
     """Every call that runs, by group; under them the names of what does not run yet."""
@@ -293,26 +330,32 @@ def screen():
            "  In a script: import sys; sys.path.insert(0, 'scripts'); from bench import *; help(fold), or help(your_thing)",
            *_ready()]
     out.append('')
+    if other := os.environ.get('BENCH_SCREEN'):     # two designs on trial, in screens.py. Who does not name one sees nothing of them
+        from .screens import SCREENS
+        if other in SCREENS:
+            return '\n'.join([*out, *SCREENS[other](list(CALLS), list(_planned()), list(HISTORY), _wrap), _last()])
     for group in GROUPS[:-1]:                       # no empty lines between them: all calls must fit on one screen
         out += [group] if any(parts(n)['Group'] == group for n in CALLS) else []
-        out += [f'  {n:<11} {parts(n)["For"]}' for n in CALLS if parts(n)['Group'] == group]
+        out += [f'  {n:<11} {parts(n)["For"]}' + (SIGN if n == 'stack' else '') for n in CALLS if parts(n)['Group'] == group]
     if _planned():
         kept = [n for n in _planned() if n in HISTORY]
         rest = [n for n in _planned() if n not in kept]
         out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
                    + (f'. With a kept history: {", ".join(kept)}' if kept else ''))
-    sign = f""" Sign: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
     more = [n for n in CALLS if parts(n)['Group'] == GROUPS[-1]]
     weigh = [f'{n} ({WEIGH[n]})' if WEIGH[n] else n for n in WEIGH if n in more]
     out += _wrap(f'More pages: merges, {", ".join(weigh)}; whole renders, {", ".join(n for n in WHOLE if n in more)}; '
                  f'drafts, {", ".join(n for n in CLEAN if n in more)}; '
-                 f'{", ".join(n for n in more if n not in (*WEIGH, *WHOLE, *CLEAN))}, render (a whole stack under a switch), python (what to install).'
-                 + (sign if 'stack' in CALLS else ''), 110)
+                 f'{", ".join(n for n in more if n not in (*WEIGH, *WHOLE, *CLEAN))}, render (a whole stack under a switch), python (what to install), taken, gathered.'
+                 + (' Unless you sign, undo does not know you.' if 'undo' in CALLS else ''), 110)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
-    out += [('What you do to a photograph can be taken back. ' if 'undo' in CALLS else
-             'Undo is not built: write new files, never over old ones. ') + f'What nobody takes back: {SHELL} guards']
-    return '\n'.join(out)
+    return '\n'.join([*out, _last()])
+
+
+def _last():
+    return ('What you do to a photograph can be taken back. ' if 'undo' in CALLS else
+            'Undo is not built: write new files, never over old ones. ') + f'What nobody takes back: {SHELL} guards'
 
 
 def guards():
@@ -704,6 +747,12 @@ def _cards():
     yield ('a page', 'python', 'What to install for the bench: Python and its packages, and which of them are here.',
            'python version, version of python, which python, install packages, install the requirements, pip install, what do I need, missing package, no module named, '
            'ModuleNotFoundError, ImportError, import fails, set up the bench, setup, dependencies, virtual environment, venv, numpy, opencv, cv2, tifffile, pillow, scipy', '')
+    yield ('a page', 'taken', 'Which kept question your new ways of asking take from another call, and which line did it.',
+           'which question did my new words take, a question is lost since my new call, the figure of the search fell, before I hand back a new call, '
+           'my ways of asking steal from another call, check my lines in asked.txt', ' '.join([TAKEN[0], *(' '.join(r) for r in TAKEN[1:])]))
+    yield ('a page', 'gathered', 'What people asked the bench in their own words, and where that is written down.',
+           'what did people ask, questions from use, is my question written down, switch off the log of my questions, which questions found nothing',
+           ' '.join([GATHERED[0], *(' '.join(r) for r in GATHERED[1:])]))
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue
@@ -740,37 +789,62 @@ def _ready_to_ask(cards):
     return Asked(cards)
 
 
+def _study_even_so(words, asker):
+    """The nearest study whose own card has two of the question's words, one of which stands in no way of asking for what is outside. Such a
+    word is what the reading as outside cannot account for. Small words do not count."""
+    from .asked import STILL, words as spelt
+    if not (ROOT / 'shelf/index.txt').is_file():
+        return None
+    asked = set(spelt(words)) - STILL
+    outside = {w for name, way in asker.ways if name.startswith('- ') for w in spelt(way)}
+    if not asked - outside:
+        return None
+    try:
+        near = importlib.import_module(f'{__package__}.shelf').shelf_search(words, kind='study')
+    except ImportError:
+        return None
+    for e in near:
+        both = asked & set(spelt(f"{e.card.get('answers', '')} {e.card.get('shows', '')}"))
+        if len(both) > 1 and both - outside:
+            return e
+    return None
+
+
 def search(words):
     """The nearest calls, tools and words of the bench, by how people ask: asked.py weighs them. Where nothing lies near enough, or
     the question is about what the bench does not do, the answer says so, and how it goes by hand. Such an answer is written down.
     Where the first call is a guess, it says that too, and names the next as its equals."""
-    from .asked import DOUBT, read
+    from . import gathered
+    from .asked import named, read
     every = list(_cards())
     cards = {name: (kind, sentence, said, little) for kind, name, sentence, said, little in every if kind != 'word'}
     asker = _ready_to_ask(tuple((name, f'{sentence}, {said}', little) for name, (_, sentence, said, little) in cards.items()))
-    how, about, calls = read(asker.ask(words))
-    best = [f for k, f in enumerate(calls[:5]) if f[0] >= calls[0][0] * (0.35 if k < 3 else 0.6)]
+    found = asker.ask(words)
+    how, about, calls = read(found)
+    best = named(how, calls)
     fits, outside = how in ('sure', 'doubt'), how == 'outside'
-    if outside:                                 # a call that scores well is named even so
-        best = [f for f in best[:3] if f[0] >= DOUBT]
+    gathered.note(words, how, [name for _, name in best[:3]])
+    before = best and best[0][1] == 'guards' and getattr(found, 'act', '')
     tools, a_tool = _shelf(words)
     if not fits:
-        note = _home() / 'help-found-nothing.txt'
-        with open(note, 'a', encoding='utf-8') as f:
-            f.write(words.replace('\n', ' ') + '\n')
         out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool and not outside else
-                     f'Nothing here fits "{words}", as far as its words go. ') + (asker.says[about] if outside else BY_HAND) + f' It is written down in {note}, for '
-                    f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
+                     f'Nothing here fits "{words}", as far as its words go. ') + (asker.says[about] if outside else BY_HAND) +
+                    f' {gathered.found_nothing(words)} {SHELL} shows every call on one screen.', 98)
         out += ['', 'If it is about a photograph after all, the nearest, and none is certain:' if outside else 'Nearest, and none is certain:'] if best else []
+    elif before:
+        out = [*_wrap(f'Read guards before you {before}: it says what cannot be taken back, and whom to ask. Nearest to "{words}":', 98), '']
     elif how == 'doubt':
-        out = _wrap(f'Nearest to "{words}", but this is a guess: where the match is as weak as here, or the second lies as close, the first '
-                    'name is wrong nearly every other time. Read these as equals:', 98) + ['']
+        out = _wrap(f'Nearest to "{words}", but this is a guess: where no call stands out, as here, the first name is wrong nearly every other '
+                    'time. Read these as equals:', 98) + ['']
     else:
         out = [f'Nearest to "{words}":', '']
     for _, name in best:
         out += _wrap(f'{name} ({cards[name][0]}): {cards[name][1]}', 98, '  ', '      ')
     if how == 'doubt' and about:
         out += ['', *_wrap(f'Or it is none of them. {asker.says[about]}', 98)]
+    if outside and (study := _study_even_so(words, asker)):
+        out += ['', *_wrap(f'If it is a kind of picture that you want, a study of the shelf has these words: {study.name}, '
+                           f"{study.card['answers'].rstrip('.')}. shelf('{study.name}') says more.", 98)]
     typed = set(_stems(words))
     meant = [(name, sentence) for kind, name, sentence, *_ in every if kind == 'word' and typed & set(_stems(name))]
     if meant:

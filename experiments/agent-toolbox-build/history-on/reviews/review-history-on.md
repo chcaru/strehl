@@ -763,3 +763,348 @@ bar nothing.
 
 Kept: `R/bin/main-f09ec43b3`, `R/bin4/head`, `R/bin3/head`, `R/probes`, `R/logs2`. Deleted: the build folders, the
 unpacked trees, the drawn pictures, `R/bin2`.
+
+# Round five (b2729493e, then 460cbf1a9, each merged with main)
+
+**MAY MERGE, the switch still off.** Head read: 460cbf1a9. Before the switch may go on: F13 (one sentence),
+lines 6 and 7 of the trial on a quiet PC, and the owner's own acts at the desktop. Nothing is owed for the
+lock. F12 and F11 are closed. Nobody starves another at the file any more, scripts in other languages included.
+
+Read, built and run on 2026-12-28. The quiet flag stood for much of the day, and every start waited for it.
+"Before" below is f09ec43b3, which is main's program now. `R` is `G:/strehl-work/tb-review-history-on`.
+
+| Tree | My commit | Tree id | `crates` |
+| --- | --- | --- | --- |
+| b2729493e with main 962d5b2bd | e18baa45a | `952576ff810c479799b8b37e34719f5f60bcce72` | `534c8f718ef976d941615513917542985daa218b` |
+| **460cbf1a9 with main 7faa9d9e2** | a188c6613 | `44f977a1c8915352ad96f05a9db67620b2e1265e` | **`56600d9808b01c82fc9e2dc208c632865149e249`** |
+
+Both merges are clean. `third-party` is `799b7b6d08d752226c0a95e80ad2c1e94d25426b` in both. Points 1 to 6 were
+run with programs of the first tree. Those of the second are the same programs, byte for byte, but for names
+and times (point 8c), so the results stand for both.
+
+## New findings
+
+- **F13, small, the words.** The page of `layer` says "nothing outside it changes" (`inside=`) and "nothing
+  beside itself" (the black ground). With Relief on, a layer *before* the curve changes the whole animal a
+  little. The README of this folder says so. The page that a user reads does not. One sentence mends it.
+- **F14, small, the sixth of F11's family.** Both files hold only a piece of line 0, or zeros, or blank
+  lines, while the folder of kept pixels still lies there. Then nothing is said, and an agent goes in. An
+  *empty* file in the same place is called gone, rightly. `history_is_gone` passes a file of any length as
+  "not gone". It wants both files damaged alike, or the second away. On main it is the same.
+
+## 1. F12
+
+**The cause is shown (MEASURED).** `r5-layers.rs`: fourteen layers on a made picture 4752 px wide, the same
+text run in both trees.
+
+| Layer | Beside it before: px, farthest, most of 255 | Now |
+| --- | --- | --- |
+| bright, on the ground | 2,912, 7 px, 20 | 0 |
+| the same, the dark key | 816, 2 px, 20 | 0 |
+| over the edge of the animal | 1,407, 7 px, 20 | 0 |
+| two that touch, bright and black | 2,212, 7 px, 20 | 0 |
+| two that touch, bright and as faint as the ground | 2,212, 7 px, 20 | 0 |
+| two that lie on one another | 1,512, 7 px, 20 | 0 |
+| pure black, over the edge | 3, 4 px, 13 | 0 |
+| soft edges | 2,541, 7 px, 20 | 0 |
+| one pixel wide | 1,512, 7 px, 20 | 0 |
+| over half of the picture, far larger than the reach | 20,951, 7 px, 20 | 0 |
+| bright, Glints at 0.4 | 2,912, 7 px, 20 | 0 |
+| bright, on the animal, Glints at 0.4 | 0 | 0 |
+| a mask, and a strength, of 0.004 | 0 | 0 |
+
+"0" is no pixel in the picture and none in linear light. The probe's "farthest" for the soft one is
+measured from a box that is too small in height (it prints 34); the 7 is DERIVED from the others.
+
+By `strehl develop` on another made picture, 3168 x 1056 (`layer5.py`), a layer of 100 x 100 px on the ground
+and one of 160 x 120 px over the edge:
+
+| File | Beside it before | Now |
+| --- | --- | --- |
+| PNG | 2,068 and 1,740 px, up to 7 of 255, 5 px away | 0 and 0 |
+| TIFF, 16 bits | the same px, up to 2,032 of 65,535 | 0 and 0 |
+| JPEG | black ground up to 9 of 255 | 15 px on black ground, up to 3 of 255, within 5 px: the blocks of the format |
+| AVIF, AVIF in HDR, AVIF with a gain map | black ground up to 8, 30 and 8 of 255 | 2 to 40 px on black ground, by 1 of 255 |
+
+The three AVIF kinds differ elsewhere by up to 3 of 255, before and now, far from the layer: that is how the
+format packs (ARGUED: the PNG and TIFF of the same picture do not differ there at all).
+
+**Is it the right rule?** Yes. A layer before the curve is light of the photograph and has to pass the key on
+its own pixels. Beside it the key now gives what it gives without the layer, bit for bit. Taking the cure
+out makes `a_layer_does_not_open_the_black_key_beside_itself` fail, so the author's test sees it.
+
+**Does it only move the fault?** A small part of it, into the layer's own faint edge (`faint5.py`: a square of
+400 px on black ground, its mask climbing over 150 px). Where the mask is under 0.007 the picture is 15.8 of
+255, and just outside it is 0. That is the same as with no key at all. Most of it is the layer's own light,
+the rest is the ground's, which was the 6 to 7 of 255 of the ring before. So a soft layer on black ground
+ends in a faint rim. The page says that such a layer lights the ground where it lies, and to keep the ground
+out of `inside=`. Before the round it was the same there, and the ring lay round it as well.
+
+**The reach.** Beside a layer: none now, in this stage. Before: 17 px at a long edge of 9504 (DERIVED, 9 and
+8), 9 px at 4752, of which 7 were seen. The page says "nothing beside itself". That is true but for Relief.
+
+**Without a layer nothing changed (MEASURED),** the switch ON, before against now: `strehl develop`, 108 of 108
+pairs, 72 of them files, PNG, TIFF, JPEG and the three kinds of AVIF, with a black ground and with Relief;
+and the desktop, 32 commands, every export and the preview. With the switch off see 5.
+
+## 2. Relief with a layer
+
+MEASURED, `relief5.py` and `layer5.py`, Relief at 0.8, the 16-bit TIFF. The picture has 3.35 million pixels.
+
+| Layer before the curve | Changed beside it | Most | Half of them under | By 1 of 255 or more |
+| --- | --- | --- | --- | --- |
+| on the ground, 100 x 100 px | 1,265,109 px, up to 2,121 px away | 89 of 65,535 (0.3 of 255) | 12 | none |
+| over the edge, 160 x 120 px | 1,262,711 px, up to 1,851 px away | 2,697 of 65,535 (10.5 of 255) | 31 | 7,126 px, within 101 px |
+
+- It is the animal that changes, all of it, and mostly gets darker. **Black ground: no pixel.**
+- For scale: Relief itself moves those places by about 1,075 of 65,535.
+- **It is right.** I put the same light into the photograph's own file, with no layer and no key: the picture
+  is the same as with the layer, everywhere, but for 1,258 px that differ by 1 of 65,535. So Relief takes the
+  layer for light of the photograph, and that is what "before the curve" means.
+- A layer **after** the curve changes no pixel beside itself with Relief on (MEASURED).
+- **What the product says:** the code (`relief.rs`, `layers.rs`) and the README say it. A hold refuses an
+  agent's layer before the curve while Relief is on, as something that reaches everywhere. The page of
+  `layer` says the opposite in two places: F13.
+
+## 3. The lock
+
+MEASURED with programs (`lock5.py`) and with the lock alone (`r5-lock.rs`).
+
+| Asked | Seen |
+| --- | --- |
+| eight programs ask 250 ms apart while somebody has the file, ten times | written in the order in which they asked, 10 of 10 |
+| six who write and read, in one program, 150 ms apart, 40 times | in order, 40 of 40 |
+| every second one of eight killed in the row | the four others write, both files alike, nobody waits for the dead |
+| the one that has the file is killed | the next has written within 0.1 seconds |
+| twenty who gave up | the next has the file after 2 ms |
+| 200 steps by eight at once, a third of them killed at any moment | 134 and 137 accepted in two runs, each there once, no number twice, both files alike, none refused |
+| the desktop and the tool, 60 steps each at once | 120 accepted, 120 there, numbers in a row, the settings are those of both |
+| under 24 programs that write 64 MB and flush: `two_hands`, 200 runs, 36 at once | 200 pass (round four: 3 of 90 failed) |
+| the same load, six programs, 60 steps each at once | 360 accepted, 360 there, none refused, the longest wait 3.3 seconds |
+| the same load, all of the rows above once more | the same answers |
+
+- **Starving has ended.** The order is the system's own row.
+- **A dead hand holds up nobody.** The system takes it out of the row.
+- **One that stands still does (new, and small).** A program that is *suspended* while it waits is given the file
+  when its turn comes, and keeps it. All behind it are refused after 20 seconds, with nothing written, until
+  it wakes or ends. Then it writes, and the rest go on, both files alike. Before, only one that stood still
+  *with* the file did this. It takes a debugger or a frozen program, so I do not count it as a fault.
+- **An edge, small.** The 20 seconds end when the file has not changed. Readers do not change it. A row of
+  readers that takes over 20 seconds would be told that somebody is stuck (seen with the time made short:
+  0.8 seconds against twelve slow readers). Reading takes milliseconds, so it wants thousands at once.
+- The order itself, and the author's test of it, are point 8. Another language at the same lock is point 7.
+
+## 4. F11 and its neighbours
+
+Of the 49 cases in `shut5.py` main is silent in 41, the head in 12. The 12:
+
+- Nine are the piece of line 0. Three of these have nothing else beside them: a beginning broken off, rightly
+  silent. Six have kept pixels beside them: F14.
+- Two are a hold whose own last sign is missing at the very end of the file. A power cut leaves this, before
+  the hold was ever answered. By design, and right.
+- One is two files that I made to contradict each other. No event of nature makes them.
+
+`shut4.py` of round four: 57 cases, 0 to see (before: 3). 400 wounds by chance: the hold holds in 374, is
+named in the other 26, silent in none. `wolf4.py`: one silent, the one of round four that the README states.
+
+**Removals,** 11 of the round's checks, each taken out by itself: 10 seen, one not.
+
+| Taken out | First test that says so |
+| --- | --- |
+| the key without the layers | `a_layer_does_not_open_the_black_key_beside_itself` |
+| only beside them, not on them | the same |
+| the outline of a plate likewise | the same |
+| what lies past a layer's tile | `a_layer_that_ends_with_its_tile_does_not_open_the_key_either` |
+| a torn end is one line only | `a_whole_line_before_a_piece_at_the_end_is_not_passed_over` |
+| glued lines in the second copy | `glued_lines_in_the_second_copy_are_not_passed_over` |
+| the lost end comes back before a line is shut out | `an_end_that_is_gone_is_back_before_a_line_is_shut_out` |
+| one that is only slow is waited for | `who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one` |
+| readers take their turn | `readers_who_never_stop_keep_no_writer_out` and two more |
+| a reader lets others look | `who_reads_keeps_nobody_out_who_only_looks` |
+| the box round the layers one pixel narrower | **not seen**: the reach is rounded up, so its last pixel seldom matters |
+
+## 5. Rule 56, and off is main
+
+**Rule 56 (MEASURED, `rt5.py`),** on made photographs, with three older sets of programs kept from this work
+(11ded62ee, c36fa4aae, f09ec43b3). Not with the installed one. Each older desktop's files open in the new one
+as they were, and opening writes nothing. What the new one saves, the older one reads, and goes on. With the
+switch on, one history written by both in turns is whole in both, and each keeps the other's hold.
+
+**The switch off, before against now (MEASURED):**
+
+| What | Result |
+| --- | --- |
+| the desktop, 32 commands | development, seven exports, preview alike; the rest differs in clock times |
+| `strehl develop` | 108 of 108 pairs |
+| `strehl-history` | 26 of 26 questions; the lines alike in all but the clock, eight times |
+| the bench | 786 lines of answers and hashes, alike but for the clock |
+| 15 damaged histories | alike in all 15 |
+| a kept window of the scarab | every array alike, on the card and on the processor |
+
+**The cost with it off:** nothing that I can find. Without a layer the second stage is not built (DERIVED from
+`Neighbourhood::new`). I took no times.
+
+## 6. The sets, all by my own run
+
+| Set | Result |
+| --- | --- |
+| `strehl-edit`, whole, from each of the two trees | 483 pass, 5 left out, 0 fail |
+| `strehl-ui`, whole | 2,254 pass and one doc test, 67 left out, 0 fail |
+| `strehl-cli`, whole | 905 pass, 45 left out, 1 fails: the old doc test of `Command::Stack`, as on main |
+| `test-history.py` with my programs | 76 run, 75 pass, 1 skipped |
+| `test-history.py` without | 76 run, 4 pass, 72 skipped, exit 0 |
+| `test-history-file.py` with my program | 8 run, 1 skipped, OK |
+| `test-check-history-smoothness.py`, `test-trial.py`, `test-bench.py`, `test-bench-guards.py`, `test-bench-stripes.py` | 11 (1 skipped), 1, 27, 64, 22, all OK |
+| `trial.py --made`, my programs | all ok, exit 0 |
+| `trial.py --made`, main's programs, the control | 1 WRONG, the layer in the TIFF: 406 px beside it, exit 1 |
+
+`with-a-program.py` with my programs. Room was 28 GB shortly before, and every Python under the memory guard:
+
+```
+well   test-help.py: 81 ran, 0 failed, 0 skipped, 10.1 min, 2.7 GB, card +1.8 GB with all others on it
+well   test-bench-m1.py: 43 ran, 0 failed, 0 skipped, 2.0 min, 3.6 GB, card +0.2 GB with all others on it
+well   test-bench-p1.py: 69 ran, 0 failed, 0 skipped, 3.0 min, 0.8 GB, card +0.3 GB with all others on it
+well   test-bench-arms.py: 78 ran, 0 failed, 0 skipped, 1.4 min, 2.1 GB, card +0.3 GB with all others on it
+well   test-bench-compose.py: 67 ran, 0 failed, 0 skipped, 1.4 min, 0.8 GB, card +0.3 GB with all others on it
+well   test-bench-finish.py: 15 ran, 0 failed, 1 skipped, 0.6 min, 2.2 GB, card +0.2 GB with all others on it
+well   test-bench-gaps.py: 75 ran, 0 failed, 0 skipped, 0.7 min, 1.8 GB, card +0.5 GB with all others on it
+well   test-bench-judge.py: 61 ran, 0 failed, 0 skipped, 5.3 min, 2.1 GB, card +1.5 GB with all others on it
+well   test-bench-replay.py: 18 ran, 0 failed, 0 skipped, 2.6 min, 2.6 GB, card +0.2 GB with all others on it
+well   test-bench-rule.py: 9 ran, 0 failed, 0 skipped, 1.3 min, 2.4 GB, card +0.5 GB with all others on it
+well   test-history.py: 76 ran, 0 failed, 1 skipped, 1.7 min, 0.6 GB, card +0.2 GB with all others on it
+11 of 11 sets well, 30 min.
+exit 0
+```
+
+From the author I take only that clippy is clean; I did not run it.
+
+## 7. A person starved by a script (`test_both_at_once`)
+
+The finder's reading is right (VERIFIED). The old lock asks every 5 ms. The test's Python writers wait in
+Windows' own row, so they always come first, and with two or more of them the file is never free when the old
+lock looks.
+
+**It is a fault of the product, not only of the test, and this round removes it (MEASURED, `fair5.py`).** Scripts
+in plain Python add steps in a loop for a minute. A person makes steps meanwhile.
+
+| | By the tool, as the person | At the desktop |
+| --- | --- | --- |
+| four scripts, before | 1 accepted, after 17.8 s; 2 refused after 20 s | **no step written while they ran**; one waited, the others were turned away |
+| four scripts, now | 119 accepted, none refused, the longest 0.7 s | 83 of 83 written, the longest 1.4 s |
+| one script, before | 121 accepted, the longest 0.9 s | 97 of 97, the longest 1.3 s |
+| one script, now | 190 accepted, the longest 0.5 s | 108 of 108, the longest 1.0 s |
+
+Nothing was lost in any of them: all accepted steps are there, numbers in a row. The seconds are only there to
+show who starves; they are no measure of speed.
+
+**The one test,** `test_both_at_once`:
+
+| | Alone, 60 runs | Beside 24 disk writers, 60 runs, 3 at once | The same, 96 runs, 12 at once | The same, 144 runs, 36 at once |
+| --- | --- | --- | --- | --- |
+| now | 0 failed | 0 failed, the longest run 47.7 s | 0 failed, the longest 60.1 s | **0 failed**, the longest 80.6 s |
+| before | 0 failed | 0 failed, the longest run 23.5 s | 0 failed, the longest 28.5 s | **28 failed** |
+
+In all three failures whose words I printed it is the two Rust hands that fall, never the Python ones. The old lock
+fails only where a run lasts well over 20 seconds, so 60 runs beside a lighter load do not show it. The last column does.
+
+**Must the lock be fair across languages?** Yes, and it is now: there is one row, and it is Windows' own. The
+words after 20 seconds stay right for one case, a program that has the file and does nothing with it. As an
+answer to a script that is only busy they were not acceptable: at the desktop a person could not work.
+**Owed before the switch: nothing.** An older program beside a new one still starves as it did.
+
+## 8. The order (460cbf1a9)
+
+The commit changes tests, one line for tests in `Cargo.toml`, and two statements that only a test build has.
+The code that ships is the same (VERIFIED, and MEASURED in c). The whole crate `strehl-edit` from this tree:
+483 pass, 5 left out, 0 fail.
+
+**(a) Is "who asks first" the promise a person needs?** What a person needs is two other things: not to be
+starved, and not to be written over. The row gives the first. The second does not hang on the order
+(MEASURED, `seen6.py`): a person and a script change the same slider, both having seen the same line.
+
+| Who came first | What stands | What the later one is told |
+| --- | --- | --- |
+| the script, then the person | the person's | the person's step names the line it had not seen |
+| the person, then the script | **the person's** | the script's step is put aside: "the person changed the same thing at step 2, after you last looked. That stands" |
+| either, two different sliders | both | |
+| two scripts, the same slider | the later one's | |
+
+So one road is left where nobody chose the order: two *scripts* that set the same thing at the same moment. The
+later in the file stands, and which that is can turn on how fast each opened the file (up to 3 seconds on a
+disk that never rests, by the author's stamps). Both steps are in the history, and either can be taken back.
+Two steps of one window cannot change places: one thread writes them (VERIFIED).
+
+**(b) The 13 of 200.** I asked the row by itself, with the author's own signal and a stamp just before
+Windows is asked (`r6-order.rs`). Five ask, the next as soon as Windows says that the one before has a request open.
+
+| | Rounds | Served in another order than asked |
+| --- | --- | --- |
+| straight on, quiet PC | 660,000 | 2, by 0.14 ms at the most |
+| straight on, 24 disk writers | 60,000 | 0 |
+| straight on, more busy programs than cores | 480,000 | 4, each by under 0.6 ms |
+| 1 ms (quiet) or 20 ms (busy cores) after the signal | 480,000 and 200,000 | **0** |
+| with two more who try without a pause | 100,000 | 0, and none pushed in before the row was through |
+| the old way of asking, as the control | 60 | 59 |
+
+- **So the row has a small hole, and it is before the row, not in it.** Windows says "a request is open" a moment before
+  the request stands in the row. A thread that is put aside in that moment is overtaken. With time to get there it
+  never happened. About three were to be expected in those 680,000 rounds, so chance alone would give none about once in
+  twenty times: likely, not proven. It moves an order by less than a millisecond.
+- **The author's new test has the same hole.** It will fail about once in a few hundred thousand runs, more often on
+  a busy PC (DERIVED). That is no fault of the lock. A word in its comment would save the next reader a day.
+- **It cannot be what failed 13 times.** There 400 ms lay between those who asked. Nothing that I saw comes
+  within a factor of 600 of that. Thirteen at one moment, in programs that share no history, is a thing of the whole PC: a
+  healthy run at that moment would have shown hands that *asked* in another order than they began, and were
+  served as they asked (ARGUED).
+- **I did not see it either.** The second form, 36 at once beside the disk writers: 216 runs warm and 900 runs
+  from fresh copies that Windows did not hold in memory: 0. Held still from outside for 0.7 seconds at 216
+  moments: 0. **The cause of the 13 stays unknown.**
+- **Is that enough to merge on? Yes.** Not because of the 9,600, but because of what a break would do. By (a) no
+  step is lost and no person's setting falls to it. A break that came again and again would show as
+  starving, and that was looked for by itself: 0 of 200, and point 7. No trace is owed first. It would be cheap to
+  let the test print both orders and the times when it fails, so that the next one explains itself.
+
+**(c) Does the new line change a release program?** No.
+
+- The workspace has resolver 3, which keeps what only tests ask for out of other builds. `cargo tree` without tests
+  shows no `Win32_System_Threading` for `strehl-edit`, with tests it does (MEASURED).
+- `Cargo.lock` does not change, and holds windows-sys 0.61.2 already. `--locked` passes.
+- **MEASURED on the bytes** (`bytes6.py`): the three programs of both trees have the same lengths, and differ in
+  73, 33 and 77 bytes: the time of the link, its id, the commit's name, and up to five line numbers in the words
+  of a panic, each 4 higher.
+
+**(d)** Confirmed: point 7.
+
+## 9. The programs
+
+For the merge: `strehl 0.1.0-alpha.6 (a188c6613d66)`, from the clean worktree, in `R/bin5/460cbf1a9/`. Hold the merge to
+`crates` = `56600d9808b01c82fc9e2dc208c632865149e249`.
+
+| Program | Bytes | SHA-256 |
+| --- | --- | --- |
+| `strehl.exe` | 38,142,464 | `f8a038e73580cbdc588c77c86c8bcb28b9bc9cf8ab151d16a5e7e528ce33ad42` |
+| `strehl-history.exe` | 3,425,280 | `4e1f5a205bce2b82e1aafcf6362946cfcf176e31fcd54dd30b3a9cc028da1d3d` |
+| `strehl-ui.exe` | 75,253,248 | `71d7d6100f48c213e548c83f571ad79a08b9caa58d74dc073d9e6522ad029261` |
+
+Those of the first tree, with which points 1 to 7 were run, are in `R/bin5/head/` (3c161b817256, 593ba2d8e549,
+8e31daea1a90).
+
+## What bars switching on now
+
+1. Lines 6 and 7 of the trial, on a quiet PC.
+2. The owner's own acts at the desktop.
+3. F13, one sentence on the page. F14 may come with it.
+
+## Not verified
+
+The installed program's own files. Times. A photograph of the owner's: everything here is made, but for the
+kept window. The cause of the 13 of 200. The lock on another system than Windows.
+
+*A slip of my own:* one probe fell over and left a `strehl-history.exe` of mine suspended. I had not noted
+its id, so I have not stopped it. It holds one file in my scratch and nothing else.
+
+## Two numbers, round five
+
+- Lines written by hand for this round: 581 in 18 probes, and the small scripts that start them. Bench calls: `layer`
+  and `undo`.
+- Time to the first result that could be repeated: about 70 minutes, of which an hour was the quiet flag.

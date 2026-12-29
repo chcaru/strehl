@@ -103,7 +103,7 @@ After the seventh reading. Each failed first on the code of round seven.
 | | Line | Must fail when |
 | --- | --- | --- |
 | U1 | One slow refusal of Windows does not use up the tries: a reader who has let go costs no recipe | the time is asked after the try |
-| U2 | A last step that was done and called refused: the call says that the recipe is laid, after a look | the error goes up as it is |
+| U2 | A last step that was done and called refused: the call says that a folder lies there, and whether it is the recipe, after a look | the error goes up as it is |
 | U3 | The page of `clear_home` says that a file without an ending, or with one of Strehl's, goes from the cache, a picture without one too | the old words |
 | U4 | No word of these calls tells anybody to change a capture | "pack it again" |
 | U5 | The test clears nothing of the caller's, and what it says at its end it has looked at | `TEMP` is the caller's; the sentence is fixed |
@@ -333,8 +333,8 @@ and only then starts `withstack_lay.py`. `run_recipe(stack, name, out)` looks, o
 | --- | --- | --- |
 | **`withstack_lay.py`** | 299 | **The only one that changes anything in a stack.** Its head lists its eight calls that do, with their lines |
 | `withstack_look.py` | 114 | Questions about a stack. It only reads |
-| `withstack_make.py` | 1025 | The copy that lies in each recipe. It writes by one class, `Own`, into folders that it made |
-| `withstack.py` | 687 | The calls. It has no hand of its own: it writes by `Own` |
+| `withstack_make.py` | 1052 | The copy that lies in each recipe. It writes by one class, `Own`, into folders that it made |
+| `withstack.py` | 689 | The calls. It has no hand of its own: it writes by `Own` |
 
 **The door now.** `OPEN` is gone. `withstack_lay.py` holds a list, `DOOR`, of the stacks that may be
 written, each by a fingerprint of its shots: every name and every byte. Today it holds the three stacks
@@ -405,10 +405,12 @@ any of it.
 **Refused in word, and done in fact.** Should Windows ever call the last step refused although it
 was done, the next try finds nothing to rename, and round seven ended with "cannot find the file".
 Now the call looks: is the made-up folder gone, does the recipe's lie there, and is each file what
-was written? Then it says that the recipe is laid. It looks before it cleans: somebody else's folder
-at that name is told from the recipe by the made-up folder, which is still there then. And it speaks
-only where files had been written. It changes nothing for that. Nobody has seen this case; the
-seventh reader made it.
+was written? Then it says that a folder lies there all the same, and whether it is the recipe,
+whole, or not what was written. It looks before it cleans: somebody else's folder at that name is
+told from the recipe by the made-up folder, which is still there then. And it speaks only where
+every file had been written: else a folder of ours that another hand gave the name after four files
+would be called whole. It changes nothing for that. Nobody has seen this case; the seventh reader
+made it.
 
 If anything fails before the last step, what it wrote goes again, file by file, by its bytes. Elsewhere
 than on Windows no recipe is laid: there a rename may take the place of a file.
@@ -483,6 +485,25 @@ of shots or of recipes, however deep, is refused, and one that holds such a fold
 goes one step down and no further: the bench's own store holds made stacks two steps down. The calls
 read `TEMP` themselves: asked for it, Python first writes a file there, and that gave a capture the
 time of now.
+
+**What lies in TEMP already.** On a PC where Strehl is worked on, the person's own folder for
+temporary files holds folders of shots that tests left, and each of these calls refused there,
+without a word on what to do. In that one folder, `AppData/Local/Temp` of the person's home and no
+link, what lies beside no longer counts, for `TEMP` and `TMP` alone: `BENCH_HOME`, `BENCH_STORE`,
+`BENCH_KEPT`, `BENCH_LOCKS` and `BENCH_MEASURED` are refused there as before. Whose home it is,
+Windows says by the token of the running program: neither the name of a path nor `USERPROFILE` is
+believed (MEASURED: with `USERPROFILE` changed, Windows' own list of known folders gave no path at
+all, and the token still gave the home). Who moved that folder elsewhere is refused as before, and
+told what to do. On any other system than Windows no folder is let through, and the refusal says
+what to do. This opens no road (ARGUED): for a temporary file a call writes there only into a folder
+that it makes new, by a name drawn by lot, and `clear_home` takes away by the list in such a folder
+alone. A shot that lies in that folder itself, or above it, is still refused. The look at what lies
+beside was not taken out for every TEMP: a TEMP that names a folder of captures would get a new
+folder between them, where the desktop looks for runs, and an earlier reader had found that way for
+`BENCH_HOME`. Such a TEMP is refused as before, and the words name the line that helps:
+`os.environ['TEMP'] = os.environ['TMP'] = ` an empty folder, away from all shots. Who makes that
+folder among the shots of a capture is refused again. One that lies between two captures is taken:
+only what lies in a folder and above it is looked at, and the words are what keeps a person from it.
 
 **What this lane's own processes can do.** Since round six each of them listens to itself, from the
 moment in which a stack is named (`Guard` in `withstack_make.py`, by Python's audit hook): the
@@ -650,7 +671,7 @@ between: `test_v_what_somebody`.
 
 | | The test that failed first |
 | --- | --- |
-| Somebody reads there | `test_o_who_reads`, `test_o_three_hundred`, `test_o_who_never`, `test_o_the_whole_call`, `test_o_no_other` |
+| Somebody reads there | `test_o_who_reads`, `test_o_three_hundred` (two), `test_o_who_never`, `test_o_the_whole_call`, `test_o_no_other` |
 | The last look | `test_o_what_comes` |
 | The same place by another way; a guard in each child | `test_w_whatever_way`, `test_w_a_line` with a row, `test_w_the_laying` |
 | What a stopped call says of the stack | `test_w_what_was_stopped`, with the recipe laid and without |
@@ -662,9 +683,19 @@ Each of these cures was taken out too, in 24 ways: each is caught.
 **After the seventh reading:** U1 `test_o_a_try_that` (by a made clock, so that no load decides it)
 and `test_o_who_reads`, where the reader also lets go at the first refusal; U2 `test_o_a_last_step`,
 and `test_o_somebody_elses` for the other way round: a folder of somebody else at the name is never
-called the recipe, nor is one where nothing had been written yet (`test_o_where_nothing`); U3
-`test_the_pages`, `test_v_what_comes_into`; U4 `test_v_nobody_is_told`, `test_j_a_packed`; U5
-`test_v_this_set`.
+called the recipe, nor is one where nothing had been written yet (`test_o_where_nothing`), nor what
+another hand made of our own folder (`test_o_what_another_hand`); U3 `test_the_pages`,
+`test_v_what_comes_into`; U4 `test_v_nobody_is_told`, `test_j_a_packed`; U5 `test_v_this_set`.
+
+**No test asks for luck.** A run on main was red because Windows refused none of 300 renames, and
+the test asked for more than five. Now a refusal is planted, a clock is made, or a reader holds the
+file until the test ends: the 300 names (none to three refusals each, by plan), the reader who never
+lets go (he had let go after 6 s), the words of a laying that failed. What only the PC decides is
+printed and not asked: how often a true watcher is refused, whether a thread was in time, how many
+looks for a second name there were. `make.py` may take half an hour there and not 100 s. The set
+makes one folder in the place for temporary files, or where `STREHL_TEST_TMP` says. At its end, also
+after a failure, the drawn shots and every link in it go; and it makes no link that leads out of
+that folder, which `link` asks each time. What is still asked of the PC: 12 GB free on that disk.
 
 **Of rounds one to three:**
 
@@ -853,7 +884,7 @@ gives the number):
 
 ## 6. By hand, because no call did it
 
-No call existed for any of this. By hand: 2126 lines of the calls, 2437 of tests, 319 of the trial,
+No call existed for any of this. By hand: 2154 lines of the calls, 2586 of tests, 319 of the trial,
 and in scratch a program that takes each cure out and puts it back. A call that holds a test against a
 change is something that every lane writes anew.
 

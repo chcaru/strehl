@@ -98,16 +98,16 @@ def differs(was, now, new=None):
 
 
 def laid(part, at, wrote):
-    """In words that a recipe lies under its name, or '': Windows can call the last step refused though it was done. It only looks."""
+    """In words what lies at a recipe's name, or '': Windows can call the last step refused though it was done. It only looks."""
     if os.path.lexists(part) or not at.is_dir():
         return ''
     try:
         files = {n: d for n, d in wrote.items() if n != MARK}               # that text lies beside it
         wrong = sorted({*files} ^ {*os.listdir(at)}) or [n for n in files if make.sha(at / n) != files[n]]
-        what = f'but not all in it is what was written: {told(wrong)}. Look at it' if wrong else f'whole: each of its {len(files)} files was read again'
+        what = f'and it is not what was written: {told(wrong)}. Look at it' if wrong else f'and it is the recipe, whole: each of its {len(files)} files was read again'
     except OSError as why:
         what = f'but it could not be read just now: {why}. Look at it'
-    return f'Windows called the last step refused, and it was done all the same. The recipe {at.name} is laid, {what}'
+    return f'The last step was called refused. A folder {at.name} lies there all the same, {what}'
 
 
 def told(what):

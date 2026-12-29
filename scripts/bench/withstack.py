@@ -451,7 +451,7 @@ def _made(folder, stack, out, moved, because, program=None, prove=False):
 def keep_recipe(stack, name=None, what='', *, merges=None, pictures=None, rows=(), programs=None, data=None, program=None):
     """Keeps all that a picture was made from in its stack, in one folder, once it is proven.
 
-    When: This picture is the one. I want to have it again in ten years, from the shots, with nothing else in my head.
+    When: This picture is the one. It must be possible to make it again long after this, from the shots, with nothing else in my head.
     Changes: nothing that is there. It never asks. It adds one new folder, `recipe/<name>`, in the stack, and the Strehl that merged it, once for
         each version, in the folder that BENCH_KEPT names, with a line in its list of known recipes. The first recipe of a stack brings a file
         that says what the folder is, `recipe/what-this-is.txt`. Nothing else in the stack changes, no time either, and nothing is written over,
@@ -658,13 +658,14 @@ def clear_home():
         others): that cannot be told from Strehl's own. So a picture without an ending goes too. Each name that goes from the cache is said. All
         else stays, and is named. A file that you saved over one of its names goes with it.
     Group: Beside the calls
-    Asked as: clean up, free the disk, delete leftovers, temporary files, after a crash, take away what was left
+    Asked as: clean up after a recipe, leftovers of a recipe, strehl-recipe folders, a recipe crashed, take away what a recipe left
     Arguments: none.
     Example:
         clear_home()
     Gives: what stays, as a list of sentences; an empty list where nothing is left.
     Costs: a moment. What one call left can be 4 to 5 GB for a real stack of two merges. It refuses a BENCH_HOME or a TEMP that lies in a
-        folder of shots, or holds one. Without BENCH_HOME it looks among the temporary files alone.
+        folder of shots, or holds one, and says what to do; only to a TEMP that is Windows' own folder for you does what lies there not matter.
+        Without BENCH_HOME it looks among the temporary files alone.
     Cannot: take away what a row of a recipe wrote for itself and nobody named, nor the cache of a Strehl that was ended by force, some
         11 MB, nor a folder without its list. It names them: look at those yourself. It leaves a folder whose program runs still; on another
         system than Windows it cannot tell, so call it there when none runs.

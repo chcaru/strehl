@@ -1,7 +1,7 @@
 # An everyday question finds its call
 
-**Two rounds.** The first is below as it was handed in. The [second](round-2.md) mends what a reader found, and
-its figures are the present ones.
+**Three rounds.** The first is below as it was handed in. The [second](round-2.md) mends what a reader
+found. The [third](round-3.md) weighs anew and brings a check for lanes; its figures are the present ones.
 
 Lane `tb-find`. `python scripts/bench "<plain words>"` names the call that answers. The way of measuring
 and the pass lines were written first: [measure.md](measure.md). Labels: MEASURED, VERIFIED, DERIVED,

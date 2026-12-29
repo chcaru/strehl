@@ -48,7 +48,7 @@ def work(exe, src, name):
             look(d, op, d.do(op, **f)); 
         time.sleep(3)
         look(d, 'after', {})
-        for n, fmt, k in (('a', 'png', {}), ('b', 'tiff', {}), ('c', 'jpeg', {}), ('d', 'avif', {'hdr': False}), ('e', 'avif', {'hdr': True}), ('f', 'avif', {'hdr': True, 'gain_map': True}), ('g', 'tiff', {'color_space': 'display-p3'})):
+        for n, fmt, k in (('a', 'png', {}), ('b', 'tiff', {}), ('c', 'jpeg', {}), ('d', 'avif', {'hdr': False}), ('e', 'avif', {'hdr': True}), ('f', 'avif', {'hdr': True, 'gain_map': True}), ('g', 'tiff', {'color_space': 'display_p3'})):
             f = d.export('mine-' + n, fmt, **k); files['export ' + n] = f if isinstance(f, str) else sha(f)
         g = d.do('export_ticked_presets'); end = time.time() + 200
         while time.time() < end and (s := d.snap()['export_capabilities']['station'])['running'] or not (s['result'] or s['error']) and time.time() < end: time.sleep(1)

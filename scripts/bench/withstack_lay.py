@@ -198,7 +198,7 @@ def lay(stack, stage, name, before, kept):
         if isinstance(why, Refused):
             more = f', but not {look.told(left)} in {NAME}/{part.name}' if left else ''
             raise Refused(f'{why}. The recipe was taken away again{more}') from None
-        if isinstance(why, OSError) and gone and wrote and (there := look.laid(part, at, wrote)):
+        if isinstance(why, OSError) and gone and wrote.keys() >= files.keys() and (there := look.laid(part, at, wrote)):
             raise Refused(there) from None
         raise
     moved = look.differs(now, look.snapshot(real), name)                        # that reads every shot, for minutes: so the names once more, quickly

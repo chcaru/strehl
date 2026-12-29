@@ -1288,14 +1288,15 @@ def _make(api, job, program, line, _, __, inherits, flags, env, folder, start):
     return made.program, made.thread, made.pid, made.tid
 
 
-def _job():
-    """The calls of Windows, and a new job object that ends its programs when nobody holds it any more."""
+def _job(gb=0):
+    """The calls of Windows, and a new job object that ends its programs when nobody holds it any more. `gb`: the memory that all its
+    programs together may take; beyond that Windows gives them none."""
     from ctypes import wintypes as W
     api = ctypes.WinDLL('kernel32', use_last_error=True)
     api.CreateJobObjectW.restype, api.CreateJobObjectW.argtypes = W.HANDLE, [ctypes.c_void_p, W.LPCWSTR]
     api.SetInformationJobObject.argtypes = [W.HANDLE, ctypes.c_int, ctypes.c_void_p, W.DWORD]
     api.QueryInformationJobObject.argtypes = [W.HANDLE, ctypes.c_int, ctypes.c_void_p, W.DWORD, ctypes.c_void_p]
-    api.TerminateJobObject.argtypes = [W.HANDLE, W.UINT]
+    api.AssignProcessToJobObject.argtypes, api.TerminateJobObject.argtypes = [W.HANDLE, W.HANDLE], [W.HANDLE, W.UINT]   # the first: taken.py
     api.InitializeProcThreadAttributeList.argtypes = [ctypes.c_void_p, W.DWORD, W.DWORD, ctypes.c_void_p]
     api.UpdateProcThreadAttribute.argtypes = [ctypes.c_void_p, W.DWORD, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p]
     api.DeleteProcThreadAttributeList.argtypes, api.DeleteProcThreadAttributeList.restype = [ctypes.c_void_p], None
@@ -1306,7 +1307,8 @@ def _job():
         _fields_ = [('times', ctypes.c_int64 * 2), ('flags', W.DWORD), ('sets', ctypes.c_size_t * 2), ('programs', W.DWORD),
                     ('affinity', ctypes.c_size_t), ('priority', W.DWORD), ('scheduling', W.DWORD),
                     ('io', ctypes.c_uint64 * 6), ('memory', ctypes.c_size_t * 4)]
-    limits = Limits(flags=0x2000)                   # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    limits = Limits(flags=0x2000 | (0x200 if gb else 0))        # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOB_OBJECT_LIMIT_JOB_MEMORY
+    limits.memory[1] = int(gb * 2 ** 30)
     job = api.CreateJobObjectW(None, None)
     if not job:
         raise ctypes.WinError(ctypes.get_last_error())
