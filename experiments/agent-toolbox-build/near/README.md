@@ -822,8 +822,7 @@ reading alone.
 | 4 | the pages were silent on grain, on what `.small` measures, on the freed shot and on who vouches for `tone_of` | they say it, and `.shot` is of the same measure as the other two heights |
 | 5 | `nearer` over held px said that few px had moved | "the finish held N of its M px" |
 
-Each has a test that was seen red on the code before the mend and is green after it, MEASURED. Of the
-second mend too, in the form below.
+Each has a test that was seen red on the code before the mend and is green after it, MEASURED.
 
 The first form of the second mend broke way (b): any row that gives a mask alone, as an outline does,
 held the tone of a rule after it. Four older tests turned red on it. Now `finish.toml` is asked what the
@@ -833,6 +832,10 @@ row that gives several lights it is always held. No finish of today is touched, 
 the beetle has no mask-only row before `patches`, for its `outline` and `hold` come after. The scarab
 has three before `fill`, `outline`, `rim` and `hairs`, but none of its rows says `tone_of`. The
 reader of the round read the same in both files.
+
+The rule by what a row reads is that reader's (DERIVED by it, and then written and tested here). The
+first whole run on it had one red of 129. The fault was in the new test: it read a file that two rows
+give without saying of which, and `finish.toml` does not allow that. The test was changed, and no code.
 
 ### What the counts had wrong
 
