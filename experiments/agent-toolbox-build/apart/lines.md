@@ -17,8 +17,11 @@ words stand here where it gave them. The departures at the end are ruled on by i
 - **A layer** is one pane in the layered file. A group is a folder there.
 - **Codes** are the numbers of a picture in sRGB, 0 to 65535. One code of 255 is 257 of them.
 - **Main** is `scripts/bench` of 2e07d6ec9, taken out of Git into a folder of its own and run beside.
-- **The export** is the file of `develop(S, out='x.tiff')`, without a frame and at full size, read with
-  tifffile, made in a BENCH_STORE of its own that the page never sees.
+- **The export** is `develop(S, file, out='x.tiff')`, without a frame and at full size, read with tifffile.
+  `file` holds `offered(S)[0]`, the history's own answer, as JSON and lies alone in a folder of the test's.
+  Main's tree makes both, in a process and a BENCH_STORE of their own, on a copy of the photograph: to ask
+  `offered` begins a history where there is none. For the rows of line L without a history the export is
+  `develop(S, out=)`. It holds so for A, B, L, M and N; R0 to Rn are made in the same way, each on its own copy.
 - **The strange reader** is a reader of layered files in the test, written by the lane from the published
   layout alone. It imports nothing of the bench. It is a check, and no second program: who misreads the
   layout once misreads it twice.
@@ -43,6 +46,11 @@ All on `stack('made with settings')`, copied into a folder of its own.
 R0 to Rn are the pictures of the photograph after step 0, 1, ... n. They come from copies on which the steps
 were really done and which *stopped* there, the person's steps signed as a person by the test; never from a
 history that was cut.
+
+The settings are held once for each pile against those that `pages.py` has typed by hand: each slider, the
+heal, Relief, and which layers in which order. So the history's answer is not only believed. Planted, each
+must fail: the export by the settings file alone (on pile one, the exposure); the dict in place of the file,
+on a copy whose settings file has a heal that was taken back since; a step left on that somebody took back.
 
 `pages.py`, with the piles' places, the names, the numbers counted from the references and the sums of line H,
 is committed before the first page is made, and the record names that commit. For pile two the test counts
@@ -199,6 +207,7 @@ words say why.* Each on a copy. "Equal" is line A's.
 | the kept pixels of one layer away | refused, naming that step |
 | an agent's step that touches a place its person holds; one that a person's step rests on; one without which the settings do not fit each other | real `undo` refuses these three. `c.pane(step, None)` refuses with the same words, the page's file is as it was, and no line of refusal is written into the photograph's history |
 | a layer that was made from the picture, and a step under it switched off | equal to real `undo`, and `undo`'s sentence that the layer still shows what was there before is said |
+| a layer beyond a limit of its person | it is not in the export, though the settings file names it, has no sheet, and is named with the line of the limit |
 | a step that waits; a step of kind `rule`, which has no pixels; a photograph that was merged again | each is named as what it is. None is told as "did nothing" |
 | two steps of one name; two with no name; five lines made in one `with step('legs')` | every pane has a name of its own, and "legs" is one sheet |
 | a step of the person's between two lines of `legs` | equal, or refused by name |
@@ -237,9 +246,9 @@ placed otherwise.
 
 **N. Taken over.** `c.take_over()` takes back in the photograph the agents' steps that are switched off on
 the page: a real `undo` each, with its line in the history. The design says one step there; this writes one
-line for each, and the record names that. After it `develop(S)` is what the page
-showed, 0 codes off, the page shows the same as before, and `undo(S, step=that line)` brings the step
-back. Must fail: before the call `develop(S)` is not what the page shows. Twin: nothing off on the page,
+line for each, and the record names that. The export made anew after the call is
+what the page showed, 0 codes off; made before the call it is not. The page shows the same as before, and
+`undo(S, step=that line)` brings the step back. Twin: nothing off on the page,
 and not a byte is written.
 
 - All or none. Two steps off, and a hold in the way of the second: neither is taken back, and the settings
@@ -284,3 +293,6 @@ PC is not quiet.
 4. **Pressed flat, a page of steps is always the pictures,** whatever `show=` says. It stands.
 5. **Five lines made in one `with step()`** are one sheet, not one group: one undo by its name takes all
    five, by its number one. It stands.
+
+A third look, before any page was made, changed which file is the export: `develop(S, out=)` reads the settings
+file, and a slider step stands only in the history until a desktop writes that file.

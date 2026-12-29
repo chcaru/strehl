@@ -1,4 +1,4 @@
-CHANGE THESE (first look, of bf8989722; the second look, of f97debc2f, is the last section)
+CHANGE THESE (first look, of bf8989722; the second look, of f97debc2f, and a third, on the export, follow below)
 
 # Step P6, `compose` pulled apart: a reader's look at the pass lines, before any run
 
@@ -293,3 +293,67 @@ says "one step in its history", where this makes one line for each. **CHANGE:**
 > was read, it is refused and says to look again. The call prints the number of every line that it wrote, and how to bring
 > all of them back. The record names the difference from the design. Planted: a build that takes back the first and
 > then stops.
+
+# Third look: which file is the export
+
+**CHANGE, in how it is asked; the idea STANDS.** The case is right, and my own word was the cause: I wrote `develop(S, out=)`
+as the reference. Read at main 2e07d6ec9, nothing run.
+
+**Is `offered(S)[0]` the photograph as it stands?** Yes, by the history's own rules, as an agent may show it (VERIFIED in
+`history.rs`). It lays every step that is on, whoever made it. A step that anybody took back is not in it, nor one that a
+hold set aside. A step that waits has nothing to act on and changes nothing. What another program wrote into the
+settings is taken in first, as a line. A damaged history is refused, which is what line L wants. It differs from
+"what stands" in one thing only: steps beyond a limit of the person are left out.
+
+**But `develop(S, offered(S)[0], out=)` is not that picture.** Settings given as a dict are laid *over* the settings file
+(`_mixed`). The history leaves out of its answer what is empty: heals, local treatments, a ground key, Relief at 0.
+So a heal that the file has and that was taken back since comes back into the reference. A crop or a plate in the answer
+is refused by name. Settings given as a *file* are taken whole.
+
+> **The export** is `develop(S, file, out='x.tiff')`, without a frame and at full size, read with tifffile. `file` holds
+> `offered(S)[0]` as JSON and lies alone in a folder of the test's. Main's tree makes both, in a process and a
+> BENCH_STORE of their own, on a copy of the photograph: to ask `offered` begins a history where there is none. For
+> the rows of line L without a history the export is `develop(S, out=)`. It holds so for A, B, L, M and N; R0 to Rn are made in
+> the same way, each on its own copy.
+>
+> The settings are held once for each pile against those that `pages.py` has typed by hand: each slider, the heal, Relief,
+> and which layers in which order. So the history's answer is not only believed.
+>
+> Planted, each must fail: the export by the settings file alone (on pile one, the exposure); the dict in place of the
+> file, on a copy whose settings file has a heal that was taken back since; a step left on that somebody took back.
+>
+> A step beyond a limit of its person is not in the export, has no sheet, and is named with the line of the limit. One row
+> in L: a layer beyond a limit. The settings file names that layer all the same, so here the two answers differ.
+>
+> **N**: "the export made anew after the call is what the page showed, 0 codes off; made before the call it is not."
+
+## Is it a fault of main? Yes
+
+It was seen twice and mended by half. `p2a/README.md` lists it as owed when the parts were joined: "`offer` and the export then
+take `offered(S)`". The export never did. The third review of `p2b` measured it for layers ("After `layer(S, ...)`,
+`develop(S)` reads the settings file ... with no note beside it and no word"), and the mend, N2, writes *layers* into that
+file and nothing else. Only `compose` asks the history (`laid.now`). My six rounds missed it: I held exports against the
+window and against main, and find in my records no `develop(S)` after a `record` with no window open.
+
+It reaches further than the export (VERIFIED by reading):
+
+- `offer(S, ...)` shows its person `develop(S)`, so they may choose from a picture without the steps.
+- The page of `layer` tells an agent to work on `develop(S).whole()`. After a slider step that is another light than the
+  one the layer will lie on.
+- `marks_of(S)` names the marks of steps that are not in the exported pixels.
+- The other way round too: a layer beyond a person's limit is in the file, so `develop(S)` exports it, while the page of
+  `keep` says that what an agent exports has it off.
+
+**The smallest honest mend.** With the switch on and a history there, `develop(S)`, and the settings that a dict is laid over,
+begin from the history's answer, whole, through the one door that `compose` has. `.said` begins with "by its history", and
+names the steps that the settings file has not. The file alone stays to be had: `develop(S, S.settings_file)`. With the
+switch off, or where the history cannot be read or its program is not there, the picture is the file's as today, and the first
+line says which steps are not in it. A warning alone is not enough with the switch on: `layer` and `offer` would still
+work on the wrong picture.
+
+**Where it belongs.** In a seventh round of the history lane, and it bars the switch: with the history on, the window and the
+bench would show two pictures of one photograph. It does not bar P6, for the reference above goes round it. Its lines
+at least: after `record` the export equals the one above; a heal taken back is gone; a layer beyond a limit is
+off; `offer` and `layer` see the same picture; with the switch off every file is main's to the byte. Until then each lane
+is told: after `record(S, {...})`, export by the file of `offered(S)[0]`. And whoever has exported after a `record`
+looks at that file again.
