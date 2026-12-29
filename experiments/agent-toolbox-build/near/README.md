@@ -806,8 +806,24 @@ The lane's place is 5104,3520, r 23. This round took away the commonest cause, f
 at black and px that a rule toned are no longer held. What a finish filled, covered or toned by hand
 still is. Where it held nine tenths or more of the px of a place, `nearer` now says "cannot tell", and
 why: "the finish held N of its M px". It asks the new picture and the sharp shot, for a shot that was
-not freed shows the finish's own px too. Of a plain file it cannot know this. The reader of the round asked
-for it in this round.
+not freed shows the finish's own px too. Of a plain file it cannot know this. The reader of the round
+asked for it in this round.
+
+### The five mends of the reader's first part
+
+The review is `reviews/review-near3.md`, from the branch of the reader. Its first part was made by reading
+alone.
+
+| | Was | Is |
+| --- | --- | --- |
+| 1 | `fold(finished=)` read a cut file as if it began at 0, 0 | refused, unless the address of its first px is given |
+| 2 | a row whose light cannot be read was stepped over, and its change counted to the next row | what the two laid is held, and both are named |
+| 3 | a speck of up to 14 px came back by its height | up to 9 px |
+| 4 | the pages were silent on grain, on what `.small` measures, on the freed shot and on who vouches for `tone_of` | they say it, and `.shot` is of the same measure as the other two heights |
+| 5 | `nearer` over held px said that few px had moved | "the finish held N of its M px" |
+
+Each has a test that asks what was wrong. They were written while no program might start: whether each
+fails on the code before its mend, and passes on the code after, is NOT RUN YET.
 
 ### What the counts had wrong
 
@@ -844,7 +860,7 @@ nine turns on the graphics card.
 ### The tests of this round
 
 `test-bench-near.py` has 118 tests; main has 73. Each new rule was seen red on the code before it. With
-the merge of main, MEASURED:
+the merge of main, before the five mends above and the tests that came with them, MEASURED:
 
 | Set | Tests, without a program | With main's programs |
 | --- | --- | --- |
@@ -910,7 +926,7 @@ three`, stood 21 minutes after the lines were first committed.
   on its own branch. It is blind to held px without the freed shot. So it needs from here the freed
   shot of every plane of a mend, as one call; the picture lane made that by hand, in about 70 lines.
 - When both are on main, `lay`'s telling and `.stumps` hand their places to `new_edges` in one line.
-- The answer of `fold` names the rule by which light came back, and a way to add mends to a finished run
+- A way to add mends to a finished run of `fold`
   that leaves the others as they are, in one call.
 - `.stumps` names the mend that the caller gave. Today it names the middle of a piece of the mask, and a
   piece may be several mends.
@@ -924,7 +940,7 @@ three`, stood 21 minutes after the lines were first committed.
 - What the search does with a question that is made of small words.
 - Ten new questions, written by somebody who has not read the new ways, before the next freeze. The ten
   are spent.
-- `fallen` under grain: the sentence on its page, and whether a light so low should be named at all.
+- `fallen` under grain: whether a light so low should be named at all.
 - A column on a `sheet` for what a mend moved.
 
 ## The two pictures for the owner
