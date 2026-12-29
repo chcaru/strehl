@@ -576,6 +576,20 @@ class OnePixel(Windows):
         if one.small:                                                           # its heights are of the px itself then
             self.assertAlmostEqual(one.before, float(points.tip(a)), delta=.2)
 
+    def test_the_three_heights_of_a_light_are_of_one_measure(self):
+        """Of the mean, or where the brightest px alone found the light, of that px: before, after and in the plane."""
+        kinds = set()
+        for s in (.8, 1.2):
+            for light in bench.fallen(self.true, self.smeared(self.true, s), shots=self.w).all:
+                if light.colour != 'blue' or light.long or not light.sure:
+                    continue
+                kinds.add(light.small)
+                plane = points.root(self.w.planes[self.w.numbers.index(light.plane)])
+                px, mean = float(points.tip(points.patch(plane[..., 2], light.y, light.x))), float(points.height(plane)[light.y - 1:light.y + 2, light.x - 1:light.x + 2, 2].max())
+                self.assertGreater(px, 1.4 * mean)
+                self.assertAlmostEqual(light.shot, px if light.small else mean, delta=.15 * mean)
+        self.assertIn(False, kinds)
+
     def test_the_mean_of_a_faint_one_is_under_least_and_it_is_named_all_the_same(self):
         i, j = np.indices((61, 61))
         old = np.zeros((61, 61, 3), np.float32) + 40
@@ -1862,8 +1876,24 @@ class ThroughAFinish(unittest.TestCase):
         np.testing.assert_array_equal(q['cuts'][0][mid][own], freed[own])
 
     def test_the_pages_say_what_no_call_sees_at_px_that_the_finish_held(self):
+        page = lambda call: ' '.join(call.__doc__.split())
         for call in (bench.nearer, bench.fallen):
-            self.assertIn('where the finish held its own px the shot has them too, and this call sees no fault there', ' '.join(call.__doc__.split()))
+            self.assertIn('where the finish held its own px the shot has them too, and this call sees no fault there', page(call))
+        self.assertIn('with a sharp= that was laid without freed=True: where the finish held', page(bench.nearer))
+
+    def test_the_sharp_shot_of_every_page_is_the_freed_one(self):
+        """And nobody checks the word of a row, and says so."""
+        page = lambda call: ' '.join(call.__doc__.split())
+        for call in (bench.nearer, bench.sharpest, bench.through):
+            self.assertIn('finish(w, light=s), s), freed=True)', page(call))
+            self.assertNotIn('finish(w, light=s), s))', page(call))
+        with self.assertRaisesRegex(ValueError, r'finish\(w, light=s\), s\), freed=True\)'):
+            bench.nearer(self.t, self.t, (150, 260, 20), shots=self.w)
+        self.assertIn('Nobody checks that word', page(bench.through))
+        self.assertIn('Tell a change from grain', page(bench.fallen))
+        a = bench.sharpest(self.w, at=(*old.CRUMBS[0], 24))
+        self.assertEqual(quiet(a.through, self.t, bare=True, freed=True).drawn, 0)
+        self.assertGreater(quiet(a.through, self.t, bare=True).drawn, 0)
 
     def test_judge_takes_two_of_them_and_shots_go_through_the_finish(self):
         """The square of a shot on a card is that shot through the finish; and a picture from elsewhere is refused."""

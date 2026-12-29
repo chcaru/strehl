@@ -38,7 +38,7 @@ Light = collections.namedtuple('Light', 'x y colour before after plane shot sure
 Light.__doc__ = """A small light that fell or was added: its place in the full-size upright picture, its colour, how high it stood over what is round it and how high it
 stands now, the plane where it is sharpest, how high it stands there, None and None where no plane shows it, and `sure`, whether the planes show it as a thing of its
 own; else it may be a piece of a ring round a blurred glint, or grain. `long`: of a line how many px it has, 0 for a point. `says`: which side the planes are on, where `fallen` asked.
-`small`: a light of no more than 7 px, and the three heights are of its brightest px, not of the mean within 1.3 px.
+`small`: the light, of no more than 7 px, was found by its brightest px alone, and the three heights are of that px, not of the mean within 1.3 px.
 The three heights are in one unit: steps of 255 of a finished picture, else of the root of the light."""
 
 

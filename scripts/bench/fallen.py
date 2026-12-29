@@ -175,7 +175,7 @@ class Fallen:
                     if small:
                         says, best, shot, itself = OPEN, int(tips.argmax()), round(float(tips.max()), 2), False
                     if k is not None and speck[5] and stands and abs(stands[0] - k) <= points.AGREE and (not held or tips[k] >= (tip1 + tip2) / 2):
-                        says, best, shot, itself = REAL if fell else TRUE, k, round(float(tips[k]), 2), True
+                        says, best, shot, itself = REAL if fell else TRUE, k, round(float(tips[k] if small else stands[1]), 2), True       # one measure for its three heights
                     elif says in (REAL, TRUE) and k is None and not itself or says == BLUR and tips.max() >= points.HAS * tip1:
                         says, itself = OPEN, False
                     elif says == OPEN and held and tips.max() < points.FAINT * tip1:
@@ -340,7 +340,8 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
     Gives: an answer that prints itself. Each light has .says, one of six: "fell and is real", "added and is false", "the shots do not settle it", "no shot is kept here, nobody can say", "fell and is
         blur", "added and is real". `.against` has the first two, `.unsettled`, `.unseen` and `.good` the rest, `.all` every one, `.counts` how many. Each has .x, .y, .colour, .before and .after, how high it
         stood and stands over what is round it, .plane, the one that the answer rests on, .shot, how high a thing of that shape stands there in steps of the root of the light or None, and .long, the length of a line in px.
-        .small says that a light has 7 px or fewer: then its heights are of its brightest px, over the middle of the ring. Fell and is real is said of the place and its plane: look at
+        .small says that a light was found by its brightest px alone, for its mean stands too low or hardly fell: then .before, .after and .shot are heights of that px over the middle of the ring. Of every
+        other light, also of one of 1 or 2 px, the three are of the mean. Fell and is real is said of the place and its plane: look at
         .plane before you lay the old light back, for what stood there may have been a hot px over a small light of another depth.
         At an open light .plane is no such plane: it has something of that shape, and is mostly out of focus. On a sheet of a real case 17 of 24 showed a ring or fog there, so judge by the first two pictures.
         `.crop(k)` is old, new and that plane side by side, `.save('file.png')` draws the first 24. `.floor` says what was asked and what this cannot see, and stands under every print.
@@ -357,6 +358,9 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
         depends on it, look at those that are called real, and at the open ones too. See the shoulder of a brighter light, which is no top of its own: one that went from 39 to 6 was not named in that colour. Of round spots 2 to 3 px wide, planted on plain skin, it named 20 of 24 of 20 steps, and half of those of 10 to 15; in the midst of other
         drawing under half of 20 steps, and one in eight of 10. It misses a loss where a brighter thing came to stand within 1 px, and where many small losses each stay over four fifths.
         Know a light that moved by 2 px: it fell, and was added.
+        Tell a change from grain. Two draws of the grain of a merge of three planes, laid on one merge with nothing else changed: 56,301 lights were named on one beetle and 90,195 on another, and 1,903 and
+        5,414 of them were called real, as fallen or as added. On the first the shots do hold 1,720 of those 1,903: they stand so low that grain alone takes them under four fifths. So do not ask it of two merges that
+        differ by grain alone, and where the new merge has fewer planes than the old one, look for such names among the low ones.
         See a hard edge. Of finished pictures: where the finish held its own px the shot has them too, and this call sees no fault there. The print of t.lay(...) names those places.
         Say which picture is better: nearer does, place by place.
     Near: through, lost, judge, foreign, seam, fold

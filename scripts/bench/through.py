@@ -329,11 +329,11 @@ def through(finish, *, on=None, let=None, take=None):
     Example:
         def beside_the_shot(S, w):                       # S = stack('.../master.tiff'), w = a kept window
             t = through('green-scarab-a2', on=S)
-            shot = t.lay((w, finish(w, light=w.planes[w.numbers.index(140)])))       # plane 140 of w, over its whole place, by the same way as a merge
+            shot = t.lay((w, finish(w, light=w.planes[w.numbers.index(140)])), freed=True)       # plane 140 of w, over its whole place, by the same way as a merge
             a = fold(w, inside=(4137, 4517, 40))
             mended = t.lay((w, finish(w, light=a), a.near))                              # finish first: then only the mend differs
             s = sharpest(w, at=a, into=a.before)                                         # the sharpest shot of every mended place, one run of the finish for all
-            sharp = t.lay((w, finish(w, light=s), s))
+            sharp = t.lay((w, finish(w, light=s), s), freed=True)                        # freed: else the finish holds its own px in the shot too
             print(nearer(t, mended, a, shots=w, sharp=sharp), fallen(t, mended, shots=w, merges=a))
             return [v.at(4137, 4517, 90) for v in (t, shot, mended, sharp)]              # the same square of each, 16 bits
         # judge('deck', {'finished': t, 'mended': mended}, shots=w)                      # read blind beside the shots
@@ -357,7 +357,7 @@ def through(finish, *, on=None, let=None, take=None):
         .lay, however many places are in it; so lay all in one go. .files runs that row once more. The green scarab keeps 2 GB on the disk and 0.4 GB for each .lay. No card.
     Cannot: change what the finish measured over the whole picture, its outline or its wide level of light: those stay as the finished picture has them. So a shot whose light
         is much wider or darker than the merge's looks a little other than a whole picture of such shots would. A place that the finish had filled or covered keeps the
-        finish's light, px by px and with no soft edge, and so does one that it toned: .drawn says how many px, .drawn_at in which mends and by which row. Not held is what it only cut at black, and the tone of a row that says of itself tone_of = "the merge": such a tone answers what the merge showed there, and a mend shows something else. The rest of the patch keeps its tone, and the two meet in the mend's own soft edge, 2 px wide as fold and (x, y, r) give it; a wider one is a mask of your own. So a mend smaller than its patch leaves a stump: .stumps names those. An old smear may stay there with a hard edge, and a shot that you lay keeps the same px: lay the shot with freed=True to see it. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
+        finish's light, px by px and with no soft edge, and so does one that it toned: .drawn says how many px, .drawn_at in which mends and by which row. Not held is what it only cut at black, and the tone of a row that says of itself tone_of = "the merge": such a tone answers what the merge showed there, and a mend shows something else. Nobody checks that word: it is given in finish.toml by whoever wrote the row, who alone knows why the rule tones there. A row that a hand had a part in may say it too; a row that draws is refused. The rest of the patch keeps its tone, and the two meet in the mend's own soft edge, 2 px wide as fold and (x, y, r) give it; a wider one is a mask of your own. So a mend smaller than its patch leaves a stump: .stumps names those. An old smear may stay there with a hard edge, and a shot that you lay keeps the same px: lay the shot with freed=True to see it. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
         restoration are not on it. A shot has its own grain, and the look may lift it. Only finishes in `finishes/`, whose last row
         reads one full-size light. Know where a plain array is from: what the calls gave is refused over another place, turn or photograph, and an array of
         another place of the same size is laid without a word.

@@ -166,7 +166,7 @@ def wrong_rows(f):
         if r.get('changes') == 'light' and r.get('mark') not in MARKS:
             say(f'CHANGES THE LIGHT AND HAS NO MARK. One of: {", ".join(MARKS)}')
         if BELONGS in r and (r[BELONGS] != SHOWN or r.get('mark') != 'toned' or 'rule' not in r.get('kind', []) or 'drawn' in r.get('kind', [])):
-            say(f'says {BELONGS} = {r[BELONGS]!r}: only a rule that tones may say it, and only {SHOWN!r}. What a hand chose for a place belongs to the place')
+            say(f'says {BELONGS} = {r[BELONGS]!r}: only a rule that tones may say it, and only {SHOWN!r}; no row that draws. Say it where the rule answers what the merge showed at a px, and not where a hand chose the place: nobody can check that')
         if 'drawn' in r.get('kind', []) and r.get('mark') != 'drawn':
             say('draws and is not marked drawn')
         for read in r.get('reads', []):

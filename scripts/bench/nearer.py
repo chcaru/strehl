@@ -111,7 +111,7 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
             the sharp one itself, as sharpest(w, at=...) does, the finest detail of all planes in the part, and refuses one that is named, for the mend was made of it.
         shots (a window, or a list of them): kept windows that hold the places. A place that none holds is told so.
         sharp (a finished picture): only for two finished pictures, and they are refused without it: the sharp shots of the places, through the same finish. s = sharpest(w, at=a,
-            into=before), then t.lay((w, finish(w, light=s), s)). That asks the graphics card once.
+            into=before), then t.lay((w, finish(w, light=s), s), freed=True): freed, for else the finish holds its own px in the shot too. That asks the graphics card once.
         corner (x, y): of files and arrays: the address of their first pixel in the full-size upright photograph, where that is not 0, 0.
     Example:
         m = made_stack()                                 # a small beetle that a program drew
@@ -129,7 +129,7 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
     Costs: every plane of each window is read twice. No card.
     Cannot: see a small thing that a mend dimmed inside a place that is better as a whole: fallen(old, new, shots=w) does. Judge a glint. Say what a finish did to a place, where it was given merges. Say that a place is good: it
         says that it is nearer one shot, and of two depths in one part it takes the one with more fine detail. Where a control passes at three places or more and over a tenth, it says that it is blind.
-        Of finished pictures: where the finish held its own px the shot has them too, and this call sees no fault there. The print of t.lay(...) names those places.
+        Of finished pictures, with a sharp= that was laid without freed=True: where the finish held its own px the shot has them too, and this call sees no fault there. The print of t.lay(...) names those places.
         A reader's eye it does not replace: judge. Know where a plain array is from: what fold gave is refused over another place, and an array of another place of the same size is not.
     Near: fallen, judge, lost, fold, through
     """
@@ -141,7 +141,7 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
         raise ValueError('sharp= is the finished shot, for two finished pictures; two merges are held against the bare shots by themselves')
     if not a.light and sharp is None:
         raise ValueError('a bare shot cannot be held against finished pictures, for a finish is no map of colours. Give the two merges, nearer(a.before, a, a, shots=w); or the shots through the '
-                         'same finish, sharp=t.lay((w, finish(w, light=s), s)) with s = sharpest(w, at=a, into=a.before)')
+                         'same finish, sharp=t.lay((w, finish(w, light=s), s), freed=True) with s = sharpest(w, at=a, into=a.before)')
     c = None if sharp is None else _Picture(sharp, windows[0], corner)
     if c is not None and (c.light or c.a.shape[:2] != a.a.shape[:2] or tuple(c.corner) != tuple(a.corner)):
         raise ValueError('sharp= is a finished picture of the same size and place as the two')

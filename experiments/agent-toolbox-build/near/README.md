@@ -649,9 +649,9 @@ that loss. A ring that came up gives nothing back. The lights that need it are t
   `points.steps`. Without it the root of light at .87. The print says which of the two it was.
 
 **The width of the second rule is 9 px,** three across. After the one fold of line 3h it was raised
-to 14 on that line's own case, 3166,1486. The reader of the round ruled it back: it won no line, and gives
-back one more of the lights that a blind reader had called better mended. `broad.py` counts with either.
-MEASURED:
+to 14 on that line's own case, 3166,1486. The reader of the round ruled it back: it won no line, and
+gives back one more of the lights that a blind reader had called better mended.
+`broad.py` counts with either. MEASURED:
 
 | | 9 px | 14 px |
 | --- | --- | --- |
@@ -869,8 +869,8 @@ the merge of main, MEASURED:
 - "Fell and is real" is said of the place and its plane. What stood there may have been a hot px over a
   small light of another depth. The page says to look at `.plane` first.
 - 3c passes at its limit, 39 of 64.
-- **Under grain alone `fallen` names many lights and calls some real, line 1g.** Its page does not say
-  so yet: the pages were frozen for the search's count when the figure came in. Two merges that differ
+- **Under grain alone `fallen` names many lights and calls some real, line 1g.** Its page says
+  so now, with the figures. Two merges that differ
   by nothing but grain should not be given to it.
 - A light of one px whose neighbours stand exactly as high gives several tops for one light, and only
   the first of them gets the px as its witness. In real photographs 4 such pairs in some 37,000 named
@@ -878,7 +878,8 @@ the merge of main, MEASURED:
 - A file on a `sheet` is taken for a picture of the photograph that was opened last. That is older than
   this round. With another one opened in between, the sheet refused a file that it takes otherwise.
 - `.stumps` counts toned px just past the edge of a mend. It does not say whether the step can be seen.
-- That a tone is of the merge is the word of whoever wrote the row. Nothing checks it.
+- That a tone is of the merge is the word of whoever wrote the row. Nothing checks it, and the
+  page of `through` says so.
 
 ### The two numbers
 
@@ -912,6 +913,8 @@ three`, stood 21 minutes after the lines were first committed.
   that leaves the others as they are, in one call.
 - `.stumps` names the mend that the caller gave. Today it names the middle of a piece of the mask, and a
   piece may be several mends.
+- `fallen` and `nearer` read a file that was cut as if it began at 0, 0, unless `corner=` says otherwise.
+  Their pages say it. `fold(finished=)` refuses such a file now, and the two should too.
 - A mend that is laid with the whole of the toned patch under it; and the row run again over the mended
   picture from `patches` on, with what moves beyond the mend told.
 - Lay words for a frame of a stack and for being sharp, on the page of `sharpest` and in its ways.

@@ -193,14 +193,15 @@ class Shot:
                        f'. Most of the circle is as fine as a line {width(fine):.1f} px wide, or finer')
                     + ('. It is the first or the last plane of the window: a sharper one may lie beyond' if k in (0, len(has) - 1) else ''))
 
-    def through(self, t, bare=False, **more):
+    def through(self, t, bare=False, freed=False, **more):
         """The finished picture `t`, what through(...) gave, with this shot in the place, by the finish that the picture went through. First the glint layer and the restoration, as
-        finish(w, light=...) does them on the graphics card, and `more` goes to that; `bare=True` leaves them out, needs no card, and the answer says so."""
+        finish(w, light=...) does them on the graphics card, and `more` goes to that; `bare=True` leaves them out, needs no card, and the answer says so.
+        `freed=True`: also where the finish had filled, covered or toned a px, as a shot that a mend is held against."""
         whole = self.w.planes[self.w.numbers.index(self.plane)]
         if bare:
-            return t.lay((self.w, self.plane, self.place), bare=True)
+            return t.lay((self.w, self.plane, self.place), bare=True, freed=freed)
         from .finish import finish
-        return t.lay((self.w, finish(self.w, light=whole, **more), self.place))
+        return t.lay((self.w, finish(self.w, light=whole, **more), self.place), freed=freed)
 
     def __repr__(self):
         x, y, r = self.place
@@ -210,7 +211,7 @@ class Shot:
 class Shots:
     """The sharpest single shot of each of many places, laid into one merge. `light`: that merge with the shots in it, [i, j, red green blue] in sensor steps over the window's place;
     `laid`: where they are, 0 to 1; `places`: (x, y, r, plane) of each; `before`: the merge without them. `light` goes through finish(w, light=this) in one run, and then
-    `t.lay((w, finished, this))` is the finished picture with every shot in it: what a mend shall come near to."""
+    `t.lay((w, finished, this), freed=True)` is the finished picture with every shot in it: what a mend shall come near to."""
 
     def __init__(self, w, places, into):
         _same_place(w, into)
@@ -245,7 +246,7 @@ class Shots:
     def __repr__(self):
         of = sorted({p[3] for p in self.places})
         return (f'The sharpest single shots of {len(self)} places, {ROUND} px past each, laid into one merge: {len(of)} planes, {of[0]} to {of[-1]}. '
-                'Take it through the finish once, finish(w, light=this), and lay it: t.lay((w, finished, this)). A shot has one depth: what lies at another one is blurred in it.')
+                'Take it through the finish once, finish(w, light=this), and lay it: t.lay((w, finished, this), freed=True). A shot has one depth: what lies at another one is blurred in it.')
 
 
 def _places_of(at):
@@ -286,7 +287,7 @@ def sharpest(w, at=None, into=None):
         With at=, a shot: `.light`, sensor steps, `.corner`, `.plane`, `.why`, `.next`, the planes that come after it. `.through(t, ...)` lays it into a finished picture t of through(...),
         after the glint layer and the restoration, as finish(w, light=...) takes them, or without these with bare=True.
         With many places, one merge with every shot in it, 40 px past each: `.light`, `.laid`, `.places` with their planes. One run of the finish takes them all to the finished picture:
-        s = sharpest(w, at=a, into=before); shot = t.lay((w, finish(w, light=s), s)). That is the referee of a mend in a finished picture: nearer(t, new, a, shots=w, sharp=shot).
+        s = sharpest(w, at=a, into=before); shot = t.lay((w, finish(w, light=s), s), freed=True). That is the referee of a mend in a finished picture: nearer(t, new, a, shots=w, sharp=shot).
         On one beetle, of 8 blurred things beside the animal and 180 pieces of hair, claw and leg edge by lot, all 8 and 11 of the 180 were called never sharp, and of 10 it could not tell.
     Costs: every plane is read once, one at a time. A window of 2,816 x 2,650 px and 182 planes took four minutes beside other work, and the process never held over 0.8 GB. A single shot reads the place alone, some seconds. No card.
     Cannot: tell a blurred thing from a thing that is broad and smooth by itself: neither has an edge. Tell a ring of a blurred glint from a line: rings are fine. Say that a merge has what the
