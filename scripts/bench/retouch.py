@@ -96,7 +96,7 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
         strength (0 to 1): how far the joints go, from as they lie to joints=. Never two legs at once.
         under (a part, or a list): what stays on top of the part that is laid. Without it the order of the body says that, in which the later named lie on top; [] lays it over all.
             Name an upper part to its own edge and no wider: what lies inside it stays when the lower part leaves.
-        along (two places): a cover takes its skin along this line only, so that a band runs on.
+        along (two places): a cover takes its skin along this line only, so that a band runs on. What would bring a thing of its own there is refused; without along= nobody looks for that.
         light ('own' or 'place'): 'place' brings the laid part to the light that stands round its first joint.
         pattern (yes or no): the cover lies over veins, scales or rows. Without it that is measured.
         sharp (a finished picture): the sharp shots through the same finish with nothing held, for the count of new hard edges.
