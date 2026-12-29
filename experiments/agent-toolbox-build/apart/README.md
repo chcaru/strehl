@@ -153,3 +153,26 @@ number at (52, 8) was .000599 before the sheets were cut at their edges in the .
   even now, the added byte counted in the length.
 - **Words that run over the edge of a sheet** were cut in the `.png` and not in the `.svg` and `.pdf`. No line
   asked for it; it was seen by reading. All three cut them now, as at the edge of a page.
+
+## What was written by hand
+
+262 lines in twelve throwaway scripts: ten probes (214) and two first walks (48). They call the bench 59 times,
+by 16 different names (counted by name with `grep`). The `steps`, `panes` and pulled-apart pages among them
+are this step's own. The edits of the code and the tests are not counted.
+
+| What the lines did | Lines | The call that would have saved them |
+| --- | --- | --- |
+| Laid the written page, as other programs draw it, beside `c.picture()`, and asked in which pane they part | 69 | `c.check()`. The measure is there, inside the tests of `compose`: a page cannot ask for it |
+| Put a photograph with a history into a store of its own, with a settings change of a person | 75 | `stack('made with settings', store=...)`, and a made person for tests |
+| Looked into a file with layers, layer by layer | 33 | `panes`, which this step built |
+| Asked how one written page differs from another, line by line of its `.svg` | 24 | A comparison of two pages |
+| Planted a full disk | 13 | None: a test holds it now |
+| Walked through the new calls once | 48 | None: it is a walk |
+
+None of these calls is built. `c.check()` is the one worth building: it needs a browser or a reader of PDF on
+the PC, and every page that is sent to somebody would gain by it.
+
+**Time to a first result.** 28 minutes from the start to the first thing that somebody can repeat with one
+command, `python experiments/agent-toolbox-build/apart/pages.py <an empty folder>`: the piles, and the counts
+of what each step changes, from the export alone. 37 minutes to the first page pulled apart, with its first
+tests. DERIVED from the times of the commits 9e2a22795 and fab52deb4.
