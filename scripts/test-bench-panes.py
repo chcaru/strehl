@@ -676,5 +676,76 @@ class Told(unittest.TestCase):
             self.assertNotRegex(less, 'its light is drawn')
 
 
+class Memory(unittest.TestCase):
+    """A page takes at most the 40 bytes a dot that the page of compose promises, as test-bench-compose.py measures it: the private memory of a
+    program of its own at its highest, read from outside, less what the same program holds before it draws."""
+
+    BOUND = 40
+    HEAD = ("import sys; sys.path.insert(0, sys.argv[1]); from bench import *; import numpy as np\n"
+            "S = stack('made'); c = compose(S, sys.argv[2], page=(330, 330))\n")
+    PLATE = ("c.pane('a', S, box=(1, 1, 215, 320)); c.pane('b', S, at=(300, 400), size=300, box=(220, 1, 100, 150))\n"
+             "for i in range(10): c.pane(f'pointer {i}', 'a part', on='a', at=(300, 200 + 50 * i), source='seen')\n"
+             "c.pane('title', 'A title of one line', box=(5, 5), size=48)\n")
+
+    def peak(self, script, *given, env=None):
+        import psutil
+        import time
+        run = subprocess.Popen([sys.executable, '-c', script, str(HERE), *map(str, given)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+        its, most = psutil.Process(run.pid), 0
+        while run.poll() is None:
+            with contextlib.suppress(psutil.Error):
+                # In an environment of its own python.exe only starts the real Python: that one draws.
+                all_ = [p.memory_info() for p in (its, *its.children(recursive=True)) if p.name().lower().startswith('python')]
+                most = max(most, sum(getattr(m, 'peak_pagefile', m.rss) for m in all_))
+            time.sleep(.01)
+        out, wrong = run.communicate()
+        self.assertEqual(wrong[-600:], b'')
+        return most, out.decode()
+
+    def a_dot(self, view, kind, name):
+        out = Path(HOME.name) / f'{name}.{kind}'
+        before, _ = self.peak(self.HEAD + self.PLATE, name + ' before')
+        after, dots = self.peak(self.HEAD + self.PLATE + view + "import contextlib, io\nwith contextlib.redirect_stdout(io.StringIO()): c.write(sys.argv[3])\n"
+                                "d = c._drawn()[0]; print(round(d.size[0] * c.dpi / 25.4) * round(d.size[1] * c.dpi / 25.4))\n", name, out)
+        self.assertTrue(out.is_file())
+        got = (after - before) / int(dots.split()[-1])
+        print(f'{name}: {got:.1f} bytes a dot, of {int(dots.split()[-1]):,} dots')
+        self.assertGreater(got, 6)                  # it was drawn, and it was measured
+        return got
+
+    def test_a_layered_file(self):
+        self.assertLess(self.a_dot('', 'psd', 'layered'), self.BOUND)
+
+    def test_pulled_apart(self):
+        self.assertLess(self.a_dot('c.apart = .1\n', 'png', 'straight'), self.BOUND)
+        self.assertLess(self.a_dot('c.apart, c.turn, c.tilt = .1, 40, 10\n', 'png', 'turned'), self.BOUND)
+        self.assertLess(self.a_dot('c.apart, c.turn, c.tilt = .1, 40, 10\n', 'psd', 'turned and layered'), self.BOUND)
+
+    @unittest.skipUnless(LIVE, 'NOT RUN: the pictures of steps need BENCH_PROGRAM and BENCH_HISTORY')
+    def test_the_pictures_of_the_steps_are_not_held_together(self):
+        """Nine steps take no whole picture a step more than three. The pictures are developed before, by a run that is not measured."""
+        high = {}
+        for many in (3, 9):
+            with tempfile.TemporaryDirectory(dir=HOME.name, ignore_cleanup_errors=True) as store, mock.patch.dict(os.environ, STREHL_EDIT_HISTORY='on'):
+                with pages.at(store):
+                    S = quiet(pages.opened)[0]
+                    for i in range(many):
+                        quiet(h.record, S, {'exposure': -.05 * (i + 1)}, name=f'deeper {i + 1}')
+                    script = ("import sys; sys.path.insert(0, sys.argv[1]); from bench import *\nS = stack('made with settings', author='night agent')\n"
+                              "c = compose(S, 'steps', S.steps()); a = c.picture(); print(a.size * a.itemsize)\n")
+                    self.peak(script)
+                    high[many], said = self.peak(script)
+        whole = int(said.split()[-1])
+        print(f'three steps {high[3] / 1e6:.0f} MB, nine {high[9] / 1e6:.0f} MB, a whole picture {whole / 1e6:.1f} MB')
+        self.assertLess(high[9] - high[3], 6 * whole)
+
+    @unittest.skipUnless(LIVE, 'NOT RUN: the pictures of steps need BENCH_PROGRAM and BENCH_HISTORY')
+    def test_no_room_for_the_pictures(self):
+        with pile() as (S, _):
+            c = quiet(lambda: bench.compose(S, 'no room', S.steps()))[0]
+            with mock.patch('shutil.disk_usage', lambda p: mock.Mock(free=1000)), self.assertRaisesRegex(MemoryError, '4 pictures of the steps .* on disk'):
+                quiet(c.picture)
+
+
 if __name__ == '__main__':
     unittest.main()
