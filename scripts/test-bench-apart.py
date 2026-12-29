@@ -689,14 +689,13 @@ class Pile(unittest.TestCase):
     def drawing(self, c):
         return quiet(c._drawn)[0][0]
 
-    def only(self, c, drawing, names, size=None, ground=0):
-        k = c.dpi / 25.4
-        return draw.page([m for p in drawing.parts if p.name in names for m in p.marks], size or drawing.size, k, (ground,) * 3, c._setting('faces', None))
+    def only(self, c, drawing, names, k=None):
+        return draw.page([m for p in drawing.parts if p.name in names for m in p.marks], drawing.size, k or c.dpi / 25.4, (0,) * 3, c._setting('faces', None))
 
-    def cuts(self, c, drawing, rows):
+    def cuts(self, c, drawing, rows, k=None):
         """Which sheets, cut out of the drawing where it says that they lie, are not that sheet alone on a flat page. What the threads and
         frames cover is left out of it."""
-        k = c.dpi / 25.4
+        k = k or c.dpi / 25.4
         W, H = (round(v * k) for v in c.size)
         whole = draw.page([m for p in drawing.parts for m in p.marks], drawing.size, k, (0,) * 3, c._setting('faces', None))
         round_ = np.zeros(whole.shape[:2], bool)
@@ -704,7 +703,7 @@ class Pile(unittest.TestCase):
             if p.name in (apart.TIES, apart.FRAMES):
                 x, y, a = draw.layer(p.marks, drawing.size, k)
                 round_[y:y + a.shape[0], x:x + a.shape[1]] |= a[..., 3] > 0
-        flat = apart.pressed(c, quiet(c._lay)[0][0], c._stand(c._read()))
+        flat = apart.pressed(c, quiet(c._lay, k)[0][0], c._stand(c._read()))
         wrong, seen_ = [], 0
         for name, panes in rows:
             way = drawing.ways[name]
@@ -716,7 +715,7 @@ class Pile(unittest.TestCase):
             cut = np.s_[round(y):round(y) + H, round(x):round(x) + W]
             free = ~round_[cut]
             seen_ += free.sum()
-            if (whole[cut] != self.only(c, flat, panes))[free].any():
+            if (whole[cut] != self.only(c, flat, panes, k=k))[free].any():
                 wrong.append(name)
         self.assertGreater(seen_, .9 * W * H * len(rows))
         return wrong
@@ -753,6 +752,77 @@ class Pile(unittest.TestCase):
         c.apart = (0, 120)                          # more than the page is high: nearer, the next sheet would cover this one
         self.assertIn('120 mm down', repr(c))
         self.assertEqual(self.cuts(c, self.drawing(c), d.sheets), [])
+
+    def test_straight_to_the_code(self):
+        """0 codes off, on two pages and at two resolutions. The plant is how it was first built: the marks moved to their place, and drawn there."""
+        for name, begin in self.two_pages().items():
+            c = begin()
+            c.apart = 1
+            for dpi in (300, 254):
+                with self.subTest(name, dpi=dpi):
+                    k = dpi / 25.4
+                    d = quiet(c._drawn, k)[0][0]
+                    self.assertEqual(self.cuts(c, d, d.sheets, k), [])
+                    old = d._replace(parts=[p._replace(marks=[apart.moved(m, p.marks[0].way[2], p.marks[0].way[5]) for m in p.marks[0].marks])
+                                            if p.marks and isinstance(p.marks[0], MARKS.Sheet) else p for p in d.parts])
+                    wrong = self.cuts(c, old, d.sheets, k)
+                    print(f'{name} at {dpi} dots an inch: 0 codes off; as first built, wrong are {wrong}')
+                    self.assertTrue(wrong)
+
+    def two_pages(self):
+        """{name: a function that begins it}: the plate, and the page that the bounds of test-bench-compose.py were made for."""
+        compose_tests = other('test-bench-compose')
+        its = compose_tests.Writers('test_a_pdf_is_the_page')
+        self.addCleanup(its.doCleanups)
+        self.enterContext(pages.at(compose_tests.HOME.name))
+        its.setUp()
+        self.programs = compose_tests, its
+        return {'plate': self.plate, 'full': lambda: quiet(its.full)[0]}
+
+    def drawn_by(self, c, program, name):
+        """The page as Pdfium draws its .pdf, or Edge its .svg."""
+        import cv2
+        tests, its = self.programs
+        file = quiet(c.write, Path(HOME.name) / f'{name}.{"pdf" if program == "Pdfium" else "svg"}')[0]
+        if program == 'Pdfium':
+            return its.pdf_page(file).render(scale=300 / 72).to_numpy()[..., 2::-1]
+        size = quiet(c._drawn)[0][0].size
+        wide, high = (int(np.ceil(v * K / 3.125)) for v in size)
+        shot = file.with_suffix('.png')
+        subprocess.run([tests.EDGE, *tests.QUIET, '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text',
+                        f'--user-data-dir={HOME.name}/edge', '--force-device-scale-factor=3.125', f'--window-size={wide},{high}',
+                        f'--screenshot={shot}', file.as_uri()], capture_output=True, timeout=120)
+        return cv2.imdecode(np.fromfile(shot, np.uint8), cv2.IMREAD_COLOR)[..., ::-1]
+
+    def test_the_turn_is_seen_by_other_programs(self):
+        """Line H2: off at least twice as much against our picture 2 degrees off, to either side, as against our own. All pairs are printed."""
+        begin = self.two_pages()
+        tests, its = self.programs
+
+        def off(a, b):
+            high, wide = np.minimum(a.shape, b.shape)[:2]
+            return its.off(a[:high, :wide], b[:high, :wide])
+        low = []
+        for name in ('full', 'plate'):
+            c = begin[name]()
+            for turn, tilt in pages.SUMS:
+                c.apart, c.turn, c.tilt = 1, turn, tilt
+                ours = quiet(c.picture, 300)[0] / 257.
+                drawn = {p: self.drawn_by(c, p, f'{name}-{turn}-{tilt}') for p in ('Pdfium', *(('Edge',) if tests.EDGE else ()))}
+                own = {p: off(ours, a) for p, a in drawn.items()}
+                for side in (-2, 2):
+                    c.turn = turn + side
+                    aside = quiet(c.picture, 300)[0] / 257.
+                    for p, a in drawn.items():
+                        got = off(aside, a)
+                        print(f'H2 {name} ({turn}, {tilt}) {p}: own {own[p]:.6f}, {side:+d} degrees {got:.6f}, {got / max(own[p], 1e-9):.1f} times')
+                        low += [] if got >= 2 * own[p] else [(name, turn, tilt, p, side)]
+                    if name == 'full' and side == 2 and turn == 52:         # a file written 2 degrees off and called the right one
+                        false = self.drawn_by(c, 'Pdfium', 'called-the-right-one')
+                        self.assertLess(off(aside, false), 2 * off(ours, false))
+        self.assertEqual(low, [])
+        if not tests.EDGE:
+            self.skipTest('no Edge here: Pdfium alone')
 
     def dots(self, places, view):
         """A page of one square of 1 mm a sheet, 50 mm apart, seen so: the middle of each square in dots."""
@@ -849,7 +919,7 @@ class Pile(unittest.TestCase):
         return max(out)
 
     def test_other_programs_draw_the_turned_page(self):
-        """On the page that the bounds were made for. The plate misses the first of them: README.md of the record, "A line that is not met"."""
+        """Line H's twin on full(), a page CHOSEN AFTER the plate's number was seen. On the plate it is NOT MET: README.md of the record."""
         compose_tests = other('test-bench-compose')
         case = compose_tests.Vectors if hasattr(compose_tests, 'Vectors') else next(
             v for v in vars(compose_tests).values() if isinstance(v, type) and hasattr(v, 'pdf_page'))

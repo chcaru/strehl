@@ -96,14 +96,19 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 - A person opens the file in an editor with layers.
 - `develop(S)` held against the reference of line A, once `tb-history7` is on main.
 
-## A line that is not met, and what waits for a ruling
+## A line that is not met
 
-**Line H, its twin: NOT MET on the plate.** Turned 52 and tilted 8, Pdfium draws 0.000599 of the plate's dots
-otherwise than the `.png`, and the bound of `test-bench-compose.py` is .0005 (MEASURED). By the same measure
-the plate laid flat is off in 0.0024 of its dots, with no turned sheet in it, and the misses lie at the edges
-of letters. On the page that the bounds were made for, `full()` of that test, both programs stay inside
-them. That page was chosen after the plate's number was seen, so it is counted as passed on neither page until
-the reader of the lines has ruled. No bound was moved.
+**H's twin, as written: NOT MET on the plate** (Pdfium 0.000599, bound .0005; MEASURED). On `full()`, CHOSEN
+AFTER that number was seen: Pdfium under .0005, Edge under .0015, 2 degrees off fails both. No bound was
+moved. `full()` is the page of `test-bench-compose.py` that the bounds were made for, and it is counted beside
+the plate, not in its place.
+
+The author's first proposal, "no worse than the same page laid flat, plus a margin", was refused by the
+reader of the lines: the flat plate is off four times as much as the turned one, so a drawing four times worse
+would have passed. Line H2 was written instead, before it had a number.
+
+The plate laid flat is off in 0.0024 of its dots in Pdfium (MEASURED). Its .pdf is main's, so that is no
+fault of this step, and it stands on the open list of [step P5](../p5/README.md).
 
 ## Faults of this step that its own lines found
 
