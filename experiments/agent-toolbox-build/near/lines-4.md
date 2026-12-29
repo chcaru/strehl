@@ -75,6 +75,13 @@ Held against the place, turn and photograph that the light itself remembers.
 
 A plain array of another place cannot be known. The pages say so.
 
+*The author's objection to the last clause of 2b, for the reader.* Light remembers its photograph,
+its turn and its place, and no more. So light that was folded before `w.turn` was changed and light of
+a window opened at another turn are one case: 2a asks that it be refused, and 2b that it be let in.
+Its px lie the other way up than the window's planes, and `test-bench-gaps.py` on main asks that
+`drawing` refuse it, "turned otherwise". The author refuses it in both, and holds 2b by a window that
+was turned and turned back: light folded before that is let in.
+
 ## 3. What `fold` gives back
 
 | Line | | Pass | Main |
