@@ -55,6 +55,7 @@ stands in main's place for the proof. Main must fail 3e too, at the lights with 
 
 Stands. Add to 2a: *"The words name places by px. For another photograph they name no folder and no file."*
 Add to 2b: *"nor light folded before the window was turned."*
+**Withdrawn, see the end.**
 
 ## 3. What `fold` gives back
 
@@ -70,12 +71,13 @@ My 65 lights, by how far the old and the mended light lie from the light's own p
   that takes the nearer of two levels gives back 7 of the 32, not one of them clear, and it would FAIL.
   Paste: *"of the 11 where the mended light is nearer by .25 steps or more, none is given back. The other
   21 are told."*
-- **3b** is unfair on one side and empty on the other. One light, on window one, holds 20.8 of the 42.3 steps
-  that giving back saves. So "lower than none" is passed by giving back that one alone. And "lower than all"
-  FAILS rule C, which a blind read chose: 59.9 against 54.2. Paste: *"of the 16 where the old light is nearer
-  by .25 steps or more, at least 8 are given back, and of the 7 by more than 1 step at least 5. The sums are
-  told and judge nothing."* I set 8 and 5 after I had seen what simple rules reach, 0 to 14 and 0 to 7. So
-  these 65 are seen data, for me too, and 3d and 3e decide.
+- **3b** (my bars here are withdrawn too, see the end) is unfair on one side and empty on the other. One
+  light, on window one, holds 20.8 of the 42.3 steps that giving back saves. So "lower than none" is passed
+  by giving back that one alone. And "lower than all" FAILS rule C, which a blind read chose: 59.9 against
+  54.2. Paste: *"of the 16 where the old light is nearer by .25 steps or more, at least 8 are given back,
+  and of the 7 by more than 1 step at least 5. The sums are told and judge nothing."* I set 8 and 5 after I
+  had seen what simple rules reach, 0 to 14 and 0 to 7. So these 65 are seen data, for me too, and 3d and 3e
+  decide.
 - **The scale has to be fixed first.** The same rule C gives back 0 of the 65 in the root of light and 3 in
   light. The blind read was in steps of 255 of a finished picture. Paste, under the lines: *"The scale in
   which the rule compares levels is written down with its reason before the first count, one for merges
@@ -116,3 +118,71 @@ My 65 lights, by how far the old and the mended light lie from the light's own p
 ## Of my list nothing is missing
 
 Item 3 was made easier by my own ring count, which is mended above. "Perhaps" is on main already.
+
+## Two objections of the author, answered
+
+Added after the first reading. [scale.py](probes-near2/scale.py) and
+[blind-said.py](probes-near2/blind-said.py), MEASURED. Nothing of item 3 had been counted by the author.
+
+### The scale for merges: not the root at four fifths
+
+The derivation holds in bright light only. Two levels close together, read off a merge and off its own
+finished picture, on the kept finishes of the two animals that were read blind. Where the finished one falls to four fifths,
+the root of light falls to, in the middle, over all colours and windows:
+
+| Steps of the brighter one | Scarab, two windows | Black beetle |
+| --- | --- | --- |
+| 8 to 25 | .95 to .96 | .90 to .95 |
+| 25 to 60 | .91 to .93 | .86 to .91 |
+| 60 to 120 | .85 to .87 | .85 to .89 |
+| 120 to 235 | .77 to .79 | .75 to .81 |
+
+A finish is no plain power: it has a black point below and a shoulder above, and it mixes the colours. At
+four fifths of the root a light in the middle of the scale has lost far more than a fifth of its steps, so
+the root would let real losses go. Paste:
+
+- *"Where the finished old picture is given, `fold` reads the steps off it: the merge and that picture
+  within 25 px of the light, in its colour, by a rising fit. Old, mended and shot are taken through that
+  fit and rule C is asked in steps, at four fifths, as it was read."* At the 55 of my 65 lights that moved in the
+  kept pair of files the fit and the file differ by .01 in the middle and by .04 at the ninetieth of a hundred.
+- *"Where no finished picture is given, rule C is asked in the root at .87 and not at .8, against the old
+  light and against the shot."* .87 is what the finishes do from 60 to 120 steps. It comes from the finishes
+  and not from the 65. In the brightest light it gives back too much, in the dark too
+  little, and the page says so.
+
+### Rule C and line 3b: the bar was wrong, and it was mine
+
+I judged the 65 by a distance in the root of light. Two things speak against that at the 16.
+
+- **They are hardly lost in a picture.** By the fit 15 of the 16 keep .92 or more of their finished level, and
+  one keeps .79, 2134,3441 in blue. The largest, 4425,4844, which held half of all that giving back saved, falls
+  from 88.6 to 74.5 in the root and stays at 249 steps of 255: it stands on the shoulder of the finish. So the
+  16 are not the lights that rule C is for. What the shot says there and C does not ask is a
+  loss of a few in a hundred. Nobody has read whether that can be seen.
+- **The distance is a good witness for one side only.** At the 81 cards of the beetle's second deck I held it,
+  in steps, within 5 px and in the light's colour, against the sealed answers. Where it said that the mend was
+  nearer, 70 times, the reader said mend at 56, alike at 14 and the disc at none. Where it said that the old
+  light was nearer, 11 times, the reader said the disc at 3, alike at 2 and **the mend at 6**.
+
+So 3a rests on the side that the reader bore out, and stands. 3b rests on the other, and goes. Paste for 3b:
+*"told, and no bar: how many of the 16 and of the 7 are given back. What asks for more is 3c, 3d and 3h."*
+
+**Rule C may then be the whole rule for `fold`.** By the fit it gives back 1 of the 65, and that would be no
+failure. No number of mine shows that `fold` needs a rule that nobody has. But that rests on one beetle's
+deck, and on a fit. The fair test is the blind deck that the coordinator offers, and it need not hold up the
+work: 3a, 3c to 3h can be counted now. For the deck:
+
+- the 65 lights stand at 51 places. One card for each light where the two sides differ by over 2 steps
+  somewhere within 5 px, the others told as "no difference to see" and not drawn;
+- each card shows the shot of the light's own plane, the mend, and the mend with the old light given back, all
+  three through the scarab's finish; the sides by lot, the key sealed, 16 hidden checks as in the second deck;
+- the rules are sealed before it is drawn: C in steps by the fit, C in the root at .87, main's, none. The one
+  with the fewest cards where what it does is called farther stands, on a tie the one that gives back less;
+- if the old light is called nearer at more than one card in ten where C does not give it back, C is not the
+  whole rule, and the next one is made from other lights than these.
+
+### Light from before a turn: the author is right
+
+My clause in 2b was wrong. Such light lies the other way up than the planes do now, and main refuses it.
+Paste in its place: *"nor light folded before a window was turned and turned back. Light of any other turn is
+refused, as 2a says."*
