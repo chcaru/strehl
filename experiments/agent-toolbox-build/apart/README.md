@@ -100,6 +100,22 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 - A person opens the file in an editor with layers.
 - `develop(S)` held against the reference of line A, once `tb-history7` is on main.
 
+## Line by line
+
+All but K author-run, against main 2e07d6ec9 as the bench whose exports and pages are the truth. The tests are
+`scripts/test-bench-apart.py` (A, B, G, H, H2, I, L, M, N, and D's `show=` and history) and
+`scripts/test-bench-panes.py` (C, D, E, F, J and memory).
+
+| Line | Result |
+| --- | --- |
+| A flat it is the export; B a step off is a real undo; L histories that are not whole | Met on made photographs. On a copy of a real one at full size: NOT RUN, owed |
+| C a second program; D flat is today's page; E read back; F what was changed; J nothing written over or told | Met |
+| G straight, to the code; I threads | Met: 0 codes off on the plate and on `full()`, at 300 and 254 dots an inch |
+| H turned as the sum on paper says; its twin, other programs draw the same | The sum: met. The twin: **NOT MET** on the plate, first or mended; below |
+| H2 the error is small beside that of 2 degrees | Met, 24 of 24 on `full()` and the mended plate, least 28.1 times |
+| K a reader with only the file | Met in the words below, and in no others |
+| M a switch of the merge; N take it over; memory | Met: 22.8 to 29.5 bytes a dot, where 40 are allowed |
+
 ## Line K, counted by others
 
 **MET with an independent reader of the format (psd-tools 1.29.0), by an agent; that an image editor opens the
@@ -161,14 +177,20 @@ share of dots that differ, then at -2 and at +2 degrees):
 | `full()` | (52, 8), seen before | .000346; .018912; .018625 | .000221; .020109; .019097 |
 | `full()` | (-30, 20) | .000264; .033423; .034828 | .000151; .034277; .035854 |
 | `full()` | (0, 35) | .001139; .059885; .033740 | .000428; .059740; .032877 |
-| plate | (52, 8), seen before | .000582; .032220; .031885 | .000351; .034840; .033044 |
-| plate | (-30, 20) | .000413; .052506; .054410 | .000278; .053823; .055979 |
-| plate | (0, 35) | .001327; .065463; .037388 | .000321; .067394; .039349 |
+| plate, first | (52, 8), seen before | .000582; .032220; .031885 | .000351; .034840; .033044 |
+| plate, first | (-30, 20) | .000413; .052506; .054410 | .000278; .053823; .055979 |
+| plate, first | (0, 35) | .001327; .065463; .037388 | .000321; .067394; .039349 |
+| plate, mended | (52, 8) | .000547; .032659; .032270 | .000351; .035285; .033437 |
+| plate, mended | (-30, 20) | .000404; .052581; .054515 | .000278; .053912; .056078 |
+| plate, mended | (0, 35) | .001348; .065283; .037828 | .000321; .067137; .039839 |
 
-The least is 28 times, where twice is asked. Part of that could have been the drawing as a whole, whose edges
+The plate was mended after line K: its list of sources lies elsewhere. All lines that use it were counted again.
+**H's twin is NOT MET on the mended plate either** (Pdfium .000547, bound .0005; MEASURED). H2 is met there too.
+
+The least is 28.1 times, where twice is asked. Part of that could have been the drawing as a whole, whose edges
 move when the turn changes. With each picture cut at the corner of its lowest sheet the least is still 28.8
-times (MEASURED, not a line). **One thing the sentence above on `full()` does not say:** its .0005 holds in
-the first two views only. Tilted by 35 degrees alone Pdfium is off in .001139 on `full()` too. The plate's
+times (MEASURED on the first plate, not a line). **One thing the sentence above on `full()` does not
+say:** its .0005 holds in the first two views only. Tilted by 35 degrees alone Pdfium is off in .001139 on `full()` too. The plate's
 number at (52, 8) was .000599 before the sheets were cut at their edges in the .pdf, and is .000582 since.
 
 ## Faults of this step that its own lines found
