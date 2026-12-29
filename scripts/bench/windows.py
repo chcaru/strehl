@@ -75,7 +75,7 @@ def windows(S, stores=None, *, animal=None):
         S (a photograph): from stack(...).
         stores (a folder, or a list of them): where windows lie: what was BENCH_STORE, or store=, when they were filled; or the folder of one window. It has no default and
             guesses none, for another store may be somebody else's, and a list of half of them would look like all.
-        animal (a mask over the whole picture, at any scale): where the animal is. Without it, Strehl's ground and what the animal encloses.
+        animal (a mask over the whole picture, at any scale): where the animal is. Without it, Strehl's ground and what the animal encloses, and a built strehl is asked for that.
     Example:
         m = made_stack()                                 # a small beetle that a program drew
         w = window(m.stack, at=m.places['mirror'], size=128, store=m.store)
@@ -87,7 +87,7 @@ def windows(S, stores=None, *, animal=None):
         opens each in turn. `.share` is the share of the animal that they hold, `.judged` the share that lies 500 px or more from a cut edge, where
         lost(w, at='grid') asks; `.left` the largest square that none holds: a place for the next window. `.others` are those that were left out, each with .why.
         A window is of the photograph if the picture has the same size, and the window's smooth light lies as the master's does.
-    Costs: the merge of each window is read once, some 50 MB, and the same place of the master. No program, no card.
+    Costs: the merge of each window is read once, some 50 MB, and the same place of the master. No card. Without animal= it needs BENCH_PROGRAM, for Strehl's ground; with it, none.
     Cannot: tell two renders of one capture apart: a window of either is listed. Say that a window is still good: fold asks that. See a window whose light a finish
         would have changed: it holds the light of its own merge. Find a store: ask who filled it.
     Near: window, lost, stack, first_look
@@ -123,5 +123,8 @@ def windows(S, stores=None, *, animal=None):
         except (OSError, ValueError, KeyError) as told:                         # a half window, an old form
             row, why = Kept(folder, 0, 0, 0, 0, 0, '', ''), f'that cannot be read ({type(told).__name__})'
         (others if why else rows).append(row._replace(why=why))
-    where, how = _animal(pair, animal)
+    try:
+        where, how = _animal(pair, animal)
+    except FileNotFoundError as told:
+        raise FileNotFoundError(f'{told}. Or give animal=, a mask of where the animal is: then no program is needed') from None
     return Windows(S, sorted(rows, key=lambda q: (q.y, q.x)), others, where, how)

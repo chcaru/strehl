@@ -288,6 +288,21 @@ class WhatAMendTakes(Speck):
         self.assertLess(float((a.laid < .5)[SPECK[1] - 9:SPECK[1] + 10, SPECK[0] - 9:SPECK[0] + 10].sum()), 120)   # of its own size, no cell
         self.assertGreater(drawing(self.w, a, cell=20).at(*HAIR, size=30, plane=30)['kept'], .8)
 
+    def test_a_speck_beside_a_brighter_one_is_a_thing_too(self):
+        """Fault 1, what was left of it: four pixels off stands a brighter light that was there before. That one is no glint in the place of a ring."""
+        planes, light = animal()
+        i, j = np.indices((N, N))
+        x, y = SPECK
+        two = np.float32(np.hypot(i - y, j - x) < 1.6) * 80 + np.float32(np.hypot(i - y - 4, j - x + 2) < 1.6) * 260
+        w = kept(Path(self.room.name) / 'two-specks', [p + soft(two, .9 * abs(k - 22))[..., None] for k, p in enumerate(planes)], light)
+        ask = lambda had: points.asked(w, [(y, x, 1)], points.root(light + had[..., None]))[0]
+        self.assertGreater(points.height(points.root(light + two[..., None]))[y - 3:y + 4, x - 3:x + 4, 1].max(), 1.2 * points.height(points.root(light + two[..., None]))[y, x, 1])
+        k, high, itself = ask(two)
+        self.assertTrue(itself)
+        self.assertLessEqual(abs(k - 22), 2)
+        alone = np.float32(np.hypot(i - y, j - x) < 1.6) * 80                   # the picture had nothing beside it: then the brighter one took its place
+        self.assertIsNone(ask(alone))
+
     def test_a_list_of_places_spares_it_too(self):
         """Fault 2. One rule, whoever named the place."""
         broken = self.broken()
@@ -352,6 +367,24 @@ class WhatFell(Speck):
             near = [s for s in one.all if np.hypot(s.x - x, s.y - y) < 3]
             self.assertTrue(near)
             self.assertEqual({s.says for s in near}, {says}, near)
+
+    def test_a_far_blurred_plane_is_no_witness(self):
+        """A faint ring that lies in three far planes, where all else is blurred: they are alike, and still say nothing."""
+        planes, light = animal()
+        i, j = np.indices((N, N))
+        ring = np.float32(np.exp(-((np.hypot(i - HAIR[1] - 10, j - HAIR[0]) - 14) / 2.) ** 2)) * 100
+        planes = [cv2.GaussianBlur(p, (0, 0), 6) + ring[..., None] if k in (4, 5, 6) else p for k, p in enumerate(planes)]
+        w = kept(Path(self.room.name) / 'ringed', planes, light)
+        at = [(HAIR[1] - 4, HAIR[0], 1)]                                        # on the ring, 4 px from the hair
+        flat = points.root(planes[20])
+        got = {}
+        for least in (0., points.WITNESS):
+            with mock.patch.object(points, 'WITNESS', least):
+                (_, (like, plane), *_), = points.asked(w, at, points.root(planes[5]), other=flat)
+                got[least] = like, w.numbers[plane]
+        self.assertIn(got[0.][1], w.numbers[4:7], got)
+        self.assertGreater(got[0.][0], .95)
+        self.assertNotIn(got[points.WITNESS][1], w.numbers[4:7], got)
 
     def test_every_answer_says_what_it_asked_and_what_it_cannot_see(self):
         old, new = self.pictures()
@@ -831,6 +864,10 @@ class ThroughAFinish(unittest.TestCase):
         self.assertIn('hold', repr(found))
         with self.assertRaises(FileNotFoundError):
             bench.windows(self.S, store / 'not-there')
+        with mock.patch.dict(os.environ), self.assertRaisesRegex(FileNotFoundError, 'BENCH_PROGRAM. Or give animal='):
+            os.environ.pop('BENCH_PROGRAM', None)
+            bench.windows(self.S, own.folder)
+        self.assertIn('Without animal= it needs BENCH_PROGRAM', bench.windows.__doc__)
 
     def test_a_plane_goes_in_where_it_is_told_and_in_the_right_colours(self):
         x, y = 150, 260

@@ -218,14 +218,15 @@ def _took(w, before, light, laid):
     on = cv2.dilate((laid > 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
     was = points.root(before)
     at, a, b = points.fell(was, points.root(light), on, points.LEAST, points.DIMMED)
-    now, sure, doubt, others = points.height(points.root(light)), [], [], 0
+    had, now, sure, doubt, others = points.height(was), points.height(points.root(light)), [], [], 0
     for (i, j, c), told in zip(at.tolist(), points.asked(w, at.tolist(), was)):
         if told is None or b[i, j, c] >= points.DIMMED * told[1]:
             others += told is None
             continue
         k, high, itself = told
-        # A ring round a glint is a thing in some plane too. Where the glint is sharp now it stands in the ring's place, higher than it.
-        itself &= .7 < high / a[i, j, c] < 1.5 and now[max(i - 3, 0):i + 4, max(j - 3, 0):j + 4, c].max() <= high
+        # A ring round a glint is a thing in some plane too. Where the glint is sharp now it stands in the ring's place, higher than it and than all that was there.
+        round_ = np.s_[max(i - 3, 0):i + 4, max(j - 3, 0):j + 4, c]
+        itself &= .7 < high / a[i, j, c] < 1.5 and now[round_].max() <= max(high, had[round_].max())
         one = points.Light(*w.where(i, j), points.COLOURS[c], *(round(float(v), 2) for v in (a[i, j, c], b[i, j, c])), w.numbers[k], round(high, 2), itself)
         (sure if itself else doubt).append(one)
     return sure, doubt, others

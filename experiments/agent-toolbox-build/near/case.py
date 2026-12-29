@@ -29,7 +29,7 @@ some.sheet(to / 'merge.png', after=a)
 
 L.room()
 with render.held('tb-near2, one real case', need=14):
-    f = finish(w, AFTER, light=a, measured=L.KEPT / L.WINDOWS['three'] / 'finish.json', camera='ILCE-7CR:100', filled_by=w.build)
+    f = finish(w, AFTER, light=a, measured=L.KEPT / L.WINDOWS['three'] / 'finish.json', filled_by=w.build)
 S, said = stack(str(MIX)), json.loads(WORDS.read_text('utf-8'))
 try:
     t = through('green-scarab-a2', on=S, **said)

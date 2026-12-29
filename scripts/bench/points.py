@@ -20,6 +20,7 @@ ROUND = .3                      # the weaker of its two curvatures over the stro
 LIKE, SOME = .9, .6             # how alike the picture and the plane are round it: a thing itself; and something of the kind
 HALF = 12                       # pixels to each side that are read of every plane
 WIDE = 6                        # and to each side over which two pictures are held against a plane
+WITNESS = .1                    # of the drawing that the sharpest plane has there: under it a plane says nothing of a light
 COLOURS = 'red', 'green', 'blue'
 
 Light = collections.namedtuple('Light', 'x y colour before after plane shot sure long says', defaults=(0, ''))
@@ -95,10 +96,16 @@ def _round(p):
     return (m + r) / np.minimum(m - r, -1e-6)
 
 
-def _stands(high, like, turn, noise, line):
-    """What the planes say of one light, of [plane] each: its height and the highest near it, how like the picture it is, how round, the noise in its height.
+def _beside(h):
+    """How much higher the highest within 3 px stands than the light in the middle, whose top may lie 1 px off."""
+    return h[_corner(3)].max((0, 1)) / np.maximum(h[_corner(1)].max((0, 1)), 1e-6)
+
+
+def _stands(high, like, turn, noise, line, beside=1.):
+    """What the planes say of one light, of [plane] each: its height and the highest near it, how like the picture it is, how round, the noise in its height. `beside`: how
+    much higher the highest near it stood in the picture itself, 1 for none: a neighbour that was there before is no glint in the place of a ring.
     (plane counted from 0, height there, whether it is there as itself), or None where no plane has it."""
-    good = ((high[:, 0] >= high[:, 1] - 1e-6) | line) & (like > SOME) & (high[:, 0] > OVER * noise) & (line | (turn > ROUND))
+    good = ((high[:, 0] * (beside * 1.1 if beside > 1 else 1) >= high[:, 1] - 1e-6) | line) & (like > SOME) & (high[:, 0] > OVER * noise) & (line | (turn > ROUND))
     if not good.any():
         return None
     there = np.where(good, high[:, 0], 0)
@@ -112,7 +119,8 @@ def asked(w, at, picture, lines=None, other=None):
     no plane has it. Every plane is read once, and three are held. `picture`: what had the lights: the root of light over the place, or a function that gives the square
     about (row, column, colour). `lines`: which of them are pieces of lines, and need not be round.
     `other`: the same of the picture that has them no more. Then beside each answer (like, plane) of the first picture, (like, plane) of the other, how alike the two are with the
-    plane that is most like them round the light, 1 for the same drawing; and the plane where `sharpest` finds anything sharpest there, None for grain."""
+    plane that is most like them round the light, 1 for the same drawing; the plane where `sharpest` finds anything sharpest there, None for grain; and whether the plane of the
+    answer may bear witness. Only planes may that have a tenth of the drawing there that the sharpest has: a far blurred one can look like a ring by chance."""
     from .sharpest import GRAIN, bands
     if len(at) == 1:                                                            # OpenCV drops a layer that is alone
         return asked(w, list(at) * 2, picture, list(lines) * 2 if lines else None, other)[:1]
@@ -122,6 +130,7 @@ def asked(w, at, picture, lines=None, other=None):
     pile = lambda what: [np.stack([square(what)(*at[q]) for q in g], 2).astype(np.float32) for g in groups]
     has = pile(picture)
     near = [_band(v, 4) for v in has]
+    beside = np.concatenate([_beside(height(v)) for v in has]) if len(at) else []
     wide = [[_band(v, WIDE) for v in side] for side in ([has] if other is None else [has, pile(other)])]
     high, like, turn, noise = np.zeros((len(at), n, 2)), np.zeros((len(at), n)), np.zeros((len(at), n)), np.zeros((len(at), n))
     alike, times = np.zeros((len(at), n, 2)), np.zeros((len(at), n))
@@ -145,8 +154,10 @@ def asked(w, at, picture, lines=None, other=None):
                 alike[q, now] = np.stack([_like(side[g], band) for side in wide], 1)
                 times[q, now] = bands(own, noise[q, now] ** 2)[0][HALF, HALF]
     count = np.array([min(k + 2, n) - max(k - 1, 0) for k in range(n)])
-    out = [_stands(high[q], like[q], turn[q], noise[q] * SPREAD / np.sqrt(count), bool(lines and lines[q])) for q in range(len(at))]
+    out = [_stands(high[q], like[q], turn[q], noise[q] * SPREAD / np.sqrt(count), bool(lines and lines[q]), beside[q]) for q in range(len(at))]
     if other is None:
         return out
+    may = times >= WITNESS * times.max(1, keepdims=True) if len(at) else times
+    alike[~may.astype(bool)] = -1
     best = lambda v: (float(v.max()), int(v.argmax()))
-    return [(one, best(alike[q, :, 0]), best(alike[q, :, 1]), int(times[q].argmax()) if times[q].max() >= GRAIN else None) for q, one in enumerate(out)]
+    return [(one, best(alike[q, :, 0]), best(alike[q, :, 1]), int(times[q].argmax()) if times[q].max() >= GRAIN else None, bool(one and may[q, one[0]])) for q, one in enumerate(out)]

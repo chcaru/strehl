@@ -13,7 +13,7 @@ MOVED, LOW = 1., .25            # steps, and steps of the root of a merge's ligh
 LEAST = 6.                      # steps: a lower light is not asked
 RIM = 16                        # pixels round what moved, for the ring and the lines
 LONG, ALONG = 13, 8             # pixels: the ruler that is laid along a line, and the shortest fallen piece that is told as one
-SAME = 4                        # pixels: two colours of one light are one thing
+SAME, NIGH = 4, 5               # pixels, and planes: two colours of one light are one thing, and are sharp together
 CROP = 20                       # pixels to each side in a crop
 SAID, MORE = .85, .06           # so alike a plane must be with one of the two pictures round a light, and so much more than with the other, to be on its side
 REAL, BLUR, TRUE, FALSE = 'fell and is real', 'fell and is blur', 'added and is real', 'added and is false'
@@ -98,7 +98,7 @@ class Fallen:
             every += self._told(found, fell, one, other)
         real = [p for p in every if p.says == REAL]
         for k, p in enumerate(every):                                           # another colour of the same thing
-            if p.says == OPEN and p.shot is not None and p.after < p.before and any(np.hypot(p.x - s.x, p.y - s.y) <= SAME for s in real):
+            if p.says == OPEN and p.shot is not None and p.after < p.before and any(np.hypot(p.x - s.x, p.y - s.y) <= SAME and abs(p.plane - s.plane) <= NIGH for s in real):
                 every[k] = p._replace(says=REAL)
                 self._of[every[k]] = self._of[p]
         every.sort(key=lambda p: (p.after > p.before, p.says == OPEN and p.shot is None, -abs(p.before - p.after)))
@@ -120,10 +120,10 @@ class Fallen:
         for q, (x, y, c, has, lacks, long, around) in enumerate(found):
             w, plane, shot, itself, says = None, None, None, False, NOBODY
             if q in told:
-                w, stands, (mine, k1), (its, k2), best = told[q]
+                w, stands, (mine, k1), (its, k2), best, sharp = told[q]
                 if stands:
                     best, shot, itself = stands[0], round(stands[1], 2), stands[2]
-                    itself = itself and around <= has                           # where a higher one stands beside it in the other picture, that is the thing and this was its ring
+                    itself = itself and sharp and around <= has                           # where a higher one stands beside it in the other picture, that is the thing and this was its ring
                     if one.light and not long:                                  # one measure for both: the other merge may hold what the shot holds, and a glow went
                         itself = itself and lacks < points.DIMMED * stands[1] and .7 < stands[1] / has < 1.5
                 says = OPEN
@@ -282,7 +282,7 @@ def fallen(old, new, shots=None, *, least=None, corner=None):
         stood and stands over what is round it, .plane, where it is sharpest, .shot, how high a thing of that shape stands there in steps of the root of the light or None, and .long, the length of a line in px.
         `.crop(k)` is old, new and that plane side by side, `.save('file.png')` draws the first 24. `.floor` says what was asked and what this cannot see, and stands under every print.
         How it judges: a plane shows the light as a thing of its own, in its shape, gone ten planes away: real. Else the 13 px round it, in its colour, are held against every plane, once from each picture. Where the
-        best plane is .85 alike with one of them, and by .06 more than with the other, it is on that side.
+        best plane is .85 alike with one of them, and by .06 more than with the other, it is on that side. Only planes are asked that have a tenth of the drawing there that the sharpest one has.
         Every colour is asked by itself: a green speck beside a red band is not the brightest thing there, and a search of the brightest colour does not see it.
         A light is the mean within 1.3 px less that of the ring from 2.8 to 5.6 px. It fell where the best within 1 px keeps under four fifths. A line is asked with
         a ruler of 13 px in twelve directions, against what lies on both sides of it.

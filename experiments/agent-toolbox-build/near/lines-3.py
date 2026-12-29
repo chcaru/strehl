@@ -181,7 +181,7 @@ def H():
 
 def K():
     """`lay` with px of another merge: the merge without the grid, laid by its own mask into the finish of the newer final, against that lane's whole picture of the merge without the grid."""
-    from bench import stack, through
+    from bench import fallen, stack, through
     from bench.photograph import opened as pixels
     said = json.loads(pathlib.Path('G:/strehl-work/qf-scarabglints/final/answers.json').read_text('utf-8'))
     there = pathlib.Path('G:/strehl-work/finals-2026-12-27/green-scarab-CANDIDATE-no-grid')
@@ -204,7 +204,19 @@ def K():
     i, j = np.nonzero((e > 257) & on)                                              # that lane gave specks back by hand after its merge: they lie in no master
     specks = [(int(x) - 44 - t.corner[0], int(y) + 181 - t.corner[1]) for x, y in __import__('re').findall(r'\| (\d{4}),(\d{4}) \| \d+ \| \d+ \|', text)]
     off = np.min([np.hypot(i - y, j - x) for x, y in specks], 0) if len(i) else np.zeros(0)
-    print(f'of those {int((off > 14).sum())} lie farther than 14 px from the {len(specks)} specks that it gave back by hand; there at most {max(e[i[off > 14], j[off > 14]], default=0) / 257:.2f}')
+    print(f'of those {int((off > 14).sum())} lie farther than 14 px from the {len(specks)} specks that it gave back by hand; there at most {max(e[i[off > 14], j[off > 14]], default=0) / 257:.2f}', flush=True)
+    if sys.argv[2:]:                                                               # a new folder: the whole case, with the finish's own files
+        to = pathlib.Path(sys.argv[2])
+        to.mkdir()
+        files = got.files(to / 'files')
+        print([p.name for p in files], 'the same px as the picture:', np.array_equal(np.asarray(pixels(files[0]))[-a.shape[0]:, 44:44 + a.shape[1]], got.codes), flush=True)
+        try:
+            got.files(to / 'files')
+        except FileExistsError as why:
+            print('a second time:', why)
+        f = fallen(t, got, shots=[window(KEPT / name, turn=1).wide for name in WINDOWS.values()])
+        print(f)
+        f.save(to / 'what-fell-and-what-was-added.png')
 
 
 def N():
