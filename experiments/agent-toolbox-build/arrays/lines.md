@@ -327,3 +327,6 @@ one field more in a camera's head.
   and the measure at the edge is kept as the reader wrote it.
 - Line 13, the thing that would draw 131 planes has to say its size, as arrays on a disk do with `.shape`. A
   generator says none; for it the figures are said at its first plane.
+- Line 10, "thresholds reckoned, not measured": the call measures them on made noise of the kind that was
+  given, as the engine measures its own, for the first four sizes. So the words are "thresholds measured on
+  made noise, not on this stack". The words "noise counted as white" stand as asked.
