@@ -1,0 +1,97 @@
+# Step P6: `compose`, pulled apart; a layered file
+
+2026-12-29, ledger row `agent-toolbox-apart-2026-12-29`. The step is described in
+[the design](../../../docs/proposals/2026-12-agent-toolbox-4.md), section 15. The lines it is held to are in
+[lines.md](lines.md); two readers' looks at them, before any page was made, are in
+[reviews/lines-read.md](reviews/lines-read.md). The piles, the pages and the numbers counted beforehand are in
+[pages.py](pages.py). Every check named here was run by the author of the code (author-run).
+
+## What is there
+
+- `S.steps()`: the steps of a photograph that are on, in order, each with who, what and why, and with the
+  picture before it and after it.
+- `compose(S, 'how it was made', S.steps())`: one sheet a step. Flat it is the photograph.
+  `c.pane('a step', None)` shows it without that step and leaves the photograph alone; `c.take_over()` then
+  takes the step back there too.
+- `c.apart`, `c.turn`, `c.tilt`: any page of `compose` pulled apart, straight or seen from the side, with a
+  thread from every pointer to its place. `group=` makes several panes one sheet.
+- `S.steps(merges=['a render', ...])`: renders of the photograph as sheets under its steps.
+- `c.write('x.psd')` or `.psb`: a file with layers, one a pane under its name, one folder a group, the flat
+  page behind them, at 16 bits or 8.
+- `panes('x.psd')` reads such a file back, and `.against(c)` says what was changed in it, and whether the
+  file changed or the page.
+
+## The settings file and the history
+
+These words stand on the pages of `compose` and of `S.steps()`, for whoever has heard of neither:
+
+> A pane of S shows the photograph with every step that S.history() lists as on, within what its person
+> allows. develop(S) reads the settings file instead, where a slider that was moved through the history
+> stands only once Strehl's desktop was opened on it.
+
+So the two can show two pictures of one photograph. That is a fault of main, found here and not touched
+here: it belongs to the lane `tb-history7`. Until it is mended, the picture that a page shows is written by
+saving `offered(S)[0]` as a JSON file and calling `develop(S, that_file, out=...)`. After the mend `develop(S)`
+with the switch on must give the same picture as that reference, 0 codes off. The line can be asked once
+both are on main.
+
+## A person's steps
+
+A step of the person has a sheet of its own. The picture before it is had by reading the history up to a
+line, on a copy, with nobody's undo of it and nobody's name under it. The sheet says that no agent switches it
+off, and `c.pane(it, None)` is refused in the words that a real `undo` has.
+
+There is one case in which a step has no sheet of its own: a person took back a step of the person's own, and
+other steps lie between the two. The history up to a line in between still has that step on, and no agent
+takes it back there. Those steps lie together in the next sheet that can be read, and it names them.
+
+The tests sign as a person on made photographs only, with the history program's own switch for it. The call's
+code has no road to it, and a test holds that.
+
+## What differs from the design, or from what a reader may expect
+
+- `c.take_over()` writes one line in the history for each step that it takes back. The design says one step.
+  It is all of them or none, and it prints the lines and how to bring them back.
+- A page of steps that lies flat is always the pictures, whatever `show=` says, and says so.
+- Five lines made in one `with step('legs')` are one sheet.
+- Where readers of the file may differ, the plainest form was taken: every layer blends as `norm`, with no
+  mask, no effect and full opacity; its cover holds the strength. Rows are packed as runs of bytes. A name
+  stands twice, short and whole. The flat picture lies bare.
+- All in the file is pictures. No word can be retyped there, and a light under a pane is baked into the
+  picture that it lights.
+
+## What the file was read by
+
+- An editor: UNTRIED.
+- `.psb`: read by nothing foreign, UNTRIED.
+- The flat picture: Pillow at 8 bits and ffmpeg at 16, each with no help of ours.
+- The layers at 8 bits: Pillow. Names, places and order by itself.
+- The layers at 16 bits: only a reader written for the test from the published layout, which shares no line
+  with the bench.
+
+A foreign reader of the layers at 16 bits is to be asked, for each layer by itself: its name, its place, its
+size, its depth and its pixels.
+
+## For the lane of the pile that turns under a finger
+
+The page that answers a finger, and the film, are step P7. What this step hands them:
+
+- `c._drawn(k, (apart, turn, tilt))` gives a `Drawing`: its size in mm; its parts, the lowest first, each
+  with the pane's name, its group and its marks; for each sheet six numbers that lead a place of the flat page to
+  the drawing; and which panes lie on which sheet.
+- `apart.ways(view, size, how many, k)` gives those six numbers for any view, so a page in a browser can
+  reckon them again while it turns. The sum is at the head of `apart.py`.
+- `c.write('x.psd')` holds the same as a file: dots, places in mm, the order, the groups, and the six numbers
+  of every sheet as a table, which `panes('x.psd').table` gives back. A page that turns should be laid flat for
+  it: then each layer is one picture, and the browser places it.
+- A film of the turning pile is one `c.write` of a `.png` for each `c.turn`. The size of the drawing changes with
+  the view, so take the largest and lay each in its middle.
+
+## Owed, and by whom
+
+- Line K, a reader who gets only the file and the page of `panes`: the root's to arrange.
+- Lines A and B once on a copy of a real photograph at full size with Relief on, one step of each kind: the
+  root says when.
+- A foreign reader of the layers at 16 bits and of the `.psb`: the root's.
+- A person opens the file in an editor with layers.
+- `develop(S)` held against the reference of line A, once `tb-history7` is on main.

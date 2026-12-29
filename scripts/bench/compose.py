@@ -895,8 +895,8 @@ class Composition:
 
     def take_over(self, why=''):
         """Takes back in the photograph what is switched off on this page: the steps of agents, all of them or none, each by an undo of its own
-        with its line in the history. Then develop(S) is what the page shows. Gives the numbers of those lines: undo(S, step=a number)
-        brings that step back."""
+        with its line in the history. Then the photograph as it stands is what the page shows. Gives the numbers of those lines:
+        undo(S, step=a number) brings that step back."""
         return steps.taken_over(self, why)
 
     def _new(self, out, kinds):

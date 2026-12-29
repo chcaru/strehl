@@ -4,8 +4,16 @@ page was made.
     python experiments/agent-toolbox-build/apart/pages.py <an empty folder> [the folder scripts/ of main]
 
 makes the references of the four piles there and prints the numbers that stand below as COUNTED. With main's scripts named it runs on
-main's bench alone. It uses nothing of the new code: the steps are really done, each on copies that stop there. A person's steps are signed as a person's by this program, on the made
-photograph alone; the page's own code signs as nobody.
+main's bench alone. It uses nothing of the new code: the steps are really done, each on copies that stop there. A person's steps are
+signed as a person's by this program, on the made photograph alone; the page's own code signs as nobody.
+
+    python experiments/agent-toolbox-build/apart/pages.py --export <a store> <the file to write> [how] [a frame, as JSON] [the photograph] [its master, as JSON]
+
+writes one export, in a process of its own, with the bench whose scripts/ APART_MAIN names, or with this tree's.
+
+    python experiments/agent-toolbox-build/apart/pages.py --page <one of the six> <an empty folder> [mm that its pane is moved by]
+
+draws one of the six pages with that same bench: its picture, its .png, .svg and .pdf, and each pane alone on black and on white.
 """
 import contextlib
 import json
@@ -17,7 +25,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve()
 if 'bench' not in sys.modules:
-    sys.path.insert(0, sys.argv[2] if __name__ == '__main__' and len(sys.argv) > 2 else str(HERE.parents[3] / 'scripts'))
+    _named = os.environ.get('APART_MAIN') or (sys.argv[2] if len(sys.argv) > 2 and sys.argv[1][:2] != '--' else None)
+    sys.path.insert(0, _named if __name__ == '__main__' and _named else str(HERE.parents[3] / 'scripts'))
 import numpy as np                                                                      # noqa: E402
 
 AGENT, OTHER = 'night agent', 'second agent'
@@ -167,7 +176,7 @@ def done(pile, folder, steps=None):
     return store
 
 
-def export(store, settings=None, name='export', S=None, master=None):
+def export(store, settings=None, name='export', S=None):
     """The export of the photograph as its history has it, a file, read back. Kept beside, so that it is made once. The store is one that
     no page sees."""
     import tifffile
@@ -176,10 +185,20 @@ def export(store, settings=None, name='export', S=None, master=None):
     if not file.is_file():
         with at(store):
             T = S or opened()
-            if master:
-                T.master(master)
             develop(T, settings or answer(T), out=file)
     return tifffile.imread(file)
+
+
+def written(store, out, how='the history', frame='null', name='made with settings', master='null'):
+    """One export of the photograph of a store, as `how` says: 'the history' is the reference; the two others are planted faults."""
+    from bench import develop, stack
+    from bench.history import offered
+    with at(store):
+        S = stack(name, author=AGENT)
+        if json.loads(master):
+            S.master = json.loads(master)
+        S.frame = json.loads(frame) or S.frame
+        develop(S, {'the history': answer, 'the settings file': lambda S: None, 'a dict': lambda S: offered(S)[0]}[how](S), out=out)
 
 
 def references(pile, folder):
@@ -314,6 +333,37 @@ SUMS = {(52, 8): ((76.340, 42.266), (97.271, 30.035)),
         (0, 35): ((60.000, 65.541), (30.000, 77.836))}
 
 
-if __name__ == '__main__':
+def begun(name, by=0, groups={}):
+    """One of the six pages."""
+    from bench import compose, stack
+    named, lay, _, _ = SIX[name]
+    S = stack('made')
+    c = compose(S, name, **named)
+    with c:
+        lay(c, S, by, groups)
+    return c
+
+
+def drawn(name, folder, by='0'):
+    from bench import draw
+    folder = pathlib.Path(folder)
+    with at(folder / 'store'):
+        c = begun(name, float(by))
+        np.save(folder / 'picture.npy', c.picture())
+        for kind in ('png', 'svg', 'pdf'):
+            c.write(folder / f'{name}.{kind}')
+        if by == '0':
+            marks, k = c._lay()[0], c.dpi / 25.4
+            for i, pane in enumerate(dict.fromkeys(m.pane for m in marks)):
+                for ground in (0, 1):
+                    np.save(folder / f'{i}-{ground}.npy', draw.page([m for m in marks if m.pane == pane], c.size, k, (ground,) * 3, c._setting('faces', None)))
+            (folder / 'panes.json').write_text(json.dumps(list(dict.fromkeys(m.pane for m in marks))), 'utf-8')
+
+
+if __name__ == '__main__' and sys.argv[1] == '--export':
+    written(*sys.argv[2:])
+elif __name__ == '__main__' and sys.argv[1] == '--page':
+    drawn(*sys.argv[2:])
+elif __name__ == '__main__':
     for pile, what in count(pathlib.Path(sys.argv[1]).resolve()).items():
         print('COUNTED', pile, what)

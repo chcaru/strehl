@@ -3,8 +3,9 @@ second program find the same layers in the file?
 
 Run: python scripts/test-bench-apart.py. No capture, some 400 MB among the temporary files. The steps of a photograph need BENCH_PROGRAM and
 BENCH_HISTORY, programs built from this source; without them those tests are skipped and say so. The lines that are held here, and
-the piles and pages that they are held on, stand in experiments/agent-toolbox-build/apart/. APART_REFERENCES names a folder
-that `pages.py` filled before, with main's bench for example; without it this test makes one, in a process of its own.
+the piles and pages that they are held on, stand in experiments/agent-toolbox-build/apart/. Every export that a page is held against is
+made there by a process of its own. APART_MAIN names the folder scripts/ of another tree that shall make them, main's for example;
+without it this tree does. APART_REFERENCES names a folder that `pages.py` filled before.
 """
 import contextlib
 import hashlib
@@ -37,7 +38,7 @@ import bench                                                                    
 from bench import apart, draw, history as h, steps                                     # noqa: E402
 from bench import compose as compose_call                                       # noqa: E402
 
-LAID = sys.modules['bench.laid']
+LAID, MARKS = sys.modules['bench.laid'], sys.modules['bench.marks']
 RECORD = HERE.parent / 'experiments' / 'agent-toolbox-build' / 'apart'
 _spec = importlib.util.spec_from_file_location('apart_pages', RECORD / 'pages.py')
 pages = importlib.util.module_from_spec(_spec)
@@ -67,6 +68,18 @@ def references():
         # Nothing here writes into it: what a test makes goes into a copy.
         _references.append(folder)
     return _references[0]
+
+
+def exported(store, how='the history', frame=None, name='made with settings', master=None):
+    """The export of the photograph of a store as it stands now, made by a process of its own. The store is one that no page sees."""
+    import tifffile
+    exported.many = getattr(exported, 'many', 0) + 1
+    out = Path(HOME.name) / f'export-{exported.many}.tiff'
+    run = subprocess.run([sys.executable, str(RECORD / 'pages.py'), '--export', str(store), str(out), how, json.dumps(frame), name, json.dumps(master)],
+                         capture_output=True, text=True, encoding='utf-8')
+    if run.returncode:
+        raise AssertionError(run.stderr[-800:])
+    return tifffile.imread(out)
 
 
 def seen(folder):
@@ -106,11 +119,10 @@ class Of(unittest.TestCase):
     def made(self, pile, do, name):
         """The export of a copy of a pile on which `do(S)` was really done."""
         store = Path(HOME.name) / f'done-{pile}-{name}'
-        if not store.is_dir():
-            pages.copied(pages.done(pile, references()), store)
-            with pages.at(store):
-                quiet(lambda: do(pages.opened()))
-        return quiet(pages.export, store)[0]
+        pages.copied(pages.done(pile, references()), store)
+        with pages.at(store):
+            quiet(lambda: do(pages.opened()))
+        return exported(store)
 
     def panes(self, c):
         """Each pane of a page as it covers it: {name: (cover [y, x], codes [y, x, 3])}, of the size of the page."""
@@ -265,7 +277,7 @@ class Flat(Of):
 
     def test_what_did_nothing_says_so_and_a_flat_page_says_what_show_is(self):
         with self.photograph('one') as (S, _):
-            quiet(h.record, S, {'glints': S.settings.get('glints')} if S.settings.get('glints') else {'saturation': 1e-7}, name='nothing')
+            quiet(h.record, S, {'saturation': 1e-7}, name='nothing')
             c = self.page(S)
             np.testing.assert_array_equal(quiet(c.picture)[0], self.after('one')[-1])
             said = repr(c)
@@ -273,14 +285,43 @@ class Flat(Of):
             self.assertIn('the page is flat, so its steps are pictures', said)
             self.assertNotIn('the page is flat', repr(self.page(S, show='after', name='after')))
 
-    def test_under_a_frame(self):
+    def test_the_export_is_the_right_one(self):
+        """The three planted faults of the reference itself."""
+        right = quiet(pages.export, pages.done('one', references()))[0]
+        store = pages.copied(pages.done('one', references()), self.store())
+        np.testing.assert_array_equal(exported(store), right)
+        self.assertGreater(int(differ(exported(store, 'the settings file'), right).sum()), pages.COUNTED['one']['the last to change'][0] // 2)
+        store = pages.copied(pages.done('two', references()), self.store())
+        with pages.at(store):
+            S = quiet(pages.opened)[0]
+            quiet(h.undo, S, step='a pit')
+            file = store / 'made-with-settings' / 'master.strehl-edits.json'
+            self.assertTrue(json.loads(file.read_text('utf-8')).get('heals'), 'the settings file has the heal no more: this plant is none')
+        right = exported(store)
+        self.assertTrue(differ(exported(store, 'a dict'), right).any())
+        self.assertTrue(differ(quiet(pages.export, pages.done('two', references()))[0], right).any())          # the step left on
+
+    def test_a_layered_file_of_the_flat_page_holds_the_pictures(self):
+        R = self.after('one')
         with self.photograph('one') as (S, _):
+            c = self.page(S, show='mask')
+            self.assertIn('the page is flat, so its steps are pictures', repr(c))
+            file = Path(HOME.name) / 'flat.psd'
+            quiet(c.write, file)
+            layers, _ = quiet(bench.panes, file)
+            np.testing.assert_array_equal(layers.flat(), R[-1])
+            deeper = layers['deeper']
+            x, y, w, high = deeper.place
+            cut, there = np.s_[y:y + high, x:x + w], differ(R[1], R[0])
+            self.assertEqual(int(there.sum()), int(there[cut].sum()))
+            np.testing.assert_array_equal(deeper.dots[..., 3] > 0, there[cut])
+            np.testing.assert_array_equal(deeper.dots[..., :3][there[cut]], R[1][cut][there[cut]])
+
+    def test_under_a_frame(self):
+        with self.photograph('one') as (S, folder):
             S.frame = {'crop': (40, 60, 500, 700), 'turn': 90}
-            file = Path(HOME.name) / 'framed.tiff'
-            quiet(lambda: bench.develop(S, pages.answer(S), out=file))
-            import tifffile
             c = self.page(S)
-            np.testing.assert_array_equal(quiet(c.picture)[0], tifffile.imread(file))
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(pages.copied(folder.parent, self.store()), frame=S.frame))
             self.assertIn('S.frame', repr(c))
 
 
@@ -351,10 +392,7 @@ class Off(Of):
             self.assertEqual(lines(), once)
             self.assertTrue(any(s.person and 'contrast' in ' '.join(r.says for r in first if r.n in s.ns) for s in first.sheets), repr(first))
             c = self.page(S)
-            import tifffile
-            out = Path(HOME.name) / 'found.tiff'
-            quiet(lambda: bench.develop(S, pages.answer(S), out=out))
-            np.testing.assert_array_equal(quiet(c.picture)[0], tifffile.imread(out))
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(pages.copied(folder.parent, self.store())))
 
     def test_five_lines_in_one_step(self):
         def legs(S):
@@ -371,7 +409,7 @@ class Off(Of):
             with pages.at(other):
                 T = quiet(pages.opened)[0]
                 quiet(h.undo, T, step='legs')
-            np.testing.assert_array_equal(quiet(c.picture)[0], quiet(pages.export, other)[0])
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(other))
             quiet(h.undo, S, step=S.steps()[2].n)           # one of the five taken back by its number: the sheet holds the other four
             c = self.page(S)
             self.assertEqual(len(S.steps().sheets[1].ns), 4)
@@ -385,7 +423,7 @@ class Unhealthy(Of):
         """The page of S against the export of a copy of its folder."""
         other = pages.copied(folder.parent, self.store())
         c = self.page(S, name=name)
-        np.testing.assert_array_equal(quiet(c.picture)[0], quiet(pages.export, other)[0])
+        np.testing.assert_array_equal(quiet(c.picture)[0], exported(other))
         return c
 
     def test_no_history(self):
@@ -394,10 +432,8 @@ class Unhealthy(Of):
             S = quiet(pages.opened)[0]
             c = self.page(S)
             self.assertEqual(len(c._read()['panes']), 1)
-            out = Path(HOME.name) / 'none.tiff'
-            quiet(lambda: bench.develop(S, out=out))
-            import tifffile
-            np.testing.assert_array_equal(quiet(c.picture)[0], tifffile.imread(out))
+            other = pages.copied(S.folder.parent, self.store())
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(other, 'the settings file'))
             self.assertIn('STREHL_EDIT_HISTORY=on', repr(S.steps()))
             self.assertIn('STREHL_EDIT_HISTORY=on', repr(c))
 
@@ -450,11 +486,7 @@ class Unhealthy(Of):
             other = pages.copied(folder.parent, self.store())
             c = self.page(S)
             self.assertEqual(len(c._read()['panes']), 1)
-            out = Path(HOME.name) / 'gone.tiff'
-            with pages.at(other):
-                quiet(lambda: bench.develop(pages.opened(), out=out))
-            import tifffile
-            np.testing.assert_array_equal(quiet(c.picture)[0], tifffile.imread(out))
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(other, 'the settings file'))
             notice = h.Kept.history(S).noticed
             self.assertTrue(notice)
             self.assertIn(notice[0], repr(c))
@@ -492,6 +524,12 @@ class Unhealthy(Of):
             pages.person(S, 'step', settings=now)
             self.assertIn('rests on', self.refused(quiet(pages.opened)[0], folder, 'a region', 1))
 
+    def test_what_would_not_fit_without_a_step(self):
+        with self.photograph('one', 0) as (S, folder):              # an order of the regions names one, so it cannot stand without that one
+            quiet(h.record, S, {'regions': [REGION]}, name='a region')
+            quiet(h.record, S, {'layers_order': ['there']}, name='the order')
+            self.assertIn('do not fit each other', self.refused(quiet(pages.opened)[0], folder, 'a region', 1))
+
     def test_a_layer_that_was_made_of_the_picture_beneath(self):
         with self.photograph('two') as (S, folder):
             c = self.page(S)
@@ -500,7 +538,7 @@ class Unhealthy(Of):
             with pages.at(other):
                 T = quiet(pages.opened)[0]
                 _, words = quiet(h.undo, T, step=2)
-            np.testing.assert_array_equal(quiet(c.picture)[0], quiet(pages.export, other)[0])
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(other))
             late = [line.strip() for line in words.splitlines() if 'still shows' in line]
             self.assertTrue(late, words)
             for line in late:
@@ -601,6 +639,463 @@ class Unhealthy(Of):
                 np.testing.assert_array_equal(quiet(c.picture)[0], self.after('one')[-1])
             self.assertNotIn('a rule', said)
             self.assertNotIn('deeper', said)
+
+    def test_every_row_that_asks_for_a_name_or_for_words_fails_with_it(self):
+        def lazy(S, show='did', merges=()):
+            return steps.Steps([], [steps.Leaf(S, steps.FIRST, upto=99, show='after')])
+        for row in ('no_history', 'a_line_is_damaged_and_then_shut_out', 'a_file_of_the_history_is_gone', 'the_pixels_of_a_layer_are_gone',
+                    'what_undo_refuses_the_page_refuses_in_its_words', 'a_layer_that_was_made_of_the_picture_beneath', 'a_layer_beyond_a_limit',
+                    'a_step_without_pixels_is_named_as_what_it_is', 'merged_again', 'names', 'a_persons_step_between_two_lines_of_one',
+                    'a_persons_undo_of_their_own'):
+            with self.subTest(row):
+                got = unittest.TestResult()
+                with mock.patch.object(steps, 'of', lazy):
+                    Unhealthy(f'test_{row}').run(got)
+                self.assertEqual((got.testsRun, len(got.failures) + len(got.errors), got.skipped), (1, 1, []), row)
+
+
+PAPER = {'page': (100, 80)}
+
+
+class Pile(unittest.TestCase):
+    """Lines G, H and I: pages without a step, so they need no program."""
+
+    many = 0
+
+    def begun(self, **page):
+        Pile.many += 1
+        S = quiet(bench.stack, 'made')[0]
+        return quiet(lambda: compose_call(S, f'pile {Pile.many}', **(page or PAPER)))[0]
+
+    def plate(self):
+        return quiet(pages.begun, 'plate', 0, pages.GROUPS['plate'])[0]
+
+    def drawing(self, c):
+        return quiet(c._drawn)[0][0]
+
+    def only(self, c, drawing, names, size=None, ground=0):
+        k = c.dpi / 25.4
+        return draw.page([m for p in drawing.parts if p.name in names for m in p.marks], size or drawing.size, k, (ground,) * 3, c._setting('faces', None))
+
+    def cuts(self, c, drawing, rows):
+        """Which sheets, cut out of the drawing where it says that they lie, are not that sheet alone on a flat page. What the threads and
+        frames cover is left out of it."""
+        k = c.dpi / 25.4
+        W, H = (round(v * k) for v in c.size)
+        whole = draw.page([m for p in drawing.parts for m in p.marks], drawing.size, k, (0,) * 3, c._setting('faces', None))
+        round_ = np.zeros(whole.shape[:2], bool)
+        for p in drawing.parts:
+            if p.name in (apart.TIES, apart.FRAMES):
+                x, y, a = draw.layer(p.marks, drawing.size, k)
+                round_[y:y + a.shape[0], x:x + a.shape[1]] |= a[..., 3] > 0
+        flat = apart.pressed(c, quiet(c._lay)[0][0], c._stand(c._read()))
+        wrong, seen_ = [], 0
+        for name, panes in rows:
+            way = drawing.ways[name]
+            x, y = way[2] * k, way[5] * k
+            if abs(x - round(x)) > 1e-6 or abs(y - round(y)) > 1e-6:
+                wrong.append(name)
+                continue
+            cut = np.s_[round(y):round(y) + H, round(x):round(x) + W]
+            free = ~round_[cut]
+            seen_ += free.sum()
+            if (whole[cut] != self.only(c, flat, panes))[free].any():
+                wrong.append(name)
+        self.assertGreater(seen_, .9 * W * H * len(rows))
+        return wrong
+
+    def test_straight(self):
+        c = self.plate()
+        before, by_hand = json.loads(c.file.read_text('utf-8')), quiet(c.by_hand, Path(HOME.name) / 'flat.html')[0].read_bytes()
+        bar = lambda: [line for line in repr(c).splitlines() if line.startswith("  'bar'")]
+        flat_bar, reach = bar(), lambda d: np.ptp(np.vstack([m.points for p in d.parts if p.name == 'bar' for m in p.marks if hasattr(m, 'points')]), 0)
+        flat_reach = reach(self.drawing(c))
+        c.apart = 1
+        d = self.drawing(c)
+        self.assertEqual([n for n, _ in d.sheets], ['beetle', 'names', 'title', 'below'])
+        said = repr(c)
+        step = float(apart.AIR * c.size[0])
+        self.assertIn(f'{step:.4g} mm to the right from the one under it, and all of them have their true size', said)
+        for i, (n, _) in enumerate(d.sheets):
+            self.assertAlmostEqual(d.ways[n][2] - d.ways['beetle'][2], i * step, delta=.5 / K)
+        self.assertEqual(self.cuts(c, d, d.sheets), [])
+        self.assertEqual(bar(), flat_bar)
+        np.testing.assert_allclose(reach(d), flat_reach, atol=1e-9)
+        smaller = d._replace(parts=[p._replace(marks=[MARKS.Sheet(p.marks, (.99, 0, .01 * d.ways['title'][2], 0, .99, .01 * d.ways['title'][5]), d.size, 'title', '')])
+                                    if p.name == 'title' else p for p in d.parts])
+        self.assertEqual(self.cuts(c, smaller, d.sheets), ['title'])
+        off = d._replace(ways=d.ways | {'title': (*d.ways['title'][:2], d.ways['title'][2] + .04, *d.ways['title'][3:])},
+                         parts=[p._replace(marks=[apart.moved(m, .04, 0) for m in p.marks]) if p.name == 'title' else p for p in d.parts])
+        self.assertEqual(self.cuts(c, off, d.sheets), ['title'])
+        after = json.loads(c.file.read_text('utf-8'))
+        for d_ in (before, after):
+            d_['code'].pop('view', None)
+        self.assertEqual(after, before)
+        self.assertEqual(quiet(c.by_hand, Path(HOME.name) / 'apart.html')[0].read_bytes(), by_hand)
+        c.apart = (0, 90)
+        self.assertIn('90 mm down', repr(c))
+        self.assertEqual(self.cuts(c, self.drawing(c), d.sheets), [])
+
+    def dots(self, places, view):
+        """A page of one square of 1 mm a sheet, 50 mm apart, seen so: the middle of each square in dots."""
+        c = self.begun()
+        for name, colour, (x, y) in places:
+            quiet(c.pane, name, lambda g, x=x, y=y, colour=colour: g.area([(x - .5, y - .5), (x + .5, y - .5), (x + .5, y + .5), (x - .5, y + .5)], colour, 1))
+        c.apart, c.turn, c.tilt = .5, *view
+        return c, self.middles(quiet(c.picture)[0], [colour for _, colour, _ in places])
+
+    def middles(self, a, colours):
+        out = []
+        for colour in colours:
+            channel = ('#ff0000', '#00ff00', '#0000ff').index(colour)
+            v = a.astype(float) / 65535
+            w = np.clip(v[..., channel] - np.delete(v, channel, 2).max(-1) - .3, 0, None)
+            y, x = np.mgrid[:a.shape[0], :a.shape[1]]
+            self.assertGreater(w.sum(), 5)
+            out.append(np.array([(x * w).sum(), (y * w).sum()]) / w.sum())
+        return out
+
+    def off_the_sum(self, view, drawn):
+        of = {'red': '#ff0000', 'green': '#00ff00', 'blue': '#0000ff'}
+        _, (red, green, blue) = self.dots([(n, of[n], at) for n, at in pages.DOTS], drawn)
+        return max(np.abs(p - red - np.multiply(want, K)).max() for p, want in zip((green, blue), pages.SUMS[view]))
+
+    def test_turned_as_the_sum_on_paper_says(self):
+        for view in pages.SUMS:
+            with self.subTest(view):
+                self.assertLessEqual(self.off_the_sum(view, view), 1)
+                self.assertGreater(self.off_the_sum(view, (view[0] + 2, view[1])), 1)
+
+    def test_left_and_right_are_mirrors(self):
+        rows = [('low', '#ff0000', (50, 15)), ('middle', '#00ff00', (50, 60)), ('high', '#0000ff', (50, 40))]
+        (_, a), (_, b) = self.dots(rows, (30, 0)), self.dots(rows, (-30, 0))
+        for i in (1, 2):
+            np.testing.assert_allclose((a[i] - a[0]) * (-1, 1), b[i] - b[0], atol=1)
+            self.assertGreater(abs(a[i] - a[0])[0], 100)
+
+    def test_the_nearer_sheet_hides_the_farther(self):
+        for turn in (25, -25):
+            c = self.begun()
+            for name, colour in (('low', '#ff0000'), ('high', '#0000ff')):
+                quiet(c.pane, name, lambda g, colour=colour: g.area([(0, 0), (100, 0), (100, 80), (0, 80)], colour, 1))
+            c.apart, c.turn = .2, turn
+            d = self.drawing(c)
+            both = [np.array([apart.go(d.ways[n], *p) for p in ((0, 0), (100, 80))]) for n in ('low', 'high')]
+            lo, hi = np.max([b.min(0) for b in both], 0), np.min([b.max(0) for b in both], 0)
+            self.assertTrue((hi - lo > 10).all())
+            x, y = np.round((lo + hi) / 2 * K).astype(int)
+            np.testing.assert_array_equal(quiet(c.picture)[0][y, x], (0, 0, 65535))
+            other = d._replace(parts=[d.parts[0], d.parts[2], d.parts[1], d.parts[3]])                 # drawn the other way round
+            np.testing.assert_array_equal(quiet(c._dots, other, K)[0][y, x], (65535, 0, 0))
+
+    def test_nothing_turned_is_straight(self):
+        c = self.plate()
+        c.apart = 1
+        want = quiet(c.picture)[0]
+        c.turn, c.tilt = 40, 10
+        self.assertNotEqual(quiet(c.picture)[0].shape, want.shape)
+        c.turn = c.tilt = 0
+        np.testing.assert_array_equal(quiet(c.picture)[0], want)
+
+    def test_a_bar_is_shortened_with_its_picture(self):
+        for view in pages.SUMS:
+            c = self.begun(page=(120, 110))
+            quiet(c.pane, 'beetle', c.S, box=(30, 6, 60, 90), group='one')
+            quiet(c.bar, on='beetle', box=(30, 100), group='one')
+            reach = lambda d, name: self.reach(c, d, name)
+            quiet(c.pane, 'along', lambda g: g.line([(30, 50), (90, 50)], .4, '#ffffff'), group='one')
+            flat = {n: reach(self.drawing(c), n) for n in ('bar', 'along')}
+            c.apart, c.turn, c.tilt = 1, *view
+            d = self.drawing(c)
+            short = {n: reach(d, n) / flat[n] for n in ('bar', 'along')}
+            with self.subTest(view):
+                self.assertLess(short['along'], .999)
+                self.assertAlmostEqual(short['bar'] / short['along'], 1, delta=1 / 200)
+                words = ' '.join(m.text for p in d.parts if p.name == apart.TIES for m in p.marks if hasattr(m, 'text')).replace('\n', ' ')
+                self.assertIn('true along itself only', words)
+                self.assertEqual(repr(c).count('no depth of the animal'), 1)
+
+    def reach(self, c, d, name):
+        """From end to end of what a pane draws in lines, in mm."""
+        out = []
+
+        def walk(marks, way=(1, 0, 0, 0, 1, 0)):
+            for m in marks:
+                if isinstance(m, MARKS.Sheet):
+                    walk(m.marks, m.way)
+                elif hasattr(m, 'points'):
+                    out.extend(apart.go(way, *p) for p in m.points)
+        walk([m for p in d.parts if p.name == name for m in p.marks])
+        out = np.array(out)
+        return float(np.hypot(*(out[None] - out[:, None]).T).max())
+
+    def test_other_programs_draw_the_turned_page(self):
+        compose_tests = other('test-bench-compose')
+        case = compose_tests.Vectors if hasattr(compose_tests, 'Vectors') else next(
+            v for v in vars(compose_tests).values() if isinstance(v, type) and hasattr(v, 'pdf_page'))
+        it = case('test_a_pdf_is_the_page')
+        self.addCleanup(it.doCleanups)
+        c = self.plate()
+        c.apart, c.turn, c.tilt = 1, 52, 8
+        ours = quiet(c.picture, 300)[0] / 257.
+        view = it.pdf_page(quiet(c.write, Path(HOME.name) / 'turned.pdf')[0])
+        drawn = view.render(scale=300 / 72).to_numpy()[..., 2::-1]
+        same = lambda a: a[:ours.shape[0], :ours.shape[1]]
+        self.assertLessEqual(np.abs(np.subtract(drawn.shape, ours.shape)).max(), 1)
+        size = np.minimum(drawn.shape, ours.shape)[:2]
+        cut = np.s_[:size[0], :size[1]]
+        self.assertLess(it.off(ours[cut], same(drawn)[cut]), .0005)
+        c.turn = 54
+        moved = quiet(c.picture, 300)[0] / 257.
+        size = np.minimum(size, moved.shape[:2])
+        cut = np.s_[:size[0], :size[1]]
+        self.assertGreater(it.off(moved[cut], drawn[cut]), .001)
+        c.turn = 52
+        if compose_tests.EDGE is None:
+            self.skipTest('no Edge here: the turned SVG was not looked at')
+        import cv2
+        file, shot = quiet(c.write, Path(HOME.name) / 'turned.svg')[0], Path(HOME.name) / 'turned-shot.png'
+        high, wide = (int(np.ceil(v / 3.125)) for v in ours.shape[:2])
+        subprocess.run([compose_tests.EDGE, *compose_tests.QUIET, '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text',
+                        f'--user-data-dir={HOME.name}/edge', '--force-device-scale-factor=3.125', f'--window-size={wide},{high}',
+                        f'--screenshot={shot}', file.as_uri()], capture_output=True, timeout=120)
+        drawn = cv2.imdecode(np.fromfile(shot, np.uint8), cv2.IMREAD_COLOR)[..., ::-1]
+        size = np.minimum(drawn.shape, ours.shape)[:2]
+        self.assertGreaterEqual(size.min(), min(ours.shape[:2]) - 3)
+        cut = np.s_[:size[0], :size[1]]
+        self.assertLess(it.off(ours[cut], drawn[cut]), .0015)
+        size = np.minimum(size, moved.shape[:2])
+        cut = np.s_[:size[0], :size[1]]
+        self.assertGreater(it.off(moved[cut], drawn[cut]), .003)
+
+    # ---- line I ----
+
+    def threads(self, d):
+        """{the name of a thread: its two ends in mm}."""
+        return {m.key: m.points for p in d.parts if p.name == apart.TIES for m in p.marks if hasattr(m, 'points')}
+
+    def test_threads(self):
+        for view in ((0, 0), (52, 8)):
+            with self.subTest(view):
+                c = self.plate()
+                flat = {n: c.at('beetle', *at) for n, at in (('mirror', (380, 420)), ('pit', (180, 430)), ('species', (300, 640)))}
+                c.apart, c.turn, c.tilt = 1, *view
+                d = self.drawing(c)
+                got = self.threads(d)
+                for n, at in flat.items():
+                    ends = got[f'{n} to beetle']
+                    np.testing.assert_allclose(ends[0], apart.go(d.ways['names'], *at), atol=1 / K)
+                    np.testing.assert_allclose(ends[1], apart.go(d.ways['beetle'], *at), atol=1 / K)
+                ties = next(p for p in d.parts if p.name == apart.TIES)
+                x, y, a = draw.layer(ties.marks, d.size, K)
+                end = np.round(np.multiply(got['mirror to beetle'][1], K) - (x, y)).astype(int)
+                self.assertGreater(a[end[1] - 14:end[1] + 15, end[0] - 14:end[0] + 15, 3].max(), 0)              # and it is drawn there
+                names = {m.key: m.text for m in ties.marks if hasattr(m, 'text') and m.key}
+                self.assertLessEqual({n for n, _ in d.sheets}, set(names))
+        c = self.begun(page=(120, 110))
+        quiet(c.pane, 'beetle', c.S, box=(5, 5, 50, 75))
+        quiet(c.pane, 'other', 'theirs' if 'theirs' in str(c.S.renders) else c.S, box=(62, 5, 50, 75))
+        quiet(c.pane, 'mirror', 'mirror', on='other', at=(380, 420))
+        c.apart = 1
+        d = self.drawing(c)
+        ends = self.threads(d)
+        self.assertIn('mirror to other', ends)
+        self.assertGreater(np.abs(np.subtract(ends['mirror to other'][1], apart.go(d.ways['beetle'], *c.at('beetle', 380, 420)))).max(), 1 / K)
+
+    def test_a_detail_is_tied_by_its_corners(self):
+        c = quiet(pages.begun, 'detail')[0]
+        corners = [c.at('beetle', *p) for p in ((280, 320), (480, 520))]
+        c.apart = 1
+        d = self.drawing(c)
+        ends = [m.points for p in d.parts if p.name == apart.TIES for m in p.marks if getattr(m, 'key', '') == 'eye to beetle']
+        self.assertEqual(len(ends), 2)
+        for e, here, there in zip(ends, ((75, 5), (115, 45)), corners):
+            np.testing.assert_allclose(e[0], apart.go(d.ways['eye'], *here), atol=1 / K)
+            np.testing.assert_allclose(e[1], apart.go(d.ways['beetle'], *there), atol=1 / K)
+
+    def test_a_pane_that_is_off_has_no_thread(self):
+        c = self.plate()
+        c.apart = 1
+        quiet(c.pane, 'mirror', None)
+        self.assertEqual({n for n in self.threads(self.drawing(c)) if ' to beetle' in n}, {'pit to beetle', 'species to beetle'})
+        c = self.plate()
+        c.apart = 1
+        quiet(c.pane, 'beetle', None)
+        self.assertFalse([n for n in self.threads(self.drawing(c)) if ' to beetle' in n])
+        self.assertRegex(repr(c), "'mirror' hangs on 'beetle', which is not on the page")
+
+
+K = 300 / 25.4
+
+
+def other(name):
+    """Another file of tests as a module: its measures are used here, and its bounds."""
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), HERE / f'{name}.py')
+    module = importlib.util.module_from_spec(spec)
+    before = os.environ.get('BENCH_STORE')
+    spec.loader.exec_module(module)
+    os.environ['BENCH_STORE'] = before
+    return module
+
+
+class Shown(Of):
+    """Line D, what `show=` lays."""
+
+    def test_what_a_sheet_shows(self):
+        R = self.after('one')
+        with self.photograph('one') as (S, _):
+            for show in ('mask', 'did'):
+                c = self.page(S, show=show, name=show)
+                c.apart = 1
+                k = c.dpi / 25.4
+                d = quiet(c._drawn, k)[0][0]
+                for i, (name, *_) in enumerate(pages.SHEETS['one']):
+                    x, y, a = draw.layer(next(p.marks for p in d.parts if p.name == name), d.size, k)
+                    way = d.ways[name]
+                    ox, oy = round(way[2] * k), round(way[5] * k)
+                    there = differ(R[i], R[i + 1])
+                    rows, columns = np.nonzero(there)
+                    self.assertEqual(int((a[..., 3] > 0).sum()), len(rows))
+                    self.assertTrue((a[rows + oy - y, columns + ox - x, 3] == 65535).all())
+                    if show == 'mask':
+                        self.assertTrue((a[rows + oy - y, columns + ox - x, :3] == 65535).all())
+
+
+class Merges(Of):
+    """Line M."""
+
+    @contextlib.contextmanager
+    def made(self, steps_=False):
+        store = self.store()
+        with pages.at(store):
+            S = quiet(bench.stack, 'made', author=pages.AGENT)[0]
+            if steps_:
+                for do in pages.PILES['one']:
+                    quiet(do, S)
+                S = quiet(bench.stack, 'made', author=pages.AGENT)[0]
+            yield S, store
+
+    def reference(self, store, how, master=None):
+        """The export of a copy, with that render as its master."""
+        to = self.store()
+        shutil.copytree(store, to)
+        return exported(to, how, name='made', master=master)
+
+    def test_a_switch_of_the_merge(self):
+        import tifffile
+        for with_steps, how in ((False, 'the settings file'), (True, 'the history')):
+            with self.subTest(steps=with_steps), self.made(with_steps) as (S, store):
+                files = {p.parent.name: tifffile.imread(p) for p in S.renders}
+                self.assertGreater(int((files['layer-off'] != files['layer-on']).any(-1).sum()), 0)
+                on, off = self.reference(store, how, 'layer-on'), self.reference(store, how, 'layer-off')
+                self.assertTrue(differ(on, off).any())
+                c = quiet(lambda: compose_call(S, 'merges', S.steps(merges=['layer-off', 'layer-on'])))[0]
+                kept = self.panes(c)
+                names = list(kept)
+                self.assertEqual(names[:2], ['merge: layer-off', 'merge: layer-on'])
+                self.assertEqual(len(names), 5 if with_steps else 2)
+                np.testing.assert_array_equal(quiet(c.picture)[0], on)
+                said = repr(c)
+                self.assertIn('STREHL_GLINT_LAYER_RING=layer', said)
+                self.assertIn('STREHL_GLINT_LAYER=off', said)
+                self.assertTrue(differ(self.laid(kept, [n for n in names if n != 'merge: layer-on']), on).any())
+                quiet(c.pane, 'merge: layer-on', None)
+                np.testing.assert_array_equal(quiet(c.picture)[0], off)
+                if with_steps:                      # the panes above kept as they were
+                    self.assertTrue(differ(self.laid(kept, [n for n in names if n != 'merge: layer-on']), off).any())
+                else:
+                    np.testing.assert_array_equal(kept['merge: layer-off'][1], off)
+                c = quiet(lambda: compose_call(S, 'nobody', S.steps(merges=['nobody-knows', 'layer-on'])))[0]
+                self.assertIn('nobody knows with which switches', repr(c))
+
+    def test_a_render_of_another_size(self):
+        import tifffile
+        with self.made() as (S, store):
+            file = next(p for p in S.renders if p.parent.name == 'nobody-knows')
+            a = tifffile.imread(file)
+            file.unlink()
+            bench.small.write(file, a[:-10] / np.float32(65535))
+            S = quiet(bench.stack, 'made')[0]
+            with self.assertRaisesRegex(ValueError, 'do not lie over each other'):
+                S.steps(merges=['nobody-knows'])
+
+
+class Over(Of):
+    """Line N."""
+
+    def copy(self, folder):
+        return pages.copied(folder.parent, self.store())
+
+    def test_what_was_off_is_taken_back(self):
+        for off in (['calm skin'], ['deeper', 'dim spot']):
+            with self.subTest(off=off), self.photograph('one') as (S, folder):
+                c = self.page(S)
+                before = seen(folder)
+                quiet(c.take_over)
+                self.assertEqual(seen(folder), before)                      # nothing is off, and not a byte is written
+                for n in off:
+                    quiet(c.pane, n, None)
+                want = quiet(c.picture)[0]
+                self.assertEqual(seen(folder), before)
+                self.assertTrue(differ(exported(self.copy(folder)), want).any())
+                lines, said = quiet(c.take_over)
+                self.assertEqual(len(lines), len(off))
+                for n in lines:
+                    self.assertIn(f'undo(S, step={n})', said)
+                np.testing.assert_array_equal(exported(self.copy(folder)), want)
+                np.testing.assert_array_equal(quiet(c.picture)[0], want)
+                S = quiet(pages.opened)[0]
+                for n in reversed(lines):
+                    quiet(h.undo, S, step=n)
+                np.testing.assert_array_equal(exported(self.copy(folder)), quiet(pages.export, pages.done('one', references()))[0])
+
+    def held(self, S, folder):
+        """Two steps off on a page, and then a hold in the way of the second to be taken back."""
+        c = self.page(S)
+        for n in ('calm skin', 'dim spot'):
+            quiet(c.pane, n, None)
+        quiet(pages.person, S, 'hold', place=h._place(S, (300, 620, 20, 20)), name='the skin')
+        return c
+
+    def test_all_or_none(self):
+        with self.photograph('one') as (S, folder):
+            c = self.held(S, folder)
+            was, stands = exported(self.copy(folder)), [r.n for r in S.steps()]
+            settings = (folder / 'master.strehl-edits.json').read_bytes()
+            with self.assertRaisesRegex(h.Refused, 'Nothing was taken back'):
+                quiet(c.take_over)
+            self.assertEqual([r.n for r in S.steps()], stands)
+            self.assertEqual((folder / 'master.strehl-edits.json').read_bytes(), settings)
+            np.testing.assert_array_equal(exported(self.copy(folder)), was)
+            # Somebody comes between the look and the second: what went before comes back, and its lines are told.
+            with mock.patch.object(steps, 'refused', lambda *a: None):
+                with contextlib.redirect_stdout(io.StringIO()) as out, self.assertRaises(h.Refused):
+                    c.take_over()
+            self.assertRegex(out.getvalue(), r'Lines? \d+ w.*written before one was refused')
+            self.assertEqual([r.n for r in S.steps()], stands)
+            np.testing.assert_array_equal(exported(self.copy(folder)), was)
+
+    def test_a_build_that_stops_after_the_first_is_seen(self):
+        def first_only(page, why):
+            S = page.S
+            for n in reversed(steps.switched_off(page._stand(page._read()))):
+                h.undo(S, step=n)
+        with self.photograph('one') as (S, folder):
+            c = self.held(S, folder)
+            stands = [r.n for r in S.steps()]
+            with mock.patch.object(steps, 'taken_over', first_only), self.assertRaises(h.Refused):
+                quiet(c.take_over)
+            self.assertNotEqual([r.n for r in S.steps()], stands)
+
+    def test_the_photograph_has_changed_since(self):
+        with self.photograph('one') as (S, folder):
+            c = self.page(S)
+            quiet(c.pane, 'calm skin', None)
+            quiet(h.record, S, {'contrast': 5}, name='meanwhile')
+            before = seen(folder)
+            with self.assertRaisesRegex(ValueError, 'Look again'):
+                quiet(c.take_over)
+            self.assertEqual(seen(folder), before)
 
 
 REGION = {'id': 'there', 'name': 'there', 'note': '', 'feather': .2, 'enabled': True, 'adjustments': {'exposure': .8},
