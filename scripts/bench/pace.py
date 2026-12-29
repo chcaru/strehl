@@ -1278,10 +1278,12 @@ def _make(api, job, program, line, _, __, inherits, flags, env, folder, start):
             s.flags, s.show, s.streams = start.dwFlags, start.wShowWindow, (W.HANDLE * 3)(*(int(h) if h else None for h in (
                 start.hStdInput, start.hStdOutput, start.hStdError)))
         said = env and ctypes.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in sorted(env.items(), key=lambda kv: kv[0].upper())) + '\0')
+        begin = api['CreateProcessW']               # by [...] Python keeps nothing: `_job` hands out no way to start a program that nobody hears of
+        begin.argtypes = [W.LPCWSTR, W.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, W.BOOL, W.DWORD, ctypes.c_void_p, W.LPCWSTR, ctypes.c_void_p, ctypes.c_void_p]
         sys.audit('_winapi.CreateProcess', program, line, folder)       # as Python's own does: who listens for programs hears of this one too
         # 0x80000: the longer form of `Start`; 0x400: the environment in wide letters
-        if not api.CreateProcessW(program, ctypes.create_unicode_buffer(line), None, None, bool(inherits or handles), flags | 0x80000 | 0x400, said,
-                                  folder and os.fspath(folder), ctypes.byref(s), ctypes.byref(made)):
+        if not begin(program, ctypes.create_unicode_buffer(line), None, None, bool(inherits or handles), flags | 0x80000 | 0x400, said,
+                     folder and os.fspath(folder), ctypes.byref(s), ctypes.byref(made)):
             raise ctypes.WinError(ctypes.get_last_error())
     finally:
         api.DeleteProcThreadAttributeList(room)
@@ -1300,7 +1302,6 @@ def _job(gb=0):
     api.InitializeProcThreadAttributeList.argtypes = [ctypes.c_void_p, W.DWORD, W.DWORD, ctypes.c_void_p]
     api.UpdateProcThreadAttribute.argtypes = [ctypes.c_void_p, W.DWORD, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p]
     api.DeleteProcThreadAttributeList.argtypes, api.DeleteProcThreadAttributeList.restype = [ctypes.c_void_p], None
-    api.CreateProcessW.argtypes = [W.LPCWSTR, W.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, W.BOOL, W.DWORD, ctypes.c_void_p, W.LPCWSTR, ctypes.c_void_p, ctypes.c_void_p]
     api.CloseHandle.argtypes = [W.HANDLE]
 
     class Limits(ctypes.Structure):                 # JOBOBJECT_EXTENDED_LIMIT_INFORMATION

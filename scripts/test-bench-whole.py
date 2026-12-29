@@ -2395,6 +2395,53 @@ except (PermissionError, make.Refused) as why:
         p.reader.join(5)
         self.assertRegex('\n'.join(p.said), '(?s)heard 1 True.*refused .*started a program that nobody named')
 
+    def guarded(self, text):
+        """What a program prints that takes these steps under the guard of a stack, `shots` being that stack."""
+        p = self.child('import _winapi\nfrom bench import withstack_make as make\nshots = ' + repr(str(self.shots)) + """
+def tries(what, do):
+    try:
+        with make.guard(shots):
+            do()
+        print(what, 'went through', flush=True)
+    except (PermissionError, make.Refused) as why:
+        print(what, 'refused', why, flush=True)
+""" + textwrap.dedent(text), self.shots, 8)
+        self.done(p)
+        return ''.join(p.said)
+
+    @unittest.skipIf(os.name != 'nt', 'elsewhere Python starts it itself')
+    def test_the_call_that_makes_a_program_lies_ready_for_nobody(self):
+        """`_job` gives its calls of Windows to whoever asks. The one that makes a program is not among them: another file has to ask Windows
+        for it, and that is heard."""
+        said = self.guarded("""
+api, job = pace._job()
+tries('ours', lambda: pace.Started([sys.executable, '-c', 'pass']).__exit__())
+tries('by hand', lambda: api.CreateProcessW)
+print('lies ready', 'CreateProcessW' in vars(api), flush=True)
+""")
+        self.assertRegex(said, '(?s)ours went through.*by hand refused .*asked Windows for CreateProcessW')
+        self.assertIn('lies ready False', said)
+
+    @unittest.skipIf(os.name != 'nt', 'elsewhere Python starts it itself')
+    def test_a_program_that_is_made_by_hand_is_stopped_beside_a_stack(self):
+        """Python's own call, without `subprocess`: of its words only a stray sign is told, so it is stopped whatever they are. The two that tell
+        them go on."""
+        new = self.shots / 'by-hand.txt'
+        said = self.guarded("""
+def by_hand(line):
+    made = _winapi.CreateProcess(None, line, None, None, False, 0, None, None, None)
+    _winapi.WaitForSingleObject(made[0], 60000)
+tries('with a word of the stack', lambda: by_hand('cmd /c echo x> "' + os.path.join(shots, 'by-hand.txt') + '"'))
+tries('without', lambda: by_hand('cmd /c exit'))
+tries('subprocess', lambda: subprocess.run(['cmd', '/c', 'exit']))
+tries('pace', lambda: pace.Started(['cmd', '/c', 'exit']).__exit__())
+""".replace('def by_hand', 'import subprocess\ndef by_hand'))
+        for what in ('with a word of the stack', 'without'):
+            self.assertRegex(said, f'(?m)^{what} refused .*started a program by a way that nobody takes here')
+        for what in ('subprocess', 'pace'):
+            self.assertIn(f'{what} went through', said)
+        self.assertFalse(new.exists())
+
     def test_the_watcher_ends_nothing_of_a_program_that_ended_by_itself(self):
         """Somebody opens a window, starts a viewer that is to stay, and is done."""
         w = self.child(WINDOW + "\nimport subprocess\np = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'], creationflags=0x8 | 0x200)\n"
