@@ -103,7 +103,7 @@ After the seventh reading. Each failed first on the code of round seven.
 | | Line | Must fail when |
 | --- | --- | --- |
 | U1 | One slow refusal of Windows does not use up the tries: a reader who has let go costs no recipe | the time is asked after the try |
-| U2 | A last step that was done and called refused: the call says that the recipe is laid, after a look | the error goes up as it is |
+| U2 | A last step that was done and called refused: the call says that a folder lies there, and whether it is the recipe, after a look | the error goes up as it is |
 | U3 | The page of `clear_home` says that a file without an ending, or with one of Strehl's, goes from the cache, a picture without one too | the old words |
 | U4 | No word of these calls tells anybody to change a capture | "pack it again" |
 | U5 | The test clears nothing of the caller's, and what it says at its end it has looked at | `TEMP` is the caller's; the sentence is fixed |
@@ -405,10 +405,12 @@ any of it.
 **Refused in word, and done in fact.** Should Windows ever call the last step refused although it
 was done, the next try finds nothing to rename, and round seven ended with "cannot find the file".
 Now the call looks: is the made-up folder gone, does the recipe's lie there, and is each file what
-was written? Then it says that the recipe is laid. It looks before it cleans: somebody else's folder
-at that name is told from the recipe by the made-up folder, which is still there then. And it speaks
-only where files had been written. It changes nothing for that. Nobody has seen this case; the
-seventh reader made it.
+was written? Then it says that a folder lies there all the same, and whether it is the recipe,
+whole, or not what was written. It looks before it cleans: somebody else's folder at that name is
+told from the recipe by the made-up folder, which is still there then. And it speaks only where
+every file had been written: else a folder of ours that another hand gave the name after four files
+would be called whole. It changes nothing for that. Nobody has seen this case; the seventh reader
+made it.
 
 If anything fails before the last step, what it wrote goes again, file by file, by its bytes. Elsewhere
 than on Windows no recipe is laid: there a rename may take the place of a file.
@@ -662,9 +664,9 @@ Each of these cures was taken out too, in 24 ways: each is caught.
 **After the seventh reading:** U1 `test_o_a_try_that` (by a made clock, so that no load decides it)
 and `test_o_who_reads`, where the reader also lets go at the first refusal; U2 `test_o_a_last_step`,
 and `test_o_somebody_elses` for the other way round: a folder of somebody else at the name is never
-called the recipe, nor is one where nothing had been written yet (`test_o_where_nothing`); U3
-`test_the_pages`, `test_v_what_comes_into`; U4 `test_v_nobody_is_told`, `test_j_a_packed`; U5
-`test_v_this_set`.
+called the recipe, nor is one where nothing had been written yet (`test_o_where_nothing`), nor what
+another hand made of our own folder (`test_o_what_another_hand`); U3 `test_the_pages`,
+`test_v_what_comes_into`; U4 `test_v_nobody_is_told`, `test_j_a_packed`; U5 `test_v_this_set`.
 
 **Of rounds one to three:**
 
@@ -853,7 +855,7 @@ gives the number):
 
 ## 6. By hand, because no call did it
 
-No call existed for any of this. By hand: 2126 lines of the calls, 2437 of tests, 319 of the trial,
+No call existed for any of this. By hand: 2126 lines of the calls, 2473 of tests, 319 of the trial,
 and in scratch a program that takes each cure out and puts it back. A call that holds a test against a
 change is something that every lane writes anew.
 

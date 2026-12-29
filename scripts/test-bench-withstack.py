@@ -1152,9 +1152,9 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
 
         def held(at):
             make.sha.side_effect = PermissionError(13, 'held', str(at))
-        for number, then, words in ((5, None, r'The recipe mix is laid, whole: each of its \d+ files was read again$'), (32, None, 'The recipe mix is laid, whole'),
-                                    (5, spoilt, 'The recipe mix is laid, but not all in it is what was written: steps.py. Look at it$'),
-                                    (5, held, 'The recipe mix is laid, but it could not be read just now: .*held')):
+        for number, then, words in ((5, None, r'The last step was called refused. A folder mix lies there all the same, and it is the recipe, whole: each of its \d+ files was read again$'), (32, None, 'and it is the recipe, whole'),
+                                    (5, spoilt, 'and it is not what was written: steps.py. Look at it$'),
+                                    (5, held, 'A folder mix lies there all the same, but it could not be read just now: .*held.*Look at it$')):
             with self.subTest(number=number, then=then):
                 stack, real, tries = self.copy(self.bare), os.rename, []
                 before = look.snapshot(stack)
@@ -1204,6 +1204,42 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
                     self.assertNotRegex(str(why.exception), r'\blaid\b|\bwhole\b')
                     self.assertIsInstance(why.exception, OSError)                                  # the word of Windows, as before
                     self.assertEqual((sorted(os.listdir(at)), sorted(os.listdir(stack / 'recipe'))), (there[0], ['mix', lay.MARK]))
+
+    @unittest.skipUnless(os.name == 'nt', 'NOT RUN: a recipe is laid on Windows alone')
+    def test_o_what_another_hand_does_with_the_made_up_folder_is_never_called_the_recipe(self):
+        """Somebody gives OUR folder the recipe's name after so many files, or takes it away and lays his own there. Only a whole recipe is called one."""
+        for older in (False, True):
+            for theirs in (False, True):
+                for after in (1, 4, 'all'):
+                    with self.subTest(older=older, theirs=theirs, after=after):
+                        stack, stage, real, ren, n = self.copy(self.bare), self.laid_out(), lay._new, os.rename, []
+                        if older:
+                            self.assertEqual(lay.lay(stack, self.laid_out(), 'older', look.snapshot(stack), self.base / 'kept'), '')
+                        at, before = stack / 'recipe/mix', look.snapshot(stack)
+
+                        def hand(part):
+                            ren(part, self.root / f'away-{older}-{after}' if theirs else at)
+                            at.mkdir() if theirs else None
+
+                        def new(to, *a):
+                            real(to, *a)
+                            n.append(to.name)
+                            if len(n) == after:
+                                hand(to.parent)
+
+                        def rename(a, b):
+                            if b == at and after == 'all':
+                                hand(a)
+                            return ren(a, b)
+                        with mock.patch.object(lay, '_new', new), mock.patch.object(os, 'rename', rename), self.assertRaises(Exception) as why:
+                            lay.lay(stack, stage, 'mix', before, self.base / 'kept')
+                        said = str(why.exception)
+                        self.assertNotRegex(said, r'\blaid\b')
+                        if after == 'all':
+                            self.assertRegex(said, 'and it is not what was written: .* Look at it$' if theirs else 'and it is the recipe, whole: each of its 1[0-9] files')
+                        else:
+                            self.assertNotRegex(said, r'\bwhole\b|it is the recipe')
+                            self.assertEqual(len(n), after)
 
     @unittest.skipUnless(os.name == 'nt', 'NOT RUN: a recipe is laid on Windows alone')
     def test_o_where_nothing_was_written_yet_nothing_is_called_laid(self):
