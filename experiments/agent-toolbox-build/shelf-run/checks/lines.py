@@ -14,6 +14,7 @@ if os.environ.get('MEMGUARD'):
 import numpy as np
 
 HAZE, PITS = {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}, {'STREHL_PYRAMID_PITS': 'two-reads'}
+HERE = pathlib.Path(__file__).resolve().parent
 LINES = {'haze': HAZE, 'pit-range': HAZE | PITS, 'glint-ring': {'STREHL_GLINT_LAYER_RING': 'layer'}}
 
 
@@ -27,7 +28,7 @@ def main(tree, starts, out):
         tool = note['tool']
         if tool not in LINES or run.name.endswith('-twice'):
             continue
-        if os.path.exists(os.environ.get('QUIET', '')):
+        if any(pathlib.Path(os.environ.get('QUIET') or HERE).glob('*.flag')):
             sys.exit('a quiet flag stands: stopped before ' + run.name)
         if note['ending'] != 'did it':
             print(run.name, '|', note['ending'], '|', note['told'])

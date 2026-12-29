@@ -134,7 +134,7 @@ def main(tree, starts, out, *tools):
         if tools and r['tool'] not in tools:
             continue
         name = f"{r['tool']}-{r['start'].replace('#', '-numbers')}"
-        if os.path.exists(os.environ.get('QUIET', '')):
+        if any(pathlib.Path(os.environ.get('QUIET') or HERE).glob('*.flag')):
             sys.exit('a quiet flag stands: stopped before ' + name)
         if name in done:
             continue

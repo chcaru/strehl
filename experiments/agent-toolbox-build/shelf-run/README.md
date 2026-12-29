@@ -1,36 +1,43 @@
 # Shelf cards that run, rows from recipes, studies beside a photograph
 
-Step 12 of what the toolbox still lacked. The lines, with their reader's rulings, are in [lines.md](lines.md); where each tool is
-run, written before any of them ran there, in [places.toml](places.toml); the rows of the two finishes, worked out by hand, in
+Step 12 of what the toolbox still lacked. The lines, with their reader's rulings, are in
+[lines.md](lines.md); where each tool is run, written before any of them ran there, in
+[places.toml](places.toml); the rows of the two finishes, worked out by hand, in
 [rows-by-hand.toml](rows-by-hand.toml). The programs that check are in `checks/`.
 
-**State: the code is written, and most of it has not run.** A flag that lets no program start stood while parts B and C, the runs
-on real windows and the later studies were to be tried. Each part below says what ran. The rest is written as *not run yet*.
+**State.** 18 of the 36 cards did it on an animal they were not made for, where 5 had a program before. The
+aim was 28: missed. Nine tools ran and did not do it, or spoiled the picture, and say so. None of the new
+programs is signed, so on main 4 run until a reader has run them.
 
-## Before
+## The count, before and after
 
-MEASURED with `checks/count.py` on main at 2e07d6ec9, over its 3,992 kept questions:
+MEASURED with `checks/count.py`, over the 3,992 questions that main keeps at 2e07d6ec9:
 
-| Of 3,992 questions | On main |
-| --- | --- |
-| the answer says CANNOT RUN HERE | 2,650 |
-| it says so of the first tool named | 2,537 |
-| a tool is named | 2,808 |
-| the first tool named can run | 198 |
-| one of the first three can run | 501 |
-| a tool is offered | 496 |
+| Of 3,992 questions | Main, before | Now, signed as on main | Now, all signed in a copy |
+| --- | --- | --- | --- |
+| **the answer says CANNOT RUN HERE** | **2,650** | **593** | **593** |
+| it says so of the first tool named | 2,537 | 391 | 391 |
+| a tool is named | 2,808 | 2,915 | 2,915 |
+| the first tool named can run | 198 | 220 | 2,448 |
+| one of the first three can run | 501 | 463 | 2,678 |
+| a tool is offered | 496 | 485 | 2,022 |
 
-36 tool cards, 5 with a file beside them, 4 that do something to light.
+The middle column is what a user gets until the reader has signed: *DOES NOT RUN YET* stands there in place
+of the old sentence. One of the first three runs less often than before, because new rows and words moved
+the order. The last column counts what would start, not what would help: of its 31, nine failed below.
+
+Before, 5 of the 36 cards had a file beside them, and 4 of those do something to light.
 
 ## Faults of the shelf that stood on main before this lane
 
 Mended in a commit of their own, cdb9b01d2, each with a test that failed first on main's code.
 
-1. `from.main` on a card, which no signature covers, chose another function than the one that was read. Now the text alone chooses.
-2. The author of a program could sign it, under any name. Now a card tells which branch wrote its text, that branch cannot sign it, and
-   `python scripts/shelf.py --signed main` lists each new row with its commit. A name stays a claim.
-3. A tool that is refused for everybody, or that went up into the bench, was offered as the cure once a program lay beside it. Now it is
-   not, and one that is offered tells its first harm in the same line.
+1. `from.main` on a card, which no signature covers, chose another function than the one that was read. Now
+the text alone chooses. 2. The author of a program could sign it, under any name. Now a card tells which
+branch wrote its text, that branch cannot sign it, and `python scripts/shelf.py --signed main` lists each
+new row with its commit. A name stays a claim. 3. A tool that is refused for everybody, or that went up
+into the bench, was offered as the cure once a program lay beside it. Now it is not, and one that is
+offered tells its first harm in the same line.
 
 `needs.margin` on a card is held against the number in the program's text, `MARGIN`.
 
@@ -39,16 +46,65 @@ Mended in a commit of their own, cdb9b01d2, each with a test that failed first o
     python scripts/shelf.py --see START ruled.png                  the start with a line each 100 px, to read places off
     python scripts/shelf.py --run mend START OUT "spots=[(957, 1017, 14)]"
 
-START is the folder of a kept window, a picture, or `made`. OUT gets `before.npy`, `after.npy`, `picture.png` and `record.json`, or
-nothing at all. In a script: `use('mend').on(START, OUT)`. A program is found and run by its signed text alone.
+START is the folder of a kept window, a picture, or `made`. OUT gets `before.npy`, `after.npy`,
+`picture.png` and `record.json`, or nothing at all. In a script: `use('mend').on(START, OUT)`. A program is
+found and run by its signed text alone.
 
-27 cards got a program, 32 have one now. Each names the calls of the bench that it goes through, or that do the same on a whole
-photograph (`calls` on the card). **Four cannot, each with its own reason** in place of one sentence for all: `hunt` went up into
-`look(S, at='all', plant=24)`; `fine-floor` was refused by its review, for it dims real small things; `flake-rank` is a patch for a
-merge that is gone; `veil-seam` was never finished. **Four are not tried on a real start:** `mix` and `crumbs-two-lights` need a
-second pass, which none of the kept windows has; `strikes` and `hot-sites` act while shots are read, which takes a fill.
+27 cards got a program, 32 have one now. Each names the calls of the bench that it goes through, or that do
+the same on a whole photograph (`calls` on the card). **Four cannot, each with its own reason** in place of
+one sentence for all: `hunt` went up into `look(S, at='all', plant=24)`; `fine-floor` was refused by its
+review, for it dims real small things; `flake-rank` is a patch for a merge that is gone; `veil-seam` was
+never finished. **Four are not tried on a real start:** `mix` and `crumbs-two-lights` need a second pass,
+which none of the kept windows has; `strikes` and `hot-sites` act while shots are read, which takes a fill.
 
-**On made input** (MEASURED, author-run): `small()` and `harm()` of every program, and 14 of the tools by the command on the made beetle.
+**On made input** (MEASURED, author-run): `small()` and `harm()` of every program, and 14 of the tools by
+the command on the made beetle.
+
+### On real starts
+
+MEASURED by `checks/places.py` from the files that a run leaves, 49 runs, each twice with the same bytes.
+Then each picture was looked at. **18 of the 36 cards did it on an animal they were not made for, by the
+number and by the eye:**
+
+| Card | Where | What the number says |
+| --- | --- | --- |
+| referee | scarab, dragonfly | held .89 and .93 of the grain; the same merge blurred, 0 |
+| compare-parts | two merges of the scarab | five parts told apart; two finishes that are alike, none |
+| plant | scarab, dragonfly | a fainter hair shows on the blurred copy: 1.06 to .84, .76 to .52 |
+| dust-list | beetle, dragonfly | a crumb was 15.7 and 13.4 times its ring lighter, now 1.5 and .24 |
+| light-map | whole scarab | the wing cases differed by .32 stops, now by .09; the lighter one stays |
+| square-count | scarab, dragonfly | 0 squares among 311 and 977 glints; by eye there is none that is plain |
+| roll-off | scarab, dragonfly | light over white in one colour: .27 and .90 % of the px, now 0 |
+| like-these | scarab | all of a glint that was not touched, none of the ground |
+| detail, legend, pointers, spotlight | scarab; three of them dragonfly too | px outside the marks as they were; no crossing; the rest at a quarter |
+| focus-chosen | beetle | the skin below keeps .34 of its drawing, the knob that was named over .6 |
+| haze | scarab, dragonfly | the bench's own `fold` with this line, byte for byte, and not the one without (`checks/lines.py`) |
+| glint-ring, pit-range | scarab | the same, by `finish` and by `fold` |
+| soft-floor, split | scarab, beetle, dragonfly | the ground went to 0 and to .3 of itself; one stop asked, one given |
+
+**9 did not, and each says so on its card:**
+
+| Card | The number | What one sees |
+| --- | --- | --- |
+| mend | colour 45 % nearer, 50 % asked: **missed** | the blot is weaker and still there; no rim |
+| outline | 99.6 % of the animal; 1.8 % of the ground, 1 % allowed: **missed** | a rim of ground along legs and hairs |
+| things-tree | 23 and 18 things where the eye counts nine, and four to sixteen: **missed** | specks count as much as glints |
+| peel-glow | 29 and 10 % less haze, 30 % asked: **missed** | on skin, black patches with hard edges |
+| pure | the px over white stay: **missed** | nothing. Its number was badly chosen: `pure` is for colour, not for white |
+| ground | met in the corner | **spoiled**: a ground that is not even stays as islands with hard edges |
+| lay | met | **spoiled**: a grey smear where the leg had lain |
+| even-planes | met: the drawing doubled | **spoiled**: yellow glare between the glints, a dark ring round each |
+| lantern | met on two of three | **spoiled**: near parts grow four times lighter as well |
+
+`focus-chosen` missed on the scarab, where the crumb that was named went soft, and `like-these` and
+`even-planes` on the dragonfly. No number was changed after it was seen, and no tool was changed after its
+run. Of the nine, `ground`, `peel-glow` and `lay` are the ones to rework first: they fail at a hard edge or
+a leftover, which is what turned a finished beetle down.
+
+Three starts were put right after they had been refused, before any number: `light-map` had no seam in the
+table; the enlargement of `detail` lay over the edge, and then the check looked 10 px beside it; `referee`
+was handed a cut second picture. The last was a fault of the command and is mended. A row on each card
+tells what came of it: *tried* or *taken out*, never *carried*.
 
 ### mend, and a change after its two forms
 
@@ -60,50 +116,72 @@ The limit is a step at the rim under 2.2 times the skin's own, on each of ten sk
 | 1 and 2 | 1.00 to 1.22 on all ten |
 | 3 | 1.02, 1.00, 1.00, 1.00, 1.00, 1.00, 1.22, 1.00, 1.00, 1.00; colour off by .105 at most; clean skin whole |
 
-**Form 3 is one more than was allowed.** Forms 1 and 2 passed the table and were then run on the made beetle without a place named:
-they took a true pink mirror for a patch and painted it over. Form 3 mends as form 2 does, and no longer takes a thing for a patch that is
-large, or that differs from its neighbourhood as its neighbours do. The table does not ask this. A reader decides whether it counts.
+**Form 3 is one more than was allowed.** Forms 1 and 2 passed the table and were then run on the made
+beetle without a place named: they took a true pink mirror for a patch and painted it over. Form 3 mends as
+form 2 does, and no longer takes a thing for a patch that is large, or that differs from its neighbourhood
+as its neighbours do. The table does not ask this. A reader decides whether it counts.
 
-Two more were changed after a first look on made input: `peel-glow` blackened dark skin that has drawing in it, and now leaves
-such parts their light (what it still harms, a leg out of focus along the rim, stands on its card).
+Two more were changed after a first look on made input: `peel-glow` blackened dark skin that has drawing in
+it, and now leaves such parts their light (what it still harms, a leg out of focus along the rim, stands on
+its card).
 
 ### Made inputs that were chosen kindly
 
-- `even-planes`: the made glare lies in shots far from the ridge. A glare in the very shot of the scratch is not helped.
+- `even-planes`: the made glare lies in shots far from the ridge. A glare in the very shot of the scratch
+  is not helped.
 - `outline`: the noise of the made ground was lowered to what a real sensor shows.
 - The first harms of `dust-list`, `plant` and `like-these` showed no harm, and were written anew.
 
 ## B. A row from a recipe
 
-`put('green-scarab-a2')`, `put(FOLDER)` of a kept recipe, or `put(S)` of a photograph with a history. A tool gets a row when a step
-loaded that very text, when a step calls the tool's own function word for word, or when the merge holds every line of it. What is only
-like a tool is printed and gives none. *Not run yet.*
+`put('green-scarab-a2')`, `put(FOLDER)` of a kept recipe, or `put(S)` of a photograph with a history. A
+tool gets a row when a step loaded that very text, when a step calls the tool's own function word for word,
+or when the merge holds every line of it. What is only like a tool is printed and gives none.
 
-By hand: each finish gives `glint-ring`, `haze` and `strikes` from its merge, and nothing from its steps. The lines named two; `strikes`
-came in because its card has a line since this lane.
+By hand: each finish gives `glint-ring`, `haze` and `strikes` from its merge, and nothing from its steps.
+The lines named two; `strikes` came in because its card has a line since this lane. VERIFIED by
+`test-shelf.py`, class `Rows`:
+
+- **From the merge: met.** Both finishes, on two shelves, give exactly these rows, and no animal more than
+  the shelf had.
+- **From the steps of a finish: NOT MET, 0 of them.** Each of those programs was written for one animal. A
+  row would come from a finish whose step loads a tool, or carries a tool's function word for word.
+
+Thirteen plants, each put into every field of a kept recipe and of a finish, reach no row, no file and no
+printed line. A changed helper, a tool that nobody calls and a step that only bears a tool's name give
+none. In the real history a step that loaded `pure` gives its row; undone, or as a changed copy, it gives
+none. A row never knows a harm, and the call says so.
 
 ## C. Studies beside a photograph
 
-`studies(name, on=S)` lays a study into `BENCH_HOME/studies/<photograph>/<study>-1`; `studies(view=True)` writes one page over all.
-The design's own place, beside the photograph, waits for its person's word. *Not run yet.*
+`studies(name, on=S)` lays a study into `BENCH_HOME/studies/<photograph>/<study>-1`; `studies(view=True)`
+writes one page over all. The design's own place, beside the photograph, waits for its person's word.
+VERIFIED by `test-studies.py`, class `Beside`, with a headless browser and no network: the page opens from
+disk, lists each study and each kind, and every picture on it has loaded. A page with a picture or a study
+taken away fails the same check. Made again from its own folder, a study has the same bytes. A home in or
+beside a capture folder, in the library, or reached through a link is refused.
 
 **The twelve later studies.** None passes the studies' own check as it stands. What each lacks in form:
 
 | Study | What the check names first |
 | --- | --- |
 | all twelve | rows and memory are typed; they have to come out of a run |
-| coast | does not name numba, which makes it faster |
+| coast, unstirred | do not name numba or torch, which make them faster |
 | falls-through, road, two-hands | a page of over 60 lines, or a line of over 104 signs |
 | country, crumb, eyes-again, brushes, unstirred | a sentence of over 160 signs |
+| crumb, unstirred | a formula in the page that reads as a path; `film.py` needs a browser |
 
-The form is mended in copies outside the repository. Each then has to run on two kinds of animal. New previews would be new public
-pictures, and wait for their person's word.
+The form is mended in copies outside the repository, where the check then names nothing but the rows and
+the memory. Those come out of runs on two kinds of animal, *not done yet*. New previews would be new public
+pictures, and wait for their person's word. All previews together may hold 3,000,000 bytes, and 2,749,594
+are taken: twelve more fit only at 20 KB each. **So none has moved in, and C5 is open.**
 
 ## Where this departs from the lines
 
 - Three rows in place of two for each finish, as above.
-- `compare-parts` has a second pair, two merges. The pair in the table differs in two px of a million, so nothing should be named there.
+- `compare-parts` has a second pair, two merges. The pair in the table differs in two px of a million, so
+  nothing should be named there.
 - The history's twin loads `pure` and not `split`, which gives three parts and no light.
 - A row holds `by`, one of the three names that the shelf gives its own agents.
-- While a flag stood that barred it, one fold of the made beetle was started, and stopped at once by the one who had started it. The
-  lane's own starter refuses such a start since.
+- While a flag stood that barred it, one fold of the made beetle was started, and stopped at once by the
+  one who had started it. The lane's own starter refuses such a start since. 

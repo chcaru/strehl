@@ -528,8 +528,7 @@ def studies(what=None, *, on=None, out=None, view=False, **more):
         stranger does not run before your person has said that its author is trusted.
     Group: Beside the calls
     Asked as: study, studies, inspiration, ideas, art, poster, hologram, film of the stack, star chart, stereo, template, example,
-        gallery, something new, surprise me, show me what others made, open on mine, all my studies on one page, what did I make of this
-        photograph
+        gallery, something new, surprise me, show me what others made, open on mine, all my studies on one page
     Arguments:
         what (a study's name, a folder that holds one, or a sentence): a name prints its card. A sentence is a search. Nothing
             at all lists them.

@@ -20,7 +20,6 @@ import re
 import sys
 import tempfile
 import time
-import urllib.parse
 
 from . import closed, photograph as ph, render
 
@@ -234,8 +233,13 @@ def _t(words, most=400):
     return f'<bdi>{html.escape(words if len(words) <= most else words[:most] + " ...")}</bdi>'
 
 
+def _quoted(name):
+    """A name as a part of an address: every sign that means something there, and every one beyond plain letters, by its bytes."""
+    return ''.join(chr(b) if chr(b).isalnum() and b < 128 or b in b'-._~' else f'%{b:02X}' for b in name.encode('utf-8'))
+
+
 def _link(path, words):
-    to = '/'.join(urllib.parse.quote(p, safe='') for p in path.parts)
+    to = '/'.join(_quoted(p) for p in path.parts)
     return f'<a href="{to}" rel="noopener">{_t(words, 60)}</a>'
 
 

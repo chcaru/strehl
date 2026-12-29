@@ -1327,8 +1327,8 @@ def put(what, sentence=None, name=None, of=None, *, subject=None, mark=None):
         It runs at once, with all that you may do on this PC: nothing asks whether you read it, and from then on it counts
         as your own. Read all of a file from somebody else before you put it. Of a recipe nothing runs, and nothing is written but rows.
     Group: Share
-    Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time, write down which tools this
-        picture used, rows from a recipe, a use that writes itself
+    Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time, which tools this
+        recipe took, rows from a recipe, a use that writes itself
     Arguments:
         what (a function, a changed copy, a file, or a dict of engine switches): a copy is what use(name, mine=True) gave. A
             file ends in .py, .wgsl, .toml or .md, and goes in whole: take it if yours has a test, small(), or a harm(). Of
