@@ -4,7 +4,81 @@
 cleared. **This is a trial and no candidate.** The one kept window of this animal was filled by an
 older program whose version line ends in `-dirty`, and without `STREHL_SITE_HITS=reject`. On a clean
 window of the same place [mends.py](mends.py) runs again with no step by hand, and only that result
-may be shown as a picture.
+may be shown as a picture. That run was made on 2026-12-29 and stands in the next section. All after
+it is the trial, but for the fill.
+
+## The clean run
+
+2026-12-29. `python -B mends.py WINDOW OUT C` on the clean window, with this tree's own bench, equal to
+main e5b890318, and the kept program de6b1b86df55. For this photograph only, not timed, not cleared. **Read
+blind, and not placed by this lane.** All lists: [clean-run.json](clean-run.json). MEASURED:
+
+| Asked | Answer |
+| --- | --- |
+| Line 0, does the window give the chosen merge back | yes, in all 576 cells, at most 10.6 of 65535 off. The old window missed one cell. Without the haze switch it fails, as it must |
+| Mends | 115. Of 120 places tried five went out: four are not nearer the finished shot, and one brought a hit of one site, at 4285, 3266, green |
+| The trial's 106 mends | all back, at the same place and size |
+| New | 9. Four lay at the cell that the old window did not give back. Four the trial took out for a red light that `fallen` called "added and false". One is nearer the shot now, at 4408, 4072 |
+| Nearer the sharp shot, in the merge | 114 of 115, alike 1. The middle distance in the finished file is .43 of the chosen file's |
+| Discs by rule C | 2, both red: 4983, 3512 and 4140, 3843 |
+| Line 3, by rule C's measure | three lights, the same as in the trial: 3603, 3826 and 3606, 3832 and 4336, 4079, all red. They are listed and carded, and nothing is laid |
+| Lights that only the ring names | 102. 60 have a card: the 30 largest falls and 30 by lot. The largest fall among the other 42 is 28.2 to 22.3 steps |
+| Squares of 9 px | 283 px in 17 patches lie farther from the shot, and 87,523 px nearer by as much |
+| Lines 2 and 4 | 349,062 px moved, no ground px lit, none newly black. The farthest moved px lies 20 px from a mend, and the finish reaches 36 |
+
+The controls: all 20 wiped lights were named. Of the 20 planted hits 16 were found, so that line
+**FAILED** again, as in the trial. A merge of planes twelve away was called nearer at none of 115 places.
+But `nearer` called itself blind there and told nothing of any, so this control says little.
+
+**The deck** has 219 cards: one for the middle of each of the 115 mends, 83 for what is named (3 lights of
+line 3, 17 patches, 60 lights of the ring, 2 discs, the glint's rim at 4222, 4125), the 6 largest changes,
+and 15 hidden checks. No card and no word for the reader says of which kind it is. The key's SHA-256 begins
+58be6e855bd2, and it lies outside the deck's folder.
+
+**The blind read: none farther.** Three readers who had not seen the beetle read 73 cards each, by eye. The
+count was fixed and tried on a made key before the real key was opened
+([clean-count.py](clean-count.py), [the whole count](clean-count.txt), [the answers](clean-deck-answers.json)):
+
+    python -B clean-count.py clean-deck-answers.json CLEAN OUT
+
+| | Cards | Nearer | Alike | Farther |
+| --- | --- | --- | --- | --- |
+| The mends, at their middle | 115 | 107 | 8 | 0 |
+| The lights of line 3 | 3 | 3 | 0 | 0 |
+| The lights that only the ring names | 60 | 49 | 11 | 0 |
+| The discs | 2 | 2 | 0 | 0 |
+| The glint's rim at 4222, 4125 | 1 | 1 | 0 | 0 |
+| The patches | 17 | 16 | 1 | 0 |
+| The largest changes | 6 | 2 | 4 | 0 |
+
+No reader slipped: 3, 6 and 3 hidden checks, all right, and three more with grain added, also right. So
+**line 5 passed**, none farther and over nine in ten mends nearer, and no mend goes out. How that could
+fool one: many cards show parts of one mend, so 204 cards are not 204 votes; the first reader had no card
+with one picture on both sides and none with a planted light; 42 lights that only the ring names were not
+asked; and the shot beside the pair is of the planes that the mend was made from or next to them.
+
+**Nothing goes out, and the way for it was tried.** `python -B mends.py WINDOW NEW C after READ`, with the
+read deck of a copy, takes no mend out and gives the candidate back: 0 px differ. The way has not yet
+taken a mend out. It also does not know the stricter reading of a hidden check that shows a place again; here
+none said farther.
+
+**The candidate** is made by [candidate.py](candidate.py) in this lane's scratch, with the sheet, the JPEGs,
+`.made.json` and a READ-ME ([the sheet](clean-sheet.jpg)). VERIFIED from the two files alone: 349,062 px differ from
+the chosen file, 181,405 of them by over one step of 255. The farthest lies 36.7 px past the r of a mend, which is
+20 px from its mask. No ground px is lit and none is newly black. The window covers 17.1 % of the animal, and places
+were searched in 6.8 %. The sheet shows the ten places that changed the most, none within 160 px of another.
+
+**The trial's window with main's bench** does not give the trial's file to the px: 48,455 px differ. The
+106 mends, their planes and the finished shots are the same. What moved: the four mends of the red lights
+stay in; `fallen` with the merges asks for more discs under rule A, 26 of 104 against 7 of 81; and `fold`
+gives back more small lights of another depth.
+
+**What the script still does by hand, and a call should do**: the soft mask of a mend with its discs cut
+out; rule C, a light's own level in three pictures; the count over the ring; the squares of 9 px; the
+hits of one site; line 0, whether a window gives a merge back; the px that moved and the reach. And in the
+deck: which named places get a card, and the key put outside the folder. `sharpest(w, at=..., into=...)`
+and `w.inner` are on main now and could take the place of `referee` and `opened`; they were not
+exchanged here, so that the trial and the clean run have one referee.
 
 ## Which picture, and why this one
 
@@ -26,23 +100,58 @@ MEASURED, by reading `window.json`, `run.json` and `finish.json` of every kept s
 - **Switches that act when it is filled**: `STREHL_SITE_HITS=reject`. In the merge:
   `STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast`. After it: `STREHL_GLINT_LAYER_RING=layer`. These
   three are all that `run.json` of the chosen master names.
-- **Needs**, by `real-fill.py --dry`, with the kept program de6b1b86df55: up to 34 GB of memory, 1.5
-  to 3 minutes on the card. The older window of this size takes 6.5 GB of the disk (this said 27 GB,
-  which is the memory that must be free). It starts at once with 45 GB of room, or at 37 GB after 30
-  minutes of watching. UNVERIFIED: the dry run had a stand-in for the folder of shots, so it did not
-  count the planes.
+- **Needs**, with the kept program de6b1b86df55: 28 to 30.5 GB of memory. DERIVED by the lane of the
+  whole jobs for this place, with three switches that change no pixel: `STREHL_DECODE_THREADS=3`,
+  `STREHL_READ_AHEAD_MB=512`, `STREHL_PYRAMID_WORKERS=1`. At the bench's usual pace it is up to 34 GB.
+  The older window of this size takes 6.5 GB of the disk.
 - **Ready to go**: `python -B clean-fill.py --go`, once and only once, on the coordinator's written
-  word. It looks at the quiet flag, 45 GB of room, 45 GB of disk and the PC's other heavy work, and
-  refuses. What counts as such work stands in a file outside the repository, which the variable
-  `FILL_BESIDE` names; without it `--go` is refused. It makes the dry run first, fills into a new store,
-  and stops when that store is there already. Without `--go` it looks and starts nothing. MEASURED: the
-  look refused for the room and for other work that ran. With a stand-in for `real-fill.py` the whole
-  way was walked, and a second call was refused.
+  word. It calls `window` itself, under `attend`, and asks for 34 GB of room, the figure agreed for one
+  whole render at a time. It refuses while the quiet flag stands, for less room, for less than 45 GB of
+  disk, while the PC's other heavy work is at work, and when its new store is there already. What counts
+  as such work stands in a file outside the repository, which the variable `FILL_BESIDE` names.
+  `BENCH_LOCKS` must name the lock folder. Without either it is refused. Without `--go` it looks and
+  starts nothing.
+- **What a named figure costs.** The bench does not look on for half an hour, and adds nothing for what
+  other programs take and give back. It does watch the other heavy work until the engine starts, and
+  wants to have seen it rest for ten minutes. A program that only lies there keeps nothing back. One that
+  computes, is new, or moves its memory by half a GB begins the ten minutes anew. So the engine starts ten
+  minutes after the script at the earliest. The bench's guard ends the job under 3 GB of room, and
+  then no window is kept.
+- MEASURED: the look was refused for the room and for other work that ran, and `--go` without one of the
+  two variables was refused. The way behind `--go` was walked with stand-ins for the room, the forecast
+  and the call that fills. Stand-in programs were set beside it: one at rest kept nothing back, and one
+  that computed was refused by the look and put the start off in the wait, also in the wait for room (the
+  ten minutes were played as one).
 - **Where the shots lie.** No kept window says it. The script reads the folder out of
   `result.four-shot-groups.json` beside the chosen render, and prints no name. It takes it when that
   record names one folder and as many groups as the window has planes, and when the placement has the
   fingerprint that the window wrote down. After the fill it holds the fingerprints of all shots
-  against the older window's. The list that `real-fill.py` reads is removed at the end.
+  against the older window's.
+
+## What the clean fill took
+
+MEASURED on 2026-12-29, one fill by `python -B clean-fill.py --go`, on the coordinator's word, with the
+other lanes paused. The figures of the bench's own guard, which looks twice a second:
+
+    WHAT IT TOOK: [{"how": "well", "why": "", "exit": null, "minutes": 1.9, "waited_minutes": 10.2,
+    "private_gb": 29.8, "least_room_gb": 6.2, "lowest_free_gb": 28.1, "back_seconds": 0}]
+
+| What | Figure |
+| --- | --- |
+| Room at the start | 36.0 GB, with 41.0 GB free |
+| The floor that was asked | 34 GB of room |
+| The peak of the engine's memory | 29.8 GB. Reckoned before: 28 to 30.5 |
+| The least room left | 6.2 GB. The guard ends a job under 3 GB |
+| The time | 1.9 minutes, after 10.2 of waiting. No timing for a claim of speed |
+| The pace | `STREHL_DECODE_THREADS=3`, `STREHL_READ_AHEAD_MB=512`, `STREHL_PYRAMID_WORKERS=1` |
+| The window on disk | 6.51 GB, of them 6,426,170,928 bytes of planes. The bench foretold about 8 |
+| The stack | 131 planes in groups of four shots, some with a shorter exposure too |
+
+DERIVED: from exactly 34 GB of room the same fill would leave about 4 GB. That is 1 GB over the guard.
+One run is no spread, and a stack with more planes was not measured at this pace.
+
+The window has all 131 planes, the same shots and the same rect as the older one, and its own
+`finish.json`. The engine refused nothing and warned of nothing.
 
 ## What rests on the old window and would move
 
@@ -344,6 +453,26 @@ by itself.
 10. **`real-fill.py --dry`** prints a stack's label as "the folder above the placement of" it, and a
    kept window cannot say where its own shots lie, so the planes were not counted. The way round is in
    clean-fill.py.
+
+**After main's third round of these calls** (2026-12-29). Answered: 1 (`nearer` says that it is blind, and
+refuses finished pictures without a finished shot), 4 (`lay` takes the mask), 5 (`sharpest` with
+`into=`), 6 (`w.inner`) and 9 (the readings are kept). 2 stands. New or clearer, with inputs:
+
+- **`fold(inside=)` gives back more small lights of another depth than the trial's did, and not always
+  rightly.** The old window's folds are `trial-main/fold-mended-cb2db9f7.pkl` (60 lights in `spared`) and
+  the clean window's `clean/fold-mended-3bb7e9a5.pkl` (85), in this lane's scratch. Between the trial's
+  file and main's, eleven patches of over 90 px differ that lie at no other mend and no other disc. Nine lie
+  within 9 px of a light that was given back, the largest at 4209, 3837. At the 613 px that moved there by
+  over a step the chosen file is 17.1 steps from the finished shot, the trial's 13.4 and main's 15.1.
+  Wanted: give a light back only where the shot holds it.
+- **The 102 lights that only the ring names** in the clean run are a second input: `named by the ring
+  alone` in clean-run.json, each with its height before, after and in the shot.
+- **The trial's `fallen` called red lights "added and false" at 3591, 4109 and 4778, 3652**, and that cost
+  four mends. They are .39 to .68 of the chosen file's distance from the finished shot. Main's calls none
+  false there. Whether the lights are true is for the blind read.
+- **A control that comes back blind.** Planes twelve away, asked as the new picture in the merge:
+  `nearer` says "cannot tell" at 115 of 115. It is right to call none nearer, but a script that wants a
+  control to fail learns nothing from it.
 
 **Seen in the picture, and not the bench's**: thin green bars inside bright violet lights, 1 px wide
 and 3 to 4 high. The chosen file has one at 4658, 4214 to 4216, and a second at 4662, 4213 to 4215

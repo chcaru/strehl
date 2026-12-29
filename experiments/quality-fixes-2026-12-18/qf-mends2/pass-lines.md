@@ -242,3 +242,49 @@ the rule laid no disc, nothing is laid: it is listed.
   there are over 60 of them, the 30 with the largest fall and 30 more by lot get one. How many got none is
   written down, with the largest fall among those. A mend called farther there goes whole, as at every card.
 - The key lies in `deck-key`, outside the deck. It goes back into `deck` for `d.read`.
+
+## The calls of main, third round: two questions are put as their pages now ask
+
+Written while the first run on main's bench was at its first folds, and before any of its answers. No line
+is touched. The rule for the discs stays C for the clean run. The runs that test main's bench use A, for the
+trial's files were made with A.
+
+- `fallen` gets the two merges under the two finished files, `merges=(before, after)`. Without them it now
+  calls nothing false. The trial took four mends out for lights that were "added and false", so without the
+  merges that question would no longer be asked.
+- The control with planes twelve away is asked in the light of the merge, as the mends are. `nearer` now
+  refuses two finished pictures without a finished shot. The control must still call none nearer.
+- One run is made without the first of these changes, to tell what main's bench moves by itself.
+
+## The clean run's deck: every mend has a card
+
+The coordinator's word, after the clean run's counts and before a card of its deck was drawn. The deck asks more
+than was fixed before, and nothing less:
+
+- **Every mend** has one card, at its middle, in place of 32 drawn by lot. A card shows 90 px, and the
+  largest mend is 70 px wide.
+- **Each disc** has a card too, besides the lights of line 3, those that only the ring names, the patches and
+  the glint's rim at 4222, 4125.
+- The clean run's own deck and its own blind read decide alone what is placed. The trial's reads settled
+  the rule for the discs, and that stands. Whether they still speak for the px that main's bench moves is
+  not asked.
+
+## The clean run's deck was read, and its key was not opened yet
+
+Written before the key was opened. Three readers who had not seen the beetle read 73 cards each: 1 to 73, 74
+to 146, 147 to 219. The coordinator merged their answers without looking at a key. The merged file is
+`clean-deck-answers.json`, SHA-256 d8a333754bd9, 219 answers: A 97, B 92, alike 30. The key's SHA-256 is still
+58be6e855bd2. `clean-count.py` counts, and was tried on a made key with planted slips first.
+
+What was fixed before the draw, and holds: the bench's own rule says whether the deck passes its hidden checks,
+over all of them (one slip is forgiven for each sort of which there are three or more; a card with grain added is
+no slip). If it does not pass, it takes nothing out. A card called farther takes its mend out whole, of
+whatever sort the card is. For three readers who share one deck no rule was fixed. The coordinator set, before
+the key was opened: a place shown twice and answered both ways counts by the stricter reading, out.
+
+What the readers said of themselves. Each was sure of most cards on which they named a side: flat smears, false colour,
+rings, bitten edges, lost specks. Hard were the grain of the shot against two smooth sides, and bright pale places. Some
+differences lay away from the middle: cards 14, 16, 32, 35, 54, 82, 94, 104, 122, 165, 166, 171, 190, 195, 200, 208.
+Several cards show one place again, so they are not independent votes. They would stake nothing on 12, 14, 20, 27, 32,
+40, 42, 48, 58, 67, 71, 81, 84, 98, 101, 104, 115, 136, 147, 165, 169, 200, 214, and on these that they called alike: 6, 46, 53,
+55, 97, 117, 120, 123, 127, 133, 134, 137, 141, 161, 178, 219.
