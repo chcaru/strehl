@@ -1314,8 +1314,8 @@ class Tool(collections.abc.Mapping):
 
 
 @call
-def put(what, sentence, name=None, of=None):
-    """Puts what you wrote for one animal on your own shelf, for the next animal.
+def put(what, sentence=None, name=None, of=None, *, subject=None, mark=None):
+    """Puts what you wrote for one animal on your own shelf, for the next animal, or reads out of a kept recipe which tools it used.
 
     When: I wrote a few lines that helped here, and I would write them again for another animal.
     Changes: your own shelf, a folder that exists and that BENCH_SHELF names, gets one folder more; delete that one to take
@@ -1323,19 +1323,27 @@ def put(what, sentence, name=None, of=None):
         gets a number. Nothing leaves this PC, and it never asks. What you put runs here: a file with all that stands at its
         left edge, then its function on two small made patches, then its own test, small(), each as typed and as put.
         It runs at once, with all that you may do on this PC: nothing asks whether you read it, and from then on it counts
-        as your own. Read all of a file from somebody else before you put it.
+        as your own. Read all of a file from somebody else before you put it. Of a recipe nothing runs, and nothing is written but rows.
     Group: Share
-    Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time
+    Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time, write down which tools this
+        picture used, rows from a recipe, a use that writes itself
     Arguments:
         what (a function, a changed copy, a file, or a dict of engine switches): a copy is what use(name, mine=True) gave. A
             file ends in .py, .wgsl, .toml or .md, and goes in whole: take it if yours has a test, small(), or a harm(). Of
             a function goes in what it uses, as typed in its file. The rest of that file stays behind, and so does what the
             function has remembered since.
+            Or a recipe: the name of a finish, the folder of a kept recipe, or a photograph S with its history. Then each tool of the shelf
+            that it used gets a row, a use as t.used(...) writes one, and nobody types it. A step belongs to a tool when it loaded it, when it
+            calls the tool's own function word for word, or when the merge holds every line of it. What is only like a tool is printed, and
+            gives no row. The same recipe again writes nothing more, and a later keep of a photograph takes the place of the earlier one.
         sentence (one sentence, 160 signs at most): what it is good for, as a photographer would say it: the fault, and not
-            the method.
+            the method. A recipe takes none: it says itself what was done.
         name (a short name): without it, the function's or the file's own.
         of (a tool's name): yours is a change of that one. Its card then says so. A copy, and a text that is mostly another
             tool's, are known without it.
+        subject (a kind of animal or thing): for a recipe that does not say it, as 'green scarab'. Never a name of your own.
+        mark (four signs, or 'new'): for a recipe, which animal of that kind it is, where the shelf has more than one, or another than the one
+            that it was counted as.
     Example:
         put({'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'}, 'Hairs behind a veil, on a brown moth.', name='veil-off')
     Gives: the tool as it stands on your shelf. Its typed numbers became handles, and the first animal's places and files are
@@ -1343,13 +1351,21 @@ def put(what, sentence, name=None, of=None):
         a line says so. Paths and private names in its words are taken out. Each thing taken out or left in is printed, and
         the nearest tools: is yours new, a use, or a change of one of those? Its card.toml is yours to fill in by hand: also, a
         list of other words for the fault, by which shelf(...) finds it too, and unsure and fails_on, which warn. Any session
-        with the same BENCH_SHELF finds it.
+        with the same BENCH_SHELF finds it. Of a recipe: its rows, a list. They hold the kind of subject, a random number for the animal, how it
+        ended, whether its person chose it, and fingerprints: no word that somebody wrote into the recipe. They lie in uses/ on your own shelf.
     Costs: one small folder, some ten runs on a patch of 96 pixels, and its own small() twice.
     Cannot: send it to anybody. Cannot take a file of yours along that the program imports: it refuses. Cannot know a private
         name that nobody told it: write such names, a line each, into private.txt on your own shelf. When you took a tool and
-        changed nothing, t.used(...) is the call.
+        changed nothing, t.used(...) is the call, or the recipe of the picture. A row out of a recipe knows no harm: that takes t.used.
     Near: use, shelf
     """
+    from . import fromrecipe
+    if fromrecipe.is_one(what):
+        if sentence is not None or name is not None or of is not None:
+            raise Refused('a recipe takes no sentence, no name and no of=: its rows are read out of it, and nothing is typed. put(it)')
+        return fromrecipe.put(what, subject, mark)
+    if subject is not None or mark is not None:
+        raise Refused('subject= and mark= go with a recipe: a finish, the folder of a kept recipe, or a photograph')
     if not isinstance(sentence, str) or len(sentence.split()) < 2:
         raise Refused("one sentence is needed, in a photographer's words: put(it, 'metal that turns pale when it gets bright')")
     root, everything, main, asks, beside, began, behind = _own(must=True), {**cards(), **_mine()}, '', [], [], '', []
