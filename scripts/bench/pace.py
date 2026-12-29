@@ -1206,7 +1206,7 @@ class Started:
     that waits without a word is taken for one that hangs. So whoever stands still for a minute is spoken of: `what` names it."""
 
     def __init__(self, command, what=None, **named):
-        self._job, self._over = None, threading.Event()
+        self._job, self._over, self._eye = None, threading.Event(), None
         self._below = bool(named.get('creationflags', 0) & 0x4000)
         self._what = what or ' '.join(pathlib.Path(str(c)).name if n == 0 else str(c) for n, c in enumerate(command[:2]))
         if os.name != 'nt':
@@ -1222,8 +1222,10 @@ class Started:
             raise
 
     def __enter__(self):
-        self._eye = threading.Thread(target=self._watch, daemon=True)
-        self._eye.start()
+        eye = threading.Thread(target=self._watch, daemon=True)
+        with contextlib.suppress(RuntimeError, MemoryError):        # no room for a thread: then nobody speaks of it, but it runs, and ends with the block
+            eye.start()
+            self._eye = eye
         return self.program
 
     def _spent(self):
@@ -1256,7 +1258,8 @@ class Started:
 
     def __exit__(self, *_):
         self._over.set()
-        self._eye.join()                            # it asks the job, which goes now
+        if self._eye:
+            self._eye.join()                        # it asks the job, which goes now
         if self._job is None:
             with contextlib.suppress(ProcessLookupError):
                 os.killpg(self.program.pid, signal.SIGKILL)

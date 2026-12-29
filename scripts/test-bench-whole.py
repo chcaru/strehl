@@ -481,12 +481,10 @@ class Whole(unittest.TestCase):
 
     def test_what_a_dead_job_of_another_kind_left_stays(self):
         """Nothing ends with a script that made its lock by hand: its strehl may still run."""
-        gone = subprocess.Popen([sys.executable, '-c', ''])
-        gone.wait()
-        lock = self.locks / 'gpu2.lock'
+        gone, lock = self.buried(), self.locks / 'gpu2.lock'
         lock.mkdir()
         for more, stays in (('', True), (pace.ENDS + '\n', False)):
-            (lock / 'owner.txt').write_text(f'a job\nborn {gone.pid} 17.5\n{more}')
+            (lock / 'owner.txt').write_text(f'a job\n{gone}{more}')
             with contextlib.redirect_stdout(io.StringIO()):
                 pace.sweep(self.locks, print)
             self.assertEqual(lock.exists(), stays)
@@ -2524,7 +2522,7 @@ tries('pace', lambda: pace.Started(['cmd', '/c', 'exit']).__exit__())
         self.assertEqual((self.left(), pace._mine, pace._whole), (['queue', 'slots.txt'], [], []))
 
     def test_one_that_hangs_while_it_sweeps_ends_nobody(self):
-        self.flag.write_text(f'dead\nborn {self.dead()} 17.5\n{pace.ENDS}\n')
+        self.flag.write_text(f'dead\n{self.buried()}{pace.ENDS}\n')
         (self.locks / 'whole').mkdir()
         out = io.StringIO()
         real = pace.closed.alone
@@ -2534,6 +2532,46 @@ tries('pace', lambda: pace.Started(['cmd', '/c', 'exit']).__exit__())
                 self.assertTrue(self.flag.exists())
             pace.sweep(self.locks, print)
         self.assertFalse(self.flag.exists())
+
+    def test_a_number_that_was_given_out_before_keeps_no_sign_up(self):
+        """A living program names its parent by a number, and Windows gave that number out again: to a job of ours, which is dead now. The older one
+        is no child of it. A sign with a birth of 1970 made all of them its children, and a test failed by that once in about 800 times."""
+        text = 'import subprocess, sys\np = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"], stdout=subprocess.DEVNULL)\nprint(p.pid)'
+        first = subprocess.Popen([sys.executable, '-c', text], stdout=subprocess.PIPE, text=True)
+        older = pace.psutil.Process(int(first.communicate()[0]))
+        try:
+            for birth, stands in ((older.create_time() - 5, True), (older.create_time() + 5, False)):       # its child, and a stranger from before it
+                self.flag.write_text(f'dead\nborn {first.pid} {birth!r}\n{pace.ENDS}\n')
+                with contextlib.redirect_stdout(io.StringIO()):
+                    pace.sweep(self.locks, print)
+                self.assertEqual(self.flag.exists(), stands)
+        finally:
+            older.kill()
+
+    def test_a_program_runs_and_ends_where_no_thread_can_be_started(self):
+        """The one that watches it is no reason to leave it alone: it ran on, and nobody ended it."""
+        real = threading.Thread.start
+        for error in (RuntimeError("can't start new thread"), MemoryError()):
+            def start(its):
+                if getattr(its, '_target', None).__name__ == '_watch':
+                    raise error
+                real(its)
+            with self.subTest(error=error), mock.patch.object(threading.Thread, 'start', start):
+                its = pace.Started([sys.executable, '-c', 'import time; time.sleep(600)'])
+                try:
+                    with its as program:
+                        self.assertIsNone(program.poll())
+                    self.assertIsNotNone(program.poll())
+                finally:
+                    its.program.kill()
+
+    def buried(self):
+        """The line that a program wrote of itself which has ended, with its true birth."""
+        p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])
+        line = f'born {p.pid} {pace.psutil.Process(p.pid).create_time()!r}\n'
+        p.kill()
+        p.wait()
+        return line
 
     def dead(self):
         p = subprocess.Popen([sys.executable, '-c', ''])
