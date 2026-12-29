@@ -42,7 +42,7 @@ import time
 
 HERE = Path(__file__).resolve().parents[2]
 # Found by looking for skips on BENCH_PROGRAM and BENCH_HISTORY in scripts/test-*.py; `lacking` says when a new set does it.
-SETS = ('help', 'bench-m1', 'bench-p1', 'bench-arms', 'bench-compose', 'bench-finish', 'bench-gaps', 'bench-judge', 'bench-replay', 'bench-rule',
+SETS = ('help', 'bench-arrays', 'bench-m1', 'bench-p1', 'bench-arms', 'bench-compose', 'bench-finish', 'bench-gaps', 'bench-judge', 'bench-replay', 'bench-rule',
         'bench-withstack', 'history')
 OTHERS = ('history-file',)                      # skips only for BENCH_HISTORY_BEFORE, an older program that few have
 FILES, FOLDERS, OWN = ('BENCH_PROGRAM', 'BENCH_HISTORY'), ('BENCH_STORE', 'BENCH_LOCKS'), ('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP')
