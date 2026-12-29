@@ -296,7 +296,7 @@ class Pages(unittest.TestCase):
             self.assertIn('Without one, by hand' if name in H.HISTORY else 'NOT BUILT', said(name))
             self.assertNotIn('nobody has written', said(name))
         with mock.patch.dict(H.CALLS, keep=H.CALLS['fold']):        # a call that comes leaves the line by itself
-            self.assertNotIn('keep', said(None).partition('Not built yet:')[2].partition('Each')[0])
+            self.assertNotRegex(said(None).partition('Not built yet:')[2].partition('Each')[0], r'\bkeep\b')       # keep_recipe is another
 
     def test_a_sentence_for_several_names_is_whole_for_each(self):
         got = H.listed('rule, weights: write it yourself, for no\n    call does it.\nstop: read it.')
