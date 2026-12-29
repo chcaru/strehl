@@ -3,12 +3,18 @@ also = ["highlight a part", "before and after", "plate"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and the part to show: spot= or box="
+gives = "light"
+fails_on = "made, harm(): dark skin beside the part goes black"
 licence = "MIT OR Apache-2.0"
+calls = ["look"]
 
 [from]
 file = "experiments/agent-toolbox-4/compose/ten.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "c02e962d538d2ca2"
 
 [[ran]]
 subject = "Cyphogastra"

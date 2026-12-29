@@ -3,12 +3,18 @@ also = ["green patch", "blotch"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light; patches are looked for, or named with spots="
+gives = "light, and where new light was laid"
+fails_on = "made, harm(): a true smooth spot of another colour, as an eye or a wax gland, is taken for a fault and goes"
 licence = "MIT OR Apache-2.0"
+calls = ["cover"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/sternocera/code/mend.py"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "a39fc9ef0823174d"
 
 [[ran]]
 subject = "black jewel beetle"

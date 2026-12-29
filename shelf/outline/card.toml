@@ -3,12 +3,18 @@ also = ["mask", "cut out", "silhouette"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "a whole subject on a dark ground"
+gives = "a soft mask, and light with a black ground"
+fails_on = "made, harm(): dust that touches the subject is taken for a part of it"
 licence = "MIT OR Apache-2.0"
+calls = ["outline"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/sternocera/code/mask.py"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "9378a861ae657a37"
 
 [[ran]]
 subject = "black jewel beetle"

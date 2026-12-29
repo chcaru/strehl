@@ -3,12 +3,18 @@ also = ["size", "scale bar", "plate"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and its scale: um_per_px="
+gives = "light, and where it was drawn on"
+fails_on = "made, harm(): a picture made half as large with the scale of the large one: the bar says twice the truth"
 licence = "MIT OR Apache-2.0"
+calls = ["compose"]
 
 [from]
 file = "experiments/agent-toolbox-4/compose/compose.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "c7528ae8b7ca468b"
 
 [[ran]]
 subject = "Cyphogastra"

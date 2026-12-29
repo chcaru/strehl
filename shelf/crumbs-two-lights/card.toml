@@ -3,12 +3,18 @@ also = ["clean", "crossed"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "two passes of one framing: crossed="
+gives = "places that dust-list takes"
+fails_on = "made, harm(): a pale scale or a wax spot of the animal itself is called dirt"
 licence = "MIT OR Apache-2.0"
+calls = ["crumbs", "cover"]
 
 [from]
 file = "experiments/agent-toolbox-4/invent-physics/code/dust.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "976a897828e8ac3b"
 
 [needs]
 passes = ["plain", "crossed"]

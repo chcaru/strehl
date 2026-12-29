@@ -3,12 +3,18 @@ also = ["blocky", "judge"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light"
+gives = "how many glints, how many of them square, and where"
+fails_on = "made, harm(): straight hairs that cross round a glint are counted as a square"
 licence = "MIT OR Apache-2.0"
+calls = ["look"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-glintring/detect.py"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "0d8069bb8876c955"
 
 [[ran]]
 subject = "black jewel beetle"

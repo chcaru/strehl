@@ -3,15 +3,21 @@ also = ["missing leg", "broken", "pose"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, the joints, and where they go: joints=, to="
+gives = "light, and what was drawn anew"
+fails_on = "made, harm(): what crosses the part is torn at its old place"
 licence = "MIT OR Apache-2.0"
+calls = ["cover"]
 
 [from]
 file = "experiments/agent-toolbox-4/synthetic/lay.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "bd173237ab35dcf8"
 
 [needs]
-places = ["joints"]
+places = ["joints", "to"]
 
 [[ran]]
 subject = "Cyphogastra"

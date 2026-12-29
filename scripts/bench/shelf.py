@@ -34,6 +34,7 @@ import subprocess
 import tempfile
 import textwrap
 import threading
+import time
 import tomllib
 import types
 import unicodedata
@@ -67,6 +68,8 @@ KEYS = {
     'licence': 'of its code',
     'shows': 'a study: what one sees',
     'leaves_as': 'a study: a still, a film or a page',
+    'cannot': 'why it does not run, and what it would need: a tool without a program has to say it',
+    'calls': 'the calls of the bench that it goes through, or that do the same on a whole photograph',
     'rights': 'a study: whose picture the preview is, and what others may do with it',
 }
 TABLES = {
@@ -81,7 +84,7 @@ TABLES = {
            'chosen, helped, harmed, crops (where before and after can be seen), what, why, did, text, by; of a study: run and text, '
            'the number of the run that the row comes from and the mark of what ran',
 }
-SENTENCES = ('answers', 'takes', 'gives', 'unsure', 'fails_on', 'shows', 'rights')
+SENTENCES = ('answers', 'takes', 'gives', 'unsure', 'fails_on', 'shows', 'rights', 'cannot')
 ROW_SENTENCES = ('helped', 'harmed', 'what', 'why', 'did')
 LONGEST, NAME = 160, 32                               # signs: of a sentence, and of a name or a kind of subject
 TOPS = {'tool': 'shelf', 'study': 'studies', 'finish': 'finishes'}                      # the folder of each kind
@@ -162,6 +165,9 @@ def faults(card):
                 size = sum(map(len, v))
                 if len(v) > ALSO[0] or size > ALSO[1]:
                     out.append(f'also holds {len(v)} entries and {size} signs: {ALSO[0]} and {ALSO[1]} are the most')
+    calls = card.get('calls', [])
+    if not isinstance(calls, list) or not all(isinstance(w, str) and re.fullmatch(r'[a-z][a-z_]{0,31}', w) for w in calls):
+        out.append(f'calls is a list of calls of the bench, as ["cover"], and not {calls!r}')
     places = get('needs', 'places', [])
     if not isinstance(places, list) or not all(isinstance(w, str) and re.fullmatch(r'[^\W\d]\w{0,31}', w) for w in places):
         out.append(f'needs.places is a list of names, one word each, and not {places!r}')
@@ -420,13 +426,12 @@ class Entry:
         """Why nobody is sent to it, whether it runs or not: '' for all but those that are refused for everybody, or went up."""
         return f"{self.state}: {self.card['state'].get('why', '').rstrip('.')}" if self.state in TYPED else ''
 
-    @property
-    def main(self):
+    def main(self, text):
         """The function that is the tool. On everybody's shelf the text alone says it, for the text is what was read."""
         named = self.card.get('from', {}).get('main', '')
         if self.own:
-            return _named(_text(self.file), named, self.name.replace('-', '_'))
-        by_text = _named(_text(self.file), self.name.replace('-', '_'))
+            return _named(text, named, self.name.replace('-', '_'))
+        by_text = _named(text, self.name.replace('-', '_'))
         if named not in ('', by_text):
             raise Refused(f'the card of {self.name} names another function, from.main {named!r}. Here the text says which one runs: '
                           f'{by_text}. Take the line away')
@@ -527,6 +532,9 @@ class Entry:
         file = self.card.get('from', {}).get('file')
         if self.kind == 'tool' and not self.loose:
             where += f' (not loose: {file})' if file else ' (not loose)'
+            where += f". Cannot run: {self.card['cannot']}" if self.card.get('cannot') else ''
+        if self.kind == 'tool' and self.card.get('calls'):
+            where += f". Calls of the bench: {', '.join(self.card['calls'])}"
         cost = 'cannot run' if self.kind == 'tool' and not self.loose else (
             self.card.get('cost', {}).get('word') or ('advice' if self.form == 'advice' else 'not timed'))
         also = f" Also: {', '.join(self.card['also'])}." if self.card.get('also') else ''
@@ -692,6 +700,11 @@ def _tools_in(text):
                    and isinstance(n.args[0], ast.Constant)})
 
 
+def _bench_calls(text):
+    """The calls of the bench that a tool's text imports."""
+    return {a.name for n in ast.walk(ast.parse(text)) if isinstance(n, ast.ImportFrom) and n.module == 'bench' for a in n.names}
+
+
 def _seal(e, everything):
     """What Strehl writes on a loose tool's card: its fingerprint, and those of the tools that it calls."""
     text, card = _text(e.file), {k: (dict(v) if isinstance(v, dict) else v) for k, v in e.card.items()}
@@ -769,7 +782,7 @@ def check(cards_only=False):
                 say(f'{wrote} wrote it, and signed it too. Somebody else reads it')
         if e.loose and e.form == 'python':
             try:
-                e.main
+                e.main(texts[e.file.name])
             except Refused as why:
                 say(str(why))
             there = re.search(r'(?m)^MARGIN = (\d+)', texts[e.file.name])
@@ -786,6 +799,12 @@ def check(cards_only=False):
                 say(f'fails_on names {name}, and it cannot be read as numbers: {why}')
         if e.loose and card_text(_seal(e, everything)) != card_text(e.card):
             say('its card was written for another text of it, or of a tool that it calls: python scripts/shelf.py --write')
+        if e.kind == 'tool' and not e.loose and not e.card.get('cannot'):
+            say('it has no program beside its card, and the card does not say why: cannot = "why, and what it would need"')
+        if e.kind == 'tool' and e.loose and e.card.get('cannot'):
+            say('its card says that it cannot run, and there is a program beside it: take one of the two away')
+        if e.loose and e.form == 'python' and (unsaid := _bench_calls(texts[e.file.name]) - set(e.card.get('calls', []))):
+            say(f"it goes through {', '.join(sorted(unsaid))} of the bench, and its card does not say so: calls = [...]")
         if e.loose and e.form == 'recipe line':
             wrong += [f'{e.name}: the engine has no switch {k}' for k in tomllib.loads(texts[e.file.name]) if k not in known]
     if not wrong and not cards_only and _lacks():
@@ -1018,9 +1037,11 @@ def _notes(e):
         yield ('one person says that it made this worse, and shows no picture of it' if e.accused == 'by one' else
                'its own card warns of this: your words fit what may go wrong with it better than what it answers')
     if e.kind == 'tool' and not e.loose:
-        yield 'CANNOT RUN HERE: its code is tied to its first animal, or to an engine that is gone. Read its idea'
+        yield 'CANNOT RUN HERE: ' + (claim(e.card['cannot'], e.author) if e.card.get('cannot') else 'its card does not say why')
     if e.loose and not e.ours:
         yield 'DOES NOT RUN YET: ' + _unread(e)
+    if e.kind == 'tool' and e.card.get('calls'):
+        yield ('goes through, or beside, these calls of the bench: ' if e.loose else 'nearest calls of the bench: ') + ', '.join(e.card['calls'])
     if e.kind == 'study':
         files = e.card.get('needs', {}).get('files')
         yield (f"see studies/{e.name}/preview.jpg. It takes " + (', '.join(files) if isinstance(files, list) else 'what its card says'))
@@ -1180,7 +1201,7 @@ class Tool(collections.abc.Mapping):
         if self.form == 'python' and self.runs:
             self.module = types.ModuleType(self.name.replace('-', '_'))
             exec(compile(self.text, str(entry.file), 'exec'), self.module.__dict__)
-            self._f = getattr(self.module, entry.main)
+            self._f = getattr(self.module, entry.main(self.text))
             self.__signature__ = inspect.signature(self._f)
             self.handles = {k: p.default for k, p in self.__signature__.parameters.items()
                             if p.default is not inspect.Parameter.empty}
@@ -1233,8 +1254,8 @@ class Tool(collections.abc.Mapping):
 
     def __call__(self, light, *a, **k):
         if not self.entry.loose:
-            raise Refused(f"{self.name} is not loose: its code lies in {self.card.get('from', {}).get('file', 'a record')}, tied to "
-                          "its first animal. Read .text for the idea, write it for a picture of your own, and put that")
+            raise Refused(f"{self.name} is not loose: {self.card.get('cannot') or 'its card does not say why'} Its idea lies in "
+                          f"{self.card.get('from', {}).get('file', 'a record')}: read .text, write it for a picture of your own, and put that")
         _known(self.entry, self.runs)
         if self._f is None:
             raise Refused(f'{self.name} is a {self.form}. ' + (
@@ -1248,6 +1269,24 @@ class Tool(collections.abc.Mapping):
         out = self._f(given, *a, **k)
         self._did = did(getattr(light, 'light', light), out)
         return out
+
+    def on(self, start, out, *, at=None, size=None, anyway=False, **given):
+        """Runs it on a kept window's folder, a picture's file or 'made', and writes `out`, a new folder with before, after and a record.
+        `at` and `size` take a part. The same as scripts/shelf.py --run. Gives the record. One that is refused for everybody runs only
+        with anyway=True, and its picture says so."""
+        from . import cardrun
+        if self.entry.why_not and not anyway:
+            raise Refused(f'{self.name} is {self.entry.why_not}. --anyway runs it all the same, and its picture says this')
+        _known(self.entry, self.runs)
+        missing = [n for n in self.card.get('needs', {}).get('places', []) if given.get(n) is None]
+        if missing or self.form == 'advice':
+            self(None, **given) if missing else self(None)                    # says why not
+        try:
+            _, note = cardrun.on(self, start, out, at, size, warn=self.entry.why_not, **given)
+        except (cardrun.Cannot, _closed.Closed) as why:
+            raise Refused(str(why)) from None
+        self._did = note['did']
+        return note
 
     def used(self, subject, result, *, which='', helped='', harmed='', what='', why='', ground='', shots=None, chosen=False,
              made=False):
@@ -1372,7 +1411,7 @@ def put(what, sentence, name=None, of=None):
         base = everything.get(began)
         stood = '', ''
         if base and base.loose and base.form == 'python':
-            stood = _text(base.file), base.main
+            stood = _text(base.file), base.main(_text(base.file))
         text, needs, more = _cut_loose(text, main, stood, asks, old)
         said += more
         card.setdefault('station', 'picture')
@@ -1711,7 +1750,9 @@ def _try(what, at, size):
         what = np.array(what[r:r + size, c:c + size])
         print(f'tried at x {c} to {c + what.shape[1]}, y {r} to {r + what.shape[0]}: no tool sees beyond that here')
     s.arrays, s.could_not = {'as it is': _fold(what).light if window else what}, {}
+    slow = []
     for name, e in sorted({**cards(), **_mine()}.items()):
+        began = time.monotonic()
         asks, fits = e.card.get('needs', {}).get('places'), 'recipe line' if window else 'python'
         if e.kind != 'tool' or not e.loose or e.form != fits or asks or e.why_not:
             s.could_not[name] = ('not loose' if not e.loose else e.why_not if e.why_not else f"asks for a place: {', '.join(asks)}" if asks else
@@ -1721,14 +1762,19 @@ def _try(what, at, size):
         try:
             t = Tool(e)
             got = _fold(what, what.recipe | dict(t)).light if window else t(what)
+            got = got.get('light') if isinstance(got, dict) else got
         except Exception as wrong:                     # one tool that fails must not hide the others
             s.could_not[name] = f'ended with {type(wrong).__name__}: {wrong}'
             continue
+        finally:
+            slow += [name] * (time.monotonic() - began > 30)
         if not isinstance(got, np.ndarray) or got.shape != s.arrays['as it is'].shape:
             s.could_not[name] = 'gives parts, not a picture: call it'
             continue
         s.arrays[name] = got
         print(f"{name}: {did(s.arrays['as it is'], got)}")
+    if slow:
+        print(f'took over 30 seconds: {", ".join(slow)}')
     s.file = _sheet(s.arrays)
     why = '; '.join(f'{k} ({v})' for k, v in s.could_not.items() if v != 'not loose')
     print(f"{len(s.arrays) - 1} tried. Not tried: {why}; and {sum(v == 'not loose' for v in s.could_not.values())} that are not loose")

@@ -1,15 +1,21 @@
 answers = "Scratches on a black shell, lost in the glare of a bright ridge beside them."
 also = ["glare", "hidden detail"]
 kind = "tool"
-form = "rule"
+form = "python"
 station = "stack"
+takes = "a window"
+gives = "light"
 unsure = "The haze switch does nearly as well."
+fails_on = "made, harm(): the true soft slope of a lit thing is taken for glare and flattened"
 licence = "MIT OR Apache-2.0"
+calls = ["fold", "window"]
 
 [from]
 file = "experiments/agent-toolbox-3/engine-ports/programs/even.wgsl"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "a32436dd9f668a3a"
 
 [[ran]]
 subject = "black jewel beetle"

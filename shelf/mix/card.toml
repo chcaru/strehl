@@ -3,12 +3,18 @@ also = ["blend", "polariser", "two lights"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "two finished pictures of one framing: crossed="
+gives = "light, and how much of the second stands where"
+fails_on = "made, harm(): real grey skin looks like glare to it"
 licence = "MIT OR Apache-2.0"
+calls = ["mix", "lies_on"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/cyphogastra/code/mix.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "bdf94a5c68f238ac"
 
 [needs]
 passes = ["harsh", "crossed"]

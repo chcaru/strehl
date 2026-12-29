@@ -3,13 +3,19 @@ also = ["clipped", "burnt out", "hard highlights"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light"
+gives = "light, nowhere over white"
 unsure = "The look that held it turned rose mirrors pale like plaster. The fade alone did not, in two runs."
+fails_on = "made, harm(): a gold mirror at three times white loses most of its colour"
 licence = "MIT OR Apache-2.0"
+calls = ["develop"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/sternocera/code/grade.py"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "254fec3a462b3c3e"
 
 [[ran]]
 subject = "black jewel beetle"

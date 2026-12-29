@@ -1,14 +1,20 @@
 answers = "Sharp where I want it, the rest melting into its own blur."
 also = ["bokeh", "depth of field", "soft background"]
 kind = "tool"
-form = "rule"
+form = "python"
 station = "stack"
+takes = "a window, and a place or a shot"
+gives = "light from a few neighbouring shots"
+fails_on = "made, harm(): the disc of a blurred glint in front stands in the chosen shots too"
 licence = "MIT OR Apache-2.0"
+calls = ["fold", "window"]
 
 [from]
 file = "experiments/agent-toolbox-3/stack-space/programs/focus.wgsl"
 author = "own agent"
 first = "weevil"
+wrote = "tb-shelf-run"
+hash = "e8de7e3ffc789043"
 
 [[ran]]
 subject = "weevil"

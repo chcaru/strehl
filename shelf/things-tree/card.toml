@@ -3,13 +3,19 @@ also = ["select", "count scales"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light"
+gives = "each thing with its place, size and light, or light with all of them dimmed"
 unsure = "It finds nothing dark."
+fails_on = "made, harm(): a bright small eye is a thing like any other, and is dimmed with the scales"
 licence = "MIT OR Apache-2.0"
+calls = ["field"]
 
 [from]
 file = "experiments/agent-toolbox-3/material/tree.py"
 author = "own agent"
 first = "weevil"
+wrote = "tb-shelf-run"
+hash = "00939cb33af126f4"
 
 [[ran]]
 subject = "weevil"

@@ -3,12 +3,21 @@ also = ["inset", "zoom", "crop", "plate"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and the place to show"
+gives = "light, and where it was drawn on"
+fails_on = "made, harm(): where nothing is empty the enlargement covers a part of the subject"
 licence = "MIT OR Apache-2.0"
+calls = ["compose"]
 
 [from]
 file = "experiments/agent-toolbox-4/compose/compose.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "c115b2ab26dec997"
+
+[needs]
+places = ["spot"]
 
 [[ran]]
 subject = "Cyphogastra"

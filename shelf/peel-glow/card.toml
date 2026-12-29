@@ -3,12 +3,18 @@ also = ["halo", "flare"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light with a dark ground in it"
+gives = "light without the glow, and the glow"
+fails_on = "made, harm(): a leg out of focus that follows the rim of a bright pad loses light with its glow"
 licence = "MIT OR Apache-2.0"
+calls = ["outline"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/cyphogastra/code/matte.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "a03b6c52a854fbe6"
 
 [[ran]]
 subject = "Cyphogastra"

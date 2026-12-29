@@ -4,6 +4,8 @@ kind = "tool"
 form = "engine patch"
 station = "stack"
 licence = "MIT OR Apache-2.0"
+cannot = "A patch for the merge as it was before the glint layer changed. It would need a new patch and a new build."
+calls = ["fold"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-flakeline.md"

@@ -3,12 +3,18 @@ also = ["select", "mask", "similar"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and a few touches"
+gives = "a mask, and what the touches have in common"
+fails_on = "made, harm(): a loose fibre is taken with the hairs that it looks like"
 licence = "MIT OR Apache-2.0"
+calls = ["field"]
 
 [from]
 file = "experiments/agent-toolbox-3/material/like.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "31c0359f9a7a3f84"
 
 [needs]
 places = ["touches"]

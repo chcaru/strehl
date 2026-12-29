@@ -1,14 +1,20 @@
 answers = "Coloured dots or dashed lines on black that sit at one place of the sensor in every shot."
 also = ["hot pixel", "stuck pixel"]
 kind = "tool"
-form = "python"
+form = "recipe line"
 station = "stack"
+takes = "shots, as they are read"
+gives = "shots without sites that are always bright"
+fails_on = "made, a mirror that stands still under one site through the whole stack"
 licence = "MIT OR Apache-2.0"
+calls = ["window"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-hotsites.md"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "4bca709a148629df"
 
 [[ran]]
 subject = "Cyphogastra"

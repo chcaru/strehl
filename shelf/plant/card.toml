@@ -3,12 +3,18 @@ also = ["test", "blind spot"]
 kind = "tool"
 form = "python"
 station = "stack"
+takes = "light"
+gives = "the least hair and speck that would show, and a map of each"
+fails_on = "made, harm(): a real net of hairs counts as grain, and a speck between them is called lost"
 licence = "MIT OR Apache-2.0"
+calls = ["look"]
 
 [from]
 file = "experiments/agent-toolbox-4/invent-agent/code/plant.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "d3d697d7bb36a243"
 
 [[ran]]
 subject = "Cyphogastra"

@@ -1,15 +1,21 @@
 answers = "Pits that look flat, with straight edges, though the shots hold their floors."
 also = ["hole", "painted", "depth"]
 kind = "tool"
-form = "python"
+form = "recipe line"
 station = "stack"
+takes = "a window"
+gives = "the fine sizes merged once more by how well each shot fits"
 unsure = "A replay only, not fit for an engine. It lifts the black ground faintly."
+fails_on = "made, a pit floor that no shot holds sharply, which stays flat"
 licence = "MIT OR Apache-2.0"
+calls = ["fold"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-pitfloor.md"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "57e095aa2be641c6"
 
 [[ran]]
 subject = "black jewel beetle"
