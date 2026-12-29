@@ -779,6 +779,32 @@ highest plane never makes two px that touch differ by more than they do in the s
 planes. That is arithmetic (DERIVED), and it held in 400 made cases. It flattens a top. It draws no
 edge.
 
+### Why far mends moved by themselves in a trial
+
+A picture lane laid its 115 mends with this branch's bench, to try `lay`. `fold` was newer too, and px
+changed in mends that nobody had touched. It then folded with the older bench. Three things can move a
+px of a mend that the caller did not touch, and all three stay inside the places (ARGUED from the code;
+the lane's own px were not taken apart):
+
+- **What comes back.** Before this round each light came back that a plane shows and that lost a fifth
+  of its height over its ring, also where only the ring got brighter. Now its own level has to be under
+  four fifths of what it was and of what its shot has, or it is a speck that is all but gone. So fewer
+  discs of older light lie in the mends, and some specks come back that did not.
+- **`finished=`.** With it the share is asked in steps of the picture. Without it in the root of light.
+- **The list itself,** and that is older than this round: the places of a list share their merges, so
+  one more place may shift the planes of another by one.
+
+The page of `fold` says so now, and how to add a place and leave the others alone: alone, `into=` the
+mended merge. The answer does not name the rule by which light came back. That is for the next round.
+
+### `nearer` at a place that the finish held whole
+
+It says "not nearer" there, and it is right about the px and useless to the caller: nothing moved. The
+lane's place is 5104,3520, r 23. This round took away the commonest cause, for px that were only cut at
+black and px that a rule toned are no longer held. What a finish filled, covered or toned by hand still
+is. The pages say that this call sees no fault at held px, and `lay` prints which mends have some. An
+answer of its own, "held", is **the next round's**: `lay` has to hand `nearer` its held px for that.
+
 ### What the counts had wrong
 
 - **1i, the first lot.** Hits were planted where no light stands in the hit's plane nor in the two
@@ -879,6 +905,11 @@ three`, stood 21 minutes after the lines were first committed.
   on its own branch. It is blind to held px without the freed shot. So it needs from here the freed
   shot of every plane of a mend, as one call; the picture lane made that by hand, in about 70 lines.
 - When both are on main, `lay`'s telling and `.stumps` hand their places to `new_edges` in one line.
+- `nearer` answers "held" where the finish held a place whole, and not "not nearer".
+- The answer of `fold` names the rule by which light came back, and a way to add mends to a finished run
+  that leaves the others as they are, in one call.
+- `.stumps` names the mend that the caller gave. Today it names the middle of a piece of the mask, and a
+  piece may be several mends.
 - A mend that is laid with the whole of the toned patch under it; and the row run again over the mended
   picture from `patches` on, with what moves beyond the mend told.
 - Lay words for a frame of a stack and for being sharp, on the page of `sharpest` and in its ways.

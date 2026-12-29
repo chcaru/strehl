@@ -973,6 +973,10 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, finished=None, 
         given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in
         steps of the root of the light, and the plane that has it sharp. Read that line: a light in doubt may be a speck. With planes= nothing is given back, and .dimmed and .taken say
         what fell.
+        Only px inside the places move; past them the merge stands to the bit. But every place of a list is worked out anew at each run, and px of a place that you did not touch can move: the places
+        share their merges, so one more place may shift the planes of another by one, .near says which; finished=, given or left out, changes what comes back; and so does the bench. The bench before
+        this rule gave back every light that a plane shows and that lost a fifth of its height over what lies round it, also where only that got brighter. To add a place and keep the others as they
+        are, fold it alone into the mended merge: fold(w, inside=(x, y, r), into=a).
         A place of lost(w, at='grid') may end up to 16 px past its r, where the thing in it ends; one that you typed ends inside r. .near[k].cut names the sides at which something
         goes on past the edge, as 'left 21 %' of the light there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
         step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. A merge of few planes

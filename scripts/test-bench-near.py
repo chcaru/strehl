@@ -759,6 +759,19 @@ class OnePixel(Windows):
         with self.assertRaisesRegex(ValueError, 'goes with inside='):
             bench.fold(self.w, finished=FINISHES[0](self.true))
 
+    def test_past_its_places_a_mend_moves_no_px_and_one_that_is_laid_alone_leaves_the_others(self):
+        """As the page says it: a second place is folded into the mended merge, and the first stands to the bit."""
+        self.asked, (x, y) = [], self.SPOTS['one']
+        past = lambda x, y, r: np.hypot(*(v - q for v, q in zip(np.mgrid[:self.w.shape[0], :self.w.shape[1]], (y, x)))) > r + 1
+        before = self.wiped(HAIR)
+        with mock.patch.object(bench, 'fold', self.fold):
+            a = near.folded(self.w, None, (*HAIR, 34, 30), None, before, {})
+            b = near.folded(self.w, None, (x, y, 20, 21), None, a, {})
+        self.assertGreater(int((a.light != before).any(-1).sum()), 100)
+        self.assertGreater(int((b.light != a.light).any(-1).sum()), 100)
+        np.testing.assert_array_equal(a.light[past(*HAIR, 34)], before[past(*HAIR, 34)])
+        np.testing.assert_array_equal(b.light[past(x, y, 20)], a.light[past(x, y, 20)])
+
     def test_a_picture_lane_asks_the_same_rules_of_three_finished_squares(self):
         flat = np.zeros((25, 25), np.float32) + 60
         light = lambda px, r=0.: flat + np.float32(np.hypot(*np.mgrid[-12:13, -12:13]) <= r) * px
