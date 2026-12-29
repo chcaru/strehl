@@ -1579,6 +1579,51 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
         for p in ('way', 'way-in'):
             os.rmdir(self.root / p) if os.name == 'nt' else os.unlink(self.root / p)
 
+    @unittest.skipUnless(os.name == 'nt', 'NOT RUN: another system has another folder for that')
+    def test_v_what_lies_in_the_temporary_folder_of_the_person_hinders_no_call(self):
+        """Every program leaves things there, Strehl's own tests a folder of shots. It is no folder of captures, and nothing in it is touched. Any other
+        TEMP that holds shots is refused as before, and the words say what to do; and what they say, helps."""
+        stack, other = self.copy(), tree(self.bare, self.root / 'runs/one').parent
+        temp, linked, empty = self.root / 'person/AppData/Local/Temp', self.root / 'person-two/AppData/Local/Temp', self.root / 'empty'
+        one = tree(self.bare, temp / 'strehl-old-test')
+        linked.parent.mkdir(parents=True)
+        empty.mkdir()
+        self.link(linked, other)
+        before = look.snapshot(one), look.snapshot(other), look.snapshot(stack)
+        for person, at, ok in (('person', temp, True), ('person-two', temp, False), ('', temp, False), ('person', other, False), ('person-two', linked, False)):
+            for name in ('TEMP', 'BENCH_HOME'):
+                with self.subTest(person=person, at=at.relative_to(self.root).as_posix(), name=name), mock.patch.object(make, '_person', lambda: str(self.root / person) if person else ''), \
+                        mock.patch.dict(os.environ, {'TEMP': str(empty), 'TMP': str(empty), name: str(at)}):
+                    if ok:
+                        with make.own(make.place(at / make.new_name())) as mine:
+                            mine.write('a.txt', 'x')
+                        self.assertEqual([p.name for p in temp.iterdir()], ['strehl-old-test'])
+                    else:
+                        self.refused(f'nothing is written beside shots: {name} holds .* Make an empty folder and name it, before the call: os', make.rooms)
+        with mock.patch.object(make, '_person', lambda: str(self.root / 'person')), mock.patch.dict(os.environ, {'TEMP': str(one), 'TMP': str(one)}):
+            self.refused('TEMP lies under a folder that holds shots', make.rooms)               # a capture that lies in there is one all the same
+        # make.py whole, each step a program of its own, with its question answered for this made person
+        folder = self.copy() / 'recipe/mix'
+        text = (folder / 'make.py').read_text('utf-8')
+        self.assertEqual(text.count("    return home.value\n"), 1)
+        (folder / 'make.py').write_text(text.replace('    return home.value\n', f'    return {str(self.root / "person")!r}\n'), 'utf-8', newline='\n')
+        got = self.alone(folder, '--out', self.root / 'alone', '--because', 'the question is answered here', TEMP=str(temp), TMP=str(temp))
+        self.assertEqual((got.returncode, [p.name for p in temp.iterdir()]), (0, ['strehl-old-test']), got.stderr[-900:])
+        # who the person is does not hang on what a variable says
+        code = f"import sys; sys.path.insert(0, {str(HERE)!r}); from bench import withstack_make as m; print(m._person())"
+        said = {subprocess.run([sys.executable, '-B', '-c', code], env=os.environ | more, capture_output=True, encoding='utf-8').stdout for more in ({}, {'USERPROFILE': str(self.root / 'person')})}
+        self.assertEqual((len(said), str(self.root / 'person') in ''.join(said), Path(said.pop().strip()).is_dir()), (1, False, True))
+        # and who does what the refusal says gets through
+        code = f"import sys; sys.path.insert(0, {str(HERE)!r}); import bench; %sbench.run_recipe({str(stack)!r}, 'mix', {str(self.root / 'whole')!r})"
+        ran = lambda said: subprocess.run([sys.executable, '-B', '-c', code % said], env=os.environ | {'TEMP': str(other), 'TMP': str(other)}, capture_output=True, encoding='utf-8', errors='replace')
+        got = ran('')
+        self.assertNotEqual(got.returncode, 0)
+        words = re.search(r"os\.environ\['TEMP'\] = os\.environ\['TMP'\] = (?=its path)", got.stderr)[0]
+        got = ran(f'import os; {words}{str(empty)!r}; ')
+        self.assertEqual((got.returncode, (self.root / 'whole').is_dir(), list(empty.iterdir())), (0, True, []), got.stderr[-900:])
+        self.assertEqual((look.snapshot(one), look.snapshot(other), look.snapshot(stack)), before)
+        os.rmdir(linked)
+
     # ---- which file may do what: the source itself ----
 
     HAND = re.compile(r'(?:^|\.)(?:write_text|write_bytes|mkdir|makedirs|touch|rename|renames|link|symlink|hardlink_to|symlink_to|link_to|unlink|removedirs|rmdir|rmtree|utime|l?chmod|l?chown|truncate|ftruncate|'

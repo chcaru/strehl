@@ -664,7 +664,8 @@ def clear_home():
         clear_home()
     Gives: what stays, as a list of sentences; an empty list where nothing is left.
     Costs: a moment. What one call left can be 4 to 5 GB for a real stack of two merges. It refuses a BENCH_HOME or a TEMP that lies in a
-        folder of shots, or holds one. Without BENCH_HOME it looks among the temporary files alone.
+        folder of shots, or holds one, and says what to do; only in your own folder of temporary files do such folders not matter.
+        Without BENCH_HOME it looks among the temporary files alone.
     Cannot: take away what a row of a recipe wrote for itself and nobody named, nor the cache of a Strehl that was ended by force, some
         11 MB, nor a folder without its list. It names them: look at those yourself. It leaves a folder whose program runs still; on another
         system than Windows it cannot tell, so call it there when none runs.

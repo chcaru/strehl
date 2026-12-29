@@ -333,8 +333,8 @@ and only then starts `withstack_lay.py`. `run_recipe(stack, name, out)` looks, o
 | --- | --- | --- |
 | **`withstack_lay.py`** | 299 | **The only one that changes anything in a stack.** Its head lists its eight calls that do, with their lines |
 | `withstack_look.py` | 114 | Questions about a stack. It only reads |
-| `withstack_make.py` | 1025 | The copy that lies in each recipe. It writes by one class, `Own`, into folders that it made |
-| `withstack.py` | 687 | The calls. It has no hand of its own: it writes by `Own` |
+| `withstack_make.py` | 1049 | The copy that lies in each recipe. It writes by one class, `Own`, into folders that it made |
+| `withstack.py` | 689 | The calls. It has no hand of its own: it writes by `Own` |
 
 **The door now.** `OPEN` is gone. `withstack_lay.py` holds a list, `DOOR`, of the stacks that may be
 written, each by a fingerprint of its shots: every name and every byte. Today it holds the three stacks
@@ -485,6 +485,22 @@ of shots or of recipes, however deep, is refused, and one that holds such a fold
 goes one step down and no further: the bench's own store holds made stacks two steps down. The calls
 read `TEMP` themselves: asked for it, Python first writes a file there, and that gave a capture the
 time of now.
+
+**What lies in TEMP already.** On a PC where Strehl is worked on, the person's own folder for
+temporary files holds folders of shots that tests left, and each of these calls refused there,
+without a word on what to do. In that one folder, `AppData/Local/Temp` of the person's home and no
+link, what lies beside no longer counts. Whose home it is, Windows says by the token of the running
+program: neither the name of a path nor `USERPROFILE` is believed (MEASURED: with `USERPROFILE`
+changed, Windows' own list of known folders gave no path at all, and the token still gave the home).
+Who moved that folder elsewhere is refused as before, and told what to do. On another system `/tmp`
+and `/var/tmp` count as that folder where they are no links; VERIFIED in the source alone, for no
+such system was at hand. This opens no road (ARGUED): a call writes there only into a folder that it
+makes new, by a name drawn by lot, and `clear_home` takes away by the list in such a folder alone. A
+shot that lies in that folder itself, or above it, is still refused. The look at what lies beside
+was not taken out for every TEMP: a TEMP that names a folder of captures would get a new folder
+between them, where the desktop looks for runs, and an earlier reader had found that way for
+`BENCH_HOME`. Such a TEMP is refused as before, and the words name the line that helps:
+`os.environ['TEMP'] = os.environ['TMP'] = ` an empty folder.
 
 **What this lane's own processes can do.** Since round six each of them listens to itself, from the
 moment in which a stack is named (`Guard` in `withstack_make.py`, by Python's audit hook): the
@@ -865,7 +881,7 @@ gives the number):
 
 ## 6. By hand, because no call did it
 
-No call existed for any of this. By hand: 2126 lines of the calls, 2533 of tests, 319 of the trial,
+No call existed for any of this. By hand: 2151 lines of the calls, 2578 of tests, 319 of the trial,
 and in scratch a program that takes each cure out and puts it back. A call that holds a test against a
 change is something that every lane writes anew.
 
