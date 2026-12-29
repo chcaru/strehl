@@ -120,7 +120,8 @@ def write(file, flat, layers, *, dots, icc, xmp, spare, big=False):
         h, w = a.shape[:2]
         lengths = []
         for c in (3, 0, 1, 2):
-            data = _plane(a[..., c], big) if h and w else b'\0\0'
+            # An even number of bytes, the odd one counted in its length: some readers go by the length, and some step on to the next even byte.
+            data = _pad(_plane(a[..., c], big), 2) if h and w else b'\0\0'
             spare.write(data)
             lengths.append(len(data))
         del a
@@ -284,6 +285,8 @@ def read(path):
         if long:
             n = r.get(wide)
             here = r.tell()
+            if here + n > stop or 0 < stop - here - n < 4:
+                raise ValueError('its layers end behind their own part of the file: a length in it is wrong')
             if n:
                 layers = _layers(r, path, bits, big, here + n)
             f.seek(here + n)
@@ -292,7 +295,7 @@ def read(path):
             while stop - r.tell() >= 12:
                 sign, key = r.take(4), r.take(4)
                 if sign not in (b'8BIM', b'8B64'):
-                    break
+                    raise ValueError('what stands behind its layers is broken, or a length in it is wrong')
                 n = r.get('Q' if big and key in LONG else 'I')
                 here = r.tell()
                 if key in (b'Lr16', b'Layr') and n and not layers:
@@ -303,8 +306,15 @@ def read(path):
         f.seek(stop)
         begin = stop + 2
         how = r.get('H')
-        if how == 0 and end - begin < channels * H * W * bits // 8:
-            raise ValueError('it is cut short: its flat picture is not whole')
+        size = channels * H * W * bits // 8
+        if how == 1:
+            wide = 4 if big else 2
+            size = wide * H * channels
+            if begin + size <= end:
+                size += int(np.frombuffer(f.read(size), f'>u{wide}').sum())
+        if how in (0, 1) and end - begin != size:
+            # One byte too many tells as much as one too few: a length before it is wrong, and every dot would be read from beside its place.
+            raise ValueError('its flat picture has more bytes or fewer than its size asks for: it is cut short, or a length in it is wrong')
 
     def flat():
         out = np.empty((H, W, 3), np.uint16 if bits == 16 else np.uint8)
@@ -375,6 +385,8 @@ def _layers(r, path, bits, big, stop):
         out.append(Found(path, rect, at, name, flags, opacity, blend, bits, big, odd, folder))
     if r.tell() > stop + 3:
         raise ValueError('its layers are longer than it says')
+    if r.tell() < stop and any(r.take(stop - r.tell())):
+        raise ValueError('its layers are shorter than it says, or a length in it is wrong')
     return out
 
 

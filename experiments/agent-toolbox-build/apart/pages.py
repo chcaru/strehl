@@ -292,7 +292,7 @@ def masked(c, S, by=0, groups={}):
     round_ = np.clip(1.5 - np.hypot(x - 380, y - 420) / 100, 0, 1).astype(np.float32)
     c.pane('beetle', S, box=(20, 5, 66.0, 99.0), **_in(groups, 'beetle'))
     c.pane('dim', lambda g: g.behind([(200, 500), (400, 500), (400, 700), (200, 700)], gain=.3), on='beetle')
-    c.pane('mask', lambda g: g.area(round_, 'red', .5), on='beetle', **_in(groups, 'mask'))
+    c.pane('mask', lambda g: g.area(round_, '#cc3322', .5), on='beetle', **_in(groups, 'mask'))
     c.pane('map', lambda g: g.area(np.ones((H, W), np.float32), 'amber', .4, values=(x - 300) / 300 * (y > 600)), on='beetle', **_in(groups, 'map'))
     c.pane('edge', lambda g: g.line([(2 + by, 2), (2 + by, 108)], .5, 'ink'), **_in(groups, 'edge'))
 
@@ -312,11 +312,14 @@ def pale(c, S, by=0, groups={}):
     c.pane('long', 'words that run over the edge of the page', box=(70 + by, 50), size=24, **_in(groups, 'long'))
 
 
+# `masked` named the colour 'red' when this file was first committed. No page knows that word, so it could not be drawn, by main either: it got a number
+# after the first run had said so, and before the page was ever seen. The place of its 'edge' was typed without the round ends of a line,
+# a quarter of a millimetre at each: put right after Pillow had found it, by main's own way of drawing a line.
 SIX = {                                             # the page's own arguments, what lies on it, the pane that is moved, the layers of its file
     'plate': ({'page': (120, 110)}, plate, 'title', [
         ('beetle', [30, 6, 60, 90]), ('mirror', None), ('pit', None), ('species', None), ('title', None), ('bar', None), ('sources', None)]),
     'drawing': ({'page': (120, 110)}, drawing, 'triangle', [('triangle', [10, 10, 40, 50]), ('strokes', None)]),
-    'masked': ({'page': (120, 110)}, masked, 'edge', [('beetle', [20, 5, 66, 99]), ('mask', None), ('map', None), ('edge', [1.75, 2, .5, 106])]),
+    'masked': ({'page': (120, 110)}, masked, 'edge', [('beetle', [20, 5, 66, 99]), ('mask', None), ('map', None), ('edge', [1.75, 1.75, .5, 106.5])]),
     'two': ({'page': (120, 110)}, two, 'upper', [('lower', [5, 5, 60, 90]), ('upper', [45, 15, 60, 90])]),
     'detail': ({'page': (120, 110)}, detail, 'eye', [('beetle', [5, 5, 60, 90]), ('eye', [75, 5, 40, 40])]),
     'pale': ({'page': (120, 110), 'colour': '#e8e2d0'}, pale, 'long', [('beetle', [5, 5, 60, 90]), ('long', None)])}

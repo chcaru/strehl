@@ -26,6 +26,7 @@ import zlib
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
+os.environ['SOURCE_DATE_EPOCH'] = '1798500000'          # a typeface that is packed into an .svg or .pdf carries the second in which that was done
 
 import numpy as np                                                              # noqa: E402
 
@@ -37,7 +38,9 @@ os.environ['BENCH_STORE'] = str(Path(HOME.name) / 'store')
 Path(os.environ['BENCH_STORE']).mkdir()
 os.environ.pop('BENCH_LOCKS', None)
 import bench                                                                    # noqa: E402
-from bench import apart, history as h, panes, psd                                      # noqa: E402
+from bench import apart, history as h, psd                                             # noqa: E402
+
+panes = sys.modules['bench.panes']                     # bench.panes is the call
 
 RECORD = HERE.parent / 'experiments' / 'agent-toolbox-build' / 'apart'
 _spec = importlib.util.spec_from_file_location('apart_pages', RECORD / 'pages.py')
@@ -137,7 +140,7 @@ def strange(path):
                 for r, m in enumerate(long):
                     dots[r, :, c] = np.frombuffer(_runs(b[j:j + m], w * each), kind)
                     j += m
-                assert j == i + n
+                assert j in (i + n, i + n - 1)      # the last byte only makes it even
             i += n
         layers.append([name, folder, (x, y, w, high), dots])
     out = []
@@ -184,6 +187,12 @@ def file(name, kind='psd', bits=16):
     if key not in _files:
         _files[key] = quiet(page(name).write, Path(HOME.name) / f'{name}-{bits}.{kind}', bits=bits)[0]
     return _files[key]
+
+
+def own_store(test):
+    """A page of the six that a test changes, or that has no groups, lies in a store of its own: the others are held against theirs."""
+    own_store.many = getattr(own_store, 'many', 0) + 1
+    test.enterContext(pages.at(Path(HOME.name) / f'own-{own_store.many}'))
 
 
 def main_has(name, by='0'):
@@ -287,12 +296,17 @@ class Second(unittest.TestCase):
                 for i, (n, _, box, _) in enumerate(list(im.layers)):
                     if n not in mine or not mine[n][1].size:
                         continue
-                    im.seek(i + 1)
-                    a = np.array(im.convert('RGBA'))
                     (x, y, w, high), dots = mine[n]
                     self.assertEqual(tuple(box), (x, y, x + w, y + high))
-                    if a.shape[:2] != (high, w):                                # some Pillow gives the layer on the whole page: cut by the test
-                        a = a[y:y + high, x:x + w]
+                    # What the test does for Pillow. It lays a layer on the whole page, so its place is cut out. It takes a file to stand at the
+                    # first layer already, so another is asked for before. And it takes the four planes for red, green, blue and cover, whatever
+                    # number a file gives each: ours come as the cover, red, green and blue. And Pillow 12.2 counts where a layer's dots begin from the
+                    # start of all layers, and reads from the start of the file: so it loads no layer of any file by itself.
+                    with Image.open(file(name, bits=8)) as one:
+                        one.seek(2 if i == 0 else 1)
+                        one.seek(i + 1)
+                        one.tile = [t._replace(offset=t.offset + one._layers_position) for t in one.tile]
+                        a = np.array(one)[y:y + high, x:x + w][..., [1, 2, 3, 0]]
                     np.testing.assert_array_equal(a, dots, err_msg=n)
 
     def test_what_must_fail(self):
@@ -361,6 +375,7 @@ class Today(unittest.TestCase):
     """Line D: the pages as main draws them."""
 
     def test_the_six_pages_are_mains(self):
+        own_store(self)
         for name in pages.SIX:
             with self.subTest(name):
                 folder = main_has(name)
@@ -506,16 +521,17 @@ class Changed(unittest.TestCase):
                     self.assertEqual(self.held(layers, got, zipped=zipped, xmp=xmp), [], (zipped, xmp))
 
     def test_whose_change_it_was(self):
-        c = quiet(pages.begun, 'plate', 0, pages.GROUPS['plate'])[0]
+        own_store(self)
+        c = quiet(pages.begun, 'pale')[0]
         f = quiet(c.write, Path(HOME.name) / 'whose.psd')[0]
         got = strange(f)
-        c.hand('title', text='Another title', by='its person')
+        c.hand('long', text='other words', by='its person')
         said = list(quiet(lambda: bench.panes(f).against(c))[0])
-        self.assertEqual(said, ["The page has changed since: 'title' has other dots"])
-        moved = [(n, g, (p[0] + 3 * (n == 'mirror'), *p[1:]), a) for n, g, p, a in got['layers']]
+        self.assertEqual(said, ["The page has changed since: 'long' has other dots"])
+        moved = [(n, g, (p[0] + 3 * (n == 'beetle'), *p[1:]), a) for n, g, p, a in got['layers']]
         said = self.held(moved, got, c)
-        self.assertEqual(said, ["In the file, 'mirror' lies 3 dots to the right and 0 down of where it lay",
-                                "The page has changed since: 'title' has other dots"])
+        self.assertEqual(said, ["In the file, 'beetle' lies 3 dots to the right from where it lay",
+                                "The page has changed since: 'long' has other dots"])
 
     def test_a_broken_file_is_refused_in_words(self):
         for bits in (16, 8):
@@ -572,9 +588,9 @@ class Told(unittest.TestCase):
         out = Path(HOME.name) / 'ended'
         out.mkdir()
         run = subprocess.run([sys.executable, '-c', (
-            "import os, sys; sys.path[:0] = sys.argv[1:3]\nimport pages\nfrom bench import panes\nreal = panes.psd.packed\nmany = []\n"
-            "def dies(row):\n    many.append(1)\n    os._exit(3) if len(many) > 300 else None\n    return real(row)\n"
-            "panes.psd.packed = dies\npages.begun('detail').write(sys.argv[3])\n"), str(HERE), str(RECORD), str(out / 'x.psd')], capture_output=True)
+            "import os, sys, threading; sys.path[:0] = sys.argv[1:3]\nimport pages, pathlib\nout = pathlib.Path(sys.argv[3])\n"
+            "def ends():\n    while not list(out.parent.glob('x.psd.*.part')): pass\n    os._exit(3)\n"
+            "threading.Thread(target=ends, daemon=True).start()\npages.begun('detail').write(out)\n"), str(HERE), str(RECORD), str(out / 'x.psd')], capture_output=True)
         self.assertEqual(run.returncode, 3, run.stderr[-400:])
         self.assertTrue(list(out.iterdir()))
         self.assertTrue(all(p.name.endswith('.part') for p in out.iterdir()), list(out.iterdir()))
@@ -611,6 +627,7 @@ class Told(unittest.TestCase):
             self.assertIn('inner', said)
 
     def test_what_is_off_is_not_in_it(self):
+        own_store(self)
         c = quiet(pages.begun, 'plate', 0, pages.GROUPS['plate'])[0]
         quiet(c.pane, 'pit', None)
         f, said = quiet(c.write, Path(HOME.name) / 'off.psd')
@@ -623,12 +640,10 @@ class Told(unittest.TestCase):
         c = quiet(lambda: bench.compose(S, 'long', page=(30001 / K, 20 / K)))[0]
         quiet(c.pane, 'w', 'w', box=(1, .2), size=2)
         with mock.patch.object(panes.draw, 'layer', side_effect=AssertionError('a dot was drawn')), self.assertRaisesRegex(ValueError, r'\.psb'):
-            quiet(c.write, Path(HOME.name) / 'long.psd')
-        self.assertFalse((Path(HOME.name) / 'long.psd').exists())
+            quiet(c.write, Path(HOME.name) / 'too-long.psd')
+        self.assertFalse((Path(HOME.name) / 'too-long.psd').exists())
         f = quiet(c.write, Path(HOME.name) / 'long.psb')[0]
         self.assertEqual(strange(f)['size'], (30001, 20))
-        with mock.patch.object(psd, 'LIMIT', 20):
-            pass
         d = quiet(lambda: bench.compose(S, 'names', page=(40, 20)))[0]
         names = ['x' * 300, 'ä 蝶 a/b', ' ']
         for i, n in enumerate(names):
@@ -652,9 +667,11 @@ class Told(unittest.TestCase):
 
     def test_a_light_that_lies_in_another_layer(self):
         f, said = quiet(page('masked').write, Path(HOME.name) / 'light.psd')
-        self.assertIn("the light that it changes lies in the layer 'beetle', and moves with that one", said)
+        told = "the light that 'dim' changes is baked into this layer, and moves with it"
+        self.assertRegex(said, f"'beetle': .*{told}")
         p = quiet(bench.panes, f)[0]
-        self.assertIn('moves with that one', repr(p))
+        self.assertEqual(p['beetle'].note, told)
+        self.assertEqual([q.name for q in p if q.note], ['beetle'])
 
     @unittest.skipUnless(LIVE, 'NOT RUN: the marks of steps need BENCH_PROGRAM and BENCH_HISTORY')
     def test_marks_and_what_does_not_undo(self):

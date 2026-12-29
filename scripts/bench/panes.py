@@ -191,7 +191,7 @@ def write(part, page, drawing, k, bits, big):
         def made():
             x, y, a = dots()
             sha, place = _known(x, y, a)
-            rows.append(_row(one, stands.get(one.name), sha, place, k))
+            rows.append(_row(one, stands, sha, place, k))
             return x, y, a
         return made
     for one, dots in _layers(page, drawing, k, bits):
@@ -225,8 +225,9 @@ def write(part, page, drawing, k, bits, big):
     return f'{W} x {H} dots of {bits} bits, {len(rows)} layers', about
 
 
-def _row(one, p, sha, place, k):
+def _row(one, stands, sha, place, k):
     """What the table says of a layer."""
+    p = stands.get(one.name)
     row = {'name': one.name, 'group': one.group, 'what': '', 'source': [], 'note': '', 'sha': sha, 'place': place, 'box': place and [v / k for v in place]}
     if p is None:
         return row | {'what': {apart.GROUND: 'the colour of the page', apart.FRAMES: 'the edges of the sheets',
@@ -236,8 +237,10 @@ def _row(one, p, sha, place, k):
     if steps.is_step(p):
         note += [f'its light is {", ".join(p["of"]["marks"])}'] if p['of'].get('marks') else []
         note += ['to take this layer out does not undo the step'] if p['of']['ns'] else []
-    if p['kind'] == 'pen' and any(m['mark'] == 'behind' and not m.get('off') for m in p['marks'].values()):
-        note.append(f'the light that it changes lies in the layer {p.get("on")!r}, and moves with that one')
+    # A light under a pane is no layer: it lies in the dots of the picture that it lights, and is told there.
+    light = [n for n, q in stands.items() if q['kind'] == 'pen' and q.get('on') == one.name and not q.get('off') and not steps.is_step(p)
+             and any(m['mark'] == 'behind' and not m.get('off') for m in q['marks'].values())]
+    note += [f'the light that {n!r} changes is baked into this layer, and moves with it' for n in light]
     return row | {'what': apart.what(p), 'kind': p['kind'], 'source': apart.sources(p), 'text': words, 'note': '; '.join(note)}
 
 
@@ -323,7 +326,8 @@ def _between(old, new, begin):
             said.append(f'{name!r} has other dots' if a['sha'] and b['sha'] else f'{name!r} is empty' if a['sha'] else f'{name!r} was empty, and is not')
         elif a['place'] != b['place']:
             x, y = b['place'][0] - a['place'][0], b['place'][1] - a['place'][1]
-            said.append(f'{name!r} lies {abs(x)} dots to the {"right" if x > 0 else "left"} and {abs(y)} {"down" if y > 0 else "up"} of where it lay')
+            way = [f'{abs(v)} dot{"s" if abs(v) > 1 else ""} {word[v < 0]}' for v, word in ((x, ('to the right', 'to the left')), (y, ('down', 'up'))) if v]
+            said.append(f'{name!r} lies {" and ".join(way) or "there, cut otherwise,"} from where it lay')
         if a['group'] != b['group']:
             said.append(f'{name!r} lies in {b["group"]!r}, not in {a["group"]!r}' if b['group'] and a['group'] else
                         f'{name!r} lies in {b["group"]!r}' if b['group'] else f'{name!r} lies no more in {a["group"]!r}')
