@@ -37,7 +37,6 @@ from .attend import Watch as _Attended, attend
 from .help import call, help, needs as _needs, which as _which
 from . import given as _given
 from .made import made_stack
-from . import arrays as _arrays
 from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 from .studies import studies                    # and `bench.studies` too: the module is sys.modules['bench.studies']
@@ -1186,6 +1185,7 @@ def _folded(w, d, on, said):
 
 # Below, for these files take _program, _environment and _upright from here. As with the shelf, bench.look is the call.
 from .photograph import stack, stacks                                           # noqa: E402
+from . import arrays as _arrays                                                  # noqa: E402
 from .arrays import stack_from                                                   # noqa: E402
 from .look import look                                                          # noqa: E402
 from .renders import renders                                                    # noqa: E402

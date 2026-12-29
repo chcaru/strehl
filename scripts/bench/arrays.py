@@ -74,7 +74,7 @@ def told(w):
     m = w.about.get(MARK)
     if not m:
         return [f'{w.marks[0][0].upper()}{w.marks[0][1:]}.']
-    return [f'THIS IS NO CAMERA\'S STACK: {SAYS}. {m["what"] or "Nobody said where they came from"}.', f'{m["noise"]}. {m["gate"]}. {m["placed"]}.', f'{m["colours"]}.',
+    return [f'THIS IS NO CAMERA\'S STACK: {SAYS}. {"Its maker says: " + m["what"].rstrip(".") if m["what"] else "Nobody said where they came from"}.', f'{m["noise"]}. {m["gate"]}. {m["placed"]}.', f'{m["colours"]}.',
             *([f'{m["step_um"]:g} micrometres from plane to plane, as its maker says.'] if m.get('step_um') else []), *(f'{t}.' for t in w.refused or ())]
 
 
@@ -505,13 +505,13 @@ def _need(cells):
 @call
 def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None, guess=False, share=None, gate=None, pieces=None, mosaic=False, linear=False,
                placement=None, step=None, what='', store=None, program=None):
-    """Makes a stack of planes that are no RAW files: arrays that a program wrote, a drawn scene, planes that something else decoded.
+    """Makes a stack of planes that are no shots: arrays of yours, a drawn scene, another program's TIFFs.
 
-    When: My program drew these planes, and I know what is sharp where. What does Strehl's merge make of them?
+    When: I drew this scene in numpy, so the truth is known. What does Strehl's merge make of it?
     Changes: nothing of yours. It keeps a folder in the store, arrays- and 24 signs, and never writes over one; delete that when nobody needs it. The arrays are only read.
         A store among shots, or one that holds a folder of them, is refused. It never asks.
     Group: Open a photograph
-    Asked as: numpy arrays, my own planes, planes that my program wrote, a simulated stack, a rendered stack, a drawn scene, aligned frames of my own, planes that are not RAW,
+    Asked as: numpy arrays, planes that my program wrote, a simulated stack, a rendered stack, a drawn scene, aligned frames of my own, planes that are not RAW,
         without a capture, TIFF planes from another program, a microscope's planes, test the merge on a known truth
     Arguments:
         planes (a list of arrays): the planes in their order, front to back or back to front, each [rows, columns, 3] in red, green, blue, or [rows, columns] for one
