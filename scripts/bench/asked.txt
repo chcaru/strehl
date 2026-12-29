@@ -223,6 +223,8 @@ load that tool so I can try it
 run the one that takes the haze away
 give me a copy of the tool to change
 how do I call a tool of the shelf
+run a card of the shelf on my window and keep before and after
+try one tool on a picture file and save what it did
 
 [put]
 keep this function for next time
@@ -280,6 +282,13 @@ save my function for the next beetle
 add my script to the tools
 make my tool available to others
 where do I store a function that worked well
+write down which tools were used for this photograph
+note on the shelf what this recipe did
+let the kept recipe tell which tools it took
+fill in the uses of a tool from my recipe
+I do not want to type which tools I took
+which shelf tools went into this finish, write it down
+record that this tool was used on the scarab
 
 [studies]
 make something artistic from it
@@ -318,6 +327,12 @@ a different kind of picture
 give me some inspiration
 what could I do with this beetle
 turn it into art
+show all the studies I made on one page
+where are the studies of this photograph
+a page over all my studies
+make that study again from its folder
+overview of everything made from my beetles
+which studies are of an older version of the picture
 a scientific plate
 an anaglyph
 a 3d view

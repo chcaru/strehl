@@ -1086,7 +1086,9 @@ def use(name, mine=False, quiet=False):
         split.join(level * 2, shapes, grain)             # one stop up
     Gives: the tool. Call it with light, t(light), and give any of its numbers by name: t.handles lists them. Lines of a
         recipe go into a merge: fold(w, w.recipe | dict(t)). Advice is printed. .card and .uses say what came of it on whom,
-        .text is its code, and t.used('a moth', 'carried') writes down what came of it for you.
+        .text is its code, and t.used('a moth', 'carried') writes down what came of it for you. t.on(start, out) runs it from
+        its card alone, on the folder of a kept window or the file of a picture, and leaves before, after and a record in a
+        new folder; from a shell: python scripts/shelf.py --run NAME START OUT.
     Costs: reading two small files, and what the tool's file does when it is loaded: a program runs its left edge then. The
         tool's own cost stands on its card.
     Cannot: run a tool that is not loose, or one whose present text nobody has read. Its idea can be read, .text; write it for
