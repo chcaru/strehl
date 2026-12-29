@@ -139,7 +139,7 @@ def settings(S, upto=None, without=()):
     """The settings with the steps up to line `upto` that are on now, and not those of `without`. The photograph is not touched. What `undo`
     refuses is refused, in its words. LookupError: the history has no such state that can be read."""
     from . import history
-    got, _ = _report(S)
+    got, rows = _report(S)
     if got.get('none'):
         from .develop import persons
         return persons(S)
@@ -153,6 +153,10 @@ def settings(S, upto=None, without=()):
             kept[key] = _state(S, None, want, gone)     # all of the history, and a refusal goes out as it is
         else:
             kept[key] = _state(S, upto, want) or _state(S, None, want)
+            # No agent takes back a person's step, but the history can be read as far as the line before it.
+            theirs = [r.n for r in rows if r.act == 'step' and r.all['by']['kind'] != 'agent' and r.n > max(want, default=0) and r.n not in want]
+            if kept[key] is None and theirs:
+                kept[key] = _state(S, min(theirs) - 1, want)
         if kept[key] is None:
             del kept[key]
             raise LookupError(f'the history of {S.name} has no picture that can be read with only {history._list(want) if want else "its beginning"}')
@@ -245,6 +249,8 @@ def of(S, show='did', merges=()):
         sheets.append((wait, on[-1]))               # all of it can always be read
     if begun is None:
         begun = on[-1] if on else 0
+    if not _readable(S, begun):
+        raise ValueError(f'the steps of {S.name} cannot be shown: what stood before the first of them cannot be read. S.history() lists them')
     out, taken = [Leaf(S, FIRST, upto=begun, says='the merge, and what was set before the first of them', show='after')], {FIRST}
     for some, upto in sheets:
         some.sort(key=lambda r: r.n)

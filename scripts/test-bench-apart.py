@@ -291,15 +291,22 @@ class Flat(Of):
         store = pages.copied(pages.done('one', references()), self.store())
         np.testing.assert_array_equal(exported(store), right)
         self.assertGreater(int(differ(exported(store, 'the settings file'), right).sum()), pages.COUNTED['one']['the last to change'][0] // 2)
-        store = pages.copied(pages.done('two', references()), self.store())
-        with pages.at(store):
+        store = pages.copied(pages.done('one', references(), 0), self.store())
+        file, heals = store / 'made-with-settings' / 'master.strehl-edits.json', lambda d: len(d.get('heals') or [])
+        with pages.at(store):                       # a heal that another program wrote into the settings, and that its person took back
             S = quiet(pages.opened)[0]
-            quiet(h.undo, S, step='a pit')
-            file = store / 'made-with-settings' / 'master.strehl-edits.json'
-            self.assertTrue(json.loads(file.read_text('utf-8')).get('heals'), 'the settings file has the heal no more: this plant is none')
+            d, (W, H) = json.loads(file.read_text('utf-8')), S.lying
+            x, y, _, _ = S.lies((180, 430, 1, 1))
+            d['heals'] = [{'center': [(x + .5) / W, (y + .5) / H], 'radius': [20 / W, 20 / H], 'source_offset': [60 / W, 0.0]}]
+            file.write_text(json.dumps(d), 'utf-8')
+            S = quiet(pages.opened)[0]
+            left_on = exported(pages.copied(store, self.store()))
+            pages.person(S, 'undo', number=S.steps()[-1].n)
+            self.assertEqual((heals(json.loads(file.read_text('utf-8'))), heals(h.offered(quiet(pages.opened)[0])[0])), (1, 0))
         right = exported(store)
+        np.testing.assert_array_equal(right, quiet(pages.export, pages.done('one', references(), 0))[0])
         self.assertTrue(differ(exported(store, 'a dict'), right).any())
-        self.assertTrue(differ(quiet(pages.export, pages.done('two', references()))[0], right).any())          # the step left on
+        self.assertTrue(differ(left_on, right).any())                                                          # the step left on
 
     def test_a_layered_file_of_the_flat_page_holds_the_pictures(self):
         R = self.after('one')
@@ -319,9 +326,10 @@ class Flat(Of):
 
     def test_under_a_frame(self):
         with self.photograph('one') as (S, folder):
-            S.frame = {'crop': (40, 60, 500, 700), 'turn': 90}
+            frame = {'crop': (40, 60, 500, 700), 'turn': 90}
+            S.frame = frame
             c = self.page(S)
-            np.testing.assert_array_equal(quiet(c.picture)[0], exported(pages.copied(folder.parent, self.store()), frame=S.frame))
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(pages.copied(folder.parent, self.store()), frame=frame))
             self.assertIn('S.frame', repr(c))
 
 
@@ -427,12 +435,13 @@ class Unhealthy(Of):
         return c
 
     def test_no_history(self):
-        with pages.at(self.store()), mock.patch.dict(os.environ):
+        store = self.store()
+        with pages.at(store), mock.patch.dict(os.environ):
             os.environ.pop('STREHL_EDIT_HISTORY')
             S = quiet(pages.opened)[0]
             c = self.page(S)
             self.assertEqual(len(c._read()['panes']), 1)
-            other = pages.copied(S.folder.parent, self.store())
+            other = pages.copied(store, self.store())
             np.testing.assert_array_equal(quiet(c.picture)[0], exported(other, 'the settings file'))
             self.assertIn('STREHL_EDIT_HISTORY=on', repr(S.steps()))
             self.assertIn('STREHL_EDIT_HISTORY=on', repr(c))
@@ -445,12 +454,9 @@ class Unhealthy(Of):
                 with mock.patch.dict(os.environ):
                     os.environ.pop('STREHL_EDIT_HISTORY')
                     T = quiet(pages.opened)[0]
-                    try:
-                        got = quiet(self.page(T, name='off').picture)[0]
-                    except (ValueError, RuntimeError) as why:
-                        self.assertRegex(str(why), 'STREHL_EDIT_HISTORY')
-                    else:
-                        np.testing.assert_array_equal(got, want)
+                    c = self.page(T, name='off')
+                    self.assertEqual([(s.name, s.by, s.ns) for s in T.steps().sheets[1:]], pages.SHEETS[pile][:k])
+                    np.testing.assert_array_equal(quiet(c.picture)[0], want)
                 self.assertEqual(seen(folder), before)
 
     def damaged(self, folder, both=True):
@@ -525,10 +531,11 @@ class Unhealthy(Of):
             self.assertIn('rests on', self.refused(quiet(pages.opened)[0], folder, 'a region', 1))
 
     def test_what_would_not_fit_without_a_step(self):
-        with self.photograph('one', 0) as (S, folder):              # an order of the regions names one, so it cannot stand without that one
-            quiet(h.record, S, {'regions': [REGION]}, name='a region')
-            quiet(h.record, S, {'layers_order': ['there']}, name='the order')
-            self.assertIn('do not fit each other', self.refused(quiet(pages.opened)[0], folder, 'a region', 1))
+        some = lambda a: [REGION | {'id': f'{a}{i}', 'name': f'{a}{i}'} for i in range(70)]             # Strehl takes 128 at most
+        with self.photograph('one', 0) as (S, folder):
+            for regions, name in ((some('a'), 'seventy'), ([], 'none'), (some('b'), 'seventy others')):
+                quiet(h.record, S, {'regions': regions}, name=name)
+            self.assertIn('do not fit each other', self.refused(quiet(pages.opened)[0], folder, 'none', 2))
 
     def test_a_layer_that_was_made_of_the_picture_beneath(self):
         with self.photograph('two') as (S, folder):
@@ -601,31 +608,36 @@ class Unhealthy(Of):
             with h.step('legs'):
                 quiet(h.record, S, {'exposure': -.2}, name='legs')
                 pages.slide(S, contrast=15.0)
-                quiet(h.begin_again if hasattr(h, 'begin_again') else (lambda T: h._ask(T, 'begin')), S)
+                quiet(h._ask, S, 'begin')
                 quiet(h.record, S, {'vibrance': 20}, name='legs')
             S = quiet(pages.opened)[0]
-            try:
-                c = self.equal(S, folder)
-            except ValueError as why:
-                self.assertIn('legs', str(why))
-            else:
-                self.assertEqual({n for s in S.steps().sheets for n in s.ns}, {r.n for r in S.steps()})
-                self.assertTrue(repr(c))
+            c = self.equal(S, folder)
+            self.assertEqual([(s.name, s.by, s.ns) for s in S.steps().sheets[1:]], [('step 2', 'the person', [2]), ('legs', 'night agent', [1, 3])])
+            self.assertRegex(repr(c), "'legs' is steps 1, 3, by night agent")
 
     def test_a_persons_undo_of_their_own(self):
-        """The one named case: those between lie together in the next sheet that can be read."""
-        with self.photograph('one', 0) as (S, folder):
-            pages.slide(S, contrast=15.0)
-            S = quiet(pages.opened)[0]
-            quiet(h.record, S, {'exposure': -.2}, name='deeper')
-            quiet(h.record, S, {'vibrance': 20}, name='more colour')
-            pages.person(S, 'undo', number=1)
-            S = quiet(pages.opened)[0]
-            quiet(h.record, S, {'shadows': 10}, name='open')
-            c = self.equal(S, folder)
-            self.assertEqual([s.name for s in S.steps().sheets[1:]], ['deeper', 'more colour', 'open'] if len(S.steps().sheets) == 4 else
-                             ['deeper and more colour and open'])
-            self.assertTrue(repr(c))
+        """The one named case: what no agent can part lies together in the next sheet that can be read, and is named there."""
+        base = quiet(pages.export, pages.done('one', references(), 0))[0]
+        for theirs, want in ((True, [('deeper and step 3', 'night agent and the person', [2, 3]), ('open', 'night agent', [5])]),
+                             (False, [('deeper', 'night agent', [2]), ('more colour', 'night agent', [3]), ('open', 'night agent', [5])])):
+            with self.subTest(between='a step of the person' if theirs else "agents' steps alone"), self.photograph('one', 0) as (S, folder):
+                pages.slide(S, contrast=15.0)
+                S = quiet(pages.opened)[0]
+                quiet(h.record, S, {'exposure': -.2}, name='deeper')
+                if theirs:
+                    pages.slide(S, vibrance=20.0)
+                else:
+                    quiet(h.record, S, {'vibrance': 20}, name='more colour')
+                pages.person(S, 'undo', number=1)
+                S = quiet(pages.opened)[0]
+                quiet(h.record, S, {'shadows': 10}, name='open')
+                c = self.equal(S, folder)
+                self.assertEqual([(s.name, s.by, s.ns) for s in S.steps().sheets[1:]], want)
+                np.testing.assert_array_equal(self.panes(c)[steps.FIRST][1], base)
+                self.assertIn(repr(want[0][0]), repr(c))
+                if theirs:
+                    with self.assertRaisesRegex(h.Refused, "person"):
+                        c.pane('deeper and step 3', None)
 
     def test_a_pile_that_hides_what_it_is_fails(self):
         """The plant: the lowest sheet is simply the export, and nothing above it is said."""
@@ -651,7 +663,7 @@ class Unhealthy(Of):
                 got = unittest.TestResult()
                 with mock.patch.object(steps, 'of', lazy):
                     Unhealthy(f'test_{row}').run(got)
-                self.assertEqual((got.testsRun, len(got.failures) + len(got.errors), got.skipped), (1, 1, []), row)
+                self.assertEqual((got.testsRun, bool(got.failures or got.errors), got.skipped), (1, True, []), row)
 
 
 PAPER = {'page': (100, 80)}
