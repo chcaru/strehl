@@ -229,7 +229,7 @@ def seven(w):
 
 # What an example says where its last line hands out no light: the first prints, the second gives words. The veil that is laid in
 # must be named, and the switch that the light lacks.
-TELLS = {'price': r'\n  spoilt, new light: \d+, \d+ ', 'lies_on': '^a switch is not in it$'}
+TELLS = {'price': r'\n  spoilt, new light: \d+, \d+ ', 'lies_on': '^a switch is not in it$', 'windows': '^of a picture of another size$'}
 
 
 def tells(name, gave, printed):
@@ -845,7 +845,8 @@ class Examples(unittest.TestCase):
         if not PROGRAM:
             self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
         whole = H.parts
-        for name, there, instead in (('price', 'spoilt[160:240, 40:120] += 300', 'pass'), ('lies_on', "w, a['without it'], haze", "w, a['with it'], haze")):
+        for name, there, instead in (('price', 'spoilt[160:240, 40:120] += 300', 'pass'), ('lies_on', "w, a['without it'], haze", "w, a['with it'], haze"),
+                                     ('windows', 'kept.others[0].why', 'str(kept.all)')):
             with self.subTest(name):
                 page = whole(name)
                 self.assertEqual(page['Example'].count(there), 1)

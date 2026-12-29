@@ -68,7 +68,7 @@ def windows(S, stores=None, *, animal=None):
     """Lists the kept windows of a photograph, and how much of the animal they hold.
 
     When: Was a place of this photograph opened before, by me or by somebody else? How much of the animal can be asked without a new fill?
-    Changes: nothing. It never asks.
+    Changes: nothing of the photograph. Without animal= it keeps Strehl's ground of it in BENCH_STORE; delete that when you like. It never asks.
     Group: Beside the calls
     Asked as: which places of this photograph were opened before, how much of the animal is covered by them, what did others open already, is this corner of the animal opened yet
     Arguments:
