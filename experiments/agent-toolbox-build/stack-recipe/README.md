@@ -652,7 +652,7 @@ between: `test_v_what_somebody`.
 
 | | The test that failed first |
 | --- | --- |
-| Somebody reads there | `test_o_who_reads`, `test_o_three_hundred`, `test_o_who_never`, `test_o_the_whole_call`, `test_o_no_other` |
+| Somebody reads there | `test_o_who_reads`, `test_o_three_hundred` (two), `test_o_who_never`, `test_o_the_whole_call`, `test_o_no_other` |
 | The last look | `test_o_what_comes` |
 | The same place by another way; a guard in each child | `test_w_whatever_way`, `test_w_a_line` with a row, `test_w_the_laying` |
 | What a stopped call says of the stack | `test_w_what_was_stopped`, with the recipe laid and without |
@@ -667,6 +667,16 @@ and `test_o_somebody_elses` for the other way round: a folder of somebody else a
 called the recipe, nor is one where nothing had been written yet (`test_o_where_nothing`), nor what
 another hand made of our own folder (`test_o_what_another_hand`); U3 `test_the_pages`,
 `test_v_what_comes_into`; U4 `test_v_nobody_is_told`, `test_j_a_packed`; U5 `test_v_this_set`.
+
+**No test asks for luck.** A run on main was red because Windows refused none of 300 renames, and
+the test asked for more than five. Now a refusal is planted, a clock is made, or a reader holds the
+file until the test ends: the 300 names (none to three refusals each, by plan), the reader who never
+lets go (he had let go after 6 s), the words of a laying that failed. What only the PC decides is
+printed and not asked: how often a true watcher is refused, whether a thread was in time, how many
+looks for a second name there were. `make.py` may take half an hour there and not 100 s. The set
+makes one folder in the place for temporary files, or where `STREHL_TEST_TMP` says. At its end, also
+after a failure, the drawn shots and every link in it go; and it makes no link that leads out of
+that folder, which `link` asks each time. What is still asked of the PC: 12 GB free on that disk.
 
 **Of rounds one to three:**
 
@@ -855,7 +865,7 @@ gives the number):
 
 ## 6. By hand, because no call did it
 
-No call existed for any of this. By hand: 2126 lines of the calls, 2473 of tests, 319 of the trial,
+No call existed for any of this. By hand: 2126 lines of the calls, 2533 of tests, 319 of the trial,
 and in scratch a program that takes each cure out and puts it back. A call that holds a test against a
 change is something that every lane writes anew.
 

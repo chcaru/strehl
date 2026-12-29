@@ -799,6 +799,10 @@ class Examples(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.enterClassContext(a_store())
+        # and an empty place for temporary files: what lies in the machine's own decides nothing here
+        own = cls.enterClassContext(tempfile.TemporaryDirectory(prefix='help-temp-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True))
+        cls.enterClassContext(mock.patch.dict(os.environ, TEMP=own, TMP=own, TMPDIR=own))
+        cls.enterClassContext(mock.patch.object(tempfile, 'tempdir', own))
 
     def test_the_made_stack_is_the_same_bytes(self):
         m = bench.made_stack()

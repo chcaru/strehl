@@ -297,7 +297,7 @@ class Case(unittest.TestCase):
     def alone(self, folder, *words, cwd=None, **more):
         env = {k: v for k, v in os.environ.items() if not k.startswith(('BENCH_', 'STREHL_', 'PYTHON'))} | more
         return subprocess.run([str(w) for w in (sys.executable, '-I', '-B', '-X', 'utf8', folder / 'make.py', '--kept', self.base / 'kept', *words)], env=env,
-                              cwd=cwd or self.root, capture_output=True, encoding='utf-8', timeout=100)
+                              cwd=cwd or self.root, capture_output=True, encoding='utf-8', timeout=1800)      # only against one that hangs
 
 
 class Writes(Case):
@@ -377,6 +377,7 @@ class Writes(Case):
         return ran
 
     def link(self, at, to):
+        self.assertTrue(Path(to).resolve().is_relative_to(TEMP), 'no link of this set leads out of its own folder')
         if os.name == 'nt':
             import _winapi
             _winapi.CreateJunction(str(to), str(at))
@@ -841,8 +842,9 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
         finally:
             end.set()
             t.join()
-        self.assertGreater(len(seen), 200)
-        self.assertEqual(set(seen), {1})
+        print(f'{len(seen)} looks while it was at work', file=sys.stderr)                       # how many, the load of the PC says; a line that links is found in the source too
+        self.assertLessEqual(set(seen), {1})
+        self.assertEqual({p.stat().st_nlink for p in stack.rglob('*') if p.is_file()}, {1})
 
     # ---- what a call laid down goes by its name, and nothing else goes ----
 
@@ -1017,7 +1019,7 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
     @contextlib.contextmanager
     def reads(self, which, share, for_s=None):
         """As a watcher of viruses or the desktop: from the first try to give `which` its name somebody has a file open there, for so many seconds,
-        or till Windows has refused one try. `share`: he lets others delete it meanwhile, as those do. Gives the tries, each with the time."""
+        or till Windows has refused one try, or 'for ever': till this ends. `share`: he lets others delete it meanwhile, as those do. Gives the tries, each with the time."""
         import _winapi
         tries, real, held, refused = [], os.rename, [], []
 
@@ -1026,7 +1028,7 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
             if Path(b).name == which and not held:
                 file = a if a.is_file() else a / 'recipe.toml'
                 held.append(_winapi.CreateFile(str(file), 0x80000000, 7 if share else 1, 0, 3, 0, 0))
-                if for_s:
+                if for_s and for_s != 'for ever':
                     threading.Timer(for_s, lambda: _winapi.CloseHandle(held[0])).start()
             try:
                 return real(a, b)
@@ -1035,8 +1037,12 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
                 if not for_s and len(refused) == 1:
                     _winapi.CloseHandle(held[0])
                 raise
-        with mock.patch.object(os, 'rename', rename):
-            yield tries
+        try:
+            with mock.patch.object(os, 'rename', rename):
+                yield tries
+        finally:
+            if for_s == 'for ever' and held:
+                _winapi.CloseHandle(held[0])
         while threading.active_count() > 1 and any(isinstance(t, threading.Timer) for t in threading.enumerate()):
             time.sleep(.01)
 
@@ -1049,7 +1055,8 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
                 with self.reads(which, share, for_s) as tries:
                     self.assertEqual(lay.lay(stack, self.laid_out(), 'mix', before, self.base / 'kept'), '')
                 same = [t for t in tries if Path(t[2]).name == which]
-                self.assertGreater(len(same), 1)                                                # refused, and tried again. How often, no clock of a busy PC can promise
+                if not for_s:                                                                   # he lets go only when Windows has refused one. Else a busy PC may be too late to be refused
+                    self.assertGreater(len(same), 1)
                 self.assertEqual(len({t[1:] for t in same}), 1)                                 # the same call each time
                 after = look.snapshot(stack)
                 self.assertEqual({k: v for k, v in after.items() if k.split('/')[0] != 'recipe'}, before)
@@ -1057,8 +1064,29 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
                 self.assertEqual(make.changed(stack / 'recipe/mix'), [])
 
     @unittest.skipUnless(os.name == 'nt', 'NOT RUN: a recipe is laid on Windows alone')
-    def test_o_three_hundred_of_three_hundred_get_their_name_beside_a_watcher(self):
-        at, end, refused = self.root / 'recipe', threading.Event(), []
+    def test_o_three_hundred_of_three_hundred_get_their_name(self):
+        """Each is refused none to three times, by plan and by a made clock, so that nothing hangs on the mood of the PC."""
+        at, real, refused, now = self.root / 'recipe', os.rename, [], [0.]
+        at.mkdir()
+        (self.root / 'named').mkdir()
+
+        def rename(a, b):
+            if len(plan):
+                refused.append(plan.pop())
+                now[0] += .7
+                raise OSError(13, 'planted', str(a), refused[-1], str(b))
+            real(a, b)
+        with mock.patch.object(os, 'rename', rename), mock.patch.object(lay, 'time', mock.Mock(monotonic=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))):
+            for k in range(300):
+                (at / f'.part-{k:012x}').mkdir()
+                plan = [5, 32, 5][:k % 4]
+                lay._patiently(lambda: os.rename(at / f'.part-{k:012x}', self.root / 'named' / str(k)))
+        self.assertEqual((len(list((self.root / 'named').iterdir())), list(at.iterdir()), len(refused)), (300, [], 450))
+
+    @unittest.skipUnless(os.name == 'nt', 'NOT RUN: a recipe is laid on Windows alone')
+    def test_o_three_hundred_beside_a_true_watcher_are_named_or_stay(self):
+        """Windows refuses here as it likes, so nothing is asked of how often: no folder is lost, and the count is printed."""
+        at, end, refused, late = self.root / 'recipe', threading.Event(), [], 0
 
         def watch():
             while not end.is_set():
@@ -1081,13 +1109,16 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
                     (at / f'.part-{k:012x}').mkdir()
                     for n in range(12):
                         (at / f'.part-{k:012x}/{n}').write_bytes(b'x')
-                    lay._patiently(lambda: os.rename(at / f'.part-{k:012x}', self.root / 'named' / str(k)))
+                    try:
+                        lay._patiently(lambda: os.rename(at / f'.part-{k:012x}', self.root / 'named' / str(k)))
+                    except PermissionError:
+                        late += 1
         finally:
             end.set()
             t.join()
-        self.assertEqual((len(list((self.root / 'named').iterdir())), list(at.iterdir())), (300, []))
-        self.assertGreater(len(refused), 5)                                                     # without another try so many had been lost
-        self.assertLessEqual(set(refused), {5, 32})
+        self.assertEqual((len(list((self.root / 'named').iterdir())), len(list(at.iterdir()))), (300 - late, late))
+        print(f'beside a true watcher: {len(refused)} refusals, {300 - late} of 300 got their name' + ('' if refused else
+              '. No refusal came, so this run shows nothing about the second try'), file=sys.stderr)
 
     @unittest.skipUnless(os.name == 'nt', 'NOT RUN: a recipe is laid on Windows alone')
     def test_o_who_never_lets_go_is_told_after_two_seconds(self):
@@ -1103,7 +1134,7 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
                         return real(step)
                     finally:
                         took.append(time.monotonic() - began)
-                with mock.patch.object(lay, '_patiently', timed), self.reads(which, share, 6) as tries, self.assertRaises(PermissionError) as why:
+                with mock.patch.object(lay, '_patiently', timed), self.reads(which, share, 'for ever') as tries, self.assertRaises(PermissionError) as why:
                     lay.lay(stack, self.laid_out(), 'mix', before, self.base / 'kept')
                 self.assertGreater(len([t for t in tries if Path(t[2]).name == which]), 1)
                 self.assertGreaterEqual(took[-1], 2)                                            # and the end of it: the next test, by a clock of its own
@@ -1279,15 +1310,30 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
                         held.append(_winapi.CreateFile(str(p.with_name('recipe.toml')), 0x80000000, 7, 0, 3, 0, 0))
         t = threading.Thread(target=read)
         t.start()
+        said = 'it was laid'
         try:
-            self.refused(r'Access is denied: .the stack.*recipe.*\.part-\w+. -> .the stack.*mix', self.keep, stack)
+            quiet(self.keep, stack)
+        except render.Refused as why:
+            said = str(why)
         finally:
             end.set()
             t.join()
             for h in held:
                 _winapi.CloseHandle(h)
-        self.assertEqual(len(held), 1)
+        if not held:                                                                            # nobody can promise that this thread gets its turn in time
+            print('the reader came too late, so this run shows nothing about the words of a refusal', file=sys.stderr)
+            self.assertEqual((said, (stack / 'recipe/mix').is_dir()), ('it was laid', True))
+            return
+        self.assertRegex(said, r'Access is denied: .the stack.*recipe.*\.part-\w+. -> .the stack.*mix')
         self.assertEqual(look.snapshot(stack), before)
+
+    def test_o_the_words_of_the_laying_come_through_whole(self):
+        """The laying is another program: what it dies of is what the call says, without a clock and without a reader."""
+        words = "PermissionError: [WinError 5] Access is denied: 'a' -> 'b'"
+        for code, err, said in ((1, f'Traceback\n  File "x"\n{words}\n', words), (1, 'REFUSED: not now\n', 'not now'), (1, '', 'it ended without a word')):
+            with self.subTest(said), mock.patch.object(W.subprocess, 'run', return_value=mock.Mock(returncode=code, stderr=err, stdout='')), self.assertRaises(W.Refused) as why:
+                W._lay('x')
+            self.assertEqual(str(why.exception), said)
 
     def test_o_no_other_refusal_is_tried_again(self):
         for why in (OSError(22, 'x', 'a', 183), OSError(2, 'x', 'a', 2), OSError(28, 'x', 'a', 112), PermissionError('STOPPED: by the guard'), look.Refused('x')):
@@ -1483,7 +1529,11 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
         for k, n in enumerate(('a.ARW', 'b.arw.straw'), 1):
             (at / n).write_bytes(b'drawn')
             self.assertRegex(what_is_left(at.parent), f'^left by this test, with {k} files? called as a shot is in it')
-        gone([at / 'a.ARW', at / 'b.arw.straw'])
+        self.link(at / 'way', self.root)
+        clear_up(at.parent)
+        self.assertRegex(what_is_left(at.parent), 'with no file in it that is called as a shot is')
+        self.assertEqual((list(at.iterdir()), self.root.is_dir()), ([], True))
+        self.assertRaises(AssertionError, self.link, at / 'out', HERE)
 
     def test_v_no_list_takes_a_shot(self):
         with mock.patch.dict(os.environ, BENCH_HOME=str(self.root)):
@@ -2468,6 +2518,16 @@ def what_is_left(folder):
         f'left by this test, with no file in it that is called as a shot is: {folder}'
 
 
+def clear_up(folder):
+    """At the end, also of a set that failed: the drawn shots go, by their names, and each link, so that nobody who clears the rest walks through one."""
+    for at, folders, files in os.walk(folder):
+        gone([Path(at, f) for f in files if f.lower().endswith(closed.SHOTS)])
+        for n in folders:
+            if os.path.isjunction(Path(at, n)):
+                os.rmdir(Path(at, n))
+
+
 if __name__ == '__main__':
     atexit.register(lambda: print(what_is_left(TEMP), file=sys.stderr))
+    atexit.register(clear_up, TEMP)                         # it runs first
     unittest.main()
