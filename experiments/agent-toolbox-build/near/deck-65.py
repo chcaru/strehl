@@ -80,7 +80,7 @@ def finish(out):
             case.room()
             with render.held('the deck of 65', need=14):
                 f = bench.finish(w, after, light=light, measured=L.base.KEPT / L.base.NAMES[which] / 'finish.json', filled_by=w.build)
-            got = t.lay((w, f, laid if name == 'mend' else np.float32((laid > 0) | (deep < ROUND))))
+            got = t.lay((w, f, laid if name == 'mend' else np.float32((laid > 0) | (deep < ROUND))), freed=name == 'shot')      # nothing held in the reference
             for r in mine:
                 x, y = r['x'] - got.corner[0], r['y'] - got.corner[1]
                 np.save(out / f'{name}-{r["x"]}-{r["y"]}-{r["colour"]}.npy', np.float32(got.codes[y - HALF:y + HALF + 1, x - HALF:x + HALF + 1]) / 257)

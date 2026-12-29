@@ -1,6 +1,6 @@
 """The fourth round's lines 1b to 1i, on two photographs: python -B lines-4.py plants|grain|own|mends three|beetle [always|never]. Line 1c: lines-4.py smeared all. The second lot of 1i: lines-4.py second three|beetle
 Line 3h: lines-4.py specks three, with a program and one turn on the graphics card. The others take neither.
-Lines 3d and 3e: lines-4.py given three|beetle [always|never]. Lines 3a and 3b: lines-4.py seen all. Lines 3f and 3g: lines-4.py discs all
+Lines 3d and 3e: lines-4.py given three|beetle [always|never]. Lines 3a and 3b: lines-4.py seen all. Lines 3f and 3g: lines-4.py discs all. Line 7, which lights stand on px that the finish holds: lines-4.py held three|beetle
 
 The heights here are the count's own and call nothing of the bench: the brightest px within 1 px, less the median of the ring from 2.8 to 5.6 px, in one colour. Which bench is
 asked: PROBE_BENCH, the scripts of a tree; each answer is written under its tag, NEAR_TAG, main or new, and `own` and `mends` read main's answer beside the new one.
@@ -467,6 +467,25 @@ def shares(found):
     return f'{len(found)} named, {len(down)} fell; {dict(said)}; of what fell open {sum("settle" in p.says for p in down)}'
 
 
+DRAWN = {'three': 'G:/strehl-work/tb-near3/store/through/green-scarab-a2-af04061c57ee-8ccb7fcf3872d7', 'beetle': 'G:/strehl-work/qf-mends2/store/through/black-jewel-beetle-b-deep-2880e8cc6074-de78cbee'}
+
+
+def held(which, _):
+    """Line 7: of the lights of 1b and 1e, and of those of 3d and 3e, which stand on px that the finish holds: there its shot has them too."""
+    own = np.load(pathlib.Path(DRAWN[which]) / 'drawn.npy', mmap_mode='r')
+    w, some, *_ = plants(which)
+    of = lambda w, q: [bool(own[p[0] + w.where(0, 0)[1], p[1] + w.where(0, 0)[0]]) for p in q]
+    said = {(p[0], p[1], p[2]): p[9] for p in json.loads((OUT / f'plants-{which}-finished-on-{TAG}.json').read_text())}
+    print(which, 'held px in the whole picture, share', round(float(np.asarray(own[::4, ::4]).mean()), 4), '; in the window', round(float(np.asarray(own[w.where(0, 0)[1]:, w.where(0, 0)[0]:][:w.shape[0], :w.shape[1]]).mean()), 4))
+    for kind, q in some.items():
+        yes, x0, y0 = of(w, q), *w.where(0, 0)
+        words = {t: dict(collections.Counter(next((s for (x, y, c), s in said.items() if c == COL[p[2]] and np.hypot(x - x0 - p[1], y - y0 - p[0]) <= 2.9), 'NOT NAMED') for p, h in zip(q, yes) if h == t)) for t in (True, False)}
+        print(f'  1b, 1e, finished: {kind} on held px {sum(yes)} of {len(q)}: {words[True]} ; elsewhere {words[False]}', flush=True)
+    del some
+    w, some, *_ = mended(which)
+    print('  3d, 3e:', {kind: f'{sum(of(w, q))} of {len(q)} on held px' for kind, q in some.items()}, flush=True)
+
+
 def main():
     what, which, how = (*sys.argv[1:], None)[:3]
     if what in ('plants', 'second'):
@@ -481,7 +500,7 @@ def main():
                     found = fallen(*((b, a) if back else (a, b)), shots=w, **turned).all
                     keep(f'{what}-{which}-{name}-{"back" if back else "on"}', found)
                 tell(name, w, some, found, back)
-    elif what in ('given', 'seen', 'discs', 'specks'):
+    elif what in ('given', 'seen', 'discs', 'specks', 'held'):
         globals()[what](which, how)
     elif what == 'grain':
         from bench import fallen

@@ -126,8 +126,8 @@ class Fallen:
         unit = 'steps of the root of the light' if old.light else 'steps of 255'
         self.floor = (f'Asked: lights up to some 4 px wide and lines, {least:g} {unit} or more over what is round them, each colour by itself, of which one picture holds under '
                       f'{share:.0%} of the other. Not seen: a lower or a broader one, the shoulder of a brighter one, many small losses that each stay over that, and one that '
-                      'lies within 1 px of a brighter one now. And about three in ten of the lights of 1 or 2 px that a change smears: of 359 on a finished picture 255 were named, and 1 of the 51 whose '
-                      'mean within 1.3 px stood under 6 steps, however bright the px itself.' + (f' {BARE}' if windows and merges is None and not old.light else ''))
+                      'lies within 1 px of a brighter one now. A light of up to 7 px is asked by its brightest px too, from twice that on, .small: of 359 such lights on a finished picture that were smeared '
+                      'by .7 px 355 were named, and 47 of the 51 whose mean within 1.3 px stood under 6 steps.' + (f' {BARE}' if windows and merges is None and not old.light else ''))
         every, self.moved, self._asked = [], 0, 0
         for fell, one, other in ((True, old, new), (False, new, old)):
             found, self.moved, asked = self._search(one, other, least, share)
@@ -312,7 +312,7 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
     """Names each small light that fell or was added, and which side the shots take.
 
     When: The new picture is better where I mended it. Did it lose a speck, a sparkle or a hair somewhere on the way?
-        On real mends it leaves about three of four lights open, and of lights one or two px wide that a change smears it misses about three in ten.
+        On real mends it leaves eight or nine of ten lights open, and of lights one or two px wide that a change smears it misses about one in a hundred.
     Changes: nothing. Only `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: did a speck fall out, a sparkle that is gone in the new version, small lights lost between two versions, which specks are dimmer than before, compare two finished
@@ -340,6 +340,8 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
     Gives: an answer that prints itself. Each light has .says, one of six: "fell and is real", "added and is false", "the shots do not settle it", "no shot is kept here, nobody can say", "fell and is
         blur", "added and is real". `.against` has the first two, `.unsettled`, `.unseen` and `.good` the rest, `.all` every one, `.counts` how many. Each has .x, .y, .colour, .before and .after, how high it
         stood and stands over what is round it, .plane, the one that the answer rests on, .shot, how high a thing of that shape stands there in steps of the root of the light or None, and .long, the length of a line in px.
+        .small says that a light has 7 px or fewer: then its heights are of its brightest px, over the middle of the ring. Fell and is real is said of the place and its plane: look at
+        .plane before you lay the old light back, for what stood there may have been a hot px over a small light of another depth.
         At an open light .plane is no such plane: it has something of that shape, and is mostly out of focus. On a sheet of a real case 17 of 24 showed a ring or fog there, so judge by the first two pictures.
         `.crop(k)` is old, new and that plane side by side, `.save('file.png')` draws the first 24. `.floor` says what was asked and what this cannot see, and stands under every print.
         How it judges: a plane shows the light as a thing of its own, in its shape, gone ten planes away: real. Else the 13 px round it, in its colour, are held against every plane, once from each picture. Where the
@@ -350,11 +352,12 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
         A light is the mean within 1.3 px less that of the ring from 2.8 to 5.6 px. It fell where the best within 1 px keeps under four fifths. A line is asked with
         a ruler of 13 px in twelve directions, against what lies on both sides of it.
     Costs: both pictures are read, and with shots= every plane of each window twice, for what fell and for what was added. Only where a pixel moved by over a step anything is asked. No card.
-    Cannot: see a light under 6 steps, or one that was broad and is dimmer. Those 6 are of the mean within 1.3 px over its ring, not of the px: a blue light whose px stood 21 over its ring had 4.7, and was not named. least=4 names it. Settle most of them. On one beetle, with the merges given, 795 lights fell at 195 mends: 31 were called
-        real, 188 blur, 576 open, and two of three specks that a review had found were among the open ones. Of the six called real by what lies round them the eye took three. So where much
+    Cannot: see a light under 6 steps, or one that was broad and is dimmer. Those 6 are of the mean within 1.3 px over its ring; of a light of 7 px or fewer its brightest px is asked too, from 12 steps on. Settle most of them. On one beetle, with the merges given, 973 lights fell at 195 mends: 38 were called
+        real, 164 blur, 771 open, and two of three specks that a review had found were among the open ones. Of the six called real by what lies round them the eye took three. So where much
         depends on it, look at those that are called real, and at the open ones too. See the shoulder of a brighter light, which is no top of its own: one that went from 39 to 6 was not named in that colour. Of round spots 2 to 3 px wide, planted on plain skin, it named 20 of 24 of 20 steps, and half of those of 10 to 15; in the midst of other
         drawing under half of 20 steps, and one in eight of 10. It misses a loss where a brighter thing came to stand within 1 px, and where many small losses each stay over four fifths.
         Know a light that moved by 2 px: it fell, and was added.
+        See a hard edge. Of finished pictures: where the finish held its own px the shot has them too, and this call sees no fault there. The print of t.lay(...) names those places.
         Say which picture is better: nearer does, place by place.
     Near: through, lost, judge, foreign, seam, fold
     """
