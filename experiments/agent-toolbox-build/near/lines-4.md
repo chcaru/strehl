@@ -63,6 +63,23 @@ deck, a disc or a rule counts them.
 | **1h** | not more wrong | a list that somebody can read: on the 195 mends of the scarab no more than 1.5 times the 795 fallen lights of main. Of those that only the new measure names and calls real, the shot holds at least nine in ten. On the beetle the same bound, from the chosen file to the fourth trial's file, both as kept, against main on that pair. On both the share left open is told, main's beside it. | 795 |
 | **1i** | not more wrong | on each photograph 40 hits of one px and one colour, planted in one plane at 8 times its grain, in none beside it, and laid into the old merge alone, then into the new alone: at most 1 of 40 says "fell and is real", and at most 1 says "added and is real" | to be run |
 
+**1i has two lots.** The first FAILED as written, at one figure, and stays in the record. Its places were
+asked for light in the hit's plane and the two beside it only. At 14 of the scarab's 40 and 15 of the
+beetle's another plane holds a small light. By the reader, before the second was drawn:
+
+- *Second lot.* The hits are planted only where no plane but the hit's own has a quarter of the hit's
+  height within 1 px, in its colour: the count's own words for "no shot holds it", as in 1e. Seed
+  20261230; spots are drawn in one order over the window, and the first 40 that meet the rule are taken,
+  on each photograph. The rule and the seed are committed before the draw, and the code of `fallen` is
+  not changed between the two lots. Otherwise as before: at most 1 of 40 each way, in the merges and in
+  the finished pictures. The lot is drawn once. Both lots stand in the record, the first as FAILED.
+- *The 14 and the 15, by themselves.* Where another plane holds a light, "fell and is real" or "added
+  and is real" is right only if `.plane` is within 2 of a plane that holds it and not within 2 of the hit's
+  own. Any other such answer is wrong. None may be. If one of the failing answers names the hit's own
+  plane, 1i has failed in earnest, whatever the second lot says.
+- *3e keeps its lot, all 40 hits, as written.* `fold` answers with px and not with a word: what it gives
+  back is what the old merge had there, and that is the hit.
+
 A picture against itself names nothing, as now. The planes are read no oftener than now, twice.
 
 ## 2. Light of another place
