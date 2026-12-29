@@ -684,9 +684,9 @@ class Moves(unittest.TestCase):
     def foot(self, file):
         return bench.field(file, 'left foot', round_(self.left[2:]), joints=self.left[2:], edge=2)
 
-    def test_bones_keep_their_length_in_the_picture_itself(self):
-        """R11: by discs that were drawn at the joints before the move, and not by what the answer says."""
-        a, to, file = self.a.copy(), self.turned(0, 15, 15), self.out()
+    def grown(self, to):
+        """By how many px the bones differ after a move, by discs that were drawn at the joints before it: read from the finished file."""
+        a, file = self.a.copy(), self.out()
         for p in self.left:
             cv2.circle(a, tuple(int(v) for v in p), 5, (65535, 0, 65535), -1)
         tifffile.imwrite(file, a, photometric='rgb')
@@ -700,16 +700,27 @@ class Moves(unittest.TestCase):
                 out.append((X[on].mean(), Y[on].mean()))
             return JO.lengths(np.array(out))
         r = retouch(file, self.leg(file=file), joints=to, out=self.out(), why='crooked')
-        self.assertLess(np.abs(bones(self.read(r), to) - bones(a, self.left)).max(), 1)
-        long = retouch(file, self.leg(file=file), joints=self.left * (1, 1.1), out=self.out(), why='longer')
-        self.assertGreater(np.abs(bones(self.read(long), self.left * (1, 1.1)) - bones(a, self.left)).max(), 1)
+        return bones(self.read(r), to) - bones(a, self.left)
+
+    def test_bones_keep_their_length_in_the_picture_itself(self):
+        """R11 up to 15 degrees, by discs and not by what the answer says."""
+        for turn in ((0, 15, 15), (0, 15, 0), (0, 0, -15)):
+            with self.subTest(turn):
+                self.assertLess(np.abs(self.grown(self.turned(*turn))).max(), 1)
+        self.assertGreater(np.abs(self.grown(self.left * (1, 1.1))).max(), 1)
+
+    def test_bones_keep_their_length_at_25_degrees(self):
+        """R11 as the line asks it."""
+        for turn in ((0, 25, 0), (0, 0, -25), (0, 25, 25), (0, -25, 0), (0, 0, 25)):
+            with self.subTest(turn):
+                self.assertLess(np.abs(self.grown(self.turned(*turn))).max(), 1)
 
     def test_the_glow_of_a_leg_goes_with_it(self):
         """R11, the place that was left: on black ground no px there stands over 2 of 255, where the leg had a rim of glow wider than it was named."""
         Y, X = np.indices(self.a.shape[:2]).astype(float)
         p, q = self.left[2:]
         t = np.clip(((X - p[0]) * (q - p)[0] + (Y - p[1]) * (q - p)[1]) / ((q - p) @ (q - p)), 0, 1)
-        glow = 14 * np.exp(-np.maximum(np.hypot(X - p[0] - t * (q - p)[0], Y - p[1] - t * (q - p)[1]) - 16.5, 0) / 5)
+        glow = 14 * np.exp(-np.maximum(np.hypot(X - p[0] - t * (q - p)[0], Y - p[1] - t * (q - p)[1]) - 16.5, 0) / 8)
         a, file = np.maximum(self.a, bits(np.where(glow < 2.5, 0, glow))[..., None]), self.out()
         tifffile.imwrite(file, a, photometric='rgb')
         there = np.s_[325:400, 40:180]
