@@ -326,10 +326,11 @@ A reader then tried 147 roads into a made capture folder, and twelve led there (
 
 MEASURED: each has a test that fails on the code before, twelve tests in all with the two faults of
 `real-fill.py`, the engine that was left alive, the recipe beside a render and the logs of
-`with-a-program.py`. One look takes 1 to 2 thousandths of a second. The reader's 147 roads, run again as
-they are: none leads among shots, of 708 calls, and none beside them; on the code before, run again the
-same day, 14 lines wrote there and four beside. One read a row of `ended.json` that is gone now; with
-the path made in its place it leads nowhere either.
+`with-a-program.py`. One look takes 1 to 2 thousandths of a second. The reader's 147 roads, run again on
+this head: none leads among shots, of 707 calls, and none beside them; on the code before, 14 lines
+wrote there and four beside. One of its probes reads a row of `ended.json` that is gone now, and ends
+there; with the path made in its place it leads nowhere either (on the head before main came in a second
+time).
 
 What the reader left open, one by one:
 
@@ -342,12 +343,13 @@ What the reader left open, one by one:
 - **The small holds.** The lock folder is asked at every call now, as the four are. That came into main
   with the stack recipe (`pace.locks`), and its two folders of tickets are looked at too. `run` asks,
   small or not.
-- **`run` with a program that is not `strehl stack`.** What its words mean nobody here can tell. They
-  are not asked. Its settings in `env=` are.
-- **`run --out` beside a folder of shots**, and not in it, is let through: a person may keep shots and
-  pictures under one roof. The four folders of the bench are refused there, for it lays more in them.
-- **A capture two levels below a folder of the bench** is not seen, as before. A delete does look at
-  every depth.
+Three roads stay open. The reader decides whether they may:
+
+| The road | What a person must do to be hurt by it | What is hurt |
+| --- | --- | --- |
+| `run` with a program that is not `strehl stack`, another command of strehl among them | hand it a line of words of his own in which a file under a capture folder stands as the place to write. What such words mean nobody here can tell, so they are not asked; the settings in `env=` are | what that program writes: a new file among the shots, or a shot, if its very name is given and the program writes over it |
+| `run`, with `--out` beside a folder of shots and not in it | name a file in the folder that holds his captures. It is let through on purpose, for a person may keep shots and pictures under one roof; the bench's own four folders are refused there | no shot. A picture lies beside the capture folders, and a file of that very name there may be written over |
+| a capture two or more levels below a folder of the bench | set `BENCH_STORE` or another of the four to a folder with captures deep in it, as to the top of a disk | no shot. The bench's folders come to lie at the top of that place. Its names are its own, and a delete takes only what it made and looks for shots at every depth first |
 
 **A recipe laid beside a render.** `listing` in `render.py` counted the folder `recipe`. So a render was
 thrown away as "the capture changed" when a recipe was laid into that stack while the engine read. It is
@@ -361,8 +363,14 @@ a word without a look at the moment when it happens. A tree is deleted in one pl
 `closed.discard`. It leaves a link, a closed place, a folder with shots at any depth, and one that
 cannot be listed to the end, and says so. A test reads these five files and fails where another tree is
 deleted. `may` and `refuse` are the one check: where a path truly leads, and whether shots lie there or
-above. "The same" speaks of the row before. Fourteen other files of the bench delete folders of their
-own (`arms`, `finish`, `judge` and more): they were not looked at here.
+above. "The same" speaks of the row before.
+
+Not looked at here, and the next lane's work. Fourteen other files in `scripts/bench` delete a whole
+folder by `shutil.rmtree`: `arms.py`, `ask.py`, `develop.py`, `finish.py`, `help.py`, `history.py`,
+`judge.py`, `lost.py`, `made.py`, `offer.py`, `remake.py`, `shelf.py`, `shots.py` and `studies.py`.
+Eight more delete or rename single files, empty folders or a temporary folder of Python's:
+`compose.py`, `look.py`, `mix.py`, `photograph.py`, `taken.py`, `through.py`, `withstack_lay.py` and
+`withstack_make.py`. The last two have a guard and a review of their own.
 
 | Line | What goes, or gets a name | Where its path comes from, and what asks |
 | --- | --- | --- |
@@ -495,14 +503,27 @@ stays in the store, some hundred bytes, and nothing holds it.
 
 Now the program is born in the job: Windows takes the job in the one call that makes the program. Python
 has no word for that, so `_make` in `pace.py` makes that call, and Python's own code does the rest. No
-program stands still any more. Whoever listens for programs in Python, as the guard of a stack does
-while a recipe is laid, hears of these as of others: `_make` says it. The guard lets that one call of
-Windows through from `pace.py` alone, and judges the words as before. Which test it was cannot be told
+program stands still any more. Which test it was cannot be told
 from what was left: its fill, at 8, 8, is the first of many tests, and a run that is stopped from
 outside kills the bench at any moment. ARGUED: the last.
 
 Not mended: the short check of a recipe before a render, and a question to the history, are plain
 children. Where the bench is killed then, they run to their own end, some seconds later.
+
+**For the reader of the stack recipe.** One line of its guard is changed: `_heard` in
+`withstack_make.py` lets `CreateProcessW` through too, where `pace.py` asks for it.
+
+1. `pace.py` must make its programs by that call itself, for only there can Windows be told the job in
+   the moment of the birth, and Python's own way of starting a program has no word for a job.
+2. Of such a program the guard still judges what it judged before, its words and the folder where it
+   will stand, for `_make` tells of each one by the same event as Python's own call; every other call of
+   Windows that changes a file, and this one from any other file, is still stopped.
+3. `test_whoever_listens_for_programs_hears_of_ours` fails if `pace.py` starts one without telling, or
+   if the guard no longer lets it through; a word that names a file in the stack is refused in it.
+
+Two texts of `test-bench-withstack.py` follow: the line of `render.py` into which a harm is laid is
+written otherwise now, and `render.watched` with a log among shots is on the list of what does no harm
+without the guard, for it refuses that itself.
 
 ## A stranger with the number of the child
 
@@ -573,25 +594,27 @@ It fails if the fill takes more than 34 GB, or more than the forecast says of th
 
 ## The checks of the fifth round
 
-The base is main 8d2102fb7, merged in; the made-up engine and made stacks alone, but where a program is
+The base is main 13036c7eb, merged in; the made-up engine and made stacks alone, but where a program is
 named. All are the author's own.
 
-- MEASURED: `scripts/test-bench-whole.py` 112, and 113 with BENCH_PROGRAM set, for one more came
-  between; its engine is made up in both. Without a program every set of the bench passes, the shelf's
-  and the studies' too, with both `--check`, and the first screen has 45 lines. Among them guards 64, p1
-  70 (35 skipped), m1 43 (21), help 81 (65).
-- With main's programs of a188c6613, by `with-a-program.py` of this branch: help 81, m1 43, p1 70, arms
-  78, compose 67, finish 15 (1 skipped), gaps 75, judge 61, replay 18, rule 9, history 76 (1 skipped).
-  None fails. In the first run five of m1 did: they had laid shots into `files` of the bench's own
-  folder, where it keeps notes, and since each place is judged at every call nothing is written there
-  any more. The test has a folder of its own now.
-- 46 changes to the code for this round, each of which must break the test that is named: all are
+- MEASURED on this head, without a program: `test-bench-whole.py` 113, guards 64, withstack 101 (1
+  skipped), help 97 (65), asked 31 (1), p1 70 (35), m1 43 (21), given 6. Both `--check` pass, and the
+  first screen has 45 lines. `asked.py taken` says "None lost" against that main.
+- The same with main's programs of a188c6613, by `with-a-program.py` of this branch: p1 70, m1 43, help
+  97, withstack 101, none skipped. The set of the whole jobs beside it, with BENCH_PROGRAM set, 113; its
+  engine is made up in both.
+- On earlier heads of this round, and not again since main came in a second time: every other set
+  without a program (at 14b970182), and with one (at 8394789f9) arms 78, compose 67, finish 15 (1
+  skipped), gaps 75, judge 61, replay 18, rule 9 and history 76 (1 skipped). None failed. In the first
+  run with a program five of m1 did: they had laid shots into `files` of the bench's own folder, where
+  it keeps notes, and since each place is judged at every call nothing is written there any more. The
+  test has a folder of its own now.
+- 48 changes to the code for this round, each of which must break the test that is named: all are
   caught. Four were not at first (a link handed to `discard`, `store=` that holds a capture, a lock
   among shots, a lock folder that holds captures), and the tests were made sharper. Of the turns' ten
   all are caught.
-- The stack recipe's set was run too, and found what no test here had: its guard stopped every recipe,
-  for the engine's new way of starting was not told. It is told now, and the set passes: 97 (1 skipped).
-  Two texts of that set follow this code.
+- The stack recipe's set found what no test here had: its guard stopped every recipe, for the engine's
+  new way of starting was not told. It is told now.
 
 ## What is open
 
