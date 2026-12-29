@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -191,6 +192,33 @@ class Refusals(Case):
             with self.subTest(where.name), self.assertRaises(closed.Closed):
                 self.make(store=where)
             self.assertEqual(sorted(shots.rglob('*')) + sorted(above.rglob('*')), before)
+
+    @unittest.skipUnless(os.name == 'nt', 'a junction is of Windows')
+    def test_a_store_that_is_a_capture_by_a_link(self):
+        import _winapi
+        shots, link = self.top / 'linked', self.top / 'link'
+        shots.mkdir()
+        (shots / 'one.ARW').write_bytes(b'')
+        (shots / 'events.jsonl').write_text('')
+        _winapi.CreateJunction(str(shots), str(link))
+        try:
+            with self.assertRaises(closed.Closed):
+                self.make(store=link)
+            self.assertEqual(len(list(shots.iterdir())), 2)
+        finally:
+            os.rmdir(link)                              # the link alone
+
+    def test_shots_that_came_while_it_was_made(self):
+        store = self.top / 'later'
+        store.mkdir()
+
+        def and_shots_come(part, about, program, to):
+            averaged(part, about, program, to)
+            (store / 'one.ARW').write_bytes(b'')
+            (store / 'events.jsonl').write_text('')
+        with mock.patch.object(A, '_merged', and_shots_come), self.assertRaises(closed.Closed):
+            self.make(store=store)
+        self.assertFalse([p for p in store.iterdir() if re.fullmatch('arrays-[0-9a-f]{24}', p.name)])
 
     def test_too_little_room(self):
         little = lambda gb: mock.patch.object(A.shutil, 'disk_usage', lambda _: types.SimpleNamespace(free=gb * 1e9))
