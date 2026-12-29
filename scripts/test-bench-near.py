@@ -750,7 +750,7 @@ class OnePixel(Windows):
                 a = near.folded(self.w, None, (*HAIR, 34, 30), None, self.wiped(HAIR), {}, finished=bench._finished(self.w, finished))
                 b = near.folded(self.w, None, (x, y, 20, 21), None, self.true, {}, finished=bench._finished(self.w, finished))
                 self.assertIn(words, repr(b) + repr(a))
-        with self.assertRaisesRegex(ValueError, 'covers the place'):
+        with self.assertRaisesRegex(ValueError, '400 x 200 px and the photograph 400 x 400: it was cut'):
             bench._finished(self.w, FINISHES[0](self.true)[:200])
         x, y = self.w.where(0, 0)
         for what in (self.true, (FINISHES[0](self.true), (x + 10, y))):         # the light of a merge, and a picture that begins 10 px further right
@@ -758,6 +758,21 @@ class OnePixel(Windows):
                 bench._finished(self.w, what)
         with self.assertRaisesRegex(ValueError, 'goes with inside='):
             bench.fold(self.w, finished=FINISHES[0](self.true))
+
+    def test_a_finished_file_that_was_cut_is_not_read_as_if_it_began_at_the_corner(self):
+        """The window begins 40 px from the left edge of its photograph. The file of a finish has a margin of 30 px beyond that edge: it is large enough to hold the window from 0, 0 on."""
+        w = kept(Path(self.room.name) / 'cut-file', [self.true] * 3, self.true, left=40)
+        full = np.pad(FINISHES[0](self.true), ((0, 0), (40, 0), (0, 0)))
+        cut = np.pad(full, ((0, 0), (30, 0), (0, 0)))
+        file = Path(self.room.name) / 'cut.tif'
+        old.tifffile.imwrite(file, cut)
+        for what in (str(file), file, cut):
+            with self.assertRaisesRegex(ValueError, r'470 x 400 px and the photograph 440 x 400: it was cut, and nobody knows where it begins'):
+                bench._finished(w, what)
+        whole = bench._finished(w, full)
+        for what in ((str(file), (-30, 0)), (cut, (-30, 0))):
+            a = bench._finished(w, what)
+            np.testing.assert_array_equal(a.cut(np.s_[:, 40 - a.corner[0]:440 - a.corner[0]]), whole.cut(np.s_[:, 40:440]))
 
     def test_past_its_places_a_mend_moves_no_px_and_one_that_is_laid_alone_leaves_the_others(self):
         """As the page says it: a second place is folded into the mended merge, and the first stands to the bit."""

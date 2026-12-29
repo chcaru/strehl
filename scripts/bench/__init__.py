@@ -895,7 +895,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, finished=None, 
             into the whole one. (x, y, r): r pixels to each side, 4 to 200. No plane is typed: it finds the few that hold the drawing. With a plane,
             (x, y, r, 140), that is the sharp one. lost(w, at='grid') finds places: found.only(0, 3) gives those that you looked at. A mask is 0 to 1 over the window's place. With planes= those are taken.
         into (a merge, or light over the place): with inside=, what the places are laid into, in the place of today's whole merge.
-        finished (a finished picture): with inside=, the picture that was finished from that merge: what through gave, a whole finished file, or (an array, the address of its first px). Then what is given back is judged by its steps.
+        finished (a finished picture): with inside=, the picture that was finished from that merge: what through gave, or a finished file or array as large as the photograph. One that was cut wants the address of its first px too, (file, (x, y)). Then what is given back is judged by its steps.
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
             averaged. 'haze': blurred light of other planes veils no dark skin (if the recipe has it on).
@@ -1118,7 +1118,11 @@ def _finished(w, what):
     from .fallen import _Picture
     a = _Picture(*what[:1], w, what[1]) if isinstance(what, tuple) else _Picture(what, w, None)       # an array with the address of its first px
     (x, y), (h, wide), (x0, y0) = w.where(0, 0), w.shape, a.corner
-    if a.light or x < x0 or y < y0 or x + wide > x0 + a.a.shape[1] or y + h > y0 + a.a.shape[0]:
+    size, its = tuple(w._size[::-1] if w.turn % 2 else w._size), a.a.shape[1::-1]
+    if not a.light and not isinstance(what, tuple) and not hasattr(what, 'codes') and its != size:       # a finish cuts its file round the animal
+        raise ValueError(f'finished= is {its[0]} x {its[1]} px and the photograph {size[0]} x {size[1]}: it was cut, and nobody knows where it begins. Give the address of its first px too, '
+                         'finished=(the file, (x, y)), or what through gave, which knows its own')
+    if a.light or x < x0 or y < y0 or x + wide > x0 + its[0] or y + h > y0 + its[1]:
         raise ValueError(f'finished= is a finished picture that covers the place of this window, {wide} x {h} px from {(x, y)} on: what through gave, or a whole finished file')
     return a
 
