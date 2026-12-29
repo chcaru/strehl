@@ -15,6 +15,7 @@
 //!
 //! Both are steps of Strehl's own that change nothing: so the list says it for good.
 //! Lines that are *damaged* are another matter: see `history-mend.rs`.
+use super::mend::parts_of;
 use super::read::{as_written, own_check, sane};
 use super::*;
 
@@ -105,6 +106,10 @@ fn told(lines: &[Line]) -> String {
     )
 }
 
+fn came_back(gone: &str) -> String {
+    format!("the end of this history's file was gone and is back from its second copy: {gone}")
+}
+
 pub(super) fn lines_of(text: &[u8]) -> impl Iterator<Item = &[u8]> {
     let lines = text.split(|b| *b == b'\n').map(<[u8]>::trim_ascii);
     lines.filter(|l| !l.is_empty())
@@ -155,6 +160,15 @@ impl Spare {
             for text in second[end..].split_inclusive(|b| *b == b'\n') {
                 // The second one may have been cut off as well.
                 let Some(line) = whole_line(text.trim_ascii()) else {
+                    // Lines that only lost a line end are there still. Its person sees them.
+                    let rest: Vec<Line> = lines_of(&second[end..])
+                        .flat_map(parts_of)
+                        .filter_map(whole_line)
+                        .collect();
+                    if !rest.is_empty() {
+                        more.extend(rest);
+                        end = second.len();
+                    }
                     break;
                 };
                 more.push(line);
@@ -171,6 +185,7 @@ impl Spare {
         let cut = lines_of(first).filter_map(|l| serde_json::from_slice::<Line>(l).ok());
         has.extend(cut.map(|l| l.stood));
         let gone: Vec<Line> = lines_of(&second)
+            .flat_map(parts_of)
             .filter(|l| as_written(l) && own_check(l).is_none_or(|c| !has.contains(&c)))
             .filter_map(|l| serde_json::from_slice(l).ok())
             .collect();
@@ -214,6 +229,14 @@ impl History {
         }
     }
 
+    /// What the first file has, and the end that only the second copy has still; and that said.
+    pub(super) fn with_its_end(&self, first: &[u8]) -> (Vec<u8>, Option<String>) {
+        match Spare::of(&self.edits, first) {
+            Spare::HasMore(whole, gone) => (whole, Some(came_back(&gone))),
+            _ => (first.to_vec(), None),
+        }
+    }
+
     /// Its file had lost lines when this was read, and nobody has put them back yet.
     pub fn lost_its_end(&self) -> bool {
         self.short
@@ -224,12 +247,7 @@ impl History {
     /// first file has then.
     pub(super) fn mended_by_the_spare(&self, file: &mut File, first: Vec<u8>) -> Result<Vec<u8>> {
         let (mut bytes, said) = match Spare::of(&self.edits, &first) {
-            Spare::HasMore(whole, gone) => (
-                whole,
-                format!(
-                    "the end of this history's file was gone and is back from its second copy: {gone}"
-                ),
-            ),
+            Spare::HasMore(whole, gone) => (whole, came_back(&gone)),
             Spare::Apart(Some(gone)) if !self.as_before => {
                 if Self::read(&self.edits, &first).closed.is_some() {
                     return Ok(first); // its person shuts out the damage first

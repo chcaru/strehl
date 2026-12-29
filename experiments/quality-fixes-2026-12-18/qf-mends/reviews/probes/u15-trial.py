@@ -1,0 +1,12 @@
+"""A trial in memory, no file made: the newer final's kept light in four more discs of the new file (full to r, gone at r + 4). Heights before and after, grid share (the energy of the 2 to 4 px lines, by the lane's own
+picture of it: newer less no-grid, share brought back), and one picture: newer | the file as it is | with the discs | the sharp shot, at 6 times; then the arm at 1, 2 and 3 times."""
+from base3 import *
+D = [(2565, 2978, 6, 'the green arm', 130), (4068, 5270, 3, 'a small point', 142), (3919, 5506, 4, 'the fringe under the glint', 144), (2606, 2824, 6, 'half ring that the shots do not hold', 130)]
+V = [arr(q) for q in (NEWER, BOTH)]; cubes = [(tuple(map(int, k.split(','))), q[k]) for n in WINDOWS for q in [np.load(O / f'cubes-{n}.npz')] for k in q.files]; h = 24; t = []; small = []
+for x, y, r, w, k in D:
+    a, b = (crop(v, x, y, h) for v in V); g, e = np.mgrid[-h:h + 1, -h:h + 1]; q = np.clip((r + 4 - np.hypot(g, e)) / 4, 0, 1)[..., None]; q = q * q * (3 - 2 * q); c = b + q * (a - b); H = lambda v: ff(v)[h - 1:h + 2, h - 1:h + 2].max((0, 1)).round().astype(int).tolist()
+    lines = lambda v: float(np.abs(v[..., 1] - cv2.GaussianBlur(v[..., 1], (0, 0), 1.2)).mean()); far = np.hypot(g, e) > r; print(f'{x},{y} r{r} {w}: newer {H(a)} as it is {H(b)} with the disc {H(c)} | px changed over 1 step {int((np.abs(c - b).max(-1) > 1).sum())}, of these beyond r {int(((np.abs(c - b).max(-1) > 1) & far).sum())} | nearest mend px', end=' ')
+    m = np.abs(crop(arr(THIRD), x, y, h) - a).max(-1) > .5; print(round(float(np.hypot(g, e)[m].min()), 1) if m.any() else 'over 24')
+    cells = [a, b, c]; (cx, cy), z = min(cubes, key=lambda s: np.hypot(s[0][0] - x, s[0][1] - y)); p = np.float32(z[k - 1:k + 2]).mean(0); s = cv2.warpAffine(p, np.float32([[1, 0, cx - x], [0, 1, cy - y]]), (2 * h + 1,) * 2); ok = s.sum(-1) > 0; s = s * (a[ok].mean(0) / s[ok].mean(0)); cells.append(np.clip(s, 0, 255)); t.append(tile(cells, f'{x},{y} newer | the file now | with a disc of the newer | sharp shot {k} | {w}', 6))
+sheet('u15', t); f = [crop(v, 2565, 2978, 110) for v in V]; f = [np.clip(v, 0, 255).astype(np.uint8)[..., ::-1] for v in f]
+one = np.zeros((663, 1326 + 442, 3), np.uint8); one[:221, :221], one[221:442, :221] = f; two = [cv2.resize(v[55:166, 55:166], None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC) for v in f]; one[:333, 440:773], one[:333, 780:1113] = two; cv2.imwrite(str(O / 'u15-size.png'), one[:445, :1120])

@@ -1,0 +1,7 @@
+"""The 17 mends that r16 does not call nearer or more alike, by eye: newer | candidate | the raw shot in its own tint."""
+from base import *
+N, C = pic('newer'), pic('candidate'); who, mends = parts(); t = []
+for o in [o for o in json.loads((O / 'skin.json').read_text()) if o['d'][1] >= o['d'][0] or o['like'][1] <= o['like'][0]]:
+    i = o['i']; z = np.load(O / f"crops-{o['window']}.npz")[str(i)]; x0, y0 = CORNER[o['window']]; H, W = np.load(A / f"out/base-{o['window']}.npy", mmap_mode='r').shape[:2]; j, k = np.nonzero(who == i); a0, b0 = max(j.min() - 18, y0 - Y), max(k.min() - 18, x0); r = np.sqrt(np.maximum(z, 0)); a, c = (np.float32(v[a0:a0 + r.shape[0], b0:b0 + r.shape[1]]) / 257 for v in (N, C)); m = r.max(2) < np.quantile(r.max(2), .7); r = r * (a[m].mean(0) / r[m].mean(0)); y, x = (int(v) for v in np.argwhere((np.abs(a - c).max(2) * (who[a0:a0 + r.shape[0], b0:b0 + r.shape[1]] == i)) > 12).mean(0)) if (np.abs(a - c).max(2) > 12).any() else (r.shape[0] // 2, r.shape[1] // 2)
+    y, x = min(max(y, 25), r.shape[0] - 26), min(max(x, 25), r.shape[1] - 26); g = np.hstack([np.pad(np.uint8(np.clip(v[y - 25:y + 26, x - 25:x + 26], 0, 255)).repeat(4, 0).repeat(4, 1), ((16, 2), (1, 1), (0, 0))) for v in (a, c, r)]); cv2.putText(g, f"{o['x']},{o['y']} d {o['d'][0]} > {o['d'][1]} like {o['like'][0]} > {o['like'][1]}", (3, 12), 0, .42, (255,) * 3, 1); t.append(g)
+t += [t[0] * 0] * (-len(t) % 3); cv2.imwrite(str(O / 'r28.png'), np.vstack([np.hstack(t[i:i + 3]) for i in range(0, len(t), 3)])[..., ::-1])

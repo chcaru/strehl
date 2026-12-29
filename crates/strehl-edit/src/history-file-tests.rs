@@ -815,7 +815,7 @@ fn the_report_grows_as_the_file_does() {
         let (_other, history) = photo.with(chained(&lines).as_bytes());
         assert_eq!((history.read_only(), history.noticed()), (None, &[][..]));
         let one = |_| {
-            let begun = Instant::now();
+            let begun = std::time::Instant::now();
             history.report(0).unwrap();
             begun.elapsed()
         };

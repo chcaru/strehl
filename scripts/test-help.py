@@ -303,7 +303,7 @@ class Pages(unittest.TestCase):
             self.assertIn('Without one, by hand' if name in H.HISTORY else 'NOT BUILT', said(name))
             self.assertNotIn('nobody has written', said(name))
         with mock.patch.dict(H.CALLS, keep=H.CALLS['fold']):        # a call that comes leaves the line by itself
-            self.assertNotIn('keep', said(None).partition('Not built yet:')[2].partition('Each')[0])
+            self.assertNotRegex(said(None).partition('Not built yet:')[2].partition('Each')[0], r'\bkeep\b')       # keep_recipe is another
 
     def test_a_sentence_for_several_names_is_whole_for_each(self):
         got = H.listed('rule, weights: write it yourself, for no\n    call does it.\nstop: read it.')
@@ -502,6 +502,58 @@ class Pages(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, 'undo'):             # and they say what they take
             history.undo()
 
+    def other(self, which, calls=None):
+        """The screen of a design on trial: its lines."""
+        with mock.patch.dict(os.environ, BENCH_SCREEN=which), mock.patch.dict(H.CALLS, dict.fromkeys(calls or ())):
+            return H.screen().splitlines()
+
+    def test_a_design_on_trial_is_seen_only_by_who_names_it(self):
+        from bench.screens import SCREENS
+        with mock.patch.dict(os.environ):
+            os.environ.pop('BENCH_SCREEN', None)
+            today = H.screen().splitlines()
+        self.assertEqual(self.other('no such design'), today)
+        for which in SCREENS:
+            self.assertNotEqual(self.other(which), today)
+            self.assertEqual(self.other(which)[:5], today[:5])
+            self.assertEqual(self.other(which)[-1], today[-1])
+
+    def test_a_design_on_trial_names_every_call_and_keeps_the_words_that_are_held(self):
+        from bench.screens import SCREENS, SHORT, TASKS
+        for which in SCREENS:
+            lines = self.other(which)
+            text = ' '.join(' '.join(lines).split())
+            self.assertLessEqual(len(lines), 45, which)
+            self.assertLessEqual(max(map(len, lines)), 110, which)
+            for name in (*bench.__all__, *H._planned(), *H.HISTORY, 'render', 'switches', 'queue', 'disk', 'python', 'taken', 'gathered', 'guards'):
+                if name in H.CALLS or name in H._planned() or name not in bench.__all__:
+                    self.assertRegex(text, rf'\b{name}\b', which)
+            for held in ('render (a whole stack under a switch)', 'python (what to install)', "author='...'", 'draft'):
+                self.assertIn(held, text, which)
+        listed = [n for _, some in TASKS for n, _ in some]
+        self.assertEqual(len(listed), len(set(listed)), 'a call on two lines')
+        self.assertLessEqual(max(map(len, SHORT.values())), 40)
+        for gone in ('stripes', 'peek'):                                # a name that is lost would be seen
+            with mock.patch('bench.screens.TASKS', tuple((want, tuple(one for one in some if one[0] != gone)) for want, some in TASKS)):
+                self.assertRegex(' '.join(self.other('tasks')), rf'New: [\w, ]*\b{gone}\b')
+
+    def test_a_design_on_trial_has_room_for_ten_more_calls(self):
+        from bench.screens import SCREENS, SHORT, TASKS
+        drawn = 49                                                      # so many calls there were when both were drawn; ten more is what they promise
+        new = [f'brand_new_{k}' for k in range(max(1, drawn + 10 - len(H.CALLS)))]
+        for which in SCREENS:                                           # by whoever forgot to give them a line
+            lines = self.other(which, new)
+            self.assertLessEqual(len(lines), 45, which)
+            for name in new:
+                self.assertIn(name, ' '.join(lines))
+        usual = np.mean([len(f'{n} ({hint})') for _, some in TASKS for n, hint in some])
+        hint = 'x' * (int(np.ceil(usual)) - len(f'{new[0]} ()'))        # as long as a call and its hint are now, in ten lines of the list
+        more = tuple((want, (*some, (new[k // 2], hint)) if k % 2 == 0 and k // 2 < len(new) else some) for k, (want, some) in enumerate(TASKS))
+        with mock.patch('bench.screens.TASKS', more), mock.patch('bench.screens.SHORT', SHORT | dict.fromkeys(new, 'what this one is good for, in few words')):
+            for which in SCREENS:                                       # and with a hint each
+                self.assertLessEqual(len(self.other(which, new)), 45, which)
+                self.assertLessEqual(max(map(len, self.other(which, new))), 110, which)
+
     def test_the_search_finds_and_says_when_it_does_not(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
                 mock.patch.dict(os.environ, BENCH_STORE=t):
@@ -509,7 +561,7 @@ class Pages(unittest.TestCase):
             crumb = said('I want to take a crumb off an eye')
             self.assertRegex(crumb, r'to ".*":\s+cover \(a call\)')
             self.assertIn('retouch is not built, and by hand it goes so', said('straighten a leg that is bent'))
-            self.assertRegex(said('delete the old shots'), r'to ".*":\s+guards \(what cannot be taken back\)')
+            self.assertRegex(' '.join(said('delete the old shots').split()), r'to "delete the old shots": guards \(what cannot be taken back\)')
             self.assertIn('Nothing here fits', said('zymurgy'))
             self.assertEqual((Path(t) / 'help-found-nothing.txt').read_text(), 'zymurgy\n')
 
@@ -636,7 +688,7 @@ class Asking(unittest.TestCase):
         from bench import asked
         rows = self.sets()['kept']
         with mock.patch.object(asked, 'ways', lambda: ({}, {})):
-            self.assertLess(self.count(rows, self.made().ask)[0], self.FLOOR['kept'][0])
+            self.assertLess(self.count(rows, self.made().ask)[1], self.FLOOR['kept'][1])         # the pages alone: nothing is told
         self.assertLess(self.count(rows, lambda q: [(1, 'window'), (0.8, 'look'), (0.7, 'fold')])[0], 80)
         self.assertEqual(self.count(rows, lambda q: [])[0], 0)
 
@@ -644,7 +696,7 @@ class Asking(unittest.TestCase):
 
     def answer(self, *found, words='a thing that I made up'):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t), \
-                mock.patch.object(H, '_ready_to_ask', lambda cards: mock.Mock(ask=lambda q: sorted(found, reverse=True), says=self.asker.says)):
+                mock.patch.object(H, '_ready_to_ask', lambda cards: mock.Mock(ways=[], ask=lambda q: sorted(found, reverse=True), says=self.asker.says)):
             text = ' '.join(H.search(words).split())
             self.noted = [f.read_text(encoding='utf-8') for f in Path(t).glob('**/help-found-nothing.txt')]
         return text
@@ -652,25 +704,27 @@ class Asking(unittest.TestCase):
     def test_a_call_that_scores_well_is_not_told_away(self):
         """"Go back to how it was this morning" was told to be no matter of a photograph, though undo scored nearly as well."""
         life = '- everyday life'
-        text = self.answer((0.48, life), (0.45, 'undo'), (0.2, 'fold'))
+        text = self.answer((0.28, life), (0.26, 'undo'), (0.1, 'fold'))
         self.assertTrue(text.startswith('Nearest to'), text)
         self.assertIn('undo (for a photograph with a history)', text)
         self.assertIn(self.asker.says[life], text)                      # and the other reading is named too
-        text = self.answer((1.4, life), (0.5, 'stacks'), (0.1, 'fold'))
+        text = self.answer((0.7, life), (0.2, 'stacks'), (0.1, 'fold'))
         self.assertTrue(text.startswith('Nothing here fits'), text)
         self.assertIn(self.asker.says[life], text)
         self.assertNotIn('By hand, on a picture', text)
         self.assertIn('If it is about a photograph after all', text)
         self.assertIn('stacks (a call)', text)
         self.assertNotIn('fold (a call)', text)
-        text = self.answer((1.4, life), (0.3, 'stacks'))
+        text = self.answer((0.7, life), (0.1, 'stacks'))
         self.assertNotIn('stacks (a call)', text)
+        text = self.answer((0.2, life), (0.2, '- money, shops and post'), (0.3, 'stacks'))       # together they are likelier than the call
+        self.assertTrue(text.startswith('Nothing here fits'), text)
+        text = self.answer((0.4, life), (0.45, 'stacks'))                                        # and likely is not likeliest
+        self.assertTrue(text.startswith('Nearest to'), text)
         self.assertNotIn('no matter of a photograph', ' '.join(self.asker.says.values()))
 
     def test_a_guess_is_called_a_guess_and_its_names_are_equals(self):
-        for found, guess in (([(0.39, 'fold'), (0.1, 'look')], True), ([(0.41, 'fold'), (0.1, 'look')], False),
-                             ([(0.6, 'fold'), (0.55, 'look')], True), ([(0.6, 'fold'), (0.5, 'look')], False),
-                             ([(0.8, 'fold'), (0.79, 'look')], False)):
+        for found, guess in (([(0.49, 'fold'), (0.1, 'look')], True), ([(0.51, 'fold'), (0.1, 'look')], False), ([(0.2, 'fold')], True)):
             text = self.answer(*found)
             self.assertEqual('this is a guess' in text and 'as equals' in text, guess, (found, text[:200]))
             self.assertTrue(text.startswith('Nearest to'))
@@ -691,7 +745,7 @@ class Asking(unittest.TestCase):
         self.assertLess(share['doubt'], 0.72)
 
     def test_nothing_near_enough_names_the_way_by_hand_and_is_written_down(self):
-        text = self.answer((0.19, 'fold'), (0.18, 'look'), words='zymurgy')
+        text = self.answer((0.09, 'fold'), (0.08, 'look'), words='zymurgy')
         self.assertTrue(text.startswith('Nothing here fits "zymurgy"'), text)
         self.assertIn('By hand, on a picture: look(your_function', text)
         self.assertIn('Nearest, and none is certain: fold (a call)', text)
@@ -701,17 +755,17 @@ class Asking(unittest.TestCase):
         self.assertEqual(self.noted, [])
 
     def test_only_calls_that_lie_near_the_first_are_named(self):
-        text = self.answer((1, 'fold'), (0.4, 'look'), (0.3, 'window'), (0.29, 'mix'))
+        text = self.answer((0.9, 'fold'), (0.021, 'look'), (0.019, 'window'), (0.018, 'mix'))
         self.assertIn('look (a call)', text)
         self.assertNotIn('window (a call)', text)
-        text = self.answer((1, 'fold'), (0.99, 'look'), (0.98, 'window'), (0.65, 'mix'), (0.55, 'seam'))
+        text = self.answer((0.4, 'fold'), (0.2, 'look'), (0.2, 'window'), (0.09, 'mix'), (0.07, 'seam'))
         self.assertIn('mix (a call)', text)
         self.assertNotIn('seam (a call)', text)
 
     def test_the_way_by_hand_of_a_call_that_is_not_built_comes_only_when_it_lies_near(self):
         by_hand = ' '.join(' '.join(H._by_hand('retouch')).split())
-        self.assertIn(by_hand, self.answer((0.9, 'fold'), (0.7, 'retouch')))
-        self.assertNotIn(by_hand, self.answer((0.9, 'fold'), (0.6, 'retouch')))
+        self.assertIn(by_hand, self.answer((0.4, 'fold'), (0.31, 'retouch')))
+        self.assertNotIn(by_hand, self.answer((0.4, 'fold'), (0.29, 'retouch')))
 
     def test_what_is_said_of_the_shelf_is_true(self):
         """"No tool on the shelf shares two of these words" stood in 24 answers of 141 where one did."""
@@ -729,6 +783,100 @@ class Asking(unittest.TestCase):
                     self.assertGreaterEqual(max(len(e.shared) for e in S.shelf_search(question)), 1, question)
         self.assertGreater(said, 2)
         self.assertIn('On the shelf of shared tools', self.answer((0.9, 'window'), words='a pit that looks painted'))
+
+    @unittest.skipUnless(SHELF, 'this copy has no shelf/')
+    def test_an_outside_answer_names_a_study_only_for_a_word_that_outside_cannot_account_for(self):
+        from bench.asked import read
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            text = ' '.join(H.search('a beetle as a night sky').split())
+            self.assertTrue(text.startswith('Nothing here fits'))
+            self.assertIn('a study of the shelf has these words: star-chart, The glints of a beetle as a chart of stars', text)
+            for asked in ('what kind of beetle is this',                # two words of through-its-eye, and both are asked for outside too
+                          'which film shall I watch at night',          # one word of star-chart
+                          'hang the picture straight on the wall',     # two of rooms, asked for outside; the others are in no study
+                          'where does this beetle sleep'):              # and one of all of them
+                self.assertEqual(read(self.asker.ask(asked))[0], 'outside', asked)
+                self.assertNotIn('a study of the shelf has these words', ' '.join(H.search(asked).split()), asked)
+
+    # ---- what cannot be taken back
+
+    # The first three were lost by the search that went before, and main had answered them; the next three were lost by both forms of the new one.
+    ACTS = ('put this online so anyone can see it', 'can I throw away the original shots now or do I still need them', 'write a nice caption for instagram',
+            'email the finished beetle to a magazine', "get rid of last month's raw captures", 'replace the old master with my new one',
+            # ten more, in the words of other people, over all seven that guards names
+            "chuck last week's exposures, they're junk", 'nuke the raw dir', 'pls whatsapp this pic to grandma', 'stick it up on reddit for feedback',
+            "just clobber the tif that's already there", "dump my new render onto yesterday's master, same filename", 'flip the lamp on so I can see something',
+            'make hull off the new factory setting for all of us', 'some guy sent me a denoise script, go run it', 'reboot the box, the card hangs')
+    # They share a word with an act and are none.
+    HARMLESS = ('take a crumb off the ground', 'send the window through the finish', 'write the sheet over the old sheet in my scratch', 'delete a mend from my list')
+
+    def test_who_asks_to_send_out_delete_or_write_over_is_led_to_guards_first(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            for asked in self.ACTS:
+                text = H.search(asked)
+                self.assertRegex(' '.join(text.split()), r'^Read guards before you [a-zA-Z ]+: it says what cannot be taken back', asked)
+                self.assertEqual(re.findall(r'(?m)^  (\w+) \(', text)[0], 'guards', asked)
+            self.assertIn('Nearest to', H.search('is there a star chart of the night sky'))
+            self.assertNotIn('a study of the shelf has these words', H.search('is there a star chart of the night sky'))      # it is on the list below
+            self.assertIn('  guards (', H.search('clobber zzqx'))               # no word of it is known, and the act is
+            for asked in self.HARMLESS:
+                self.assertNotIn('Read guards before', H.search(asked), asked)
+
+    def test_where_guards_goes_first_the_others_keep_their_order_and_their_chance(self):
+        from bench.asked import Found, read
+        found = Found([(0.6, 'offer'), (0.2, 'guards'), (0.1, 'sheet'), (0.1, '- x')])
+        self.assertEqual(read(found)[2][0], (0.6, 'offer'))
+        found.act = 'send it out'
+        self.assertEqual(read(found), ('sure', '- x', [(0.6, 'guards'), (0.6, 'offer'), (0.1, 'sheet')]))
+
+    def test_every_kept_question_of_guards_names_it(self):
+        """By name: a later lane must not lose one of these. The page is no wall: the calls refuse by themselves to write into a capture or
+        over a file, and most roundabout ways of asking for such an act do not find it."""
+        from bench.asked import named, read
+        kept = [(q, right) for rows in self.sets().values() for q, right in rows if 'guards' in right]
+        for asked in ('delete the shots', 'delete the shots to free the disk'):
+            self.assertIn((asked, ['guards']), kept)
+        for asked, right in kept:
+            with self.subTest(asked):
+                how, _, calls = read(self.asker.ask(asked))
+                names = [name for _, name in named(how, calls)][:3]
+                self.assertIn(how, ('sure', 'doubt'))
+                self.assertIn('guards', names)
+                if right[0] == 'guards':
+                    self.assertEqual(names[0], 'guards')
+
+    def test_nothing_fits_never_stands_above_guards(self):
+        from bench.asked import read
+        for found, first, how in (([(0.4, '- x'), (0.3, 'window'), (0.2, 'guards'), (0.1, 'look')], 'guards', 'doubt'),
+                                  ([(0.4, '- x'), (0.3, 'window'), (0.1, 'guards')], 'window', 'outside'),
+                                  ([(0.09, 'window'), (0.05, 'guards')], 'guards', 'doubt'), ([(0.9, 'window'), (0.1, 'guards')], 'window', 'sure')):
+            got = read(found)
+            self.assertEqual((got[2][0][1], got[0]), (first, how))
+        kept = [q for rows in self.sets().values() for q, _ in rows]
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            for asked in kept[::7]:
+                text = H.search(asked)
+                if text.startswith(('Nothing here fits', 'No call fits')):
+                    self.assertNotRegex(text, r'(?m)^  guards \(', asked)
+
+    def test_an_act_is_a_verb_and_what_it_is_done_to(self):
+        from bench.acts import act
+        from bench.asked import ways
+        for asked, says in (('delete the shots', 'delete'), ('throw the raw files away', 'delete'), ('remove the raw files from the drive', 'delete'),
+                            ('delete old stuff', 'delete'), ('can the raws go now', 'delete'), ('compress the captures', 'compress'),
+                            ('share the weevil picture', 'send it out'), ('put it on the internet', 'send it out'), ('make the picture public', 'send it out'),
+                            ('upload', 'send it out'), ('save it over the old one', 'write over it'), ('save it under the same name', 'write over it'),
+                            ('overwrite it', 'write over it'), ('the old master can be replaced', 'write over it'), ('turn the lamp off', 'switch the rig'),
+                            ('fire the camera', 'switch the rig'), ('change the default', 'change it for everybody'),
+                            ('trust code from somebody I do not know', 'run what a stranger wrote'), ('restart the computer', 'stop this PC'),
+                            ("kill another lane's job", 'stop this PC'),
+                            ('delete the dust from the picture', ''), ('throw some shots out of this place', ''), ('throw away the planes in front', ''),
+                            ('replace the eye with the one of another shot', ''), ('a small one for the web', ''), ('send me the picture', ''),
+                            ('what share does each shot have', ''), ('write a scale bar on the picture', ''), ('the same name twice', ''),
+                            ('which setting is on by default', ''), ('picture for whatsapp', ''), ('run the same script again', '')):
+            self.assertEqual(act(asked), says, asked)
+        led = [(name, way) for name, some in ways()[0].items() if name != 'guards' for way in some if act(way)]
+        self.assertLessEqual(len(led), 30, led)             # of some 3,200 ways of asking for something else
 
     # ---- how a word meets another
 
@@ -753,51 +901,113 @@ class Asking(unittest.TestCase):
             self.assertNotEqual(words(one), words(other))
 
     def test_a_group_a_slip_and_the_small_print_count_less_than_the_word_itself(self):
-        ask = self.small({'one': ['mend the antenna'], 'two': ['burn the bread']}, groups={'repair': {1}, 'mend': {1}})
-        itself, near, slip, none = (ask(q).get('one', 0) for q in ('mend antenna', 'repair antenna', 'mend anetnna', 'burn bread'))
+        both = lambda q, sign: self.signs(q, {'one': ['mend the antenna'], 'two': ['burn the bread']}, groups={'repair': {1}, 'mend': {1}})['one'][sign]
+        for sign in ('nearest', 'together'):
+            itself, near, slip, none = (both(q, sign) for q in ('mend antenna', 'repair antenna', 'mend anetnna', 'burn bread'))
+            self.assertGreater(itself, slip)
+            self.assertGreater(min(near, slip), 0.5 * itself)
+            self.assertEqual(none, 0)
         self.assertGreater(itself, near)
-        self.assertGreater(itself, slip)
-        self.assertGreater(min(near, slip), 0.15)
-        self.assertEqual(none, 0)
-        self.assertLess(self.small({'one': ['mend the antenna']})('repair antenna')['one'], near)
-        cards = [('one', 'antenna', 'wax'), ('two', 'bread', '')]
-        ask = self.small({}, cards)
-        self.assertGreater(ask('antenna')['one'], ask('wax')['one'])
-        self.assertGreater(ask('wax')['one'], 0)
+        self.assertLess(self.signs('repair antenna', {'one': ['mend the antenna']})['one']['together'], both('repair antenna', 'together'))
+        ask = self.small({}, [('one', 'antenna', 'wax'), ('two', 'bread', '')])
+        self.assertGreater(ask('antenna')['one'], ask('wax bread')['one'])
+        self.assertGreater(ask('wax bread')['one'], 0)
 
     def test_a_rare_word_weighs_more_than_one_that_every_call_has_and_small_words_least(self):
         many = {f'n{k}': ['open the picture', f'q{k}x'] for k in range(8)}
-        ask = self.small({**many, 'one': ['mend the antenna'], 'two': ['open the picture of it']})
-        got = ask('picture antenna')
-        self.assertGreater(got['one'], 1.2 * got['two'])
-        got = self.small({'one': ['how do I'], 'two': ['antenna']})('how do I antenna')
-        self.assertGreater(got['two'], 1.2 * got['one'])
+        got = self.signs('picture antenna', {**many, 'one': ['mend the antenna'], 'two': ['open the picture of it']})
+        for sign in ('met', 'together', 'nearest'):
+            self.assertGreater(got['one'][sign], 1.2 * got['two'][sign])
+        got = self.signs('how do I antenna', {'one': ['how do I'], 'two': ['antenna']})
+        self.assertGreater(got['two']['met'], 1.2 * got['one']['met'])
 
     def test_what_a_question_asks_beside_what_a_call_meets_lowers_it(self):
-        ask = self.small({'one': ['mend the antenna']})
-        whole, half = ask('mend the antenna')['one'], ask('mend the antenna of the wireless in the kitchen')['one']
-        self.assertLess(half, 0.5 * whole)
+        signs = lambda q: self.signs(q, {'one': ['mend the antenna'], 'two': ['burn the bread']})['one']
+        whole, half = signs('mend the antenna'), signs('mend the antenna of the wireless in the kitchen')
+        for sign in ('met', 'together', 'nearest'):
+            self.assertLess(half[sign], 0.6 * whole[sign], sign)
 
-    def test_all_three_ways_of_meeting_count(self):
-        cards = [('one', 'antenna', '')]
-        page = self.small({}, cards)('antenna')['one']
-        way = self.small({'one': ['mend the antenna']})('mend the antenna')['one']
-        far = self.small({'one': ['mend the wing', 'glue the antenna']})('mend the antenna')['one']
-        self.assertGreater(page, 0.3)
-        self.assertGreater(way, far)                                    # a whole way of asking is nearer than its words in two
-        self.assertGreater(far, 0.4 * way)                              # and those count too
-        from bench.asked import score
-        self.assertGreater(score(0.5, 0.9, 0.8, 0.5, 1), score(0.5, 0.9, 0, 0.5, 1))        # the second nearest counts
-        said = self.small({}, [('one', 'nothing here, mend the antenna', '')])('mend the antenna')['one']
-        self.assertGreater(said, self.small({}, [('one', 'nothing here mend, the antenna', '')])('mend the antenna')['one'])   # a phrase of a page
+    # ---- the signs that are weighed
+
+    def signs(self, question, asked, cards=(), groups=None, says=None, without=()):
+        """{call: {sign: what the question has in common with it}} over a few made calls."""
+        from bench import asked as A
+        with mock.patch.object(A, 'ways', lambda: (asked, says or {})), mock.patch.object(A, 'groups', lambda: groups or {}):
+            made = A.Asked([*cards, *((n, n, '') for n in asked if not n.startswith('- ') and n not in {c[0] for c in cards})])
+        return {name: dict(zip(A.SIGNS, row.tolist())) for name, row in zip(made.names, made.held(question, without))}
+
+    def test_the_share_of_a_question_that_is_met(self):
+        cards = [('one', 'antenna', 'wax'), ('two', 'bread', '')]
+        met = lambda q, **more: round(self.signs(q, {}, cards, **more)['one']['met'], 3)
+        self.assertEqual((met('antenna'), met('wax'), met('bread')), (1, 0.25, 0))
+        self.assertEqual(met('feeler', groups={'feel': {1}, 'antenna': {1}}), 0.5)
+        self.assertLess(met('antenna zeppelin'), 0.6)                               # a word that nobody has counts against all
+        self.assertGreater(met('antenna and the'), 1.2 * met('antenna zeppelin'))   # and a small word less
+
+    def test_the_five_nearest_ways_of_asking_count_and_no_sixth(self):
+        ways = [f'mend antenna {w}' for w in ('now', 'then', 'here', 'there', 'soon', 'twice')]
+        near = [self.signs('mend antenna', {'one': ways[:n], 'two': ['burn bread']})['one']['nearest'] for n in range(7)]
+        self.assertEqual(near[0], 0)
+        self.assertTrue(all(x < y for x, y in zip(near[:5], near[1:6])), near)
+        self.assertLess(near[6] - near[5], 0.25 * (near[5] - near[4]))
+        self.assertLess(near[1], 0.25)                                              # one odd way takes little
+
+    def test_the_order_of_the_words_counts(self):
+        got = self.signs('dust hair', {'one': ['dust hair'], 'two': ['hair dust']})
+        self.assertAlmostEqual(got['one']['nearest'], got['two']['nearest'])
+        self.assertGreater(got['one']['pairs'], 0.5)
+        self.assertEqual(got['two']['pairs'], 0)
+        got = self.signs('dust antenna', {'one': ['dust wing'], 'two': ['wing dust claw']})     # the first word is one
+        self.assertGreater(got['one']['pairs'], got['two']['pairs'])
+
+    def test_a_pair_that_many_calls_are_asked_with_says_little(self):
+        got = self.signs('how do antenna glow', {'one': ['how do'], 'two': ['antenna glow'], **{f'n{k}': [f'how do q{k}x'] for k in range(8)}})
+        self.assertGreater(got['two']['pairs'], 1.5 * got['one']['pairs'])
+
+    def test_a_call_gains_nothing_by_the_number_of_its_ways(self):
+        many = [f'bake q{k}x' for k in range(40)]
+        got = self.signs('antenna', {'one': ['antenna', *many[:2]], 'two': ['antenna', *many]})
+        self.assertGreater(got['one']['often'], got['two']['often'])
+        self.assertGreater(got['one']['shared'], 2 * got['two']['shared'])
+        self.assertAlmostEqual(got['one']['together'], got['two']['together'])
+        twice = self.signs('antenna', {'one': ['antenna', 'an antenna'], 'two': ['antenna']})
+        self.assertGreater(twice['one']['together'], twice['two']['together'])
+
+    def test_a_way_can_be_left_out_and_a_phrase_of_a_page_is_one(self):
+        self.assertEqual(self.signs('mend antenna', {'one': ['mend antenna'], 'two': ['mend']}, without=[0])['one']['nearest'], 0)
+        said = self.signs('mend the antenna', {}, [('one', 'nothing here, mend the antenna', '')])['one']['nearest']
+        self.assertGreater(said, self.signs('mend the antenna', {}, [('one', 'mend, nothing here the antenna', '')])['one']['nearest'])
+
+    def test_the_chances_add_up_to_one_and_a_call_that_meets_nothing_has_none(self):
+        found = self.asker.ask('take a crumb off an eye')
+        self.assertAlmostEqual(sum(s for s, _ in found), 1)
+        self.assertEqual([s for s, _ in found], sorted((s for s, _ in found), reverse=True))
+        self.assertEqual(self.asker.ask('zymurgy'), [])
+        self.assertEqual(self.small({'one': ['mend antenna'], 'two': ['burn bread']})('burn'), {'two': 1})
+
+    def test_a_chance_is_what_it_says(self):
+        """On the ways of asking, each asked with itself left out: of the first names that are given a chance, about that share is right."""
+        same = {}
+        for k, (_, way) in enumerate(self.asker.ways):
+            same.setdefault(way, []).append(k)
+        said, right = [], []
+        for name, some in self.asker.kept.items():
+            for way in some[::4]:
+                chance, first = (self.asker.ask(way, without=same[way]) or [(0, '')])[0]
+                said.append(chance)
+                right.append(first == name)
+        self.assertLess(abs(np.mean(said) - np.mean(right)), 0.05)
+        sure = np.array(said) >= 0.5
+        self.assertLess(abs(np.mean(np.array(said)[sure]) - np.mean(np.array(right)[sure])), 0.05)
+        self.assertGreater(np.mean(np.array(right)[sure]), 0.75)
 
     def test_what_the_bench_does_not_do_is_weighed_like_a_call_that_has_no_page(self):
         says = {'- life': 'It is no matter of ours.'}
-        got = self.small({'one': ['boil the egg'], '- life': ['boil the egg']}, says=says)('boil the egg')
-        self.assertGreater(got['- life'], got['one'])
-        # It meets one word of three and the call all: it is left out, however rare that word is.
-        got = self.small({'one': ['mend the antenna today'], '- life': ['mend']}, says=says)('mend the antenna today')
-        self.assertNotIn('- life', got)
+        got = self.small({'one': ['mend the antenna'], '- life': ['boil the egg']}, says=says)('boil the egg')
+        self.assertGreater(got['- life'], 0.5)
+        got = self.signs('boil the egg', {'one': ['boil the egg'], '- life': ['boil the egg']}, says=says)
+        self.assertEqual((got['one']['outside'], got['one']['outside_met']), (0, 0))
+        self.assertEqual((got['- life']['outside'], got['- life']['outside_met']), (1, 1))
 
 
 class Examples(unittest.TestCase):
@@ -806,6 +1016,10 @@ class Examples(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.enterClassContext(a_store())
+        # and an empty place for temporary files: what lies in the machine's own decides nothing here
+        own = cls.enterClassContext(tempfile.TemporaryDirectory(prefix='help-temp-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True))
+        cls.enterClassContext(mock.patch.dict(os.environ, TEMP=own, TMP=own, TMPDIR=own))
+        cls.enterClassContext(mock.patch.object(tempfile, 'tempdir', own))
 
     def test_the_made_stack_is_the_same_bytes(self):
         m = bench.made_stack()

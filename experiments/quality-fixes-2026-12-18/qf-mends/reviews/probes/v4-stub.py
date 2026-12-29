@@ -1,0 +1,11 @@
+"""2584,2985 again with the merges brought to the shots' own scale by the kept window's merge (as in u10), and the arm at 2565,2978 as the control that must come out for the newer final. Profile across the thing (mean of the rows
+given), red and green, root of the light: newer merge, merge without the grid, mean of three sharp planes. How far each merge lies from the shot, rms over the 9 px across after its mean is taken off; the height over the ring at the thing's
+own px (no search round it); and the same against each single plane, to see the spread."""
+from base3 import *
+import tifffile
+M = [np.rot90(tifffile.memmap(p, mode='r'), 1) for p in ('G:/strehl-work/qf-scarabglints/mixed-final/master.tiff', F / 'green-scarab-CANDIDATE-no-grid/merge/master.tiff')]; x0, y0 = base.CORNER['two']; b = np.load(A / 'out/base-two.npy', mmap_mode='r'); Z = np.load(O / 'cubes-two.npz'); H = 24
+for (x, y), rows, planes in (((2584, 2985), (2981, 2985), (131, 132, 133)), ((2565, 2978), (2976, 2980), (129, 130, 131))):
+    a = np.float32(Z[f'{x},{y}']); m = [np.sqrt(np.maximum(np.array(v[y - H:y + H + 1, x - H:x + H + 1], np.float32), 0)) for v in M]; k = float(np.sqrt(np.asarray(b[y - y0 - H:y - y0 + H + 1, x - x0 - H:x - x0 + H + 1]).mean() / np.square(m[0]).mean())); m = [v * k for v in m]; s = a[list(planes)].mean(0); r = np.s_[rows[0] - y + H:rows[1] - y + H + 1, H - 9:H + 10]; print((x, y), 'rows', rows, 'x', x - 9, 'to', x + 9, 'planes', planes)
+    for c in (0, 1):
+        p = [q[r][..., c].mean(0) for q in (m[0], m[1], s)]; e = [q[5:14] - q[5:14].mean() for q in p]; one = [a[j][r][..., c].mean(0)[5:14] for j in planes]; print(' ', 'rg'[c]); [print('    ', n, np.round(q, 1).tolist()) for n, q in zip(('newer  ', 'no grid', 'shot   '), p)]
+        print('     rms from the shot: newer', round(float(np.sqrt(np.mean((e[0] - e[2]) ** 2))), 2), 'no grid', round(float(np.sqrt(np.mean((e[1] - e[2]) ** 2))), 2), 'single planes among themselves', [round(float(np.sqrt(np.mean((q - q.mean() - e[2]) ** 2))), 2) for q in one], '| thing over its sides (3 px middle less px 4 and 5 off): ', [round(float(q[8:11].mean() - np.r_[q[4:6], q[13:15]].mean()), 2) for q in p], '| over the ring, best within 1 px', [round(float(ff(q)[H - 1:H + 2, H - 1:H + 2, c].max()), 2) for q in (m[0], m[1], s)])

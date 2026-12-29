@@ -45,9 +45,10 @@ import time
 import psutil
 
 try:
-    from . import closed
+    from . import closed, withstack_make
 except ImportError:                                 # beside render.py, run as a script
     import closed
+    import withstack_make
 
 START_GB, STOP_GB, LIMIT_S, SHORT_S, SAY_S = 27.0, 10.0, 15 * 60, 90, 20
 STILL_S, STILL_CPU, STILL_IO = 60., .01, 2e7    # seconds after which a program of ours that stands still is spoken of: under so much of one core, and under so many bytes a minute
@@ -74,7 +75,14 @@ _naming = threading.Lock()
 
 
 def locks():
-    return closed.folder(os.environ['BENCH_LOCKS']) if os.environ.get('BENCH_LOCKS') else None
+    if not os.environ.get('BENCH_LOCKS'):
+        return None
+    at = closed.folder(os.environ['BENCH_LOCKS'])
+    try:
+        withstack_make.apart(at, 'BENCH_LOCKS')         # nor one that holds captures: `queue` would come to lie beside them
+    except withstack_make.Refused as why:
+        raise closed.Closed(str(why)) from None
+    return at
 
 
 def lane():
@@ -1255,8 +1263,9 @@ class Started:
         return told[10] if good else 0
 
 
-def _job():
-    """The calls of Windows, and a new job object that ends its programs when nobody holds it any more."""
+def _job(gb=0):
+    """The calls of Windows, and a new job object that ends its programs when nobody holds it any more. `gb`: the memory that all its
+    programs together may take; beyond that Windows gives them none."""
     from ctypes import wintypes as W
     api = ctypes.WinDLL('kernel32', use_last_error=True)
     api.CreateJobObjectW.restype, api.CreateJobObjectW.argtypes = W.HANDLE, [ctypes.c_void_p, W.LPCWSTR]
@@ -1269,7 +1278,8 @@ def _job():
         _fields_ = [('times', ctypes.c_int64 * 2), ('flags', W.DWORD), ('sets', ctypes.c_size_t * 2), ('programs', W.DWORD),
                     ('affinity', ctypes.c_size_t), ('priority', W.DWORD), ('scheduling', W.DWORD),
                     ('io', ctypes.c_uint64 * 6), ('memory', ctypes.c_size_t * 4)]
-    limits = Limits(flags=0x2000)                   # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    limits = Limits(flags=0x2000 | (0x200 if gb else 0))        # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOB_OBJECT_LIMIT_JOB_MEMORY
+    limits.memory[1] = int(gb * 2 ** 30)
     job = api.CreateJobObjectW(None, None)
     if not job:
         raise ctypes.WinError(ctypes.get_last_error())

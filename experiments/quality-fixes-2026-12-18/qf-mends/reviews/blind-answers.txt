@@ -1,0 +1,48 @@
+1 alike
+2 alike
+3 B  A has a smear with lines left of the pink-edged glint
+4 B  A is blurred
+5 B  A has a further brown smear left of the middle
+6 A  B is blurred
+7 alike
+8 A  B has a false pale patch where the shot is dark
+9 alike
+10 alike
+11 alike
+12 A  the thin pale line lower middle is kept; B loses it
+13 B  the ring left of the glint is drawn; A is smeared
+14 A  B has a false slanting streak in the middle
+15 A  the hair reaches its root; B ends in a grey smudge
+16 A  B has a false pale patch upper middle
+17 A  B is blurred
+18 alike
+19 B  the pale green point low right is fuller, as in the shot
+20 B  A has a grid left of the glint at the right rim
+21 alike
+22 A  B has lines and a smear in the middle, small points gone
+23 alike
+24 B  the red arc is there; A has a false pale line and no arc
+25 A  B has a lined smear over the blue rim
+26 B  dark small points there; A has a yellow glow over them
+27 B  A has the false slanting streak
+28 B  the hair reaches the edge; A stops short
+29 B  A is blurred
+30 B  dark inside with the red mark; A has a yellow glow over it
+31 A  the ring is drawn; B is smeared
+32 A  B has a purple smear at the top and lines
+33 B  A has a false pale smear top middle
+34 B  the pink band is there; A has it brown and faint
+35 alike
+36 B  A has a yellow glow and lines at two glints
+37 B  A has a ringed glow with dark lines
+38 alike  the shot is out of focus, nothing can be said
+39 alike
+40 alike
+41 alike
+42 alike
+43 alike
+44 alike
+45 B  A has lines and a smear in the middle
+46 B  A has a yellow smear under the white points
+47 alike
+48 alike

@@ -328,9 +328,9 @@ def fallen(old, new, shots=None, *, merges=None, least=None, corner=None):
         A light is the mean within 1.3 px less that of the ring from 2.8 to 5.6 px. It fell where the best within 1 px keeps under four fifths. A line is asked with
         a ruler of 13 px in twelve directions, against what lies on both sides of it.
     Costs: both pictures are read, and with shots= every plane of each window once. Only where a pixel moved by over a step anything is asked. No card.
-    Cannot: see a light under 6 steps, or one that was broad and is dimmer. Settle most of them. On one beetle, of ten places that a reader had found real by single planes, six
-        were called real, four were left open, and none was called the other way. With 195 mends in it 795 lights fell: 12 were real, 178 blur, 605 open, and two of three specks that a review had found
-        were among the open ones. So where much depends on it, look at the open ones too. See the shoulder of a brighter light, which is no top of its own: one that went from 39 to 6 was not named in that colour. Of round spots 2 to 3 px wide, planted on plain skin, it named 20 of 24 of 20 steps, and half of those of 10 to 15; in the midst of other
+    Cannot: see a light under 6 steps, or one that was broad and is dimmer. Settle most of them. On one beetle, with the merges given, 795 lights fell at 195 mends: 31 were called
+        real, 188 blur, 576 open, and two of three specks that a review had found were among the open ones. Of the six called real by what lies round them the eye took three. So where much
+        depends on it, look at those that are called real, and at the open ones too. See the shoulder of a brighter light, which is no top of its own: one that went from 39 to 6 was not named in that colour. Of round spots 2 to 3 px wide, planted on plain skin, it named 20 of 24 of 20 steps, and half of those of 10 to 15; in the midst of other
         drawing under half of 20 steps, and one in eight of 10. It misses a loss where a brighter thing came to stand within 1 px, and where many small losses each stay over four fifths.
         Know a light that moved by 2 px: it fell, and was added.
         Say which picture is better: nearer does, place by place.

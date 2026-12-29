@@ -44,7 +44,7 @@ from .studies import studies                    # and `bench.studies` too: the m
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'outline', 'crumbs', 'cover', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
-             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'through', 'attend',
+            'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'through', 'attend', 'keep_recipe', 'run_recipe', 'clear_home',
            'first_look', 'lies_on', 'mix', 'pieces', 'stripes', 'fallen', 'nearer', 'windows', 'sharpest']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
@@ -1166,6 +1166,7 @@ from .cover import cover                                                      # 
 from .compose import compose                                                    # noqa: E402
 from .remake import remake                                                    # noqa: E402
 from .through import through                                                  # noqa: E402
+from .withstack import clear_home, keep_recipe, run_recipe                                # noqa: E402
 from .offer import asks, offer
 from .ask import ask
 from .questions import questions

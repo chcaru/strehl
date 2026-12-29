@@ -7,8 +7,9 @@ may run. A second round took what the independent reader found: it stands under 
 **The switch stays off. Nothing is installed. No real photograph was opened, and nothing was timed.**
 The first two rounds were read by an independent reader (`reviews/review-history-on.md`). A third, small
 one took what that reader found in the second: it stands under "The third round". It was read as well,
-and a fourth, small one took the three faults of that reading: "The fourth round". The checks of the
-fourth are author-run until somebody has read them.
+and a fourth, small one took the three faults of that reading: "The fourth round". It was read too, and
+a fifth took the two small things that were left and what the root's trial on a photograph found: "The
+fifth round". The checks of the fifth are author-run until somebody has read them.
 
 Words: MEASURED was run here with the command given. VERIFIED was read in the code. ARGUED was neither.
 
@@ -101,6 +102,10 @@ main before the first round, f7150de99. **What differs with the setting off, all
    new way, its report says "measured on the subject alone", and a second copy of the history that lies
    there is read and kept up. None is begun, and no such word is written where none was.
 
+7. What a person gets back who shuts a damaged line out, and its words (the third to the fifth round).
+   Whole lines before a torn one at the end close the history there too, and hands take turns. (A layer
+   is refused with the setting off, so F12 is not met there.)
+
 A layer is refused with the setting off, on main too. So what was mended in the marks and the running
 again of layers (S2, S4, R6, Ctrl-C) is not met there.
 
@@ -119,12 +124,13 @@ cargo build --release --locked -p strehl-edit -p strehl-ui --bin strehl-history 
 ```
 
 The desktop here is a file in scratch that the scripts start with settings of their own. It is never the
-installed one. These were built so from 4a0dbce06; what came after it is tests and this page.
+installed one. These were built so from 37b4ceb8e; what came after it is tests, the words of the page of
+`layer`, and this page.
 
 | Program | SHA-256 |
 | --- | --- |
-| `strehl-ui.exe` | `cdae980bfcb2b3cbf92392d1471ad1c2f675288833b6d442829ff3c75709af9c` |
-| `strehl-history.exe` | `72c68141dde6690bb5b07f657cd3b7c3a2a6fda47b4d32fba0bb8b86afea6a69` |
+| `strehl-ui.exe` | `eec247d5fdc1f7447559fd5d71900112da98507d5d9a93779782e0958a51312a` |
+| `strehl-history.exe` | `1b0b1f2823d207ee8cb00d5973bf65330f536f1c5c8d748a131a91df92730ad1` |
 
 **The photograph.** A finished picture of more than 55 million pixels in the folder of its render, with
 its linear `master.tiff` beside it, without a layer, with Relief not at 1, and not open in the owner's
@@ -336,7 +342,7 @@ held, and passed in the others. Whether main fails as often was not measured.
 
 **Still owed before the switch goes on**
 
-- An independent reader for the fourth round.
+- An independent reader for the fifth round.
 - The trial on a real photograph of about 60 million pixels; smoothness, time and memory, with the
   second copy's write in them.
 - A real render of a stack from a photograph with a hold.
@@ -496,9 +502,10 @@ also after a person's own step.
 **3. A new render says which layers came (F10).** One layer's pixels were copied and the other's were
 not. The whole history was then dropped, and what lay there already made the new place say that it had
 lost one. Now a layer whose pixels do not come stops nothing: the history comes, what is held is held,
-and it says for good, for example: "Not all that it keeps came along: the layer “a light” (step 1) came
-along; the layer “one more” (step 2) did not come along: …", with the reason
-(`a_new_render_says_which_layers_came_along`).
+and it says, for example: "Not all that it keeps came along: the layer “a light” (step 1) came along;
+the layer “one more” (step 2) did not come along: …", with the reason
+(`a_new_render_says_which_layers_came_along`). It says so until the person answers that this history
+belongs to this picture (the reader's find: "for good" stood here).
 
 | Neighbour | What was found |
 | --- | --- |
@@ -562,6 +569,175 @@ and one skipped, `test-check-history-smoothness.py` 10 and one, `test-trial.py` 
 `test_a_child_is_told_that_its_parent_holds` failed. It wants a second Python started within nine
 seconds, and this lane's own builds ran beside it. The whole was run again without them.
 
+## The fifth round
+
+The reader of the fourth left two small things, and the root's trial on a photograph found a third, the
+most important. Each has a test that failed first.
+
+**1. A layer lit the ground beside itself (F12).** Line 5 of the commands failed on a photograph of 60
+million pixels: a blue square laid before the curve, and a ring of 17 pixels round it, where the ground
+was black, with 1 or 2 of 255 in it.
+
+*The cause.* The ground key makes the ground black. It measures the light round each pixel: a blur that
+reaches 9 pixels and the brightest within 8, so 17 on a picture of 9504 (both grow with the long edge).
+The bright square is "subject" to it, so the key opened for the ground beside it, and **the ground's own
+faint light** came out. The layer's light does not spread. The ring was 17 pixels wide wherever it was
+measured, about 130 of 65,535 in the 16-bit file, 651 at the most (MEASURED on the root's two files).
+
+*Why no made picture showed it.* The trial's had no key, and its square lay inside the body. *Why not
+the layer of step 6:* it lies after the curve, where the key has done its work.
+
+*What is right.* The ground has to be black. Three ways were weighed:
+
+| Way | Cost |
+| --- | --- |
+| Lay every layer after the key | a layer before the curve is light of the photograph: cleaned ground and mended light would lie over the key, and what is laid on the ground faintly would show. Every such layer would look different |
+| **The key is measured without the layers wherever none of them lies** | the key runs twice in a box round the layers, so a layer over the whole picture doubles that stage. Without a layer nothing of it runs |
+| Keep it, and say it on the page | the ground is not black |
+
+The second is built (`Neighbourhood::leave_what_is_beside_the_layers`): outside a layer's own pixels the
+stage gives what it gives without the layer, bit for bit, for each of the three keys, in the window, in
+the exports and in the outline of a plate (`a_layer_does_not_open_the_black_key_beside_itself`). It
+works the other way too: a dark layer on the rim of the subject no longer closes the key for the subject
+beside it. *Not covered:* on its own pixels a layer lights the ground as before, also where its mask is
+faint. And Relief, where it is on, measures the whole subject with such a layer in it, so the picture
+changes elsewhere.
+
+The trial's picture has a key now and its square lies over the edge of the body; main's programs fail
+there (406 pixels, 2 from the square, 68 of 65,535 at the most). The trial says how far and how much.
+
+**2. Hands take turns.** Whoever found the file taken asked again every 5 ms and gave up after 20
+seconds. No order was kept, so a hand that wrote without a pause had the file again before the other
+asked. Now the system keeps those who wait in a row and gives the file on as it is let go. Whoever asked
+first has it first (`hands_that_write_at_once_take_turns`: five hands ask one after the other and write
+in that order. Its first form counted: 19 lines went before one hand on the old code).
+
+- **Readers starved a writer altogether.** They shared the file, so with eight that never stop there was
+  always one in it, and a person's step was refused after 20 seconds (MEASURED on the old code,
+  `readers_who_never_stop_keep_no_writer_out`, `a_reader_does_not_go_before_a_writer_who_waits`).
+  Readers wait their turn now as well, and share the file once they have it, so whoever only looks into
+  it is not kept out (`who_reads_keeps_nobody_out_who_only_looks`; a test of the window found that my
+  first way did).
+- **The refusal stays, for one that is stuck**, with its words: 20 seconds in which the file does not
+  change. One that is only slow, or a long row, is waited for
+  (`who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one`).
+- Whoever gave up is in nobody's way: its place in the row is let go as soon as it comes up.
+- An older Strehl beside this one asks as it did, and comes late as it did.
+- *What is not promised:* the row is kept by Windows. Elsewhere those who wait are woken together, and
+  the order is not sure (ARGUED; nothing was run there).
+
+**3. Whole lines before a torn one (F11).** Lines on one line of the file, the last one cut short at the
+very end: all of it passed for what a power cut had left, and went without a word. A power cut leaves
+the beginning of one line, no more. So a text that holds a whole line, or the beginnings of two, is
+damage now: the history is closed until its person has seen it, whole lines come back, and what does not
+is named (`a_whole_line_before_a_piece_at_the_end_is_not_passed_over`: six such texts, each with no
+second copy, the same one, and a whole one).
+
+| Neighbour | What was found |
+| --- | --- |
+| Somebody wrote on after such a text | the hold was lost in the middle of the file, unsaid, for the next line bore the number of the first that was passed over. Mended: each is named, the hold as a hold |
+| The whole history on one line | taken for no history at all, so that a new one could begin over it. Mended: it comes back, line 0 too |
+| The same in the **second** copy, where the first has lost its end or is away | only what stood before the lost line end came back, the rest unsaid. Mended: all of it comes (`glued_lines_in_the_second_copy_are_not_passed_over`) |
+| A damaged line, and an end that only the second copy has | the history was read with its end; shutting the line out put that end aside, "it does not count". Mended: the end is put back first, and that is said (`an_end_that_is_gone_is_back_before_a_line_is_shut_out`) |
+| Zeros behind the torn piece | as without them. Mended with it |
+
+### What was run in the fifth round
+
+**The trial on a photograph.** Lines 4 and 5 on the copy that the root had made (60 million pixels),
+with this head's release programs and every setting in scratch: both passed (MEASURED). Line 4: six
+exports the same as with the setting off, to the byte. Line 5: the layer is in each of the six, and
+**the ring is 0 pixels wide: no pixel beside the layer changed**; with the programs before, 28,017
+pixels of the 16-bit file did. The export without the layer is the root's own to the pixel. On the drawn
+picture: all ok.
+
+**The lock under load.** 24 programs that write 64 MB and flush, and 36 of the tests at once:
+
+| Program of tests | Test | Passed | Refused |
+| --- | --- | --- | --- |
+| before this round | `two_hands_at_once_lose_nothing` | 159 of 180 | 21 |
+| this round's | the same | 200 of 200 | 0 |
+| this round's, 400 ms between the hands | `hands_that_write_at_once_take_turns` | 140 of 200, the test's fault, see below | 0 |
+| this round's, each hand seen to wait | the same | **200 of 200**, then 3,000 of 3,000 | 0 |
+| the old lock, asking again every 5 ms | the same | **0 of 72**: 70 by the order, 2 because nobody stood in the row | 0 |
+| this round's | `readers_who_never_stop_keep_no_writer_out` | 60 of 60 | 0 |
+| this round's | `who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one` | 60 of 60 | 0 |
+| this round's | `a_reader_does_not_go_before_a_writer_who_waits` | 60 of 60 | 0 |
+| this round's | `a_reader_has_the_file_until_it_has_read_both` | 60 of 60 | 0 |
+
+A hand that has the file and writes nothing, against the release program: refused after 20 seconds with
+the words above, the file unchanged, and the next step was written.
+
+**Off against main** (d512a77d9, whose engine source is f09ec43b3's), by my own commands: the desktop,
+32 commands, exports and every file beside the photograph the same; its snapshots differ in clock times,
+in names drawn by lot and in the sums of the two preset files as main does against itself, and in some
+runs by one in the window's own counter of changes, where main's runs differ among themselves too.
+`strehl develop` 108 of 108 alike. `strehl-history` 26 of 26 questions alike, and 22 of 22 lines but for
+their times. The bench: 133 calls with the same words, 16 pictures with the same bytes. One kept window
+of a real stack: nine arrays the same on the card, nine on the processor (MEASURED).
+
+**Checks against tests.** The model has 146 now, each taken out by itself: 146 seen. The first time four
+were seen by no test: for three (glued lines in the second copy where the first file went on, the box
+round a layer as wide as the key reaches, a layer on the small copy) there are tests now
+(`glued_lines_that_the_first_file_lost_are_named`,
+`a_layer_that_ends_with_its_tile_does_not_open_the_key_either`); the fourth, that line 0 counts in the
+second copy, now stands in two places and was taken out of both. A fifth, that a reader has the file
+until it has read both copies, was seen only by chance once the hands took turns;
+`a_reader_has_the_file_until_it_has_read_both` sees it. One removal, a stuck hand that nobody gives up
+on, makes its test wait for ever: that is how it is seen. The window's 29 and the bench's 16 were not
+repeated: neither was touched.
+
+**Suites**: `strehl-edit`, the whole crate, 481 passed (5 ignored). Two tests came after that run, and
+with them the 161 of the history, layers, Relief and exports passed, and with the last form of the
+order's test the whole crate again, 483 (5 ignored); `strehl-cli`, the whole crate, 905 passed (45
+ignored) and one failed, the example in the words of `Command::Stack`, as on main; `strehl-ui --bins`
+2,254 passed (67 ignored); clippy with `-D warnings` on `strehl-edit` and `strehl-ui`, tests as well:
+clean. The first whole run failed one test of the window: my first lock for readers kept out whoever
+only looks into the file. It is mended, and has a test. Three tests of this round were at first too
+tight for a busy PC and failed now and then: those of the hands, of the readers who never stop and of
+who waits. No code was changed for them. The last one failed once more after that, beside two builds,
+and its words were not kept; then it passed 60 of 60 beside the disk writers.
+
+**What order the lock promises.** Whoever asks for the file first has it first, writers and readers in
+one row; a reader shares the file only once its turn has come, so it never goes before a writer who
+already waits. To ask is to reach Windows's row, not to begin a step: a step opens the file first.
+
+**The order was right and the test was wrong** (MEASURED, by me). Beside the 24 disk writers the test
+failed in 60 of 200 runs. It began whole steps 400 ms apart and took that for the order in which they
+asked. With the time of each stage written down it passed 200 of 200 from a program already in memory,
+and failed in 44 of 200 from programs that were not: opening the file took up to 3.1 seconds, so hands
+asked in another order than they had begun. In no run was a hand served before one that had asked more
+than 0.5 ms earlier, and nearer than that the times do not tell.
+
+A second form opened the files beforehand and kept the 400 ms. It failed too, 13 of 200, all at one
+moment. That did not come again in 3,000 runs of the same program, nor in 6,600 with the times written
+down, each of which was served in the order asked. Its cause was not seen. A test that trusts a pause
+can be upset by any stall longer than the pause, so the pause is gone: the next hand begins when Windows
+says that the one before has a request it has not answered. Then nothing about time is assumed, and the
+lock kept the order in 200 of 200 runs from programs not yet in memory, 200 of 200 from one that was,
+and 3,000 of 3,000 more. On another system than Windows the pause stays, for nobody tells there. The
+product has two statements more for this, in builds for tests only.
+
+`test-history.py` without the programs: 4 run, 72 skipped, exit 0. `test-history-file.py` 7 and one
+skipped, `test-check-history-smoothness.py` 10 and one, `test-trial.py` 1, `test-bench.py` 27,
+`test-bench-guards.py` 64. Then every set that wants a program, by `with-a-program.py` with this head's:
+
+| Set | Ran | Failed | Skipped |
+| --- | --- | --- | --- |
+| `test-help.py` | 81 | 0 | 0 |
+| `test-bench-m1.py` | 43 | 0 | 0 |
+| `test-bench-p1.py` | 69 | 0 | 0 |
+| `test-bench-arms.py` | 78 | 0 | 0 |
+| `test-bench-compose.py` | 67 | 0 | 0 |
+| `test-bench-finish.py` | 15 | 0 | 1 |
+| `test-bench-gaps.py` | 75 | 0 | 0 |
+| `test-bench-judge.py` | 61 | 0 | 0 |
+| `test-bench-replay.py` | 18 | 0 | 0 |
+| `test-bench-rule.py` | 9 | 0 | 0 |
+| `test-history.py` | 76 | 0 | 1 |
+
+**11 of 11 sets well.** The first run gave 10 of 11: `test-help.py` found a line of 153 columns that
+this round had put into the page of `layer`. It is mended, and the whole was run again.
+
 ## What was run in the first round
 
 All on made pictures, on this branch's own programs, in scratch folders (MEASURED).
@@ -621,6 +797,6 @@ asking it and waiting until it rests (`ctl`, `do`, `rest`), an export by the win
 In `test-trial.py`: a window made of nothing, that takes a step between two looks.
 
 Counted from git, round one: 2,940 lines added in code and tests (1,209 of them in tests); round two:
-2,101 (1,398 in tests); round three: 546 (313 in tests); round four: 843 (467 in tests). In all four the
-bench was called for two things, `layer` and `undo`, in the trial. This lane builds the bench and the
-program; it worked on no photograph.
+2,101 (1,398 in tests); round three: 546 (313 in tests); round four: 843 (467 in tests); round five: 866
+(595 in tests). In all five the bench was called for two things, `layer` and `undo`, in the trial. This
+lane builds the bench and the program; it worked on no photograph.
