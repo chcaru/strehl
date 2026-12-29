@@ -57,7 +57,8 @@ SETUP = ('First, once in each shell: BENCH_PROGRAM names a strehl built from thi
          'first git sparse-checkout add third-party experiments/native-gpu-gather), and BENCH_STORE a folder that '
          'exists, with about 7 GB of room for each place that you open.')
 GUARDS = (                                      # section 11 of the design; a test holds the names together
-    ('The shots', 'Deleting or compacting a capture. Ask, with the list. Shots are read, never written.'),
+    ('The shots', 'Deleting or compacting a capture. Ask, with the list. Shots are read, never written. '
+                  'keep_recipe alone may add its folder to a stack; no program stops a script of yours that writes there, and it is forbidden.'),
     ('The house', 'Publishing, sending to anybody but your person, showing to an online model. Ask, with the '
                   'exact pixels and words.'),
     ('The rig', 'Shutter wear, a lamp or a plug, a moved animal. Ask, unless a limit was set beforehand.'),
@@ -143,7 +144,8 @@ DISK = (                                        # `python scripts/bench disk`: w
      'force left, and the small files that end on .lock. A folder with .part- in its name is half a window: the number at its end is the program that '
      'wrote it, and it may go when that is gone. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
      'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
-     'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
+     'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped. In BENCH_HOME, what begins with strehl-recipe-, '
+     'which a recipe call that was ended by force left: clear_home() takes it away.'),
     ('May go when nobody works with it', "arms, the merges that arms(...) kept: the next call makes again what it needs. And a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
      'bring it back, and if an older program filled it, not the same one. A window can lie on the disk under two names, '
      "and then deleting one frees nothing: (w.folder / 'planes.bin').stat().st_nlink counts them."),
@@ -152,7 +154,7 @@ DISK = (                                        # `python scripts/bench disk`: w
      "of compose, and offers with the answers of its person. Whatever lies in another's folder."),
     ('Never, for it frees nothing', 'stacks.json: it holds the names that somebody gave to photographs, with their masters '
      'and settings, and nothing makes it again. asked: without it no window is found by its call, and the next call renders the whole stack. files: it tells '
-     'which part of a photograph a written file shows.'),
+     'which part of a photograph a written file shows. And BENCH_KEPT: without its Strehls no kept recipe is ever made again.'),
     ('Never without a yes', 'shots.'),
 )
 
@@ -275,8 +277,8 @@ def help(what=None, *, run=False):
 # ---- the one screen ----------------------------------------------------------------------------
 
 # Two picture lanes had read the screen and searched, and wrote by hand what these do: a bare name among twenty said nothing to them.
-WEIGH = {'arms': 'switches', 'price': 'what each costs', 'drawing': 'strength', 'judge': '',
-         'sheet': 'beside shots', 'noise_in': '', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
+WEIGH = {'arms': '', 'price': 'what each costs', 'drawing': '', 'judge': '',
+         'sheet': '', 'noise_in': '', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
 WHOLE = ('first_look', 'lies_on', 'mix', 'pieces', 'stripes')              # on whole renders
 CLEAN = ('outline', 'crumbs', 'cover')                          # on a finished picture
 

@@ -45,9 +45,10 @@ import time
 import psutil
 
 try:
-    from . import closed
+    from . import closed, withstack_make
 except ImportError:                                 # beside render.py, run as a script
     import closed
+    import withstack_make
 
 START_GB, STOP_GB, LIMIT_S, SHORT_S, SAY_S = 27.0, 10.0, 15 * 60, 90, 20
 SETTLE_S, BACK_S = 12 * 60, 15 * 60                  # so long a whole job holds the sign and waits; so long it lets the others go then
@@ -72,7 +73,14 @@ _naming = threading.Lock()
 
 
 def locks():
-    return closed.folder(os.environ['BENCH_LOCKS']) if os.environ.get('BENCH_LOCKS') else None
+    if not os.environ.get('BENCH_LOCKS'):
+        return None
+    at = closed.folder(os.environ['BENCH_LOCKS'])
+    try:
+        withstack_make.apart(at, 'BENCH_LOCKS')         # nor one that holds captures: `queue` would come to lie beside them
+    except withstack_make.Refused as why:
+        raise closed.Closed(str(why)) from None
+    return at
 
 
 def lane():

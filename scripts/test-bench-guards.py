@@ -1215,7 +1215,11 @@ class Guards(unittest.TestCase):
                          # callers count too: a job of `pace.run`, a render, a study, a row of a finish. Two more are the watcher of
                          # a hold, which is this Python with render.py, and the program in between that starts it.
                          # The last asks Git Bash for its list of programs; it gets no words of ours and writes nothing.
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 6, 'remake.py': 1, 'render.py': 2, 'shelf.py': 1, 'studies.py': 1},
+                         # The second of withstack_make.py is Windows' icacls, which marks the working folder of a row: it gets
+                         # fixed words and one folder, which that same call made a moment before and which is still empty: never one
+                         # that was there. It gets no settings folder at all, and knows nothing of the rig.
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 6, 'remake.py': 1, 'render.py': 2, 'shelf.py': 1, 'studies.py': 1,
+                          'withstack.py': 1, 'withstack_make.py': 2},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):
