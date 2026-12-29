@@ -8,8 +8,8 @@ done-line has three sentences, and a view that turns stands beside them as missi
 > program opens the layered file and shows the same.
 
 Lines A to C are those three. D to N are the lane's own, the root's and the reader's. This is the second
-form: [a reader's look at the first](reviews/lines-read.md) came before any run, and its words stand here
-where it gave them. Where they were not taken as they are, the end of this page says so and why.
+form, with five changes: [a reader](reviews/lines-read.md) looked twice, both times before any run, and its
+words stand here where it gave them. The departures at the end are ruled on by it.
 
 ## Words
 
@@ -36,19 +36,38 @@ All on `stack('made with settings')`, copied into a folder of its own.
 | Pile | Its steps, in order |
 | --- | --- |
 | **one** | exposure -0.3; a layer before the curve at x 280 to 360, y 600 to 680, light times .6; a layer after it, x 420 to 480, y 300 to 360, the picture times .5 with a soft mask |
-| **two** | a heal; a layer after the curve; exposure -0.3; a layer before the curve that lies half over the first one and over the animal's edge; Relief 0.8; a layer after the curve, made with a function from the picture as it stands, half over the one before |
+| **two** | a heal; a layer after the curve; exposure -0.3; Relief 0.8; a layer before the curve that lies half over the first one and over the animal's edge; a layer after the curve, made with a function from the picture as it stands, half over the one before |
 | **three** | exposure by the agent; contrast by the person; a layer by the agent; exposure again by the person; vibrance by another agent |
+| **four** | exposure by the agent; a layer by the agent; contrast by the person; then the agent takes the layer back |
 
-R0 to Rn are the pictures that `develop` makes of copies of the photograph whose history ends after step
-0, 1, ... n.
+R0 to Rn are the pictures of the photograph after step 0, 1, ... n. They come from copies on which the steps
+were really done and which *stopped* there, the person's steps signed as a person by the test; never from a
+history that was cut.
+
+`pages.py`, with the piles' places, the names, the numbers counted from the references and the sums of line H,
+is committed before the first page is made, and the record names that commit. For pile two the test counts
+from R4 and R5, before the page is made, how many pixels *outside* the layer's box changed. That number is
+above 0 and is written down.
 
 ## The lines
 
-**A. Flat is the export.** On `compose(S, name, S.steps())` of piles one, two and three `c.picture()` has
+**A. Flat is the export.** On `compose(S, name, S.steps())` of all four piles `c.picture()` has
 the export's shape, its 16 bits and its codes, 0 off in every pixel. The same after the page was pulled
 apart, turned and pressed flat again. With `S.frame` set the page says that it shows the frame, and is
 equal to the export of that frame.
 
+- In every pile each pane is held by itself: it covers exactly the pixels in which Rk differs from Rk-1, and
+  there it has the codes of Rk. In pile three all five steps have a sheet of their own: the number 5, and
+  whose each one is, stand in `pages.py`. In pile four there are two sheets above the lowest, equal, and the
+  contrast's pane has the codes of a copy on which that layer was never laid.
+- Planted: the pane of the contrast with the colours of the step after it; all steps of the person in one
+  sheet; "cannot be had" said of the contrast.
+- `S.steps()` of pile one gives the steps that `history.Kept.steps` gives, in that order, each with the same
+  `.n`, `.name`, `.by`, `.says` and `.why`, and besides `.before`, `.after` and `.mask`: Rk-1, Rk and where they
+  differ. Printed, it reads as a list of steps, so that somebody who takes over a photograph can use it
+  without a page.
+- Pressed flat, `c` says that `show=` is seen only pulled apart, where that is `did` or `mask`; a layered
+  file of the flat page holds the pictures.
 - Must fail: with the pane of step k left out by hand, the pixels that differ are **exactly** those that
   step k was the last to change, counted from R0 to Rn and never from the panes. For pile one that count
   is above 0 for each of its three steps, and is written down before the page is made. Two panes changed
@@ -58,11 +77,12 @@ equal to the export of that frame.
 - Twin: a step that did nothing (a slider set to what it was, by a line of its own if the history writes
   one) changes nothing, and the page says that it did nothing.
 
-**B. A step switched off.** For each agent's step of the three piles, for two steps off at once in pile
+**B. A step switched off.** For each agent's step of the four piles, for two steps off at once in pile
 one and in pile two, `c.pane(step, None)`, and the page equals the export of a copy on which the real
 `undo(S, step=...)` was done. The photograph is copied as a folder before anything is asked: one copy for
 each step, one for each pair, a BENCH_STORE each, the same author. The page never sees the copies. One
-off and on again gives A again.
+off and on again gives A again. The reference for a sheet of several lines is `undo(S, step='legs')`; with one
+of the five taken back by its number before, the sheet holds the other four.
 
 - Must fail: the saved pile without that pane differs from what `undo` gives, for at least the step that
   lies under another.
@@ -83,7 +103,7 @@ off and on again gives A again.
 - The layers, 8 bits: Pillow finds every name, place and order typed in `pages.py`. The record says
   which part Pillow did alone and which with a correction by the test.
 - Each layer by itself, at 8 bits by Pillow and at 16 by the strange reader: its colour and its cover are
-  those of that pane's marks drawn alone by main, on black and on white, to 1 code of the file's own
+  those of that pane's marks, out of main's own `_lay`, drawn alone by main's drawer on black and on white, to 1 code of the file's own
   depth where the pane covers all, and else to 1 code of what it adds to a page.
 - All laid over each other, they give the page: at 8 bits to 2 of 255 in every dot, at 16 to 1 code for
   each layer that covers a dot in part, and exactly where all layers cover a dot whole or not at all. So
@@ -181,32 +201,52 @@ words say why.* Each on a copy. "Equal" is line A's.
 | a layer that was made from the picture, and a step under it switched off | equal to real `undo`, and `undo`'s sentence that the layer still shows what was there before is said |
 | a step that waits; a step of kind `rule`, which has no pixels; a photograph that was merged again | each is named as what it is. None is told as "did nothing" |
 | two steps of one name; two with no name; five lines made in one `with step('legs')` | every pane has a name of its own, and "legs" is one sheet |
+| a step of the person's between two lines of `legs` | equal, or refused by name |
 
 Planted: a pile whose lowest sheet is simply the export with nothing above it said. Every row that asks for
 a name or for words must fail with it.
 
 **The steps of a person** (pile three). The lowest sheet is what stands when every step with a sheet of
-its own is off. A step of the person, or of another program, has a sheet of its own where the picture
-before it can be had by *reading*: the history up to a line, on a copy, with nobody's undo of it and
-nobody's name under it. Its pane says that no agent switches it off, and `c.pane(it, None)` is refused.
-Where the history cannot give that picture, the step lies in the next sheet above and that sheet names
-it. A step that a later one set anew says by which: "set anew by step n, of the person", not "did
-nothing". Must fail: pile three with the person's contrast left out by hand. Planted: a call that signs
-as a person; every question that the page asks of the history program is recorded and none is one.
+its own is off. A step of the person, or of another program, has a sheet of its own: the picture before it
+is had by *reading*, the history up to a line, on a copy, with nobody's undo of it and nobody's name under
+it. Its pane says that no agent switches it off, and `c.pane(it, None)` is refused. A step that a later one
+set anew says by which: "set anew by step n, of the person", not "did nothing". Must fail: pile three with
+the person's contrast left out by hand. Planted: a call that signs as a person; every question that the page
+asks of the history program is recorded, and none is one.
+
+The one named case in which a step has no sheet of its own: **a person took back a step of the person's
+own, and other steps lie between the two.** The history up to a line in between still has that step on, and no
+agent takes it back there. Those steps lie together in the next sheet that can be read, and it names them.
+For an agent's step that was taken back since there is no such case, which is pile four.
 
 **M. The merge's own switches as panes.** `S.steps(merges=[...])` takes renders of the photograph that are
 there, the oldest first: each is a sheet under the others, developed as the lowest sheet is, and shows
 where the merge changed. On `stack('made')` with its renders `layer-off` and `layer-on`: flat equals the
 export; the lowest sheet equals the export of a photograph whose master is `layer-off`; with the sheet of
-`layer-on` switched off the page equals that export too. Must fail: that sheet left out by hand; a render
-of another size, which is refused. Not built, and said: a switch of which no render is there (one whole
-render a switch), and a merge that is placed otherwise.
+`layer-on` switched off the page equals that export too.
+
+- Also on a photograph with those two renders and pile one over them. With the sheet of `layer-on` off, the
+  page equals the export of the same settings with `layer-off` as the master. The number of pixels in which
+  the two renders differ is counted first and is above 0. Each sheet says with which switches its render was
+  made, from the render's own record; the third render, `nobody-knows`, says that nobody knows.
+- Must fail: that sheet left out by hand; the panes above kept as they were; a render of another size, which
+  is refused.
+
+Not built, and said: a switch of which no render is there (one whole render a switch), and a merge that is
+placed otherwise.
 
 **N. Taken over.** `c.take_over()` takes back in the photograph the agents' steps that are switched off on
-the page: a real `undo` each, with its line in the history. After it `develop(S)` is what the page
+the page: a real `undo` each, with its line in the history. The design says one step there; this writes one
+line for each, and the record names that. After it `develop(S)` is what the page
 showed, 0 codes off, the page shows the same as before, and `undo(S, step=that line)` brings the step
 back. Must fail: before the call `develop(S)` is not what the page shows. Twin: nothing off on the page,
-and not a byte is written; one that is refused (a held place) changes neither photograph nor page.
+and not a byte is written.
+
+- All or none. Two steps off, and a hold in the way of the second: neither is taken back, and the settings
+  and what stands are as before. If a line had to be written on the way, the call names it. If somebody has
+  changed the photograph since the page was read, it is refused and says to look again. The call prints the
+  number of every line that it wrote, and how to bring all of them back.
+- Planted: a build that takes back the first and then stops.
 
 ## Memory and time
 
@@ -233,19 +273,14 @@ PC is not quiet.
 - Not in this step, for they are step P7: a pile that turns under a mouse or a finger, a film, a page that
   answers.
 
-## Where this departs from the reader's words, and why
+## Where this departs from the reader's first words, and its ruling
 
-1. **Its point 7, the person's steps,** as the root ruled: they have sheets of their own where reading can
-   give them. So the agent's exposure of pile three has a sheet with pixels in it, and is not only told as
-   overtaken; what the reader asked to be said is said on it.
-2. **Its point 8, "that pane drawn alone by main":** main's marks of that pane go to main's own drawer on a
-   black and on a white ground. Not a page with a white colour: on a light page `compose` draws other
-   inks, so that would be another pane.
-3. **Its point 11, `S.steps()` is there today:** the stack that `stack()` opens has no such method on main;
-   `history.Kept.steps` has it, and `marks_of` calls that one. That one is held to main's answer. The new
-   method is the stack's own.
-4. **Its point 11, `did` pressed flat:** pressed flat, a page of steps always draws the pictures, whatever
-   `show=` says, so it is the export then too. `show=` is what a sheet shows once the page is pulled
-   apart. So nobody can press a page flat and get something that is not the picture; the drawing that is
-   pulled apart says on each such sheet what amber and blue mean.
-5. **Its row "five lines in one step":** one sheet, not one group, for one undo takes all five.
+1. **The person's steps** have sheets of their own, as the root ruled. The reader: two holes, closed above by
+   panes that are held by themselves, by pile four, and by one named way out.
+2. **A pane drawn alone** is main's marks in main's drawer on a black and on a white ground, not a page of a
+   light colour, on which `compose` draws other inks. It stands.
+3. **`S.steps()`** is built under the design's name, on the stack, where main lacks it: `history.Kept.steps`
+   has it there. It stands, with the line in A that holds the new one.
+4. **Pressed flat, a page of steps is always the pictures,** whatever `show=` says. It stands.
+5. **Five lines made in one `with step()`** are one sheet, not one group: one undo by its name takes all
+   five, by its number one. It stands.

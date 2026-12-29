@@ -1,4 +1,4 @@
-CHANGE THESE
+CHANGE THESE (first look, of bf8989722; the second look, of f97debc2f, is the last section)
 
 # Step P6, `compose` pulled apart: a reader's look at the pass lines, before any run
 
@@ -27,7 +27,8 @@ whole picture after its step. Its top pane is then the export, and the pile is f
 **2. A needs a second pile.** The first has the order slider, before, after, which is also the order in which Develop
 works. Nothing overlaps, nothing comes after a layer, and Relief is off. With Relief on, a layer *before* the curve
 changes the whole animal a little, far outside its own place: 1.26 of 3.35 million pixels when I measured it in
-the history's fifth round. A pane that is cut out by the layer's mask or box passes line A as it stands, and is wrong on a real picture.
+the history's fifth round. A pane that is cut out by the layer's mask or box passes line A as it stands, and is wrong
+on a real picture.
 
 > Pile two, fixed in `pages.py` before the first run, in this order: a heal; a layer after the curve; exposure -0.3; a
 > layer before the curve that lies half over the first one and over the animal's edge; Relief 0.8; a layer after
@@ -207,3 +208,88 @@ large as the picture.
 
 The design's page begins "from the merge": the merge's own switches as panes. *Take it over*, one step off for good
 from the page, stands there too. Both may wait. The record must say that they do, for "each step" will be read as both.
+
+# Second look: the lines as they were written again (f97debc2f)
+
+**CHANGE FIVE THINGS, then they may stand.** Again before any run, and nothing was run for this either. Another reading
+is not needed: with the words below pasted, the lines stand.
+
+## A slip of mine: pile two
+
+I set its order, and in that order the plant cannot fail. The layer before the curve is step 4 and Relief is step 5. When
+the layer is laid, Relief is still off, so R4 differs from R3 only in the layer's own place. A pane cut by the mask is
+right there.
+
+> **Pile two** is: a heal; a layer after the curve; exposure -0.3; **Relief 0.8; a layer before the curve** that lies half
+> over the first one and over the animal's edge; a layer after the curve, made with a function from the picture as
+> it stands, half over the one before. Before the page is made, the test counts from R4 and R5 how many pixels *outside*
+> the layer's box changed. That number is above 0 and is written down.
+
+## The five departures
+
+| | Ruling |
+| --- | --- |
+| 1. A person's step has its own sheet | **CHANGE**, see below. As it stands, a build that reads nothing can pass |
+| 2. A pane alone, by main's own drawer | **STANDS.** It is better than my words. The marks must be main's too, out of main's `_lay`, and not the new code's |
+| 3. `S.steps()` | **STANDS, with one line more**, see below. I was wrong: on main the stack has `.history()` and no `.steps()` (VERIFIED) |
+| 4. Flat is always the export | **STANDS.** The design's own sketch hid that second face when it was pressed flat. Add: "`c` says so when it is flat and `show=` is `did` or `mask`, and a layered file of it holds the pictures" |
+| 5. Five lines, one sheet | **STANDS**, for one undo *by its name* takes all five (VERIFIED). By a number it takes that one line only. Add to B: "the reference for a sheet of several lines is `undo(S, step='legs')`; with one of the five taken back by its number before, the sheet holds the other four". Add to L: "a step of the person's between two lines of `legs`: equal, or refused by name" |
+
+**On 1.** The ruling is the root's; this is only whether its line holds it. It has two holes.
+
+- *Made-up pixels are not seen.* The exposure by the person and the vibrance by the other agent lie over the contrast and
+  cover nearly all of it. Its pane may hold anything, and A still gives 0 off. "Left out by hand" changes next to
+  nothing then.
+- *The way out is open to all.* "Where the history cannot give that picture, the step lies in the next sheet above" lets a
+  build say so of every step.
+
+> In every pile each pane is held by itself: it covers exactly the pixels in which Rk differs from Rk-1, and there it
+> has the codes of Rk. R0 to Rn come from copies on which the steps were really done and which *stopped* there, the
+> person's steps signed as a person by the test; never from a history that was cut. In pile three all five steps
+> have a sheet of their own: the number 5, and whose each one is, stand in `pages.py`. Planted: the pane of the contrast
+> with the colours of the step after it; all steps of the person in one sheet; "cannot be had" said of the contrast.
+> The way out is taken in one named case only, which the lane writes down with its reason, or it goes.
+
+And reading "the history up to a line" has a trap that pile three does not show: a step that was taken back *later* is still on
+at that line. The second copy also gives a cut history its lines back.
+
+> Pile four: exposure by the agent; a layer by the agent; contrast by the person; then the agent takes the layer back. Two
+> sheets above the lowest, equal, and the contrast's pane has the codes of a copy on which that layer was never laid.
+
+**On 3.** Nothing is dropped or renamed. The design's `S.steps()` is built under its own name, on the stack, where it was
+missing. But two things now have one name and give different things, and no line holds the new one.
+
+> `S.steps()` of pile one gives the steps that `history.Kept.steps` gives, in that order, each with the same `.n`, `.name`,
+> `.by`, `.says` and `.why`, and besides `.before`, `.after` and `.mask`: Rk-1, Rk and where they differ. Printed, it
+> reads as a list of steps, so that somebody who takes over a photograph can use it without a page.
+
+The page of the call must say: what it gives; that it is there on a photograph from `stack(...)`; that asking may write down
+as a line what another program changed; how many develops it costs, and when (on asking, or only when a page is drawn).
+`compose`'s own page loses its "Not yet: steps".
+
+## Are the 17 taken?
+
+Yes, all. 7, 8 and 11 are taken as the departures above say. One thing is still open in 2: `pages.py` is named as the place
+where everything is fixed, and it is not in the commit.
+
+> `pages.py`, with the piles' places, the names, the numbers counted from the references and the sums of line H, is
+> committed before the first page is made, and the record names that commit.
+
+## M and N: can they fail?
+
+**M can, but only in the easy case.** `stack('made')` has no steps, so no line says what lies *above* a switch of the merge
+when that switch goes off. There a build that keeps the old panes passes. **CHANGE:**
+
+> M also on a photograph with those two renders and pile one over them. With the sheet of `layer-on` off, the page equals
+> the export of the same settings with `layer-off` as the master. The number of pixels in which the two renders differ is
+> counted first and is above 0. Each sheet says with which switches its render was made, from the render's own record; the
+> third render, `nobody-knows`, says that nobody knows. Must fail: the panes above kept as they were.
+
+**N can fail,** by its first sentence. It does not say what happens with two steps off of which one is refused, and the design
+says "one step in its history", where this makes one line for each. **CHANGE:**
+
+> All or none. Two steps off, and a hold in the way of the second: neither is taken back, and the settings and what stands are as
+> before. If a line had to be written on the way, the call names it. If somebody has changed the photograph since the page
+> was read, it is refused and says to look again. The call prints the number of every line that it wrote, and how to bring
+> all of them back. The record names the difference from the design. Planted: a build that takes back the first and
+> then stops.
