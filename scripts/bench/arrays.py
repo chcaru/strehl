@@ -567,7 +567,8 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
     Cannot: guess the noise. The merge averages what lies within the noise and keeps what stands over it: told ten times too little it keeps grain, told ten times too much it loses detail.
         With one shot a plane and no figures there is nothing fair to say. Make one plane twice, twice=(a, b). Or measure the spread on a part that is even in truth, away from any
         texture, and give it as noise= with guess=True: the merge then cannot promise that faint detail is kept nor that grain is gone, and all that is made of it says so.
-        See detail that lies in red or blue alone: the engine chooses its planes by green. It warns where such detail stands in the planes; give one channel, or bring that detail into green.
+        See detail that lies in red or blue alone: it comes out as the plain average of all planes, for the engine chooses its planes by green. In a drawn scene .19 of such detail was
+        kept, and .999 of the same in green. It warns where such detail stands in the planes. Give that colour as one channel, a stack of its own, or bring the detail into green.
         Lay planes on each other: Strehl's fit reads RAW files alone. Give placement=, or planes that lie. A plane that was sampled has lost some of its finest detail, so this is no
         measure of what a merge of the shots themselves would hold. Beyond the edge of a plane its outermost pixel goes on, drawn out in lines: the print gives the rectangle that all
         planes reach as rows and columns, and master[y0:y1, x0:x1] cuts to it.
