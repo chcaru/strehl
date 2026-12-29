@@ -343,7 +343,7 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
             _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said), 'stack': str(stack), 'short': _reads.planes_of(stack)[1]}
                    | ({'took': watch.seen()} if watch else {}))
             _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
-        except (OSError, MemoryError) as why:
+        except (OSError, MemoryError, _closed.Closed) as why:
             raise RuntimeError(f'the window is filled and lies whole in {kept}, but the note that finds it again could not be written: '
                                f'{type(why).__name__}: {why}. Nothing of it was deleted. window({str(kept)!r}) opens it, and fills nothing') from None
         for old in sorted(store.glob('*/window.json')):
@@ -351,10 +351,11 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
             if form is not None and form != FORM:
                 _aloud(_left_over(old.parent, form))
     except BaseException as why:
-        for half in set(store.glob('*.part-*')) - halves:   # an engine that was ended by force takes its half window not away
-            pid = half.name.rsplit('-', 1)[1]
-            if pid.isdigit() and not psutil.pid_exists(int(pid)):
-                _closed.discard(half)
+        with contextlib.suppress(OSError, MemoryError):     # what it cannot see stays, and the first error is the one that is told
+            for half in set(store.glob('*.part-*')) - halves:       # an engine that was ended by force takes its half window not away
+                pid = half.name.rsplit('-', 1)[1]
+                if pid.isdigit() and not psutil.pid_exists(int(pid)):
+                    _closed.discard(half)
         if not isinstance(why, RuntimeError):
             raise
         raise RuntimeError(str(why).replace(str(log), str(store / 'last-fill.log'))) from None

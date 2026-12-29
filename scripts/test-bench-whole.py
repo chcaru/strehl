@@ -1616,6 +1616,28 @@ class Whole(unittest.TestCase):
                 self.assertEqual(len(self.stacks()), n)
                 shutil.rmtree(folder)
 
+    def test_a_window_that_is_filled_where_nobody_can_look_any_more_is_named(self):
+        """The fill has ended well, and then the store cannot be listed. Nothing more is written there, and nothing is deleted: the window lies whole."""
+        real, there = bench._run, lambda: sorted(p.relative_to(self.store).as_posix() for p in self.store.rglob('*'))
+        for way in WAYS:
+            ask, was = [lambda *_: None], []
+
+            def run(*given, **named):
+                said = real(*given, **named)
+                was.extend(there())
+                ask[0] = self.blind(self.store)[0]
+                return said
+            with self.subTest(way), mock.patch.object(bench, '_run', run), contextlib.redirect_stderr(io.StringIO()) as aloud:
+                got = self.failing(self.window, lambda *what: ask[0](*what, *([way] if was else [])))
+                self.assertRegex(str(got), 'the window is filled and lies whole in .*cannot be looked at now.*Nothing of it was deleted')
+                self.assertEqual(there(), was)
+                self.assertRegex(aloud.getvalue(), 'stays where it is: .*cannot be looked at now')
+                folder = Path(re.search(r"window\('(.*?)'\) opens it", str(got))[1].replace('\\\\', '\\'))
+                n = len(self.stacks())
+                self.assertEqual((self.wait_for(lambda: bench.window(folder, turn=0))[1].folder.name, len(self.stacks())), (folder.name, n))
+                shutil.rmtree(self.store)
+                self.store.mkdir()
+
     def test_a_render_that_was_ended_keeps_its_folder_though_its_log_is_still_held(self):
         """Seen on a PC that was very busy: the program was ended, and Windows had not yet let go of the log that it wrote."""
         program = self.tiny(seconds=600)
