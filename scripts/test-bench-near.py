@@ -1558,7 +1558,7 @@ class WhatARowLaid(unittest.TestCase):
     def test_a_fill_that_gives_two_lights_is_not_let_go_by_the_next_row(self):
         """And the next row is not blamed alone. After that one the finish goes on as before."""
         self.is_so([self.fill('a.npy', 'a2.npy'), self.patch(['a.npy'], 'c.npy')], ['c.npy'], [self.A, self.B], [], self.TWO, self.TWO)
-        self.is_so([self.fill('a.npy', 'a2.npy'), self.fill('a2.npy') | {'name': 'cover'}, self.patch(['a2.npy'], 'c.npy')], ['c.npy'], [self.A], [self.B],
+        self.is_so([self.fill('a.npy', 'a2.npy'), self.fill('a2.npy') | {'name': 'cover'}, self.patch(['a2.npy of cover'], 'c.npy')], ['c.npy'], [self.A], [self.B],
                    'fill, which gives no one light to read, or cover, drawn,', '')
 
     def test_what_a_row_read_tells_whether_its_change_is_its_own(self):

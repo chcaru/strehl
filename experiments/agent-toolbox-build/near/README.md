@@ -823,7 +823,7 @@ reading alone.
 | 5 | `nearer` over held px said that few px had moved | "the finish held N of its M px" |
 
 Each has a test that was seen red on the code before the mend and is green after it, MEASURED. Of the
-second mend that was its first form; the form below is NOT RUN YET.
+second mend too, in the form below.
 
 The first form of the second mend broke way (b): any row that gives a mask alone, as an outline does,
 held the tone of a rule after it. Four older tests turned red on it. Now `finish.toml` is asked what the
@@ -868,12 +868,12 @@ nine turns on the graphics card.
 
 ### The tests of this round
 
-`test-bench-near.py` has 118 tests; main has 73. Each new rule was seen red on the code before it. With
-the merge of main, before the five mends above and the tests that came with them, MEASURED:
+`test-bench-near.py` has 129 tests; main has 73. Each new rule was seen red on the code before it. With
+the merge of main and the five mends, MEASURED:
 
 | Set | Tests, without a program | With main's programs |
 | --- | --- | --- |
-| `test-bench-near` | 118, all sound | NOT RUN YET |
+| `test-bench-near` | 129, all sound | NOT RUN YET |
 | `test-help` | 97, all sound, 69 skipped | NOT RUN YET |
 | `test-bench-guards` | 64, all sound | |
 | `test-asked` | 31, all sound, 1 skipped | |
