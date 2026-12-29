@@ -811,8 +811,8 @@ asked for it in this round.
 
 ### The five mends of the reader's first part
 
-The review is `reviews/review-near3.md`, from the branch of the reader. Its first part was made by reading
-alone.
+The review is `reviews/review-near3.md`, from the branch of the reader. Its first part was made by
+reading alone.
 
 | | Was | Is |
 | --- | --- | --- |
