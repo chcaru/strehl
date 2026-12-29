@@ -8,6 +8,7 @@ against; without it this tree draws both, and line D says little.
 `strange` reads such a file by the published layout and shares nothing with the bench: no line of it, and no import.
 """
 import contextlib
+import hashlib
 import importlib.util
 import io
 import itertools
@@ -596,6 +597,18 @@ class Changed(unittest.TestCase):
         self.assertIn('pixels of the master', ' '.join(rows['bar']['text']))
         for words in ('no person has checked them', 'pit: a list of parts', 'open: species?'):
             self.assertIn(words, ' '.join(rows['sources']['text']))
+
+    def test_the_number_of_a_layer_is_what_the_page_says(self):
+        """`sha` and `place` by the words of the page of panes, from what the strange reader reads."""
+        for name, bits in (('plate', 16), ('plate', 8), ('pale', 16)):
+            rows = quiet(bench.panes, file(name, bits=bits))[0].table['layers']
+            for r, (n, _, (x, y, _, _), a) in zip(rows, strange(file(name, bits=bits))['layers']):
+                down, across = np.nonzero(a[..., 3])
+                a = a[down.min():down.max() + 1, across.min():across.max() + 1].copy()
+                a[a[..., 3] == 0] = 0
+                h, w = a.shape[:2]
+                self.assertEqual((r['name'], r['place']), (n, [int(x + across.min()), int(y + down.min()), w, h]))
+                self.assertEqual(r['sha'], hashlib.sha256(f'{h} {w} {bits // 8}'.encode() + a.astype('<u2' if bits == 16 else 'u1').tobytes()).hexdigest())
 
     def test_whose_change_it_was(self):
         own_store(self)

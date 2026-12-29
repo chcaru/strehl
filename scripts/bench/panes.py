@@ -14,8 +14,8 @@ from . import marks as mk
 from .help import call
 
 FORM = 1
-PICTURES = ('Its layers are pictures: words, lines and places can no longer be changed as such. To hide or take out the layer of a step does not undo '
-            'that step in the photograph.')
+PICTURES = 'Its layers are pictures: words, lines and places can no longer be changed as such.'
+STEPS = 'To hide or take out the layer of a step does not undo that step in the photograph.'
 SPACE = 'urn:strehl:layers'
 
 
@@ -41,24 +41,43 @@ def panes(file):
         p['mirror'].box                                  # left, top, width, height in mm
         p['mirror'].dots                                 # [y, x, red green blue cover], codes
         p.against(c)                                     # what differs from the page, layer by layer, and whose change it was
-    Gives: a list of layers, the lowest first. Each has .name, .group (the folder it lies in, or None), .box in mm, .place in dots,
-        .dots, .source (where its words come from), .what (what it is, in words), .hidden, .opacity, and .odd, what this reader
-        does not draw. p['a name'] is one of them; p.flat() is the flat picture inside, p.lost whether the table that compose
-        puts into its files is gone, p.against(c) the list of what differs from a page.
-        A source is a list. 'seen': somebody read the word off the picture, and nobody has checked it. 'open': nobody has said yet, so
-        the word on the page is a question. 'record: which' names the paper that says it, 'given: by whom' the person. An empty
-        list: the file says no source, as for a title, a size bar, a picture or the list of sources.
-        Without this call, in any program that reads the format: the layers have their names, and the rest is a table inside the
-        file. It lies in the file's XMP (image resource 1060) in the element strehl:layers, of the namespace urn:strehl:layers, as
-        JSON with the signs escaped as XML asks. Its "layers" are one row for each layer, the lowest first. The "name" of a row is
-        the name of its layer, letter by letter; "what" says what it is, "source" where its words come from, "text" the words
-        themselves, "group" its folder, "box" and "place" where it lies in mm and in dots, "note" what else to know. "said", beside
-        "layers", is about the whole file. Which editors show this table, and which keep it when they save: UNTRIED.
-    Costs: a second. The dots of a layer are read when they are asked for. .against draws the page once.
+    Gives:
+        - a list of layers, the lowest first. Each has .name, .group (the folder it lies in, or None), .box (left, top, width and
+          height, in mm), .place (the same four in dots), .dots ([y, x, red green blue cover], codes: down first, then across), .hidden,
+          .opacity, .odd (what this reader does not draw), and from the file's table .what (what it is, in words), .source (where its
+          words come from) and .note. p['a name'] is one of them; p.flat() is the flat picture inside; p.lost says whether the table is
+          gone; p.against(c) lists what differs from a page, and needs that page.
+        - The sources, a list for each layer. 'seen': an agent read the word off the picture, and no person has checked it; on the page
+          a small ring follows the word. 'open': nobody has said yet, so the word is a question; on the page it is amber, in a frame.
+          'record: which' names the paper that says it, 'given: by whom' the person. Empty: the file says no source, as for a title, a
+          size bar, a picture, the list of sources and the colour of the page.
+        - A name is only typed. So a layer's row in the table is found by its dots: two names that were changed over are told, and each
+          layer keeps its own source. Where the dots say nothing, .note says so. Somebody without this call holds the row's "text" and
+          "sha" against what the layer shows.
+        - For somebody with the file and another program that reads the format. The table lies in the file's XMP (image resource 1060),
+          in the element strehl:layers of the namespace urn:strehl:layers, as JSON with the signs escaped as XML asks. Its "layers" has
+          a row for each layer, the lowest first. "name" is the layer's name, letter by letter; "what" and "kind" what it is; "source"
+          where its words come from; "text" the words that it shows; "group" its folder; "note" what else to know; "place" left, top,
+          width and height in dots of all that covers anything, "box" the same in mm. "sha" is the SHA-256 of the text 'height width
+          bytes', as '34 475 2' (bytes of one value, 1 at 8 bits), and then of the dots in that place, row by row, red green blue cover, the low byte
+          first, all four 0 where nothing is covered. It changes when one dot does.
+        - The rest of the table: "said", sentences on the whole file; "bits" of a value; "dots a mm"; "size" of the drawing and "page",
+          the page itself, in mm; "view", how far it is pulled apart, turned and tilted; "sheets", which panes lie on which sheet, and
+          by which six numbers ("way") a place of the page goes to one of the drawing; "form", the number of this way of writing.
+        - A step is one change that somebody made to the photograph, kept in its history; a page made with S.steps() has a layer for
+          each. To hide or take out a layer changes the pile and not the flat picture in the file, and never the photograph: a step
+          stays done. The marks of the photograph are what was done to its light, as 'drawn' or 'mixed'; none means that nobody said
+          any.
+        - The layers laid over each other in codes, the lowest first, give the flat picture that follows them in the file, to 1 code of
+          65,535 for each layer that covers a dot in part, and to 2 of 255 at 8 bits. Words are pictures of words: they can be moved,
+          not typed anew.
+    Costs: a second. The dots of a layer are read when they are asked for; a source, or p on the screen, reads each layer once.
+        .against draws the page once.
     Cannot: read colours other than red, green and blue of 8 or 16 bits. It draws no mask, no effect and no way of blending: .odd names
         them. A layer that was renamed and moved as well is told as one that is gone and one that is new.
-        An editor: UNTRIED. Nobody has opened such a file in a program with layers yet. Pillow and ffmpeg have read the
-        8 bit layers and the flat pictures; a .psb was read by nothing but this bench.
+        An editor: UNTRIED. Nobody has opened such a file in a program with layers yet, so nobody knows which of them show the table
+        or keep it when they save. psd-tools 1.29.0 has read the names, the table and the layers of 16 bits, Pillow the layers of
+        8 bits, Pillow and ffmpeg the flat pictures; a .psb was read by nothing but this bench.
     Not yet:
         lay it back: take what somebody changed in the file into the page. Change the page, by its code or c.hand.
     Near: compose, look, develop
@@ -307,7 +326,7 @@ def _row(one, stands, sha, place, k):
 def _said(page, stands):
     """What the file says of itself as a whole."""
     from .history import marks_of
-    said = [PICTURES]
+    said = [PICTURES] + ([STEPS] if any(steps.is_step(p) for p in stands.values()) else [])
     if any(p['kind'] == 'picture' and p['of']['of'] in ('photograph', 'step') and not p.get('off') for p in stands.values()):
         marks = marks_of(page.S)
         said.append(f'Marks of the photograph: {", ".join(marks) or "none"}.')

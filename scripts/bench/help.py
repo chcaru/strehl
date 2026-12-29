@@ -340,7 +340,7 @@ def screen():
         kept = [n for n in _planned() if n in HISTORY]
         rest = [n for n in _planned() if n not in kept]
         out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
-                   + (f'. With a kept history: {", ".join([*kept, "steps"])}' if kept else ''))
+                   + (f'. With a history: {", ".join([*kept, "steps"])}' if kept else ''))
     more = [n for n in CALLS if parts(n)['Group'] == GROUPS[-1]]
     weigh = [f'{n} ({WEIGH[n]})' if WEIGH[n] else n for n in WEIGH if n in more]
     out += _wrap(f'More pages: merges, {", ".join(weigh)}; whole renders, {", ".join(n for n in WHOLE if n in more)}; '

@@ -278,7 +278,7 @@ def plate(c, S, by=0, groups={}):
     c.pane('species', 'species?', on='beetle', at=(300, 640), source='open', **_in(groups, 'species'))
     c.pane('title', 'A made beetle', box=(5 + by, 4), size=16, **_in(groups, 'title'))
     c.bar(on='beetle', box=(30, 100), **_in(groups, 'bar'))
-    c.sources(box=(60, 100), **_in(groups, 'sources'))
+    c.sources(box=(92, 78, 26), **_in(groups, 'sources'))
 
 
 def drawing(c, S, by=0, groups={}):

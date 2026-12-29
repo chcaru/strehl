@@ -94,15 +94,50 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 
 ## Owed, and by whom
 
-- Line K, a reader who gets only the file and the page of `panes`: the root's to arrange, and the count is not
-  this lane's. Prepared here: the plate as a `.psd`, the page of help, the questions, a second file with two
-  names changed over, and how each answer is judged. The key is written by somebody who is neither author nor
-  reader, as the line says.
 - Lines A and B once on a copy of a real photograph at full size with Relief on, one step of each kind: the
   root says when.
 - A foreign reader of the layers at 16 bits and of the `.psb`: the root's.
 - A person opens the file in an editor with layers.
 - `develop(S)` held against the reference of line A, once `tb-history7` is on main.
+
+## Line K, counted by others
+
+**MET with an independent reader of the format (psd-tools 1.29.0), by an agent; that an image editor opens the
+file and shows the same: UNTRIED.** The key's writer, who is neither author nor reader, judged. The first
+reader had the plate: 41 of 41 answers right. The second had the same page with two names changed over: it
+named these two and no other. This lane prepared the two files, the page of help, the questions and the rule
+of judging. The count is not its own. The limits:
+
+- The sources stand only in the bench's own table inside the file.
+- The plant is an easy one: both layers show their own word.
+- One reader a file.
+- Three sentences were added to part 1 of the questions by the one who arranged it: that the picture is a made
+  one, to quote the words, and that more than two sentences are allowed.
+- The page of help was mended on the findings of the key's writer before any reader saw it. It says that a
+  title, a bar, a picture and the list have no source, so those answers were partly handed over.
+
+The readers and the key's writer named 21 faults. What became of each:
+
+| Faults | What was done |
+| --- | --- |
+| 1, 2: the bar's remark and the list of sources lie on each other, and the list runs off the page | Mended in `pages.py`: the list stands at the right, folded. `compose` had said both, each time that the plate was written: "Look: 'bar' and 'sources' lie on each other", "Look: 'sources' runs over the edge of the page". The author did not read it. So no call is missing here |
+| 3, 4: no "text" for the bar and the list; rows of two shapes | Mended in the file: all that a layer shows as words, and rows of one shape |
+| 5, 6, 7, 17: "sha", the other entries, the order of the numbers, down before across | Mended in the page. A test makes "sha" and "place" from the page's words alone, with the strange reader |
+| 8, 20: a name can be wrong; what the file alone can tell | Mended in the call and the page, see below |
+| 9, 10, 11: the layers together and the flat picture; what hiding does; a step, the marks | Mended in the page. The sentence on steps is in a file only where the page has steps |
+| 12, 13, 18, 19: the ring and the frame, who read the word, the colour of the page, 16 bits read by another program | Mended in the page |
+| 14: "it runs as it stands" beside "its example has not run on this PC" | Not mended: every page of the bench is printed so, and both are true. It is for whoever keeps `help` |
+| 15: one long paragraph | Mended: seven paragraphs. That somebody with only an editor cannot follow them stands: UNTRIED |
+| 16: dots and px | Not mended: the page says dots throughout; the questions are not this lane's any more |
+| 21: whether `beetle` fits cannot be seen from the layer | Not mended: true of the question |
+
+**Two names changed over in an editor, the table left as it was.** The key's writer found it in the code. As it
+stood, the layer called `mirror` got the source `seen`, though it held the words of `pit`, with no warning;
+`against` said "has other dots" of both, and that the order had changed. MEASURED with the test, which failed
+first for all 21 pairs of the plate's layers. Now a layer's row is found by its dots and its place: each keeps its
+own source, and both calls say what it was called. Where dots and place speak for another row and do not prove
+it, the layer gets no source, and the note says so. Where only the dots are new, the source is given by the name
+alone, and the note says that.
 
 ## A line that is not met
 
