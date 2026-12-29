@@ -36,8 +36,9 @@ of the two planes beside it at .6 of that or more, and ten planes away on both s
   must fail each line marked *more* in 1 to 4.
 
 **Lazy answers fail too.** Beside "always" and "never" three more are counted, and each must fail the
-line that is named: main's `fallen` with `least=3` (1a); rule C taken in the root of light, which
-gives back none of the 65 (3b); a rule that gives back only the one light of 3b that lost most (3b).
+line that is named: main's `fallen` with `least=3` (1a). The two that were named for 3b went with its
+bar: rule C in the root at .8, and a rule that gives back only the one light that lost most. They are
+told beside it, and 3d must fail both.
 
 **Where main has no such rule on finished pictures**, as in 3f and 3g, the picture lane's rule A
 stands in main's place for the proof. Main must fail 3e too, at the lights with a brighter ring.
@@ -71,23 +72,19 @@ Held against the place, turn and photograph that the light itself remembers.
 | Line | | Pass | Main |
 | --- | --- | --- | --- |
 | **2a** | more | `Through.lay`, `nearer`, `fallen` with two merges and with `merges=`, and `sharpest(into=)` each refuse, in words that name both places: light of another place of the same size, of another turn, and of another photograph. For `lay` also what `finish` gave of another place. One test for each call, red on main. The words name places by px. For another photograph they name no folder and no file. | taken without a word |
-| **2b** | not more wrong | none of them refuses light of the same place: a fold of the window, a fold by another build that was let in, `w.whole`, `w.inner` with a fold of it, and a plain array of the right size, which remembers nothing. The whole real case of the third round, `case.py`, is laid as before up to its first turn on the card. Nor is light refused that was folded before the window was turned. | taken |
+| **2b** | not more wrong | none of them refuses light of the same place: a fold of the window, a fold by another build that was let in, `w.whole`, `w.inner` with a fold of it, and a plain array of the right size, which remembers nothing. The whole real case of the third round, `case.py`, is laid as before up to its first turn on the card. Nor light folded before a window was turned and turned back. Light of any other turn is refused, as 2a says. | taken |
 
 A plain array of another place cannot be known. The pages say so.
 
-*The author's objection to the last clause of 2b, for the reader.* Light remembers its photograph,
-its turn and its place, and no more. So light that was folded before `w.turn` was changed and light of
-a window opened at another turn are one case: 2a asks that it be refused, and 2b that it be let in.
-Its px lie the other way up than the window's planes, and `test-bench-gaps.py` on main asks that
-`drawing` refuse it, "turned otherwise". The author refuses it in both, and holds 2b by a window that
-was turned and turned back: light folded before that is let in.
+The author had objected to an earlier wording of the last clause of 2b, and the reader withdrew it. Light
+remembers its turn and not when the window was turned, and light of another turn lies the other way up.
 
 ## 3. What `fold` gives back
 
 | Line | | Pass | Main |
 | --- | --- | --- | --- |
 | **3a** | not more wrong | the reader's `ring.py`, three windows of the scarab, his 65 lights: of the 11 where the mended light is nearer by .25 steps or more, none is given back. The other 21 are told | all 11 |
-| **3b** | more | of the 16 where the old light is nearer by .25 steps or more, at least 8 are given back, and of the 7 by more than 1 step at least 5. The sums are told and judge nothing | all 16 |
+| **3b** | told | no bar: how many of the 16 where the old light is nearer by .25 steps or more, and of the 7 by more than 1 step, are given back. What asks for more is 3c, 3d and 3h | all 16 and all 7 |
 | **3c** | more, and no fewer than main | the reader's `nearest.py`, 64 cases of a speck of another depth: kept at .9 or more in at least 39, and at most 1 lost without a word | 39 and 1 |
 | **3d** | more | on each photograph, 40 lights that the shot holds, all but gone in one colour in a made mend: at least 36 given back. Each counts only if it stands afterwards at four fifths or more of the shot's height, not of the old picture's. | to be run |
 | **3e** | not more wrong | on each photograph, 40 lights of the old merge that no shot holds, and 40 that the shot holds and round which only the ring got brighter: at most 1 of each 40 given back. And 40 where the old merge stands at 1.4 times the shot's level or more and the mend at the shot's: at most 1 given back. And 40 hits of one px and one plane, as in 1i, in the old merge alone: at most 1 | to be run |
@@ -97,17 +94,24 @@ was turned and turned back: light folded before that is let in.
 
 - **The scale in which the rule compares levels** is written down with its reason before the first
   count, one for merges and one for finished pictures, and is not changed after.
-- *The author's objection to that line, for the reader, before any count.* Rule C was read blind in
-  steps of 255 of a finished picture: `mends.py` of the picture lane, line 96 for the steps,
-  `soft_levels` and `wants`, lines 206 to 218, for the rule. For finished pictures that scale is taken
-  as it is. `fold` has no finished picture, only light, so the ruled scale does not exist there. The
-  author proposes the root of light for merges, `points.root`. A step of 255 is an encoded value: by
-  the usual curve, a power of about 2.2, four fifths of it are .61 of the light, or .78 of its root.
-  In light itself the same words would ask another thing, .80. DERIVED, and not from a count: by the
-  reader's own figures it is the scale in which rule C gives back fewer. Until he answers, nothing of
-  3 is counted.
-- **The 65 are seen data**, for the reader too, who set the bars of 3b after he had seen what simple
-  rules reach. 3d and 3e decide.
+- **For finished pictures: steps of 255 at four fifths**, as rule C was read, `mends.py` of the picture
+  lane, line 96 for the steps, `soft_levels` and `wants`, lines 206 to 218, for the rule.
+- **For merges with the finished old picture:** where it is given, `fold` reads the steps off it: the
+  merge and that picture within 25 px of the light, in its colour, by a rising fit. Old, mended and shot
+  are taken through that fit and rule C is asked in steps, at four fifths, as it was read.
+- **For merges alone:** where no finished picture is given, rule C is asked in the root at .87 and not at
+  .8, against the old light and against the shot. In the brightest light that gives back too much, in the
+  dark too little, and the page says so. The page also says which of the two a call used.
+- *Where that comes from.* The author had proposed the root at .8, from a plain power. The reader
+  measured it on the kept finishes of both animals and refused it: where the finished light falls to four
+  fifths, the root falls to .90 to .96 at 8 to 25 steps, .85 to .89 at 60 to 120, and .75 to .81 only
+  above. So .87 comes from the finishes and not from the 65. His
+  [reading of these lines](reviews/lines-4-read.md) has the tables.
+- **The 65 are seen data**, for the reader too. 3c, 3d, 3e and 3h decide.
+- **Why 3b has no bar.** By the fit 15 of the 16 keep .92 or more of their finished level. And the
+  distance is a good witness for one side only: at the 81 cards of the beetle's second deck the blind
+  reader never said the opposite where it said "mend nearer", and said mend at 6 of 11 where it said "old
+  light nearer". 3a rests on the first side and stands.
 - **The rule may ask levels and heights, and no distance.** Lines 3a and 3b judge by a distance to the
   shot, so they stay a judge that did not choose. If the rule comes to need a distance, 3a and 3b go
   back to the reader first.
@@ -118,9 +122,17 @@ was turned and turned back: light folded before that is let in.
   table.
 - 3f and 3g are asked on crops of finished pictures, for no merge of those files is kept. So the rule
   has to take three pictures of one light, old, new and shot, in one scale.
-- **One rule or two.** Rule C as it stands does not pass 3b in either scale that the reader tried, 0
-  and 3 of 16. That is no fault of C: it was read on discs in finished pictures. Two rules are
-  allowed, with the lights named.
+- **One rule or two.** Rule C may be the whole rule for `fold`. By the fit it gives back 1 of the 65, and
+  that is no failure. If it is not, two rules are allowed, with the lights named.
+- **A blind deck over the 65 may decide that later**, and holds nothing up. The author prepares its
+  script and does not run it. The 65 stand at 51 places. One card for each light where the two sides
+  differ by over 2 steps somewhere within 5 px, the others told as "no difference to see" and not drawn.
+  Each card shows the shot of the light's own plane, the mend, and the mend with the old light given back,
+  all three through the scarab's finish; the sides by lot, the key sealed, 16 hidden checks as in the
+  second deck. The rules are sealed before it is drawn: C in steps by the fit, C in the root at .87,
+  main's, none. The one with the fewest cards where what it does is called farther stands, on a tie the
+  one that gives back less. If the old light is called nearer at more than one card in ten where C does
+  not give it back, C is not the whole rule, and the next one is made from other lights than these.
 
 ## 4. The ways to `sharpest`
 
