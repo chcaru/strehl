@@ -29,3 +29,21 @@ mark = "55e4"
 result = "changed"
 what = "kept, below pure"
 by = "another own agent"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "the cores of yellow glints go to white and not to a flat yellow"
+what = "a window of 800 x 800 px, one place"
+why = "one place"
+text = "254fec3a462b3c3e"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "no colour is cut off at the screen any more"
+what = "a window of 1500 x 3400 px, one place"
+why = "one place"
+text = "254fec3a462b3c3e"

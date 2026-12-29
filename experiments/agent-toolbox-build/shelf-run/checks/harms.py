@@ -5,7 +5,7 @@
 It names a card that is gone, a typed state that changed, a sentence of harm or of doubt that is no longer there word for word, a row
 [[ran]] that is gone or changed, and a new row that says more than "tried" or "taken out", for the computed state rises by such rows
 alone. It holds shelf/read.txt, byte for byte, against the base in every commit since, and ends with 1 where one is found. --plant takes
-one card without its harms, in memory, to show that this is seen.
+the first card that has one without its harms and its last row, in memory, to show that this is seen.
 """
 import os, pathlib, subprocess, sys, tomllib
 if os.environ.get('MEMGUARD'):
@@ -31,15 +31,15 @@ def sentences(card):
 def main(base, *more):
     said = []
     cards = [f for f in git('ls-tree', '-r', '--name-only', base, 'shelf').decode().splitlines() if f.endswith('/card.toml')]
-    for n, f in enumerate(cards):
+    for f in cards:
         was, now = tomllib.loads(git('show', f'{base}:{f}').decode('utf-8')), ROOT / f
         name = f.split('/')[1]
         if not now.is_file():
             said.append(f'{name}: the card is gone')
             continue
         now = tomllib.loads(now.read_text('utf-8'))
-        if '--plant' in more and n == 0:
-            now = {k: v for k, v in now.items() if k not in SENTENCES}
+        if '--plant' in more and sentences(was) and was.get('ran') and not said:
+            now = {k: v for k, v in now.items() if k not in SENTENCES} | {'ran': [r for r in now['ran'] if r != was['ran'][-1]]}
         said += [f'{name}: {k} no longer says {v!r}' for k, v in sorted(sentences(was) - sentences(now))]
         rows = now.get('ran', [])
         said += [f"{name}: the row of {r.get('subject')} is gone or changed" for r in was.get('ran', []) if r not in rows]

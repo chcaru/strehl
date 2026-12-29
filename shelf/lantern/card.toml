@@ -23,3 +23,20 @@ result = "taken out"
 harmed = "a halo, and legs turned red"
 why = "blurred glints are no lamp"
 crops = "experiments/agent-toolbox-3/engine-ports/pictures/lantern-wrong-and-mended.jpg"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "taken out"
+harmed = "near parts grew four times lighter as well, so nothing looks lit from below"
+what = "a window of 800 x 800 px, one place"
+why = "they were to stay"
+text = "46b11e029bf2e91e"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "tried"
+what = "a window of 800 x 800 px, one place"
+why = "all of the place grew lighter, so no light from below is seen"
+text = "46b11e029bf2e91e"

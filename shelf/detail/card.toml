@@ -23,3 +23,21 @@ places = ["spot"]
 subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "one glint three times as large beside the animal"
+what = "a window of 800 x 800 px, one place"
+why = "one place"
+text = "c115b2ab26dec997"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "one crumb three times as large"
+what = "a window of 1500 x 3400 px, one place"
+why = "one place"
+text = "c115b2ab26dec997"

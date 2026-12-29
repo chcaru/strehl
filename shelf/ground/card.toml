@@ -22,3 +22,20 @@ subject = "green scarab"
 mark = "5a1c"
 result = "carried"
 helped = "an even black ground"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "taken out"
+harmed = "a ground that is not even stayed as islands with hard edges beside the body"
+what = "a part of a picture of 576 x 864 px, one place"
+why = "the corners went black and the middle did not"
+text = "330a2aad8315f90a"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+what = "a window of 1500 x 3400 px, one place"
+why = "it found no ground in a small dark corner, and changed nothing"
+text = "330a2aad8315f90a"

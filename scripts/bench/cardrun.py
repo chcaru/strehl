@@ -358,7 +358,13 @@ def _merged(t, s):
     program = os.environ.get('BENCH_PROGRAM')
     if program and not closed.sha(program).startswith(s.w.build[:12]):     # before and after are of one build all the same
         by, told['filled by'] = {'filled_by': s.w.build[:12]}, 'another build than the one that folds: for a look only'
-    a, b = (merge(s.w, r, **by) for merge in [finish if after else fold] for r in (s.w.recipe, s.w.recipe | lines))
+    try:
+        a, b = (merge(s.w, r, **by) for merge in [finish if after else fold] for r in (s.w.recipe, s.w.recipe | lines))
+    except RuntimeError as why:
+        if 'acts before the merge' not in str(why):
+            raise
+        raise Cannot(f'{t.name} acts while the shots are read, before a window is kept. It takes the shots once more: '
+                     f"window(S, at=..., switches=dict(use('{t.name}')))") from None
     if after:
         return a.light, b.light, told
     return seen(s.w, a.light)[0], seen(s.w, b.light)[0], told

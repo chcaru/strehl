@@ -21,3 +21,21 @@ subject = "weevil"
 mark = "eaad"
 result = "carried"
 helped = "eyes sharp, back soft"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "tried"
+helped = "a knob in a pit stayed sharp and the skin below went soft"
+what = "a window of 800 x 800 px, one place"
+why = "one place named"
+text = "e8de7e3ffc789043"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+harmed = "the crumb that was named went soft too"
+what = "a window of 800 x 800 px, one place"
+why = "it kept an eighth of its drawing"
+text = "e8de7e3ffc789043"

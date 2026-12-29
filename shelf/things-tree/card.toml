@@ -35,3 +35,19 @@ mark = "5a1c"
 result = "taken out"
 harmed = "picking dust also took the eye, hairs and pits"
 why = "dust looks like hairs to it"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+what = "a window of 800 x 800 px, one place"
+why = "it counts 23 where the eye counts nine: specks count as much as glints"
+text = "00939cb33af126f4"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "tried"
+what = "a window of 800 x 800 px, one place"
+why = "it counts 18 where the eye counts four to sixteen"
+text = "00939cb33af126f4"

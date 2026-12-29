@@ -33,3 +33,20 @@ result = "taken out"
 harmed = "dust could not be told from hairs and pits"
 why = "many touches did not cure it"
 by = "another own agent"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "three yellow glints touched, another one found, the ground left out"
+what = "a window of 800 x 800 px, one place"
+why = "one place"
+text = "31c0359f9a7a3f84"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+what = "a window of 1500 x 3400 px, one place"
+why = "at the edge of the blue cells it took 6 % of what was asked"
+text = "31c0359f9a7a3f84"

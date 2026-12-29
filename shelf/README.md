@@ -16,8 +16,8 @@ picture that can be made again from its merge is a finish: `remake()`, in `finis
 - `crumbs-two-lights` (helps some): Which specks on a shiny shell are dirt? Two passes under two lights tell.
 - `detail` (new): A round or square enlargement beside the animal, with a line to the place it shows.
 - `dust-list` (carried): A crumb, a fibre or a scratch on the shell, covered with skin from beside it.
-- `ground` (new): The ground is dark blue or hazy and should be black, or another colour.
-- `lay` (new): A torn, bent or badly posed part, laid anew along its joints.
+- `ground` (helps some): The ground is dark blue or hazy and should be black, or another colour.
+- `lay` (helps some): A torn, bent or badly posed part, laid anew along its joints.
 - `legend` (new): A scale bar and a legend that say how large the thing is.
 - `light-map` (new): One side is darker or duller than the other.
 - `like-these` (helps some): A few touches in, a soft mask of places like them out: eyes, foot pads, tufts, a kind ...
@@ -25,7 +25,7 @@ picture that can be made again from its merge is a finish: `remake()`, in `finis
 - `mend` (helps some): A coloured or flat patch with a hard edge that the merge left in dark skin.
 - `mix` (helps some): Two captures of one subject under two lights, in one picture.
 - `outline` (helps some): The subject's edge, where dark skin or a leg lies on a black ground.
-- `peel-glow` (new): Bright rims or pads that throw a glow on the black ground beside them.
+- `peel-glow` (helps some): Bright rims or pads that throw a glow on the black ground beside them.
 - `pointers` (new): Hairlines from a part to its name, that never cross and never cover the animal.
 - `pure` (helps some): Mirrors and metal that turn pale, washed out or like plaster when they get bright.
 - `roll-off` (carried): The brightest light ends hard, dead or in one colour: it fades to white and looks like light.
@@ -38,7 +38,7 @@ picture that can be made again from its merge is a finish: `remake()`, in `finis
 **Loose: for the merge**
 
 - `even-planes` (helps some): Scratches on a black shell, lost in the glare of a bright ridge beside them.
-- `focus-chosen` (new): Sharp where I want it, the rest melting into its own blur.
+- `focus-chosen` (helps some): Sharp where I want it, the rest melting into its own blur.
 - `glint-ring` (helps some): Square glints with teeth: bright highlights that look like boxes or blocks.
 - `haze` (helps some): Flat patches in dark skin, or a veil that lies over grain, scratches and hairs beside ...
 - `hot-sites` (helps some): Coloured dots or dashed lines on black that sit at one place of the sensor in every shot.
