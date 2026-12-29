@@ -656,7 +656,9 @@ picture: all ok.
 | --- | --- | --- | --- |
 | before this round | `two_hands_at_once_lose_nothing` | 159 of 180 | 21 |
 | this round's | the same | 200 of 200 | 0 |
-| this round's | `hands_that_write_at_once_take_turns` | **140 of 200**, see "Still open" | 0 |
+| this round's, 400 ms between the hands | `hands_that_write_at_once_take_turns` | 140 of 200, the test's fault, see below | 0 |
+| this round's, each hand seen to wait | the same | **200 of 200**, then 3,000 of 3,000 | 0 |
+| the old lock, asking again every 5 ms | the same | **0 of 72**: 70 by the order, 2 because nobody stood in the row | 0 |
 | this round's | `readers_who_never_stop_keep_no_writer_out` | 60 of 60 | 0 |
 | this round's | `who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one` | 60 of 60 | 0 |
 | this round's | `a_reader_does_not_go_before_a_writer_who_waits` | 60 of 60 | 0 |
@@ -685,22 +687,35 @@ on, makes its test wait for ever: that is how it is seen. The window's 29 and th
 repeated: neither was touched.
 
 **Suites**: `strehl-edit`, the whole crate, 481 passed (5 ignored). Two tests came after that run, and
-with them the 161 of the history, layers, Relief and exports passed; `strehl-cli`, the whole crate, 905
-passed (45 ignored) and one failed, the example in the words of `Command::Stack`, as on main; `strehl-ui
---bins` 2,254 passed (67 ignored); clippy with `-D warnings` on `strehl-edit` and `strehl-ui`, tests as
-well: clean. The first whole run failed one test of the window: my first lock for readers kept out
-whoever only looks into the file. It is mended, and has a test. Three tests of this round were at first
-too tight for a busy PC and failed now and then: those of the hands, of the readers who never stop and
-of who waits. No code was changed for them. The last one failed once more after that, beside two builds,
+with them the 161 of the history, layers, Relief and exports passed, and with the last form of the
+order's test the whole crate again, 483 (5 ignored); `strehl-cli`, the whole crate, 905 passed (45
+ignored) and one failed, the example in the words of `Command::Stack`, as on main; `strehl-ui --bins`
+2,254 passed (67 ignored); clippy with `-D warnings` on `strehl-edit` and `strehl-ui`, tests as well:
+clean. The first whole run failed one test of the window: my first lock for readers kept out whoever
+only looks into the file. It is mended, and has a test. Three tests of this round were at first too
+tight for a busy PC and failed now and then: those of the hands, of the readers who never stop and of
+who waits. No code was changed for them. The last one failed once more after that, beside two builds,
 and its words were not kept; then it passed 60 of 60 beside the disk writers.
 
-**Still open: the test of the order fails beside a disk that never rests.** On a PC without that load
-`hands_that_write_at_once_take_turns` passes. Beside the 24 disk writers it failed in 60 of 200 runs.
-Nobody was refused and each step was written, but not in the order in which the hands had begun. The
-likely cause is the test: it begins whole steps 400 ms apart, and a step opens the file before it asks
-for it (ARGUED, not shown). A form that opens the files first is written and was never compiled: the PC
-had no room for a build. Until that has run, the order under such a load is UNVERIFIED. That no hand
-starves there does not rest on it: `two_hands_at_once_lose_nothing` passed 200 of 200 three times.
+**What order the lock promises.** Whoever asks for the file first has it first, writers and readers in
+one row; a reader shares the file only once its turn has come, so it never goes before a writer who
+already waits. To ask is to reach Windows's row, not to begin a step: a step opens the file first.
+
+**The order was right and the test was wrong** (MEASURED, by me). Beside the 24 disk writers the test
+failed in 60 of 200 runs. It began whole steps 400 ms apart and took that for the order in which they
+asked. With the time of each stage written down it passed 200 of 200 from a program already in memory,
+and failed in 44 of 200 from programs that were not: opening the file took up to 3.1 seconds, so hands
+asked in another order than they had begun. In no run was a hand served before one that had asked more
+than 0.5 ms earlier, and nearer than that the times do not tell.
+
+A second form opened the files beforehand and kept the 400 ms. It failed too, 13 of 200, all at one
+moment. That did not come again in 3,000 runs of the same program, nor in 6,600 with the times written
+down, each of which was served in the order asked. Its cause was not seen. A test that trusts a pause
+can be upset by any stall longer than the pause, so the pause is gone: the next hand begins when Windows
+says that the one before has a request it has not answered. Then nothing about time is assumed, and the
+lock kept the order in 200 of 200 runs from programs not yet in memory, 200 of 200 from one that was,
+and 3,000 of 3,000 more. On another system than Windows the pause stays, for nobody tells there. The
+product has two statements more for this, in builds for tests only.
 
 `test-history.py` without the programs: 4 run, 72 skipped, exit 0. `test-history-file.py` 7 and one
 skipped, `test-check-history-smoothness.py` 10 and one, `test-trial.py` 1, `test-bench.py` 27,
@@ -782,6 +797,6 @@ asking it and waiting until it rests (`ctl`, `do`, `rest`), an export by the win
 In `test-trial.py`: a window made of nothing, that takes a step between two looks.
 
 Counted from git, round one: 2,940 lines added in code and tests (1,209 of them in tests); round two:
-2,101 (1,398 in tests); round three: 546 (313 in tests); round four: 843 (467 in tests); round five: 804
-(533 in tests). In all five the bench was called for two things, `layer` and `undo`, in the trial. This
+2,101 (1,398 in tests); round three: 546 (313 in tests); round four: 843 (467 in tests); round five: 866
+(595 in tests). In all five the bench was called for two things, `layer` and `undo`, in the trial. This
 lane builds the bench and the program; it worked on no photograph.

@@ -1181,9 +1181,62 @@ fn two_hands_at_once_lose_nothing() {
     }
 }
 
+/// The threads that asked for a file and had to wait, in the order they asked.
+static ASKED: std::sync::Mutex<Vec<(PathBuf, u32)>> = std::sync::Mutex::new(Vec::new());
+
+/// Said by a thread that is about to wait for the file.
+pub(super) fn asks(path: &Path) {
+    #[cfg(windows)]
+    let thread = unsafe { windows_sys::Win32::System::Threading::GetCurrentThreadId() };
+    #[cfg(not(windows))]
+    let thread = 0;
+    ASKED.lock().unwrap().push((path.to_owned(), thread));
+}
+
+/// Until so many have asked for the file and the last of them stands in the system's row.
+/// Not for ever: a lock that only asks again and again never stands there. Whoever has the
+/// file shows meanwhile that it goes on, or those who wait would give up.
+fn stands_in_the_row(held: &File, path: &Path, many: usize) -> bool {
+    let end = std::time::Instant::now() + 3 * STUCK;
+    while std::time::Instant::now() < end {
+        held.set_modified(SystemTime::now()).unwrap();
+        let asked = ASKED.lock().unwrap();
+        let last = asked.iter().filter(|(file, _)| file == path).nth(many - 1);
+        if last.is_some_and(|&(_, thread)| waits_for_the_system(thread)) {
+            return true;
+        }
+        drop(asked);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
+/// Whether Windows has a request of this thread that it has not answered yet.
+#[cfg(windows)]
+fn waits_for_the_system(thread: u32) -> bool {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading as threads;
+    let mut waits = 0;
+    // SAFETY: the handle is asked for here and closed here; the answer is a local number.
+    unsafe {
+        let thread = threads::OpenThread(threads::THREAD_QUERY_INFORMATION, 0, thread);
+        assert!(!thread.is_null(), "the thread that waits is gone");
+        let known = threads::GetThreadIOPendingFlag(thread, &mut waits);
+        CloseHandle(thread);
+        known != 0 && waits != 0
+    }
+}
+
+/// Elsewhere nobody tells: time enough to get there.
+#[cfg(not(windows))]
+fn waits_for_the_system(_: u32) -> bool {
+    std::thread::sleep(Duration::from_millis(400));
+    true
+}
+
 /// Whoever asked first writes first, so nobody is kept out by another who never stops: that
 /// one comes behind those who wait. Five hands ask one after the other while somebody has
-/// the file.
+/// the file; the next begins when the one before is seen to wait, however slow the disk is.
 #[test]
 fn hands_that_write_at_once_take_turns() {
     let photo = Photo::new();
@@ -1193,6 +1246,7 @@ fn hands_that_write_at_once_take_turns() {
     let held = held.open(history_path(&photo.edits())).unwrap();
     let mut hands: Vec<_> = (0..5).map(|_| photo.open()).collect();
     held.lock().unwrap();
+    let (path, mut stood) = (history_path(&photo.edits()), true);
     std::thread::scope(|all| {
         for (hand, history) in hands.iter_mut().enumerate() {
             all.spawn(move || {
@@ -1214,7 +1268,7 @@ fn hands_that_write_at_once_take_turns() {
                 let by = Author::agent(&format!("hand {hand}"));
                 history.step(&by, &settings, &seen).unwrap();
             });
-            std::thread::sleep(Duration::from_millis(400));
+            stood = stood && stands_in_the_row(&held, &path, hand + 1);
         }
         held.unlock().unwrap();
     });
@@ -1222,6 +1276,7 @@ fn hands_that_write_at_once_take_turns() {
     let wrote: Vec<_> = now.lines()[1..].iter().map(|l| l.by.name.clone()).collect();
     let asked = ["hand 0", "hand 1", "hand 2", "hand 3", "hand 4"];
     assert_eq!(wrote, asked);
+    assert!(stood, "who waits does not stand in the system's row");
 }
 
 /// Those who only read take their turn too: a writer is not kept out by many readers. Each

@@ -610,9 +610,13 @@ fn locked_unless_stuck(file: &File, path: &Path, stuck: Duration) -> Result<()> 
     // it comes after this has given up, the thread has the last handle, and lets it go.
     let mine = file.try_clone().context("locking the history")?;
     let (tell, told) = std::sync::mpsc::channel();
+    #[cfg(test)]
+    let row = path.to_owned();
     std::thread::Builder::new()
         .name("history-turn".into())
         .spawn(move || {
+            #[cfg(test)]
+            tests::asks(&row);
             let got = mine.lock();
             drop(mine);
             let _ = tell.send(got);
