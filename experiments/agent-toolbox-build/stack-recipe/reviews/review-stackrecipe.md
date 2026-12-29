@@ -1,5 +1,5 @@
-**MAY MERGE AS CLOSED CODE, at `cbe3481d5` (the last section). No new road was found. One sentence must be mended before the door
-is opened for a real capture.**
+**MAY BE TAKEN: `d81dfa0c4`, closed code (the last section). No new road was found, and the sentence that was false is mended.
+The door stays shut until the list "Owed before ONE real stack may be written" is done.**
 
 # Review of `tb-stackrecipe`, round one: the recipe that goes with a stack
 
@@ -1476,3 +1476,18 @@ drawn stacks can be laid into. **It must go before the door is opened for a real
 - `and gone and wrote.keys() >= files.keys() and (there := ...)` in the place of `and wrote`: asked only where every file was written.
 - The words of `look.laid`, true whoever's folder it is: "The last step was called refused. A folder mix lies there all the same,
   and it is the recipe, whole: each of its 14 files was read again", or "... and it is not what was written: ... Look at it".
+
+## After round eight, the mend: `d81dfa0c4`
+
+**MAY BE TAKEN. No new road.** In the product it is my mend and nothing more (VERIFIED, `git diff f8f43a2c3 d81dfa0c4 -- scripts/bench`):
+one line of `withstack_lay.py`, my two sentences in `withstack_look.py`, and the first line of that function's docstring. Eight
+touches, counted anew, in 299 lines. My 21 cases ran on this commit itself (`r9-lay.py`) and **none says a false word** (MEASURED):
+eight give the plain error of Windows and claim nothing, four stop on a file that is gone and claim nothing, five say "it is the
+recipe, whole", four say "it is not what was written ... Look at it". The 18 tests of these lines pass (MEASURED, 945 s on a
+loaded PC, so no timing).
+
+**"It is the recipe, whole", when another hand gave the name: it may stand.** It says what lies there, not who put it there. It
+is said only where every file had been written and each was read again and is the same, byte for byte. The sentence before it,
+"The last step was called refused", is true too. The person has nothing to do in that case, so he need not hear more.
+
+Of this lane nothing of mine is owed any more. The list "Owed before ONE real stack may be written" stands, less its first line.
