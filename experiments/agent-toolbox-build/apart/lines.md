@@ -151,6 +151,10 @@ states, has the same dots as that sheet alone on a page laid flat. The bar's len
 a shift that is no whole number of dots. Twin: the page as kept (`page.json` but for the three numbers of
 the view), and `by_hand`, are what they were.
 
+- Must fail: the sheet's marks moved to their place and drawn there (`apart.moved`, as before 8dc5f25b4).
+  The comparison is of whole codes, 0 off, no tolerance, at 300 dpi and at one other resolution, on the plate
+  and on `full()`.
+
 **H. Turned.** With turn and tilt (52, 8), (-30, 20) and (0, 35) the three coloured dots of the made
 picture lie, to one dot, where a sum on paper puts them; the sums stand in the test as numbers. Turn 30
 and turn -30 are each other's mirror picture, and not the same. Where two sheets overlap in the view, the
@@ -162,6 +166,15 @@ once that the gap between sheets is no depth of the animal.
 - Must fail: the turn 2 degrees off; the sheets drawn the other way round.
 - Twin: Pdfium and Edge draw the turned .pdf and .svg as the .png is, by the measure and the bounds of
   `test-bench-compose.py`.
+- H's twin, as written: NOT MET on the plate (Pdfium 0.000599, bound .0005). On `full()`, CHOSEN AFTER that
+  number was seen: Pdfium under .0005, Edge under .0015, 2 degrees off fails both. No bound was moved.
+
+**H2.** On `full()` AND on the plate, at (52, 8), (-30, 20) and (0, 35), by Pdfium and by Edge: the file
+against our picture at a turn 2 degrees off, to either side, is off by at least twice what it is against our
+picture at its own turn (twice is what lies between bound and control in `test-bench-compose.py`). All 24
+pairs of numbers are written down; (52, 8) is marked as seen before. Must fail: a file written at 2 degrees off
+and called the right one. Where the control does not fail on the plate, the plate shows nothing of the turn, and
+the record says so.
 
 **I. What belongs together.** Every pointer's thread runs from its end to its place on its picture's
 sheet, to one dot; every sheet carries its names; a detail's thread ends at its corners on the figure.
@@ -296,3 +309,7 @@ PC is not quiet.
 
 A third look, before any page was made, changed which file is the export: `develop(S, out=)` reads the settings
 file, and a slider step stands only in the history until a desktop writes that file.
+
+A fourth look, at 8dc5f25b4, after the plate's number at line H was seen and before H2 had one: the plate stays
+NOT MET, H2 is new, and G has the old way of drawing as a plant. The drawer has changed since A, B and L were
+counted, so they and D are counted again.
