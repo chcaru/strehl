@@ -1,0 +1,37 @@
+1. SLIPS ON THE HIDDEN CHECKS
+first reader, cards 1 to 73: 0 slips on 3 checks, and 1 with grain added, which count as no slip
+   card 63, one side spoilt: blurred: said A, spoilt side B: right
+   card 6, one side spoilt: grain: said alike, spoilt side B: right
+   card 16, a place shown twice, sides turned or not, repeats card 111 of the second reader, cards 74 to 146 (B, new nearer; here new nearer): said A: right
+   card 27, a place shown twice, sides turned or not, repeats card 174 of the third reader, cards 147 to 219 (A, new nearer; here new nearer): said B: right
+second reader, cards 74 to 146: 0 slips on 6 checks, and 2 with grain added, which count as no slip
+   card 79, the same picture on both sides: said alike: right
+   card 92, the same picture on both sides: said alike: right
+   card 113, one side spoilt: blurred: said A, spoilt side B: right
+   card 114, one side spoilt: planted: said B, spoilt side A: right
+   card 125, one side spoilt: planted: said A, spoilt side B: right
+   card 81, one side spoilt: grain: said alike, spoilt side B: right
+   card 103, one side spoilt: grain: said alike, spoilt side A: right
+   card 145, a place shown twice, sides turned or not, repeats card 121 (B, new nearer; here new nearer): said A: right
+third reader, cards 147 to 219: 0 slips on 3 checks
+   card 178, the same picture on both sides: said alike: right
+   card 192, one side spoilt: blurred: said B, spoilt side A: right
+   card 186, one side spoilt: planted: said B, spoilt side A: right
+all three together, right of how many: {'twin': '3 of 3', 'blurred': '3 of 3', 'planted': '3 of 3', 'grain': '3 of 3', 'again': '3 of 3'} | the bench calls the deck passed
+
+2. THE NEW PICTURE AGAINST THE CHOSEN ONE, 204 cards
+the 115 mends, at their middle: 115 cards, nearer 107, alike 8, farther 0
+the 3 lights of line 3: 3 cards, nearer 3, alike 0, farther 0
+the ring's 60 lights: 60 cards, nearer 49, alike 11, farther 0
+the 2 discs: 2 cards, nearer 2, alike 0, farther 0
+the glint's rim: 1 cards, nearer 1, alike 0, farther 0
+the 17 patches: 17 cards, nearer 16, alike 1, farther 0
+the largest changes: 6 cards, nearer 2, alike 4, farther 0
+first reader, cards 1 to 73: 69 cards, nearer 59, alike 10, farther 0
+second reader, cards 74 to 146: 65 cards, nearer 53, alike 12, farther 0
+third reader, cards 147 to 219: 70 cards, nearer 68, alike 2, farther 0
+
+3. EVERY CARD ON WHICH THE NEW PICTURE IS FARTHER
+
+4. THE MENDS THAT GO OUT WHOLE: 0 of 115
+of them with a card that says nearer as well: 0

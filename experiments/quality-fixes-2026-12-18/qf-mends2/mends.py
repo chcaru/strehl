@@ -10,14 +10,15 @@ B: only where the light itself falls by over a fifth too. C: only where it falls
 
     python -B mends.py WINDOW NEW C after OUT      once the deck of OUT is read: each mend that the reader called farther is taken out whole, and the file is made again in NEW
 
-Whatever is named and not settled by a rule gets a card of its own in the deck: the lights of line 3 where no disc was laid, those that only the ring's measure names, and each patch that lies farther from the shot in squares of 9 px."""
+Whatever is named and not settled by a rule gets a card of its own in the deck: the lights of line 3 where no disc was laid, those that only the ring's measure names, each disc, and each patch that lies farther from the shot in squares of 9 px.
+And every mend has one card, at its middle."""
 import sys
 sys.path.insert(0, r'C:\strehl-scratch\impl\root')
 import memguard                                                                 # noqa: E402
 memguard.limit(2.5)
 import json, os, pathlib, pickle, shutil, types                                                # noqa: E401,E402
 G, HERE = 'G:/strehl-work/qf-mends2', pathlib.Path(__file__).resolve().parent
-BENCH = os.environ.get('MENDS_BENCH', 'C:/strehl-scratch/impl/wt/qf-mends2-near2/scripts')      # the calls under trial, pinned at 8f5dc1946
+BENCH = os.environ.get('MENDS_BENCH', str(HERE.parents[2] / 'scripts'))         # this tree's own calls. The trial ran on the lane's, at 8f5dc1946
 os.environ.update(BENCH_STORE=G + '/store', BENCH_HOME=G + '/store', BENCH_LOCKS=r'C:\strehl-scratch\impl\locks', BENCH_LANE='qf-mends2', LOCALAPPDATA=G + '/appdata', APPDATA=G + '/appdata',
                   TEMP=G + '/tmp', TMP=G + '/tmp', BENCH_PROGRAM='G:/strehl-work/help-run/bin/strehl-main-f09ec43b3.exe', STREHL_DECODE_THREADS='4', STREHL_READ_AHEAD_MB='2048', STREHL_PYRAMID_WORKERS='2')
 sys.path.insert(0, BENCH)
@@ -278,6 +279,7 @@ def to_ask(said):
     out = [(v[0], v[1], f'line 3 names it, {v[2]}') for v in said['line 3, lights darker themselves by over a fifth, and than the shot']]
     out += [(p['x'], p['y'], f"{p['px']} px farther from the shot by {p['farther by']}") for p in said['in squares of 9 px']['patches']]
     out += [(v[0], v[1], f'only the ring names it, {v[2]}, {v[3]} to {v[4]}, the shot {v[5]}') for v in by_ring(said)[0]]
+    out += [(d['x'], d['y'], f"an old light is kept there, {d['colour']}") for d in said['discs']]
     if any(np.hypot(m['x'] - RIM_LIGHT[0], m['y'] - RIM_LIGHT[1]) <= m['r'] for m in said['mends']):
         out.append((*RIM_LIGHT, 'too red in the trial'))
     return out
@@ -296,7 +298,7 @@ def called_farther(former):
 
 
 def judged(k, a, base, t1):
-    n, f = nearer(base, a['light'], [m[:3] for m in a['near']], shots=k.w), fallen(k.t, t1, shots=k.w)
+    n, f = nearer(base, a['light'], [m[:3] for m in a['near']], shots=k.w), fallen(k.t, t1, shots=k.w, merges=(base, a['light']))      # `a` as it is laid: its discs are cut
     keep = types.SimpleNamespace
     return (keep(places=n.places, count=n.count, controls=n.controls), keep(against=list(f.against), all=list(f.all), good=list(f.good), counts=f.counts, floor=f.floor),
             specks(k.w, a['near'], base, a['light'], a['laid']))
@@ -439,7 +441,7 @@ def controls(k, a, base, soft, t1):
     last = w.numbers[-1]
     off = [(*n[:3], n[4] + 12 if n[4] + 12 <= last - 1 else n[4] - 12) for n in a['near']]
     far = k.merged('twelve-away-' + hashlib.sha256(repr(off).encode()).hexdigest()[:8], inside=off, into=base['light'])
-    n = nearer(t, t.lay((w, k.finished(far['light']), np.float32(far['laid'] > 0))), places, shots=w)
+    n = nearer(base['light'], far['light'], places, shots=w)                      # in the merge, as the mends themselves are asked
     said['planes twelve away: nearer'] = n.count
     x0, y0 = w.where(0, 0)
     spots, light = [], a['light'].copy()
@@ -536,11 +538,10 @@ def pictures(k, a, t1, said):
         own = [p for p in own if all(np.hypot(p[0] - x, p[1] - y) > 8 for x, y in read)]
         print('newly named after the taking out:', own, flush=True)
     if not (out / 'deck').exists() and (own or not FORMER):
-        lot = np.random.default_rng(int(hashlib.sha256(CHOSEN.encode()).hexdigest()[:8], 16))
-        some = [] if FORMER else [order[q] for q in sorted(lot.permutation(len(order))[:32])]
+        some = [] if FORMER else order                                          # one card for every mend, at its middle
         d = judge(out / 'deck', {'chosen': t, 'mended': t1}, shots=w, picked=[('a mended place', at) for at in dict.fromkeys([(m['x'], m['y']) for m in some] + [tuple(p[:2]) for p in own])],      # one word for all: a card does not say why it is asked
                   animal=cv2.imread(str(HERE.parents[2] / 'finishes' / FINISH / 'chosen/shown.png'), 0) > 127,
-                  many={'by lot': 0, 'largest': 6, 'flat dark': 0, 'the ground': 0, 'outside': 0}, checks=3, mb=60)       # over a hundred cards weigh more than a telephone is meant to get
+                  many={'by lot': 0, 'largest': 6 * (not FORMER), 'flat dark': 0, 'the ground': 0, 'outside': 0}, checks=3, mb=60)       # over a hundred cards weigh more than a telephone is meant to get
         (out / 'deck-key').mkdir()
         (out / 'deck/key.sealed').rename(out / 'deck-key/key.sealed')           # not where the reader works; back for d.read
         print(d.cards, 'cards,', len(own), 'of them named; the key', hashlib.sha256((out / 'deck-key/key.sealed').read_bytes()).hexdigest(), flush=True)
