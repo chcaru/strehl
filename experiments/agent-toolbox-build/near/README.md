@@ -522,7 +522,7 @@ places, each with its plane.
 
 ### The two numbers
 
-The real case, `case.py`, is 53 lines with 17 calls of the bench: it finds four lost places, mends them,
+The real case, `case.py`, is 65 lines with 23 calls of the bench: it finds four lost places, mends them,
 finishes, writes the files and asks what fell. The picture lane's own scripts for the same steps, over
 all its places, are 908 lines. The two are no like quantities, for the lane did more places and drew
 more pictures. The first result that somebody else could repeat with one command, `lines-3.py C`, stood
