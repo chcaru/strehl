@@ -258,7 +258,7 @@ def _places_of(at):
 def sharpest(w, at=None, into=None):
     """Tells how sharp each thing ever gets and in which plane, or hands out the sharpest shot.
 
-    When: Is this smudge out of focus, or was it never a sharp thing? Which single shot shows this place best, and what does it look like?
+    When: Is this smudge out of focus, or was it never a sharp thing? Which single shot shows this place best, and how does it look?
     Changes: nothing. Only `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: was this smudge ever in focus in any frame, in which frame does the bristle get crisp, a smear or a thing, how crisp does each part get over all frames, hand me the crispest

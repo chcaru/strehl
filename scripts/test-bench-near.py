@@ -402,16 +402,27 @@ class WhatFell(Speck):
             bench.fallen(broken, shot.light, shots=self.w, merges=shot)
 
     def test_a_hair_that_comes_back_out_of_a_smear_is_not_false(self):
-        """The old merge has the hair as planes out of focus have it. They are alike with it, the more the better they are blurred, and so they were with the old picture."""
-        k = self.w.numbers.index(30)
-        smear, x, y = self.true.copy(), *HAIR
+        """The old merge has the hair as a plane out of focus has it, so that plane is alike with it. The new one has it whole, with other things of the skin beside it, so the sharp plane is less
+        alike with that. Without the rule that a shown light is not false, and with witnesses that are out of focus, lights of the hair are called false."""
+        k, (x, y) = self.w.numbers.index(30), HAIR
+        skin = soft(np.random.default_rng(3).standard_normal((N, N)).astype(np.float32), .8)
+        skin *= 120 / skin.std()
+        skin[y - 3:y + 4] = 0
         s = np.s_[y - 22:y + 23, x - 34:x + 35]
-        smear[s] = np.asarray(self.w.planes[k + 5], np.float32)[s]
+        new = self.true.copy()
+        new[s] = np.maximum(new[s] + skin[s][..., None] * np.float32((1, 2, 1)), 20)
+        old = new.copy()
+        old[s] = np.asarray(self.w.planes[k + 2], np.float32)[s]
         for show in FINISHES:
-            found = bench.fallen(show(smear), show(self.true), shots=self.w, merges=(smear, self.true))
-            near_ = [p for p in found.all if np.hypot(p.x - x, p.y - y) < 34]
-            self.assertTrue(near_)
-            self.assertEqual([p for p in near_ if p.says in ('added and is false', 'fell and is real')], [])
+            false = {}
+            for shows, nearly in ((9., .1), (points.SHOWS, .1), (points.SHOWS, points.NEARLY)):
+                with mock.patch.multiple(points, SHOWS=shows, NEARLY=nearly):
+                    found = bench.fallen(show(old), show(new), shots=self.w, merges=(old, new))
+                of_it = [p for p in found.all if abs(p.y - y) < 3 and abs(p.x - x) < 27]
+                self.assertTrue(of_it)
+                false[shows, nearly] = sum(p.says == 'added and is false' for p in of_it)
+            self.assertGreater(false.pop((9., .1)), 0)
+            self.assertEqual(set(false.values()), {0}, false)
 
     def test_a_far_blurred_plane_is_no_witness(self):
         """A faint ring that lies in three far planes, where all else is blurred: they are alike, and still say nothing."""

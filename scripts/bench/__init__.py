@@ -762,7 +762,7 @@ class Folded:
     program's own lines, `warnings` what it warned of. `numbers` lists the planes of the stack that were merged.
     Of a merge with `inside=`: `near`, a row for each place with its planes and `.cut`, the sides at which something goes on past its edge; `laid`, the mask that was used; `before`, the light it was laid into;
     `spared`, the small lights of another depth that kept the light from before; `dimmed`, those that stand lower now, each with x, y, colour, before, after, plane, shot
-    (how high it stands there) and sure; `others`, how many more fell that no plane shows; `taken`, how many cells lost drawing where you named the planes.
+    (how high it stands there) and sure; `others`, how many more fell that no plane shows; `taken`, how many squares of 16 px lost drawing where you named the planes.
     `rule` is the mark of a rule, None without one:
     its text, its arrays by their hashes, the placebo, and under 'did' what it did, in shares of 1.
 
@@ -940,7 +940,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         .sure, False where nothing stands out as sharp: then name the plane. .laid is the mask that was used: its edge, 2 px wide, runs inside r, by up to 12
         px, where the two merges differ least. So take r some 12 px larger than what is torn. Where two depths stand in one place, what is drawn more strongly wins and the other
         is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask.
-        What the merge held of another depth and the mend took is given back, where no planes were named: drawing by cells of 16 px, and small lights one by one, at their own size, each
+        What the merge held of another depth and the mend took is given back, where no planes were named: drawing in squares of 16 px, and small lights one by one, at their own size, each
         colour by itself. .laid is 0 there. The print says what was given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in
         steps of the root of the light, and the plane that has it sharp. Read that line: a light in doubt may be a speck. With planes= nothing is given back, and .dimmed and .taken say
         what fell. How it finds them was set on one beetle, where 36 of 42 that it gave back were things by the author's eye.

@@ -98,7 +98,7 @@ def _parts(inside, w):
 def nearer(old, new, inside, shots, *, sharp=None, corner=None):
     """Tells for each mended place whether it came nearer to its sharp shot.
 
-    When: I mended two hundred places. Which of them are truer to what the camera saw now, and did one get worse?
+    When: I mended two hundred places. Which of them are truer to the shots now, and did one get worse?
     Changes: nothing. Only `.save('file.json')` writes a file, and refuses a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: is every mended place truer than before, did the mends help, how many of my mends are better, hold each mend against its own sharp frame,

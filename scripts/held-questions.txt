@@ -99,3 +99,17 @@ where does this beetle sleep | none | test-help
 zymurgy at D:\jewel\one | none | test-asked
 which of my new lines steals from another call | taken | test-asked
 show me the questions that people asked | gathered | test-asked
+every light that fell between two pictures | fallen | test-help
+did the new file lose a speck | fallen | test-help
+small lights that are gone in the new version | fallen | test-help
+is every mended place nearer its sharp shot | nearer | test-help
+how many of my mends came nearer to the shot | nearer | test-help
+which places of this animal were opened before | windows | test-help
+how much of the animal do the opened places cover | windows | test-help
+was this smudge ever in focus in any frame | sharpest | test-help
+the best frame for this spot | sharpest along | test-help
+is it a blurred thing or a hair | sharpest | test-help
+a sheet of the lost places before and after | lost sheet | test-help
+the TIFF and the JPGs of the mended picture | through | test-help
+feed the goldfish | none | test-help
+where did I park the bicycle | none | test-help

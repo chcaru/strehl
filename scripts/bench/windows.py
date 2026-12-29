@@ -70,7 +70,7 @@ def windows(S, stores=None, *, animal=None):
     When: Was a place of this photograph opened before, by me or by somebody else? How much of the animal can be asked without a new fill?
     Changes: nothing of the photograph. Without animal= it keeps Strehl's ground of it in BENCH_STORE; delete that when you like. It never asks.
     Group: Beside the calls
-    Asked as: which places of this photograph were opened before, how much of the animal is covered by them, what did others open already, is this corner of the animal opened yet
+    Asked as: which places of this photograph were opened before, how much of the animal is covered by them, already opened by others, is this corner of the animal opened yet
     Arguments:
         S (a photograph): from stack(...).
         stores (a folder, or a list of them): where windows lie: what was BENCH_STORE, or store=, when they were filled; or the folder of one window. It has no default and
