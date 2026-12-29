@@ -164,6 +164,11 @@ told. The lane's own tests and lines 4 and 14 had asked single places alone. It 
 grid now. The others: the call's first sentence was 9 signs too long, a line of the first screen 3 too long, and
 `finish` asked a stand-in for a window whether it had marks.
 
+**14: the sets that need no program found two more.** `arrays.py` asked the program whether it folds windows by a door
+of its own, with the person's settings folder in reach. The guards' set refuses any new door, and was right. It goes
+through `_run` now, as every job of the engine does. And where no program is named the first screen had 46 lines: the
+call stands under "More pages" now, beside `made_stack`.
+
 **3: a fault that the line found.** A stack said to be folded in pieces, `pieces=`, ended the engine's
 card fold. The list said two half-stacks as well, and the engine keeps those only where all planes are one
 piece. The lane's own tests had not tried it. It is mended, with a test that failed first. Must fail, and

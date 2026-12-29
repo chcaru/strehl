@@ -12,7 +12,6 @@ import os
 import pathlib
 import re
 import shutil
-import subprocess
 import tempfile
 
 import numpy as np
@@ -544,7 +543,7 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
     When: I drew this scene in numpy, so the truth is known. What does Strehl's merge make of it?
     Changes: nothing of yours. It keeps a folder in the store, arrays- and 24 signs, and never writes over one; delete that when nobody needs it. The arrays are only read.
         A store among shots, or one that holds a folder of them, is refused. It never asks.
-    Group: Open a photograph
+    Group: Beside the calls
     Asked as: numpy arrays, planes that my program wrote, a simulated stack, a rendered stack, a drawn scene, aligned frames of my own, planes that are not RAW,
         without a capture, TIFF planes from another program, a microscope's planes, test the merge on a known truth
     Arguments:
@@ -618,8 +617,8 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
     program, store = needs(program, store)
     store = pathlib.Path(store)
     _where(store)
-    _knows_windows(program)
-    span = _span(white, black)
+    _knows_windows(program, store)
+    span =_span(white, black)
     scale = 1. if OWN[0] <= span <= OWN[1] else STEPS / span
     names = 'the first of twice=', 'the second of twice='
     pair = [_light(_checked(_array(v, n), n, None, mosaic, linear), n, black, scale) for n, v in zip(names, _two(twice))] if twice is not None else None
@@ -696,16 +695,24 @@ def _number(v):
     return isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-@functools.lru_cache(4)
-def _windows_of(program, _):
-    done = subprocess.run([program, 'window', '--help'], capture_output=True, stdin=subprocess.DEVNULL)
-    return pace.too_old(program, done.stderr.decode('utf-8', 'replace')) if done.returncode else ''
+_KNOW = set()                                   # programs that were asked already, each with the time it was written
 
 
-def _knows_windows(program):
-    """Refuse a program that cannot fold a kept window, before anything is written."""
-    if why := _windows_of(str(program), program.stat().st_mtime_ns):
-        raise RuntimeError(why.strip())
+def _knows_windows(program, store):
+    """Refuse a program that cannot fold a kept window, before a plane is written. It is asked as every job of the engine is started: by
+    `_run`, with settings of its own and not the person's."""
+    from . import _environment, _run
+    this = str(program), program.stat().st_mtime_ns
+    if this in _KNOW:
+        return
+    out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=store))
+    try:
+        _run([program, 'window', '--help'], _environment(store, {}), out / 'log.txt')
+    except RuntimeError as why:
+        raise RuntimeError(pace.too_old(program, str(why)).strip() or str(why)) from None
+    finally:
+        closed.discard(out)
+    _KNOW.add(this)
 
 
 def _in_order(planes):

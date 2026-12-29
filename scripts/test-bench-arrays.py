@@ -9,7 +9,6 @@ import os
 import re
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import tempfile
 import types
@@ -87,7 +86,7 @@ class Case(unittest.TestCase):
         cls.room.cleanup()
 
     def setUp(self):
-        for name, to in (('_merged', averaged), ('_knows_windows', lambda p: None)):
+        for name, to in (('_merged', averaged), ('_knows_windows', lambda p, store: None)):
             patch = mock.patch.object(A, name, to)
             patch.start()
             self.addCleanup(patch.stop)
@@ -689,15 +688,20 @@ class Engine(unittest.TestCase):
             quiet(bench.finish, w)
 
     def test_a_program_that_folds_no_window(self):
-        self.assertIsNone(A._knows_windows(Path(PROGRAM)))
-        said = types.SimpleNamespace(returncode=2, stderr=b"error: unrecognized subcommand 'window'")
-        A._windows_of.cache_clear()
-        with mock.patch.object(subprocess, 'run', lambda *a, **k: said):
-            try:
-                with self.assertRaisesRegex(RuntimeError, 'older than this bench'):
-                    A._knows_windows(Path(PROGRAM))
-            finally:
-                A._windows_of.cache_clear()
+        before, asked = sorted(self.store.iterdir()), []
+        with mock.patch.object(A, '_KNOW', set()):
+            self.assertIsNone(A._knows_windows(Path(PROGRAM), self.store))      # a real program, asked by the bench's own door
+            self.assertEqual(len(A._KNOW), 1)
+
+        def old(cmd, env, log, tell=None):
+            asked.append(env['LOCALAPPDATA'])
+            raise RuntimeError("window ended with 2; log.txt says:\nerror: unrecognized subcommand 'window'")
+        with mock.patch.object(A, '_KNOW', set()), mock.patch.object(bench, '_run', old):
+            with self.assertRaisesRegex(RuntimeError, 'older than this bench'):
+                A._knows_windows(Path(PROGRAM), self.store)
+            self.assertEqual(A._KNOW, set())
+        self.assertEqual(asked, [str(self.store / 'settings')])                 # never the person's own settings
+        self.assertEqual([p for p in sorted(self.store.iterdir()) if p not in before and p.name.startswith('fold-')], [])
 
 
 if __name__ == '__main__':
