@@ -4,11 +4,14 @@ Lane 6 of the toolbox's plan. Python only; no line of the engine was changed, an
 lines that say when it is done were written first: [done-lines.md](done-lines.md). Kept windows and
 whole renders were only read. No place was filled and nothing was rendered whole.
 
-**Three rounds.** A reader took the first one apart. What he found, and what was changed, stands under
+**Four rounds.** A reader took the first one apart. What he found, and what was changed, stands under
 [the second round](#the-second-round); its lines are in [done-lines-2.md](done-lines-2.md). Two picture
 lanes then used the calls and found fourteen things: [the third round](#the-third-round), with
-[done-lines-3.md](done-lines-3.md). The three sections of lines 1 to 3 are of the first round and stand
-as they were written, and so do the tests further down. Those of the third round stand in it.
+[done-lines-3.md](done-lines-3.md). [The fourth round](#the-fourth-round), with
+[lines-4.md](lines-4.md), is about smeared lights, what `fold` gives back, and the px that a finish holds.
+The three sections of lines 1 to 3 are of the first round and stand as they were written, and so do the
+tests further down.
+Those of the third and of the fourth round stand in them.
 
 ## The calls
 
@@ -609,6 +612,282 @@ believed, and the first two rows above say why they had to.
 **What it changed in the numbers above.** The figures of `nearer` and `fallen` that this record gave
 before were taken in the finished picture with the bare shot, and are withdrawn. Those that stand here
 are of the calls as they are now.
+
+## The fourth round
+
+The review of the third round and two blind reads of a picture lane left five things. The lines were
+written first, read by a second reader and committed before anything was run: [lines-4.md](lines-4.md).
+The counts are `lines-4.py`; what is under a line's name below is its command. All of it is by the
+author but line 4a, which the reader asked. The beetle's window was filled by a build whose version
+ends in `-dirty`, and every figure of the beetle rests on that.
+
+### What changed
+
+| Work | Now |
+| --- | --- |
+| 1. a smeared light of a few px was not named | `fallen` asks the brightest px of a light of no more than 7 px beside its mean, `.small`. It is called real where a plane holds that px, a plane beside it bears it out, and what lies round it names the same plane |
+| 2. light of another place was taken without a word | `lay`, `nearer`, `fallen` and `sharpest(into=)` refuse it, and name both places by px. A plain array remembers no place and cannot be known: the pages say so |
+| 3. `fold` gave lights back when only their ring got brighter | two rules, and both ask what the shot holds |
+| 4. `sharpest` was not found | 17 more ways of asking |
+| 5. five mends could be taken out unseen | a test for each |
+| 6. a finish drew blocks round a mend, from a real picture | `lay` holds only what a finish hid or laid by a hand's choice, and tells what it held |
+
+### When `fold` gives a light back
+
+**One rule was not enough.** Rule C, as two readers chose it blind, says: the light's own level, the
+brightest mean of 3 x 3 px, is under four fifths of what it was and of what its shot has. It is
+`points.darker`. A speck of a few px has mostly its ground in that level, so C does not see it go. So a
+second rule, `points.gone`, stands beside it for lights of up to 14 px only: under half of its height
+over the ring is left, of the old one's and of the shot's, and its own px went down by at least half of
+that loss. A ring that came up gives nothing back. The lights that need it are the specks of 3c, 3d and
+3h. A light that one plane alone has, as a hit on the sensor, is not given back by either.
+
+**Two scales, written down before the first count.**
+
+- *For finished pictures:* steps of 255 at four fifths, as the picture lane read rule C, in
+  `qf-mends2/mends.py`: line 96 for the steps, lines 206 to 218 for the rule.
+- *For merges:* with `finished=` the steps are read off that picture round the light, by a rising fit,
+  `points.steps`. Without it the root of light at .87. The print says which of the two it was.
+
+**The width of the second rule is tuned.** It was 9 px, and was raised to 14 after the one fold of line
+3h, on that line's own case, 3166,1486. `broad.py` counts with either. MEASURED:
+
+| | 9 px | 14 px |
+| --- | --- | --- |
+| 3a, of the 11 where the mend is nearer | 0 | 0 |
+| 3b, of the 65, in the root and in steps | 3 and 1 | 3 and 1 |
+| given back beside the 65, on the same mends | 0 | 2 |
+| 3c, kept of 64; lost without a word | 39; 1 | 39; 1 |
+| 3d, 3e, both photographs | as below | the same |
+| 3f, of the 62 where the mend was read nearer | 1 | 2 |
+
+So the wider rule bought nothing on the lines. It gives 3166,1486 green back, by the saved light of
+that fold (DERIVED, no second fold was made), and two more lights that nobody has read.
+
+### The lines
+
+MEASURED, by the commands of `lines-4.py` unless named; the beetle rests on the `-dirty` fill.
+
+| Line | Result | What was measured |
+| --- | --- | --- |
+| 1a | PASS | smeared by .7 px: 355 of 359 named, 47 of 51 of the low ones; by 1.0: 355 of 360, 45 of 50; by 1.5: 357 of 362, 45 of 50 |
+| 1b | PASS | scarab, merges: 53 of 60 named, 41 real; finished: 60 and 44. Beetle: 55 and 48; 60 and 54. None blur |
+| 1c | PASS | named in blue, 21.5 to 11.2 steps, "the shots do not settle it" |
+| 1d | PASS | 0 called false, on both |
+| 1e | PASS | 0 real, both ways; at least 37 of 40 named |
+| 1f | PASS | false: scarab 36, beetle 34, as on main; 0 among those that only the new measure names, 2,418 and 2,662 |
+| 1g | **FAILED as written** | see below |
+| 1h | PASS, counted again | scarab 973 fell, limit 1,192; beetle 672, limit 789. Of those that only the new measure calls real the shot holds 8 of 8 and 30 of 30. The first count failed by one light |
+| 1i | **first lot FAILED as written; second lot PASS** | first: 2 of 40 on the beetle's finished picture. Second: 0 of 40 both ways, both photographs, merges and finished pictures |
+| 2a | PASS | on main the same 23 tests give 16 failures and 11 errors |
+| 2b | PASS | the four calls take the real mend of line 3h |
+| 3a | PASS | 0 of 11 |
+| 3b | told | 3 of the 65 come back in the root, 1 in steps |
+| 3c | PASS, at its limit | 39 of 64 kept, 1 lost without a word |
+| 3d | PASS | scarab 39 and 38 of 40, without and with the finished picture; beetle 39 and 39 |
+| 3e | scarab PASS; beetle **FAILED as written**, one kind of four | false 1 and 0, hit 0 and 1, brighter 0 and 1; the ring 1 and **4** |
+| 3f | PASS, at its limit | 2 of the 62; of the 16 discs that the reader did not call nearer or farther 0; of the three where the disc was nearer 0 |
+| 3g | PASS | 0 of 6 |
+| 3h | **FAILED as written** | three of the four stand under four fifths, see below |
+| 4a | **FAILED** | the reader's ten, asked once: first at 3, among three at 6; the bar 5 and 7. Main 1 and 4. At none lower than main |
+| 4b, 4d | PASS | the ten older questions, the held one, and the five that `sharpest` must not take |
+| 4c | PASS | None lost; 158 of 169, .935, as main |
+| 5a, 5b | PASS | all nineteen of the reader's removals are red; one was asked by `removals-4.py`, for its line reads differently now. So are 50 more: each refusal and each clause of this round |
+| 5c | PASS, at the second try | 118 tests green three times. In another order one of them failed: it took a file for a picture of the photograph that was opened last, and other tests open others. The test opens its own now, and the order is green |
+| 6, the sets | not all run yet | those that ran are sound, see the tests of this round |
+| 6b | PASS | the pages of `fallen` and `fold` hold the figures of 1a, 1b, 1h and the rule for giving back |
+| 7, the telling and the pages | PASS | they hold the merge. Each by tests that were red first. At 4324,3228 the telling had its 869 px to speak of; with the cure nothing is held there, and it is silent |
+| 7a | **FAILED** | no call of this branch names an edge. By the words of the line the place has 3 new ones and 9 that were there: 254 sides in the turned-down candidate, 99 in the chosen picture |
+| 7b | no call; the words find them | squares of 25 steps 39 and 38 of 40, of 40 steps 40 and 40; beetle first |
+| 7c, 7d | no call; the words are quiet | 0 of 40 at each, both photographs |
+| 7e | **FAILED as written**, by the words alone | an edge at 18 of 36 mended places of the beetle, and at 9 of 40 of the scarab, where 4 are allowed. The beetle has only 36 such places. Edges that the old picture had not: at 0 and at 3 |
+| 7f | told | beetle: of 115 mends 87 have an edge, 39 a new one; 6,359 sides, 3,304 of them between a held px and a laid one. Scarab: of 197 mends 45 and 9; 1,004 sides, none beside a held px |
+
+**4a in full.** The author's own ten had 5 first and 6 among three, where he aimed at 6 and 8: they
+were kinder than a stranger's. What missed, in the reader's words: four of the seven that were not
+first use lay words for a frame of the stack or for being sharp; two ask whether the shots or the merge
+is soft, and there `lost` came first, which is a fair answer; one asks how good a single shot can get,
+and nearly all its words are small ones. Neither the page nor its ways were changed after the count.
+`asked.txt` as it was asked: sha256 cbaf5e99 with Windows line ends, f97ced68 as Git keeps it.
+
+**7a to 7f in full.** They hold no merge: the judge is another lane's work. The count is
+`new-edges.py`, over the freed shots that the picture lane kept, and the mends are those of the
+candidate that was turned down. So it is a count of the line's words and of no call. Why 7e fails: a
+mend is a merge of some planes and is not the shot, and what the old picture had at its rim stays. At
+all 18 places of the beetle each edge had stood in the old picture too. The line allows for none of
+that. The judge should count what is new. A mend is counted here with its whole disc, so sides under
+two mends count twice.
+
+**1g in full.** Two draws of the grain of a merge of three planes, laid on the merge. Scarab: 56,301
+lights named over 3,649,815 px, 952 "fell and is real", 951 "added and is real". Beetle: 90,195 over
+3,535,924 px, 2,875 and 2,539. The line allows none. Of the scarab's 1,903 the shots hold 1,720 by the
+count's own words. In the middle such a light stands at 1.34 in the root, and it kept .74 of that: a
+real light, low enough for the grain itself to take it under four fifths. So the word is true of the
+light and useless to the caller, who changed nothing. Main's own figure was not counted.
+
+**Held px in the lines, as the finishes held them during the count.** Scarab: none of the 60 real
+lights of 1b, 1 of 40 false ones, 1 ring of 3e. Beetle: 3 of the 60, all named real as the others; 3 of
+40 false ones, 8 of 40 hits; of 3d none; of 3e one ring, one brighter, 3 false, 12 hits. No line turns
+on them.
+
+### The px that a finish holds
+
+A person turned a candidate of the beetle down for blocks at 4324,3228. No line and no blind card had
+named the place. The cause was `lay`, and it was older than this round.
+
+**What it was.** `lay` kept the finish's own light at every px that a row had changed at all, px by px
+and with no soft edge. At that mend 869 of 2,629 px were held, and 747 of them stayed as they were. Not
+one of the 869 had been filled, covered or toned. The last step of `patches.py` cuts each colour below
+black to zero over the whole box of the shield, and in deep teal skin red lies below black at very many
+px. The sharp shot through the same finish held the same px. So the reference on the cards carried the
+fault too, and nobody could see it by them.
+
+**What a mend meets now.**
+
+| A row of the finish | Inside a mend |
+| --- | --- |
+| filled or covered a px, or toned it by a hand's choice | held, as before |
+| only cut a colour at black | not held: it hides nothing |
+| toned it by a rule, for what the merge showed there, and says so: `tone_of = "the merge"` | not held: the mend shows something else |
+
+Only `patches` says the third so far. Any other row stays held until its author says otherwise. A tone
+of what the merge showed goes on beside the mend. A mend smaller than its patch leaves a stump, and
+`.stumps` names it.
+
+**How many.** Over the discs of the beetle's 115 mends, each px counted once, 51,758 px were held.
+26,365 were only cut at black and 25,393 were toned by `patches`; none was filled or covered. Mends
+with held px: 75 before, 39 without the cut at black. MEASURED on the master and the light that the
+finish kept, by the rule of the code.
+
+**The three places that the picture lane tried by hand,** 4328,3328, 5084,3560 and 4024,3800: its mends
+laid by the row's own word give the pixels of its hand-made way, 0 of 32,400 px differ at each. In the
+whole picture 530,125 px are held now, all of them filled or covered, where 2,743,673 were. The scarab,
+whose finish has no such row, gives the same file byte for byte. MEASURED.
+
+**The rim.** In the bench a mend given as a circle or by a fold has a soft edge of 2 px. The 6 px
+of the picture lane are of its own mask. A finish that was kept by an older bench runs once more, some
+minutes, for what each row laid is known only while the rows run.
+
+**The freed shot.** `t.lay(..., freed=True)` holds nothing. It is the shot to look at beside a mend,
+and the judge's cards show it from now on. The 204 cards that were read before say nothing of edges at
+held px.
+
+**What `lay` tells.** For each mend: how many px were held, how far they are from the light that was
+meant for them, and by which row. In the print, in `.drawn_at` and in `laid.json`.
+
+**The engine's last clamp** was suspected as well, and is cleared. Cutting a sum to the lowest and the
+highest plane never makes two px that touch differ by more than they do in the sum or in one of the
+planes. That is arithmetic (DERIVED), and it held in 400 made cases. It flattens a top. It draws no
+edge.
+
+### What the counts had wrong
+
+- **1i, the first lot.** Hits were planted where no light stands in the hit's plane nor in the two
+  beside it. At 14 of the scarab's 40 and 15 of the beetle's another plane holds a small light at that
+  very px. The line FAILED as written, at one figure: 2 of 40 on the beetle's finished picture. At both
+  places `.plane` names a plane that holds that other light, 28 and 36 planes from the hit. The reader
+  ruled for a second lot. Its rule and its seed were committed before it was drawn, and `fallen` was
+  not changed between the two.
+- **3e, the brighter ring.** The made mend draws a ring that no shot has. At the four of the beetle
+  that come back the old light is nearer to its shot than the made mend is: .39, 5.46, .49 and .84
+  against 2.88, 10.19, 3.13 and 3.42, in the root of light. All four come back by the cells of drawing,
+  which `fold` had before this round. The two rules give back none of the 40. The fault is the count's,
+  and the line stays FAILED as written.
+- **3h.** At 3166,1486 the merge from before the mend stands at .79 of its shot in green and at .64 in
+  blue, by the count's own heights; at 3184,1486 blue at .76. To give the old light back is all that
+  `fold` can do, and there it does not reach four fifths. The count also named the wrong shot: of all
+  planes it took the highest, 106 and 112 for the two in green, and the specks are sharp in 75 and 76.
+  The shares here are of those two planes, read by hand.
+- **1h.** One light of the scarab was called real for another colour's sake, and the shot does not hold
+  it. A small light has a witness of its own now. That change came after the second lot of 1i, on a
+  case that had been seen; both lots, 1b, 1d, 1e, 1f and 1h were counted again with it.
+- Before the first run a false light was made as high as the taller ones of 1b, for grain alone reaches
+  a quarter of a lower one; and the lights of the finished picture begin at 12 steps, as in the
+  reader's `smear.py`.
+
+### The deck over the 65
+
+`deck-65.py` makes the blind deck that shall say whether rule C is the whole rule: the shot, the mend
+and the mend with the old light, all three through the finish, with 16 hidden checks and the key sealed
+outside the deck's folder. The shot on it is the freed one. It is prepared and was NOT RUN. It needs
+nine turns on the graphics card.
+
+### The tests of this round
+
+`test-bench-near.py` has 118 tests; main has 73. Each new rule was seen red on the code before it. With
+the merge of main, MEASURED:
+
+| Set | Tests, without a program | With main's programs |
+| --- | --- | --- |
+| `test-bench-near` | 118, all sound | NOT RUN YET |
+| `test-help` | 97, all sound, 69 skipped | NOT RUN YET |
+| `test-bench-guards` | 64, all sound | |
+| `test-asked` | 31, all sound, 1 skipped | |
+| `test-bench-whole` | 127, all sound | NOT RUN YET |
+| `test-bench-judge` | 61, all sound, 2 skipped | NOT RUN YET |
+| `test-shelf` | 66, all sound | |
+| `test-bench-remake` | 40, all sound | |
+| `test-history` | NOT RUN YET | NOT RUN YET |
+
+`python scripts/asked.py taken` against main: "None lost", 158 of 169 before and after.
+
+### What is weak
+
+- Both photographs are beetles of one camera and one lens. The 65 lights and the 64 specks had been
+  seen.
+- `fallen` leaves more open than before: 771 of 973 on the scarab's mends, 583 of 672 on the beetle's;
+  main 576 of 795 and 503 of 526. It names more and settles few of those.
+- The scale of a mend without `finished=` is a guess from two finishes: it gives back too much over 120
+  steps, and too little under 60.
+- "Fell and is real" is said of the place and its plane. What stood there may have been a hot px over a
+  small light of another depth. The page says to look at `.plane` first.
+- 3c passes at its limit, 39 of 64, and 3f at its limit, 2 of 62.
+- **Under grain alone `fallen` names many lights and calls some real, line 1g.** Its page does not say
+  so yet: the pages were frozen for the search's count when the figure came in. Two merges that differ
+  by nothing but grain should not be given to it.
+- A light of one px whose neighbours stand exactly as high gives several tops for one light, and only
+  the first of them gets the px as its witness. In real photographs 4 such pairs in some 37,000 named
+  lights (MEASURED); on smooth made skin it is easy to meet. The rule was not changed.
+- A file on a `sheet` is taken for a picture of the photograph that was opened last. That is older than
+  this round. With another one opened in between, the sheet refused a file that it takes otherwise.
+- `.stumps` counts toned px just past the edge of a mend. It does not say whether the step can be seen.
+- That a tone is of the merge is the word of whoever wrote the row. Nothing checks it.
+
+### The two numbers
+
+The counts are 687 lines by hand, 575 in `lines-4.py` and 112 in `new-edges.py`, with some 20 calls of
+the bench in them. Most of the
+rest plants lights and asks what the shots hold without the bench, for a count may not ask the thing
+that it counts. The first result that somebody else can repeat with one command, `lines-4.py plants
+three`, stood 21 minutes after the lines were first committed.
+
+### By hand, and gaps
+
+- **What stands at a point that I name** still has no call. By hand: `stands` and `tall` in
+  `lines-4.py`.
+- **A finish takes its answers only after it has asked.** By hand: call it, be refused, call it again
+  with the file of answers; `picture` in `lines-4.py`.
+- **A plain array of another place** cannot be refused. Nothing by hand either: keep to what the calls
+  gave.
+- **Whether a mend drew a new edge** has no call on main; the lane `tb-retouch` has built one. By hand:
+  `new-edges.py` here.
+- **What a mend moved, beside the light that was meant**, is told by `lay` and not shown on a `sheet`.
+- **A fold's light kept on the disk** forgets its place. By hand: `np.savez` of `.light` and `.laid`.
+
+### For the next round
+
+- **The judge of new edges is not built here.** The lane `tb-retouch` has it, as one call, `new_edges`,
+  on its own branch. It is blind to held px without the freed shot. So it needs from here the freed
+  shot of every plane of a mend, as one call; the picture lane made that by hand, in about 70 lines.
+- When both are on main, `lay`'s telling and `.stumps` hand their places to `new_edges` in one line.
+- A mend that is laid with the whole of the toned patch under it; and the row run again over the mended
+  picture from `patches` on, with what moves beyond the mend told.
+- Lay words for a frame of a stack and for being sharp, on the page of `sharpest` and in its ways.
+- What the search does with a question that is made of small words.
+- Ten new questions, written by somebody who has not read the new ways, before the next freeze. The ten
+  are spent.
+- `fallen` under grain: the sentence on its page, and whether a light so low should be named at all.
+- A column on a `sheet` for what a mend moved.
 
 ## The two pictures for the owner
 
