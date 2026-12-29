@@ -218,8 +218,10 @@ def _named(name):
     if str(name) in known:
         entry = known[str(name)]
     elif pathlib.Path(name).exists():
-        path = pathlib.Path(name).resolve()
+        from .arrays import stands
+        path, up = pathlib.Path(name).resolve(), stands(name)
         entry, name = {'renders': [str(name)]}, f"{re.sub(r'[^\w-]+', '-', path.stem)}-{digest(os.path.normcase(path))[:8]}"
+        entry |= up
     elif name == 'made':
         from .small import made
         entry = made(home() / 'made')

@@ -90,6 +90,7 @@ class Through:
             size = tuple(w._size[::-1] if w.turn % 2 else w._size)
             if size != tuple(self.S.size):
                 raise ValueError(f'the window is of a picture of {size}, and this photograph is {tuple(self.S.size)}')
+            marks += getattr(w, 'marks', ())
             if isinstance(light, (int, np.integer)):
                 if light not in w.numbers:
                     raise ValueError(f'plane {light} is not in this window: it holds {w.numbers[0]} to {w.numbers[-1]}')
