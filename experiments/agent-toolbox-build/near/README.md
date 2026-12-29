@@ -636,7 +636,7 @@ ends in `-dirty`, and every figure of the beetle rests on that.
 **One rule was not enough.** Rule C, as two readers chose it blind, says: the light's own level, the
 brightest mean of 3 x 3 px, is under four fifths of what it was and of what its shot has. It is
 `points.darker`. A speck of a few px has mostly its ground in that level, so C does not see it go. So a
-second rule, `points.gone`, stands beside it for lights of up to 14 px only: under half of its height
+second rule, `points.gone`, stands beside it for lights of up to 9 px only: under half of its height
 over the ring is left, of the old one's and of the shot's, and its own px went down by at least half of
 that loss. A ring that came up gives nothing back. The lights that need it are the specks of 3c, 3d and
 3h. A light that one plane alone has, as a hit on the sensor, is not given back by either.
@@ -648,8 +648,10 @@ that loss. A ring that came up gives nothing back. The lights that need it are t
 - *For merges:* with `finished=` the steps are read off that picture round the light, by a rising fit,
   `points.steps`. Without it the root of light at .87. The print says which of the two it was.
 
-**The width of the second rule is tuned.** It was 9 px, and was raised to 14 after the one fold of line
-3h, on that line's own case, 3166,1486. `broad.py` counts with either. MEASURED:
+**The width of the second rule is 9 px,** three across. After the one fold of line 3h it was raised
+to 14 on that line's own case, 3166,1486. The reader of the round ruled it back: it won no line, and gives
+back one more of the lights that a blind reader had called better mended. `broad.py` counts with either.
+MEASURED:
 
 | | 9 px | 14 px |
 | --- | --- | --- |
@@ -660,8 +662,8 @@ that loss. A ring that came up gives nothing back. The lights that need it are t
 | 3d, 3e, both photographs | as below | the same |
 | 3f, of the 62 where the mend was read nearer | 1 | 2 |
 
-So the wider rule bought nothing on the lines. It gives 3166,1486 green back, by the saved light of
-that fold (DERIVED, no second fold was made), and two more lights that nobody has read.
+With 14 px 3166,1486 green would come back, by the saved light of that fold (DERIVED, no second fold was
+made), and two more lights that nobody has read. With 9 none of the three does.
 
 ### The lines
 
@@ -685,7 +687,7 @@ MEASURED, by the commands of `lines-4.py` unless named; the beetle rests on the 
 | 3c | PASS, at its limit | 39 of 64 kept, 1 lost without a word |
 | 3d | PASS | scarab 39 and 38 of 40, without and with the finished picture; beetle 39 and 39 |
 | 3e | scarab PASS; beetle **FAILED as written**, one kind of four | false 1 and 0, hit 0 and 1, brighter 0 and 1; the ring 1 and **4** |
-| 3f | PASS, at its limit | 2 of the 62; of the 16 discs that the reader did not call nearer or farther 0; of the three where the disc was nearer 0 |
+| 3f | PASS | 1 of the 62; of the 16 discs that the reader did not call nearer or farther 0; of the three where the disc was nearer 0 |
 | 3g | PASS | 0 of 6 |
 | 3h | **FAILED as written** | three of the four stand under four fifths, see below |
 | 4a | **FAILED** | the reader's ten, asked once: first at 3, among three at 6; the bar 5 and 7. Main 1 and 4. At none lower than main |
@@ -866,7 +868,7 @@ the merge of main, MEASURED:
   steps, and too little under 60.
 - "Fell and is real" is said of the place and its plane. What stood there may have been a hot px over a
   small light of another depth. The page says to look at `.plane` first.
-- 3c passes at its limit, 39 of 64, and 3f at its limit, 2 of 62.
+- 3c passes at its limit, 39 of 64.
 - **Under grain alone `fallen` names many lights and calls some real, line 1g.** Its page does not say
   so yet: the pages were frozen for the search's count when the figure came in. Two merges that differ
   by nothing but grain should not be given to it.

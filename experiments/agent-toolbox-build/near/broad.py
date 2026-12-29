@@ -1,5 +1,5 @@
 """One count with another width of the second rule of fold(inside=): python -B broad.py 9 lines-4.py given three
-The width, points.BROAD, was raised from 9 to 14 px after the one fold of line 3h, on that line's own case. This gives the counts beside each other. PROBE_BENCH: the scripts of a tree."""
+The width, points.BROAD, was raised from 9 to 14 px after the one fold of line 3h, on that line's own case, and set back to 9 at the review: it had won no line. This gives the counts beside each other. PROBE_BENCH: the scripts of a tree."""
 import os
 import pathlib
 import runpy

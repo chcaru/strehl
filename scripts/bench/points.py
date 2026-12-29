@@ -22,7 +22,7 @@ HALF = 12                       # pixels to each side that are read of every pla
 WIDE = 6                        # and to each side over which two pictures are held against a plane
 WITNESS = .1                    # of the drawing that the sharpest plane has there: under it a plane says nothing of a light
 SPECK = 7                       # pixels: so many at most stand over half the height of a small light; its mean says little of it, and its brightest px is asked
-BROAD = 14                      # and a mend gives back a speck up to four px across by the same height
+BROAD = 9                       # and a mend gives back a speck up to three px across by the same height
 TIPS = 2.                       # and that px stands so many times `least` over the ring at the least
 FAINT = .25                     # of its height: where no plane has so much, no shot shows it
 SHOWS = .6                      # so alike what lies round a light in a plane must be with the picture that has it, and half as high the light: then that plane shows it, and it is not false
@@ -102,7 +102,7 @@ def darker(old, new, shot, share=KEEPS):
 
 
 def gone(old, new, shot, went):
-    """The second rule, for a speck of one to four px across, whose level is mostly that of its ground: how high its brightest px stands over the ring (`tip`) in the three, and by how much that px itself
+    """The second rule, for a speck of one to three px across, whose level is mostly that of its ground: how high its brightest px stands over the ring (`tip`) in the three, and by how much that px itself
     went down. Under GONE of its height is left, of the old one's and of the shot's, and most of the loss is its own: where only the ring came up nothing is lost."""
     return min(old, shot) > 0 and new < GONE * min(old, shot) and went >= GONE * (old - new)
 

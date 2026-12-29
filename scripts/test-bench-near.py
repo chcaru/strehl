@@ -792,7 +792,8 @@ class OnePixel(Windows):
         light = lambda px, r=0.: flat + np.float32(np.hypot(*np.mgrid[-12:13, -12:13]) <= r) * px
         for old, new, shot, want in ((light(60), flat, light(60), True), (light(60), flat, flat, False), (light(60), light(40), light(60), False), (light(120, 3), light(30, 3), light(120, 3), True),
                                      (light(120, 3), light(30, 3), light(30, 3), False), (light(120, 3), light(100, 3), light(120, 3), False),
-                                     (light(30) + 40, light(12) + 40, light(30) + 40, True), (light(30, 3) + 40, light(12, 3) + 40, light(30, 3) + 40, False)):    # as a speck, and no broad light
+                                     (light(30) + 40, light(12) + 40, light(30) + 40, True), (light(30, 1.5) + 40, light(12, 1.5) + 40, light(30, 1.5) + 40, True),     # as a speck, of 1 px and of 9
+                                     (light(30, 2) + 40, light(12, 2) + 40, light(30, 2) + 40, False), (light(30, 3) + 40, light(12, 3) + 40, light(30, 3) + 40, False)):    # and no broader light, of 13 px and of 29
             self.assertEqual(bool(points.wanted(old, new, shot)), want)
 
 
