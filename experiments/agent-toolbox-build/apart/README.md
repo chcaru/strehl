@@ -295,8 +295,8 @@ started under a flag.
 
 ## What was written by hand
 
-**408 lines in 23 throwaway scripts, against 76 calls of the bench** (by 16 names, counted with `grep`): 262 lines
-until the lines were met, 146 after that, for the search, for line K and for the pages of help. The `steps`, `panes` and pulled-apart pages among them
+**408 lines in 23 throwaway scripts, against 76 calls of the bench** (by 16 names, counted with `grep`): 262
+lines until the lines were met, 146 after that, for the search, for line K and for the pages of help. The `steps`, `panes` and pulled-apart pages among them
 are this step's own. The edits of the code and the tests are not counted.
 
 | What the lines did | Lines | The call that would have saved them |
@@ -313,8 +313,8 @@ are this step's own. The edits of the code and the tests are not counted.
 | Asked a page of help whether it is whole, and which of its lines are too long | 8 | `python scripts/asked.py page NAME`, or `help.faults` with the widths in it: only `test-help.py` knows them |
 | Drew the plate once to look at it | 7 | None |
 
-None of these calls is built. `questions FILE` is the cheapest of them, and `c.check()` the most worth: it needs a browser or a reader of PDF on
-the PC, and every page that is sent to somebody would gain by it.
+None of these calls is built. `questions FILE` is the cheapest of them, and `c.check()` the most worth: it needs
+a browser or a reader of PDF on the PC, and every page that is sent to somebody would gain by it.
 
 **Time to a first result.** 28 minutes from the start to the first thing that somebody can repeat with one
 command, `python experiments/agent-toolbox-build/apart/pages.py <an empty folder>`: the piles, and the counts

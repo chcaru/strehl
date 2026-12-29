@@ -1082,7 +1082,7 @@ class Examples(unittest.TestCase):
                     mock.patch.dict(os.environ, BENCH_STORE=t, STREHL_EDIT_HISTORY='on'), contextlib.redirect_stdout(io.StringIO()):
                 exec(inspect.cleandoc(text[1]), {n: getattr(bench, n) for n in bench.__all__})
                 ran.append(name)
-        self.assertEqual(ran, ['undo', 'keep', 'marks_of', 'layer'])
+        self.assertEqual(ran, ['undo', 'steps', 'keep', 'marks_of', 'layer'])
 
     def test_an_attribute_renamed_in_the_code_alone_fails(self):
         made = type(bench.made_stack())
