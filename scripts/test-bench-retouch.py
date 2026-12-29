@@ -649,6 +649,38 @@ class Moves(unittest.TestCase):
         self.assertIn('stands', repr(r.without(3, out=self.out())))
         self.assertIn('the first picture again', repr(r.without('all', out=self.out())))
 
+    def ordered(self, *names):
+        """The body of `parts`, named in this order: the later on top."""
+        p = self.parts()
+        t = np.linspace(0, 2 * np.pi, 90, endpoint=False)
+        p['trunk'] = dict(points=[(360 + 90 * np.cos(v), 260 + 144 * np.sin(v)) for v in t])
+        p['leg'] = dict(points=round_(self.left, 17), hangs_on='trunk', joints=self.left)
+        return bench.field(self.file, 'body', {n: p[n] for n in names})
+
+    def test_a_limb_is_laid_by_the_order_of_the_body(self):
+        """The leg goes under a trunk that is named after it, and over one that is named before it. under= departs from that, both ways."""
+        Y, X = np.indices(self.a.shape[:2])
+        trunk, to = np.hypot(X - 360, (Y - 260) / 1.6) < 85, self.turned(35, 35, 35)
+        kept, say = {}, {}
+        for how, names, more in (('below', ('leg', 'trunk'), {}), ('above', ('trunk', 'leg'), {}), ('below, laid above', ('leg', 'trunk'), dict(under=[])), ('above, laid below', ('trunk', 'leg'), 'trunk')):
+            body = self.ordered(*names)
+            r = retouch(self.file, body['leg'], joints=to, out=self.out(), why='crooked', **(dict(under=body[more]) if isinstance(more, str) else more))
+            kept[how], say[how] = r.marks[trunk] != RT.MARKS.index('moved'), repr(r)
+            if how == 'below':                                                  # no px of the trunk is touched, not where the leg lay either
+                self.assertTrue((self.read(r)[trunk] == self.a[trunk]).all())
+        self.assertTrue(kept['below'].all() and kept['above, laid below'].all())
+        self.assertGreater((~kept['above']).sum(), 50)
+        self.assertGreater((~kept['below, laid above']).sum(), 50)
+        self.assertIn('it lies under trunk, as the body names them', say['below'])
+        self.assertIn('it lies under trunk, as under= says', say['above, laid below'])
+        self.assertNotIn('it lies under', say['above'] + say['below, laid above'])
+
+    def test_what_hangs_on_a_part_keeps_its_own_place_in_the_order(self):
+        """The thigh lies under the trunk and the shin over it: folded back over the trunk, the one is hidden and the other shows."""
+        r = retouch(self.file, self.ordered('thigh', 'trunk', 'shin', 'foot')['thigh'], joints=self.turned(180, 180, 180)[:2], out=self.out(), why='folded back')
+        self.assertEqual((r.where(342, 252).mark, tuple(r.where(342, 252))), ('captured', (342, 252)))
+        self.assertEqual(r.where(420, 243).mark, 'moved')
+
     def test_a_ring_and_a_stranger_are_refused(self):
         p = self.parts()
         with self.assertRaisesRegex(ValueError, 'ring'):

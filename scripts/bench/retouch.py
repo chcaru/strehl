@@ -94,7 +94,8 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
             Light of 8 bits is brought to a picture of 16, or the other way round, and the answer says so. Given light is laid as it is: no joints=, strength= or light= goes with it.
         joints (a list of x, y): where the joints of the part shall lie, as many as it has; without it, its own. retouch.flipped(part, line) turns them over the animal's middle line.
         strength (0 to 1): how far the joints go, from as they lie to joints=. Never two legs at once.
-        under (a part, or a list): what stays on top of the part that is laid.
+        under (a part, or a list): what stays on top of the part that is laid. Without it the order of the body says that, in which the later named lie on top; [] lays it over all.
+            Name an upper part to its own edge and no wider: what lies inside it stays when the lower part leaves.
         along (two places): a cover takes its skin along this line only, so that a band runs on.
         light ('own' or 'place'): 'place' brings the laid part to the light that stands round its first joint.
         pattern (yes or no): the cover lies over veins, scales or rows. Without it that is measured.
@@ -169,9 +170,11 @@ def _there(piece, x, y):
 def _masks(step, X, Y):
     """([how much of each piece lies at each place], the share that shows of them all)."""
     each = [_at(p['mask'], p['at'], *_back(p, X, Y), cv2.INTER_LINEAR) for p in step['pieces']]
-    show = np.minimum(np.sum(each, 0), 1)
-    for m, at in step['under']:
-        show = show * (1 - _at(m, at, X, Y, cv2.INTER_NEAREST))
+    seen = list(each)
+    for m, at, over, _ in step['under']:                                        # what lies on top hides those pieces that it lies over, and no others
+        free = 1 - _at(m, at, X, Y, cv2.INTER_NEAREST)
+        seen = [v * free if over is None or k in over else v for k, v in enumerate(seen)]
+    show = np.minimum(np.sum(seen, 0), 1)
     if step.get('lets'):                                                        # the ground that a part has beside it is not laid over skin
         show = show * _at(*step['lets'], X, Y, cv2.INTER_LINEAR, 1.)
     return each, show
@@ -299,7 +302,14 @@ def _do(a, step, ground):
         return dict(box=box, before=before, giver=None, mark=np.zeros((h, w), np.uint8), show=np.zeros((h, w), np.float32))
     _stays_on_the_page(a, step, ground)
     X, Y = _grid(box)
+    named = _crisp(_at(step['stays'][0], step['stays'][1], X, Y, cv2.INTER_LINEAR)) if step['stays'] else None
+    base, skin, gone = _filled(v, _cleared(step, X, Y) > 0, ground, top, named)
+    lies = [_crisp(_at(m, at, X, Y, cv2.INTER_LINEAR)) for m, at, _, _ in step['under']]
+    step['under'] = [(m * _off_ground(base, m, ground), (x, y), *u[2:]) for m, u in zip(lies, step['under'])]        # the ground that was named with an upper part hides nothing
     each, show = _masks(step, X, Y)
+    for m, _, over, name in step['under']:
+        if any(((e > .5) & (m > .5)).any() for k, e in enumerate(each) if over is None or k in over):
+            step['told'].append(f'it lies under {name}, ' + ('as under= says' if over is None else 'as the body names them'))
     lights, part, still = [], [], np.zeros((h, w), bool)
     for p, m in zip(step['pieces'], each):
         bx, by = _back(p, X, Y)
@@ -327,8 +337,6 @@ def _do(a, step, ground):
     if step['light'] == 'place':
         gain = _gain(v, giver, show, ground, step)
         laid, giver = laid * gain, giver * gain
-    named = _crisp(_at(step['stays'][0], step['stays'][1], X, Y, cv2.INTER_LINEAR)) if step['stays'] else None
-    base, skin, gone = _filled(v, _cleared(step, X, Y) > 0, ground, top, named)
     lets = np.where((np.abs(base - ground[0]).max(-1) > ground[1]) & (show > 0), np.take_along_axis(np.stack(part), who[None], 0)[0], 1).astype(np.float32)
     if (lets < 1).any():
         step['lets'] = lets, (x, y)
@@ -692,16 +700,19 @@ def _asked(where, by, joints, strength, under, along, light, pattern, why, n, si
     if by is None and joints is None:
         raise ValueError(f'say where {where.name!r} shall go, joints=, or what shall lie there, by=retouch.twin(part). To cover it with skin from near by, hand in its mask without joints')
     part = lambda p: dict(name=p.name, joints=None if p.joints is None else J.chain(p.joints).tolist(), **dict(zip(('mask', 'at'), _small(p, size))))
+    itself = by is None or by is where
+    goes = [where.name, *(where.body.held(where.name) if itself and where.body is not None else [])]     # what hangs on a part goes along when it turns, and stays when another is laid in its place
     ask |= dict(kind='lay', name=where.name, where=part(where), to=None if joints is None else J.chain(joints).tolist(), held=[], giver=None,
-                under=[part(p) for p in (under if isinstance(under, (list, tuple)) else [under] if under is not None else [])], stays=_stays(where, size))
-    if by is None or by is where:
+                under=_on_top(where, goes, part) if under is None else [part(p) | dict(over=None) for p in (under if isinstance(under, (list, tuple)) else [under])], stays=_stays(where, goes, size))
+    ask['where']['hidden'] = _hidden(where, goes, ask['where'], size)
+    if itself:
         if where.joints is None:
             raise ValueError(f'{where.name!r} has no joints, so nothing says how it turns: field(..., joints=[(x, y), ...])')
         if joints is None:
             raise ValueError(f'say where the joints of {where.name!r} shall lie: joints=[(x, y), ...]')
         if len(where.joints) != len(joints):
             raise ValueError(f'{where.name!r} has {len(where.joints)} joints, and joints= names {len(joints)}')
-        return ask | dict(by='itself', who='', mark='moved', held=[part(where.body[name]) for name in where.body.held(where.name)] if where.body is not None else [])
+        return ask | dict(by='itself', who='', mark='moved', held=[(p := part(where.body[name])) | dict(hidden=_hidden(where.body[name], goes, p, size)) for name in goes[1:]])
     by = by if isinstance(by, By) else By('part', by)
     ask |= dict(by=by.kind, who=by.who, mark=by.mark)
     if by.kind == 'given':
@@ -743,12 +754,32 @@ def _codes(light, dtype, whose):
     return out.astype(dtype), f'{whose}: {bits[0]} bits, brought to the {bits[1]} of this picture' + ', so a smooth place may show steps' * (bits[1] > bits[0])
 
 
-def _stays(part, size):
-    """What the other parts of its body cover, round a part and all that hangs on it: a mask and where it stands. None for a part of no body."""
+def _on_top(part, goes, cut):
+    """What stays and lies on top of a part or of what goes along, by the order that the body names: each with the pieces that it lies over, 0 for the part itself. Nothing for a part of no body."""
+    if part.body is None:
+        return []
+    names = list(part.body)
+    over = {n: [k for k, g in enumerate(goes) if names.index(g) < names.index(n)] for n in names if n not in goes}
+    return [cut(part.body[n]) | dict(over=k) for n, k in over.items() if k]
+
+
+def _hidden(part, goes, small, size):
+    """Which px of a part's own mask show another part, one that stays and lies on top of it: they are not the part's, and stay as they are when it leaves. None for none."""
+    from .field import cut
+    x, y = small['at']
+    h, w = small['mask'].shape
+    out = np.zeros((h, w), bool)
+    names = [] if part.body is None else list(part.body)
+    for n in [n for n in names[names.index(part.name) + 1:] if n not in goes] if names else []:
+        out |= np.asarray(cut(part.body[n], (x, y, w, h))) > .5
+    return out if out.any() else None
+
+
+def _stays(part, goes, size):
+    """What the other parts of its body cover, round a part and all that goes along with it: a mask and where it stands. None for a part of no body."""
     if part.body is None:
         return None
     from .field import cut
-    goes = [part.name, *part.body.held(part.name)]
     boxes = [(at, np.add(at, m.shape[::-1])) for m, at in (_small(part.body[n], size) for n in goes)]
     x, y = (max(int(min(a[k] for a, _ in boxes)) - ROOM, 0) for k in (0, 1))
     w, h = min(int(max(b[0] for _, b in boxes)) + ROOM, size[0]) - x, min(int(max(b[1] for _, b in boxes)) + ROOM, size[1]) - y
@@ -778,7 +809,17 @@ def _made(ask, steps, size):
     where, told, names = ask['where'], [ask['depth']] if ask.get('depth') else [], [ask['name']]
     here = _points(steps, where['joints']) if where['joints'] else None
     to = np.array(ask['to'], np.float64) if ask['to'] else here
-    clear, said = [lies(where)], ''
+    own, clear, said = lies(where), [], ''
+
+    def leaves(p, m):
+        """Where a part is taken away: not where another one hides it."""
+        if p.get('hidden') is not None:
+            left = np.where(p['hidden'], 0, p['mask']).astype(np.float32)
+            if not left.any():
+                return
+            m = _on(steps, left, p['at'], size)
+        clear.append(m)
+    leaves(where, own)
     if ask['by'] == 'itself':
         miss = np.abs(J.lengths(to) - J.lengths(here)) if len(to) > 1 else np.zeros(1)
         stretch = bool(miss.max() > KEEPS)
@@ -786,12 +827,12 @@ def _made(ask, steps, size):
             k = int(miss.argmax())
             told.append(f'joints= makes bone {k + 1} {J.lengths(to)[k]:.0f} px long, and it was {J.lengths(here)[k]:.0f}: so it is stretched')
         to = J.posed(here, to, ask['strength'], stretch)
-        pieces, bend = [_piece(clear[0], here, to)], J.Bend(here, to)
+        pieces, bend = [_piece(own, here, to)], J.Bend(here, to)
         for p in ask['held']:                                                   # what hangs on it turns as one stiff piece with the bone where it hangs
             m = lies(p)
             root = _points(steps, p['joints'][:1])[0] if p['joints'] else here[-1]
             pieces.append(_piece(m, here, to, bone=bend.bone(*root)))
-            clear.append(m)
+            leaves(p, m)
             names.append(p['name'])
         if len(names) > 1:
             told.append('with it went ' + ', '.join(names[1:]))
@@ -800,7 +841,7 @@ def _made(ask, steps, size):
         if tight := J.Bend(here, to, pieces[0]['half']).tight:
             told.append('at joint ' + ', '.join(str(k + 1) for k in tight) + ' the part is too wide for its bend, so its inner side folds over: look there')
     elif ask['by'] == 'given':
-        said, pieces = f'light by {ask["who"]}', [_piece(clear[0], np.zeros((1, 2)), np.zeros((1, 2)))]
+        said, pieces = f'light by {ask["who"]}', [_piece(own, np.zeros((1, 2)), np.zeros((1, 2)))]
     else:
         lender = ask['lender']
         own = ask['by'] == 'other'                                              # another animal's picture has no steps of this one
@@ -809,7 +850,14 @@ def _made(ask, steps, size):
         if here is not None and len(here) == len(to):
             to = J.posed(here, to, ask['strength'], True)
         pieces = [_piece(m, p, to, mirror=ask['by'] == 'twin')]
-    return out | dict(by=ask['by'], mark=ask['mark'], names=names, clear=clear, pieces=pieces, giver=ask['giver'], under=[lies(p) for p in ask['under']], stays=lies(ask['stays']) if ask['stays'] else None, told=told, **{'from': said})
+    under = []
+    for p in ask['under']:
+        try:
+            under.append((*lies(p), p.get('over'), p['name']))
+        except ValueError:                                                      # an upper part of which the steps before left nothing hides nothing
+            if p.get('over') is None:
+                raise
+    return out | dict(by=ask['by'], mark=ask['mark'], names=names, clear=clear, pieces=pieces, giver=ask['giver'], under=under, stays=lies(ask['stays']) if ask['stays'] else None, told=told, **{'from': said})
 
 
 def _piece(m, p, q, bone=None, mirror=False):
