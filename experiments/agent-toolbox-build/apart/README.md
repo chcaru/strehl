@@ -65,7 +65,12 @@ code has no road to it, and a test holds that.
 - An editor: UNTRIED.
 - `.psb`: read by nothing foreign, UNTRIED.
 - The flat picture: Pillow at 8 bits and ffmpeg at 16, each with no help of ours.
-- The layers at 8 bits: Pillow. Names, places and order by itself.
+- The layers at 8 bits: Pillow finds the names, the places and the order by itself. The dots of a layer it gives
+  only with the test's help, in three things. Pillow 12.2 counts where a layer begins from the start of all
+  layers and reads from the start of the file (VERIFIED in its source), so by itself it loads no layer of
+  any such file. It takes the four planes for red, green, blue and cover in the order in which they lie,
+  whatever number the file gives them. And it lays a layer on the whole page. With that help every dot of every
+  layer of the six pages is the bench's.
 - The layers at 16 bits: only a reader written for the test from the published layout, which shares no line
   with the bench.
 
@@ -110,6 +115,24 @@ would have passed. Line H2 was written instead, before it had a number.
 The plate laid flat is off in 0.0024 of its dots in Pdfium (MEASURED). Its .pdf is main's, so that is no
 fault of this step, and it stands on the open list of [step P5](../p5/README.md).
 
+**H2: met,** on both pages, in all three views, by both programs, 2 degrees to either side (MEASURED; own
+share of dots that differ, then at -2 and at +2 degrees):
+
+| Page | View | Pdfium | Edge |
+| --- | --- | --- | --- |
+| `full()` | (52, 8), seen before | .000346; .018912; .018625 | .000221; .020109; .019097 |
+| `full()` | (-30, 20) | .000264; .033423; .034828 | .000151; .034277; .035854 |
+| `full()` | (0, 35) | .001139; .059885; .033740 | .000428; .059740; .032877 |
+| plate | (52, 8), seen before | .000582; .032220; .031885 | .000351; .034840; .033044 |
+| plate | (-30, 20) | .000413; .052506; .054410 | .000278; .053823; .055979 |
+| plate | (0, 35) | .001327; .065463; .037388 | .000321; .067394; .039349 |
+
+The least is 28 times, where twice is asked. Part of that could have been the drawing as a whole, whose edges
+move when the turn changes. With each picture cut at the corner of its lowest sheet the least is still 28.8
+times (MEASURED, not a line). **One thing the sentence above on `full()` does not say:** its .0005 holds in
+the first two views only. Tilted by 35 degrees alone Pdfium is off in .001139 on `full()` too. The plate's
+number at (52, 8) was .000599 before the sheets were cut at their edges in the .pdf, and is .000582 since.
+
 ## Faults of this step that its own lines found
 
 - **A page crashed** where a person had taken back a step of the person's own and another of the person's
@@ -119,5 +142,14 @@ fault of this step, and it stands on the open list of [step P5](../p5/README.md)
 - **A straight sheet had other dots than the flat page,** by up to 11 of 65,535 codes at the edges of lines
   (line G): the drawer reckons in short numbers, and further right they round otherwise. A straight sheet is now
   drawn by the very steps of the flat page.
+- **A step held two whole pictures** for as long as its page lived, or, on a large photograph, 1,024 rows of
+  each (memory). Nine steps now take what three take, 187 MB.
+- **The disk was asked for room after the pictures were made,** and so was the call's word that they were
+  missing (memory).
+- **A file with a wrong length was read,** once with every dot beside its place (line F). It is refused.
+- **Nothing said that a light under a pane is baked in,** where the pane does nothing else and so has no layer
+  (line J). It is told at the layer of the picture that it lights.
+- **Planes of an odd number of bytes** (line C): a reader that steps to the next even byte lost its place. They are
+  even now, the added byte counted in the length.
 - **Words that run over the edge of a sheet** were cut in the `.png` and not in the `.svg` and `.pdf`. No line
   asked for it; it was seen by reading. All three cut them now, as at the edge of a page.
