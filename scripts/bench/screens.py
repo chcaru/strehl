@@ -28,6 +28,7 @@ TASKS = (
     ('Ask your person', (('ask', 'one thing, or for a new shot'), ('questions', 'several at once'), ('asks', 'what was answered'))),
     ('Before a long capture', (('peek', 'is every leg inside, is anything cut off'),)),
     ('Keep, and go back', (('keep', 'name a version, hold a place'), ('undo', 'take a step back'), ('marks_of', 'is it real'))),
+    ('How it was made', (('keep_recipe', 'store it with the shots'), ('run_recipe', 'make it again'), ('clear_home', 'leftovers'))),
     ('A tool for it', (('shelf', 'has somebody written one'), ('use', 'load it'), ('put', 'share yours'))),
     ('This bench', (('help', ''), ('python', 'what to install'), ('disk', 'what may go'), ('taken', ''), ('gathered', ''))),
 )
@@ -49,6 +50,8 @@ SHORT = {                                       # at most forty letters
     'blind': 'which version is liked, by lot', 'offer': 'let your person choose a version', 'ask': 'ask your person, or for a new shot',
     'questions': 'several questions on one page', 'asks': 'what your person answered', 'peek': 'before a long capture: is anything cut',
     'shelf': 'has somebody written a tool for it', 'use': 'load a tool, or copy it', 'put': 'share a tool that you wrote', 'help': 'this',
+    'keep_recipe': 'how the picture was made, with its shots', 'run_recipe': 'make a kept picture again from its shots',
+    'clear_home': 'what a stopped recipe left behind',
 }
 PAGES = ('render (a whole stack under a switch)', 'switches', 'queue (who has the card)', 'disk (what may go)', 'python (what to install)',
          'taken', 'gathered')

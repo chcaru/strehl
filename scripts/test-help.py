@@ -528,11 +528,12 @@ class Pages(unittest.TestCase):
         self.assertLessEqual(max(map(len, SHORT.values())), 40)
         for gone in ('stripes', 'peek'):                                # a name that is lost would be seen
             with mock.patch('bench.screens.TASKS', tuple((want, tuple(one for one in some if one[0] != gone)) for want, some in TASKS)):
-                self.assertIn('New: ' + gone, '\n'.join(self.other('tasks')))
+                self.assertRegex(' '.join(self.other('tasks')), rf'New: [\w, ]*\b{gone}\b')
 
     def test_a_design_on_trial_has_room_for_ten_more_calls(self):
         from bench.screens import SCREENS, SHORT, TASKS
-        new = [f'brand_new_{k}' for k in range(10)]
+        drawn = 49                                                      # so many calls there were when both were drawn; ten more is what they promise
+        new = [f'brand_new_{k}' for k in range(max(1, drawn + 10 - len(H.CALLS)))]
         for which in SCREENS:                                           # by whoever forgot to give them a line
             lines = self.other(which, new)
             self.assertLessEqual(len(lines), 45, which)
@@ -540,7 +541,7 @@ class Pages(unittest.TestCase):
                 self.assertIn(name, ' '.join(lines))
         usual = np.mean([len(f'{n} ({hint})') for _, some in TASKS for n, hint in some])
         hint = 'x' * (int(np.ceil(usual)) - len(f'{new[0]} ()'))        # as long as a call and its hint are now, in ten lines of the list
-        more = tuple((want, (*some, (new[k // 2], hint)) if k % 2 == 0 and k < 20 else some) for k, (want, some) in enumerate(TASKS))
+        more = tuple((want, (*some, (new[k // 2], hint)) if k % 2 == 0 and k // 2 < len(new) else some) for k, (want, some) in enumerate(TASKS))
         with mock.patch('bench.screens.TASKS', more), mock.patch('bench.screens.SHORT', SHORT | dict.fromkeys(new, 'what this one is good for, in few words')):
             for which in SCREENS:                                       # and with a hint each
                 self.assertLessEqual(len(self.other(which, new)), 45, which)

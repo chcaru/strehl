@@ -43,6 +43,18 @@ over it, and `same-words.txt`: no page, no way of asking.
 
 `tasks` counts a name without a hint as not bare, for the line itself says what it is for.
 
+Three calls came to main later, for the recipe of a picture, and have a line in both. MEASURED in the
+same way after that:
+
+| Screen | Lines | Letters | Bare names | First name right | One of three right |
+| --- | --- | --- | --- | --- | --- |
+| today | 45 | 3553 | 38 of 61 | 22 of 126 | 30 of 126 |
+| `tasks` | 39 | 3361 | 0 of 67 | 31 of 126 | 47 of 126 |
+| `columns` | 41 | 3852 | 11 of 67 | 26 of 126 | 48 of 126 |
+
+Both designs lose a few, for the new hints have words of the old ones, "picture" and "again". Today's
+screen loses none, for there the new names stand bare.
+
 **How this can be fooled.** The reader is weaker than an agent, which knows that a hair in the way
 is no haircut. The questions were written by others, but I had read them before I wrote the designs.
 I put no word in for one of them that I know of, and cannot prove it. A difference of a few
@@ -64,6 +76,10 @@ Then a hint has to lose a word.
 
 `columns` holds eleven more at 45 lines, MEASURED with a hint of 38 letters each. The twelfth makes
 46.
+
+These numbers are from when the designs were drawn, with 49 calls. The test holds that promise, 59 in
+all. It first asked for ten more than there are at the time, and so the first lane that brought calls
+tripped it. Three of the ten are used now, and seven are left.
 
 ## The tests that hold the words
 
