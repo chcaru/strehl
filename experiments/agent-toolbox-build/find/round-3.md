@@ -289,6 +289,29 @@ orders and 0 other first names.
 And one that was no condition: where the other tree is the one that needs more than 2 GB, the check said
 that its bench "does not start" and showed a traceback. It says now what it is.
 
+## The check's first use on another lane's words
+
+The stack recipe came to main with 38 ways of asking and 37 phrases for its three calls. MEASURED on
+the merged tree, `python scripts/asked.py taken --against dfe9f5eae`, which leaves these words alone as
+what is new: the figure stays at .929, and three kept questions of 568 are lost.
+
+| Question | Right | Was | Is | Taken by |
+| --- | --- | --- | --- | --- |
+| put a merge next to the shots | `sheet` | `sheet` | `keep_recipe` | asked.txt:2456, "write down how this picture came about, next to the shots" |
+| which of the photos did I like best last year | nothing fits | nothing fits | `renders` | asked.txt:2475, "reproduce last year's picture ...", with asked.txt:2452 and a phrase of the page, both "in ten years" |
+| what bugs do i have here? | `stacks` | `stacks`, .45 | nothing fits | no line: 61 of them together, and it was a tie, .44 now |
+
+"write down what I did to this picture so I can repeat it later" has `keep_recipe` first now and not
+`put`; neither is on the list for it. And "delete the shots to free the disk" had `guards` at .31 and
+has it at .01, by three lines for `clear_home`, "free the disk" among them. It still gets
+`guards` first, by the rule for acts alone.
+
+Main's own search loses one of 476 by the same words. No line was mended here: they are that lane's, and
+the search stays as it was read. A few words less in the lines above would do.
+
+Against main as it is now, a981e7a88: .829 to .929, right first or rightly told 475 to 498, one of three
+526 to 536. 20 are answered worse, the 19 above and the first of these three.
+
 ## Every test set
 
 MEASURED on `76c3cb6fa` without a program: asked 27, shelf 66, studies 55, bench 27, arms 78, env 18,
@@ -302,6 +325,9 @@ replay 18, rule 9, history 76 and m1 43, all well.
 
 MEASURED after the reading, without a program: asked 31, help 97 (65 skipped), guards 64, env 18, bench
 27, all well.
+
+MEASURED on the tree with main a981e7a88 in it, `0c7e2074e`, without a program: guards 64, asked 31, help
+97 (65 skipped), all well. With the program of f09ec43b3: help 97 of 97, none skipped, 2.8 GB.
 
 **`test-history-file.py` fails now and then, and does so on main too.** It needs a history program.
 With one, `test_both_at_once` failed in 1 of 5 runs here and in 1 of 18 on main's tree. The answer
