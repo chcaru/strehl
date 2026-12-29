@@ -759,9 +759,8 @@ class Memory(unittest.TestCase):
     @unittest.skipUnless(LIVE, 'NOT RUN: the pictures of steps need BENCH_PROGRAM and BENCH_HISTORY')
     def test_no_room_for_the_pictures(self):
         with pile() as (S, _):
-            c = quiet(lambda: bench.compose(S, 'no room', S.steps()))[0]
             with mock.patch('shutil.disk_usage', lambda p: mock.Mock(free=1000)), self.assertRaisesRegex(MemoryError, '4 pictures of the steps .* on disk'):
-                quiet(c.picture)
+                quiet(lambda: bench.compose(S, 'no room', S.steps()).picture())
 
 
 if __name__ == '__main__':

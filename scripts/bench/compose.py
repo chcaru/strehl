@@ -113,7 +113,8 @@ def compose(S, name, steps=None, *, page=None, colour=None, faces=None, dpi=None
         parts at its sides is made already: studies('labelled-plate').
         In a file with layers all is pictures: no word can be retyped there, a light under a pane is baked into the picture
         that it lights, and to take out the layer of a step does not undo it. An editor: UNTRIED. Pillow and ffmpeg have
-        read its flat picture and Pillow its layers of 8 bits; a .psb was read by nothing but the bench.
+        read its flat picture, and Pillow the names and places of its layers of 8 bits; their dots only with help. A .psb was
+        read by nothing but the bench.
     Not yet:
         a pile that turns under a finger: c.turn and c.tilt are stills. Write one .png for each view.
     Near: panes, develop, field, offer, studies
@@ -731,10 +732,10 @@ class Composition:
             if _amiss(p) and not p.get('off'):
                 raise ValueError(f'{name!r} cannot be drawn: {_amiss(p)}. It stands so in {self.file}')
         places, behind, beside = {}, {}, laid.beside(self, self._stand(d, hand=False))
+        self._develops(stands)                      # before the first of them is opened, for that makes it
         for name, p in stands.items():
             if p.get('kind') == 'picture' and not p.get('off'):
                 places[name] = self._place(p)
-        self._develops(stands)
         for p in stands.values():
             if p.get('kind') == 'pen' and not p.get('off') and p['on'] in places:
                 behind.setdefault(p['on'], []).extend(m for m in p['marks'].values() if m['mark'] == 'behind' and not m.get('off'))

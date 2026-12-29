@@ -342,14 +342,15 @@ class Drawer:
         if part is None:
             return
         y0, y1, x0, x1 = part
-        last = {}
+        # The rows that were asked for last, before and after: one place for all steps of a page, for their sheets are drawn one after the other.
+        last, me = self.page.__dict__.setdefault('_rows', {}), object()
 
         def two(*at):
-            if at not in last:
+            if (me, at) not in last:
                 last.clear()
                 here = y0 + at[0], y0 + at[1], x0 + at[2], x0 + at[3]
-                last[at] = tuple(draw.shrunk(p.source.a, p.rect, w, h, here) for p in (q, under))
-            return last[at]
+                last[me, at] = tuple(draw.shrunk(p.source.a, p.rect, w, h, here) for p in (q, under))
+            return last[me, at]
 
         def did(*at):
             """How much lighter it made each dot, in stops, and whether anything changed there at all."""
