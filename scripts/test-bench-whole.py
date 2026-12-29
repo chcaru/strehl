@@ -1197,6 +1197,8 @@ class Whole(unittest.TestCase):
                 self.assertEqual((list(self.locks.glob('gpu*.lock')), list(self.locks.glob('queue/*.txt'))), ([], []))
                 again = self.failing(fold, lambda *what: ask(*what, way))
                 self.assertRegex(str(again), 'cannot be looked at now')
+                with mock.patch.object(render.reads, 'apart', lambda path, name: Path(path)):          # and where it could be looked at a moment before
+                    self.assertRegex(str(self.failing(fold, lambda *what: ask(*what, way))), 'cannot be looked at now')
                 self.assertEqual(starts(), n)
                 with contextlib.redirect_stdout(io.StringIO()):
                     then = fold()
@@ -1215,6 +1217,11 @@ class Whole(unittest.TestCase):
             with mock.patch.object(render.psutil, 'process_iter', lambda: ()):           # it ends what the dead one started: here nothing
                 self.assertIsNone(self.failing(lambda: render._watch(pid, born), lambda *what: ask(*what, looks=looks)))
             self.assertEqual((lock.exists(), ticket.exists()), (stays, stays), told)
+
+        def gate():
+            with pace._gate(self.locks) as got:
+                return got
+        self.assertIs(self.failing(gate, ask), False)                           # who sweeps goes on without it, and comes again
 
     def test_a_place_is_judged_again_when_the_turn_has_come(self):
         """Shots came into the store, or into the folder for the render, while the job stood in the queue: no engine starts, and nothing is made there."""
