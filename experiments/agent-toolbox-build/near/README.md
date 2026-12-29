@@ -8,10 +8,9 @@ whole renders were only read. No place was filled and nothing was rendered whole
 [the second round](#the-second-round); its lines are in [done-lines-2.md](done-lines-2.md). Two picture
 lanes then used the calls and found fourteen things: [the third round](#the-third-round), with
 [done-lines-3.md](done-lines-3.md). [The fourth round](#the-fourth-round), with
-[lines-4.md](lines-4.md), is about smeared lights, what `fold` gives back, and the px that a finish holds.
-The three sections of lines 1 to 3 are of the first round and stand as they were written, and so do the
-tests further down.
-Those of the third and of the fourth round stand in them.
+[lines-4.md](lines-4.md), is about smeared lights, what `fold` gives back, and the px that a
+finish holds. The three sections of lines 1 to 3 are of the first round and stand as they were written,
+and so do the tests further down. Those of the third and of the fourth round stand in them.
 
 ## The calls
 
