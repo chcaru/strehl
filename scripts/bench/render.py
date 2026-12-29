@@ -195,7 +195,7 @@ def refuse_writes(command, env, cwd=None):
     """Refuse a job whose own words or switches have a program write among shots. Of `strehl stack` the engine's source says which option names
     a place to write, and one that it does not name counts where it looks like a path. What another program does with its words nobody can tell."""
     words, at = [str(c) for c in command], pathlib.Path(cwd or '.')
-    rest, known = iter(words[2:] if words[1:2] == ['stack'] else ()), options()
+    rest, known, switches = iter(words[2:] if words[1:2] == ['stack'] else ()), options(), list((env or {}).items())
     for word in rest:
         if word[:2] == '--':
             name, given_, value = word.partition('=')
@@ -211,10 +211,11 @@ def refuse_writes(command, env, cwd=None):
                 next(rest, None)
             continue
         value = value if given_ else next(rest, '')
-        for one in (value, value.partition('=')[2]):                        # --set NAME=PATH
-            if one and (re.search('Path|OsStr', kind) or not kind and re.search(r'[\\/]', one) and not (at / one).is_dir()):     # that is the stack
-                refuse_place(at / one)
-    for name, value in (env or {}).items():
+        if re.match('STREHL_[A-Z0-9_]+=', value):   # --set NAME=VALUE
+            switches.append(value.split('=', 1))
+        elif value and (re.search('Path|OsStr', kind) or not kind and re.search(r'[\\/]', value) and not (at / value).is_dir()):     # that is the stack
+            refuse_place(at / value)
+    for name, value in switches:
         about, value = closed._register().get(name), str(value)
         if value and name not in closed.READ_ONLY and (about.get('form') == 'path' and about.get('stage') == 'machine' if about else
                                                        re.search(r'[\\/]', value)):

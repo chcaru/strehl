@@ -1030,6 +1030,7 @@ class Whole(unittest.TestCase):
                 ('--out=X', [f'--out={one / "p.tiff"}', *master], {}), ('the second', ['--out', mine / 'p.tiff', '--linear-master', one / 'm.tiff'], {}),
                 ('a folder', ['--out', mine / 'p.tiff', *master, '--window-store', one], {}), ('relative', ['--out', 'p.tiff', *master], {'cwd': one}),
                 ('after a word without a value', ['--srgb', '--out', one / 'p.tiff', *master], {}), ('none that is known', ['--more', one / 'p.tiff'], {}),
+                ('a switch by a word', ['--out', mine / 'p.tiff', *master, '--set', f'STREHL_FUSION_DUMP={one / "x"}'], {}),
                 ('a setting folder', ['--out', mine / 'p.tiff', *master], {'env': {'LOCALAPPDATA': str(one)}}),
                 ('a cache', ['--out', mine / 'p.tiff', *master], {'env': {'STREHL_CACHE_DIR': str(one / 'cache')}}),
                 ('a map', ['--out', mine / 'p.tiff', *master], {'env': {'STREHL_WARPMAP': str(one / 'x.warpmap.txt')}})):
@@ -1056,6 +1057,7 @@ class Whole(unittest.TestCase):
         def small():
             with render.held('small', need=0):
                 pass
+        self.assertIn('holds the capture folder two', self.refused(lambda: self.window(store=used.parent)))
         for name, call in (('a kept window', lambda: self.window(store=used)), ('a new one', lambda: self.window(40, store=used)), ('a fold', lambda: bench.fold(w)),
                            ('one by its folder', lambda: bench.window(w.folder, store=used)),
                            *((n, lambda n=n: mock.patch.dict(os.environ, {n: str(used)})(small)()) for n in ('BENCH_LOCKS', 'BENCH_HOME'))):
@@ -1137,6 +1139,16 @@ class Whole(unittest.TestCase):
         dead.write_text('a job\nborn 999999 1700000000.123\n')
         (dead.parent / 'made-0.ARW').write_bytes(b'a shot')
         self.assertEqual((pace.turns(dead.parent, lambda line: None), dead.exists()), ([], True))
+        (dead.parent / 'owner.txt').write_text(dead.read_text())
+        self.assertFalse(pace.give_back(dead.parent))
+        self.assertTrue((dead.parent / 'owner.txt').exists())
+        plain = self.root / 'plain'                                             # a link to a folder of anybody's
+        plain.mkdir()
+        (plain / 'x.txt').write_text('x')
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertFalse(closed.discard(self.link(self.root / 'another link', plain)))
+        self.assertIn('it is a link to somewhere else', said.getvalue())
+        self.assertTrue((plain / 'x.txt').exists())
         for n in ('queue', 'whole'):                                            # a folder of tickets that is a link to somewhere else
             with self.subTest(n):
                 shutil.rmtree(self.locks / n, ignore_errors=True)
