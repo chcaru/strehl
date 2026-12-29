@@ -10,9 +10,12 @@ things came, how many there were, or that something did not come too early.
 """
 import ast
 import contextlib
+import errno
+import importlib.util
 import io
 import json
 import os
+import pathlib
 from pathlib import Path
 import re
 import shutil
@@ -26,9 +29,18 @@ import types
 import unittest
 from unittest import mock
 
+import psutil
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-TEMP = tempfile.TemporaryDirectory(prefix='bench-whole-', ignore_cleanup_errors=True)
+# A place of its own, and not the PC's TEMP: STREHL_TEST_TMP, or target/test-temp of this checkout. What a run that was killed left there goes now.
+PLACE = Path(os.environ.get('STREHL_TEST_TMP') or HERE.parent / 'target' / 'test-temp')
+PLACE.mkdir(parents=True, exist_ok=True)
+for old in PLACE.glob('bench-whole-*-*'):
+    if (number := old.name.split('-')[2]).isdigit() and not psutil.pid_exists(int(number)):
+        shutil.rmtree(old, ignore_errors=True)
+TEMP = tempfile.TemporaryDirectory(prefix=f'bench-whole-{os.getpid()}-', dir=PLACE, ignore_cleanup_errors=True)
+os.environ['TEMP'] = os.environ['TMP'] = os.environ['TMPDIR'] = tempfile.tempdir = TEMP.name      # and so for each program that a test starts
 for name in ('BENCH_LOCKS', 'BENCH_HOME', 'BENCH_LANE', 'BENCH_SHELF', 'BENCH_NEED_GB', 'BENCH_ROOM_GB', 'BENCH_FREE_GB', 'BENCH_SPARE_GB'):
     os.environ.pop(name, None)
 os.environ['BENCH_STORE'] = TEMP.name
@@ -49,7 +61,13 @@ BESIDE = r'''
 import atexit, os, pathlib, sys, time
 import psutil
 _here = pathlib.Path(__file__).resolve().parent
-_alive = lambda: sorted(p.name for p in _here.glob('running-*') if psutil.pid_exists(int(p.name.split('-')[2])))
+def _lives(mark):
+    """Whether the program that wrote this file lives. Its number may have gone to another since: that one was born after the file."""
+    try:
+        return psutil.Process(int(mark.name.split('-')[2])).create_time() <= mark.stat().st_mtime
+    except (psutil.NoSuchProcess, FileNotFoundError):
+        return False
+_alive = lambda: sorted(p.name for p in _here.glob('running-*') if _lives(p))
 _mine = _here / ('running-%s-%d' % (sys.argv[1], os.getpid()))
 _mine.write_text('')
 atexit.register(lambda: _mine.unlink())
@@ -85,6 +103,13 @@ EAGER = 'import types\npace.time = types.SimpleNamespace(**vars(time) | {"sleep"
 # One that counts its looks: what is to happen at each third look happens there, however far apart they are.
 LOOKS = 'import types\nlooks = [0]\ndef nap(s):\n    looks[0] += s >= 1\n    time.sleep(s)\npace.time = types.SimpleNamespace(**vars(time) | {"sleep": nap})\n'
 WINDOW = 'w = bench.window(sys.argv[1], at=(int(sys.argv[2]), 8), size=16, turn=0)\nprint("kept", w.folder.name)'
+
+
+# Windows' two words for: there is no memory to give. Python's own is MemoryError.
+NO_ROOM = {'12': lambda: OSError(errno.ENOMEM, 'Not enough space'), '1455': lambda: OSError(22, 'The paging file is too small', None, 1455)}
+WAYS = NO_ROOM | {'MemoryError': MemoryError, 'denied': lambda: PermissionError(13, 'Access is denied')}
+_planted = [None]                               # what is asked of each file that this program opens, names, lists or deletes
+sys.addaudithook(lambda event, given: _planted[0] and _planted[0](event, given))
 
 
 class Whole(unittest.TestCase):
@@ -456,12 +481,10 @@ class Whole(unittest.TestCase):
 
     def test_what_a_dead_job_of_another_kind_left_stays(self):
         """Nothing ends with a script that made its lock by hand: its strehl may still run."""
-        gone = subprocess.Popen([sys.executable, '-c', ''])
-        gone.wait()
-        lock = self.locks / 'gpu2.lock'
+        gone, lock = self.buried(), self.locks / 'gpu2.lock'
         lock.mkdir()
         for more, stays in (('', True), (pace.ENDS + '\n', False)):
-            (lock / 'owner.txt').write_text(f'a job\nborn {gone.pid} 17.5\n{more}')
+            (lock / 'owner.txt').write_text(f'a job\n{gone}{more}')
             with contextlib.redirect_stdout(io.StringIO()):
                 pace.sweep(self.locks, print)
             self.assertEqual(lock.exists(), stays)
@@ -679,7 +702,17 @@ class Whole(unittest.TestCase):
         self.assertEqual(pace._whole, [])
 
     def lives(self, mark):
-        return pace.psutil.pid_exists(int(mark.name.split('-')[2]))
+        its = {'pathlib': pathlib, 'psutil': pace.psutil}
+        exec(BESIDE[BESIDE.index('def _lives'):BESIDE.index('_alive = ')], its)
+        return its['_lives'](mark)
+
+    def test_a_program_with_the_number_of_one_that_has_ended_is_another(self):
+        mark = self.engine / f'running-small-{os.getpid()}-1'
+        mark.write_text('')
+        self.assertTrue(self.lives(mark))
+        born = pace.psutil.Process().create_time()
+        os.utime(mark, (born - .01, born - .01))
+        self.assertFalse(self.lives(mark))
 
     def test_what_takes_no_turn_waits_for_the_sign_too(self):
         w = self.wait_for(self.window)[1]
@@ -866,6 +899,485 @@ class Whole(unittest.TestCase):
         self.assertEqual((r['exit'], r['stopped']), (0, ''))
         return r['again'], (Path(r['folder']) / 'master.tiff').read_bytes().split(b'|')
 
+    def test_no_folder_of_a_whole_job_lies_among_shots(self):
+        """Each name of such a folder, set to one with shots, to one below it, and to one that holds it: refused before anything is written."""
+        program, starts = self.maker()
+        captures = self.root / 'captures'
+        shutil.copytree(self.shots, captures / 'one')
+        (captures / 'one' / 'below').mkdir()
+        seen = lambda: sorted((str(p.relative_to(self.root)), p.stat().st_size) for p in self.root.rglob('*'))
+        render_ = lambda **more: render.fold(self.shots, program=program, **more)
+        attended = lambda **more: bench.attend(lambda: None, trace=self.root / 'traces/trace.txt', **more)
+        command = lambda: render.run('job', 2, [str(self.root / 'strehl-maker.cmd'), 'stack', str(self.shots)])
+        before = seen()
+        for at, words in ((captures / 'one', 'lies in the capture folder'), (captures / 'one/below', 'lies in the capture folder'),
+                          (captures, 'holds the capture folder one')):
+            for name in ('BENCH_MEASURED', 'BENCH_LOCKS', 'BENCH_HOME', 'BENCH_STORE'):
+                for what, call in (('a window', self.window), ('a render', render_), ('attend', attended), ('run', command)):
+                    with self.subTest(name, at=at.name, what=what), mock.patch.dict(os.environ, {name: str(at)}):
+                        self.assertRaisesRegex((render.Refused, ValueError), words, self.wait_for, call)
+            for what, call in (('out', lambda: render_(out=at)), ('trace', lambda: bench.attend(lambda: None, trace=at / 'trace.txt'))):
+                with self.subTest(what, at=at.name):
+                    self.assertRaisesRegex((render.Refused, ValueError), words, self.wait_for, call)
+        self.assertEqual((seen(), starts(), self.stacks()), (before, 0, []))
+        with mock.patch.dict(os.environ, BENCH_MEASURED=str(self.root / 'figures')):        # one that is not there yet is made
+            self.wait_for(lambda: render.fold(self.shots, program=self.tiny()))
+        self.assertEqual(len(list((self.root / 'figures').iterdir())), 1)
+
+    def rig(self):
+        """A folder of shots among others, and a look at all that lies there: names, sizes, times and what they hold."""
+        one = self.root / 'captures' / 'one'
+        shutil.copytree(self.shots, one)
+        (one / 'notes.txt').write_text('of the day')
+        return one, lambda: {p.relative_to(one.parent).as_posix(): p.is_file() and (p.stat().st_mtime_ns, p.read_bytes()) for p in one.parent.rglob('*')}
+
+    def link(self, at, to):
+        """A folder that is a link to another."""
+        at.parent.mkdir(parents=True, exist_ok=True)
+        if os.name == 'nt':
+            import _winapi
+            _winapi.CreateJunction(str(to), str(at))
+        else:
+            at.symlink_to(to, target_is_directory=True)
+        return at
+
+    def unread(self, program):
+        """A render that ended well and could not be looked at: the file that says so."""
+        real = pace.closed.sha
+
+        def none(path):
+            if Path(path).name == 'master.tiff':
+                raise MemoryError('This PC can promise no more memory')
+            return real(path)
+        with mock.patch.object(pace.closed, 'sha', none):
+            self.assertRegex(str(self.failing(lambda: render.fold(self.shots, program=program), lambda *_: None)), 'ended well')
+        return next((self.root / 'home/renders').rglob(render.ENDED))
+
+    def refused(self, call):
+        """The words of a refusal; '' where it was none. `wait_for`, so that nothing hangs."""
+        try:
+            self.wait_for(call)
+        except (render.Refused, ValueError) as why:
+            return str(why)
+        return ''
+
+    def test_no_path_out_of_a_file_is_deleted(self):
+        """An unread render said in its file where it had worked, and that folder was deleted. A file may say anything."""
+        (one, seen), (program, starts) = self.rig(), self.maker()
+        before = seen()
+        for how in ('it is named in the file', 'the folder is a link to it', 'it is named, and the folder is a link'):
+            with self.subTest(how):
+                ended, count = self.unread(program), starts()
+                its, work = json.loads(ended.read_text()), self.root / 'home/work' / ended.parent.name
+                if 'named' in how:
+                    ended.write_text(json.dumps(its | {'work': str(one)}))
+                if 'link' in how:
+                    shutil.rmtree(work)
+                    self.link(work, one)
+                got = self.wait_for(lambda: render.fold(self.shots, program=program))[1]
+                self.assertEqual((seen(), got['again'], starts(), 'work' in json.loads(Path(got['folder'], 'run.json').read_text())), (before, False, count, False))
+                self.assertEqual(os.path.lexists(work), 'link' in how)
+                shutil.rmtree(got['folder'])
+                if 'link' in how:
+                    os.unlink(work) if os.path.islink(work) else os.rmdir(work)         # the link alone
+
+    def test_the_script_for_the_one_real_fill_makes_nothing_among_shots(self):
+        import hashlib
+        one, seen = self.rig()
+        before, its = seen(), hashlib.sha256(self.program.read_bytes()).hexdigest()
+        for at in (one, one / 'new', one.parent):
+            for more in ((), ('--trial',), ('--dry',)):
+                with self.subTest(at=at.name, more=more):
+                    said, code = self.fill('--sha256', its, '--store', at, *more)
+                    self.assertEqual((seen(), self.stacks()), (before, []), said)
+                    if more != ('--dry', ):
+                        self.assertEqual(code, 1, said)
+                        self.assertIn('Nothing was started', said)
+
+    def test_a_recipe_that_is_laid_beside_a_render_is_no_change_of_the_capture(self):
+        """The one folder that the bench lays into a stack. The engine reads no folder; all else there still counts."""
+        def lay(name, folder=True):
+            at = self.shots / name
+            (at / 'one').mkdir(parents=True) if folder else at.write_text('x')
+        cases = [('Recipe', lambda: lay('recipe'), True), ('a second one', lambda: lay('recipe/two'), True), ('notes', lambda: lay('notes'), False),
+                 ('a file of that name', lambda: lay('recipe', False), False), ('a link', lambda: self.link(self.shots / 'recipe', self.root / 'far'), False)]
+        (self.root / 'far').mkdir()
+        for name, do, same in cases:
+            with self.subTest(name):
+                before = render.listing(self.shots)
+                do()
+                self.assertEqual(render.listing(self.shots) == before, same)
+                if name != 'Recipe':
+                    self.clear(self.shots / ('notes' if name == 'notes' else 'recipe'))
+        program, starts = self.maker()                                          # and a whole render, with one laid while the engine reads
+        real = render.watched
+
+        def watched(*given, **named):
+            lay('recipe')
+            return real(*given, **named)
+        with mock.patch.object(render, 'watched', watched):
+            got = render.fold(self.shots, program=program)
+        self.assertEqual((got['stopped'], got['capture_unchanged'], bool(got['master']), starts()), ('', True, True, 1))
+
+    def clear(self, path):
+        """Take away what a test made: a link itself, a file, or a folder."""
+        if os.path.isjunction(path):
+            os.rmdir(path)
+        elif path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+
+    def test_a_label_is_a_plain_name(self):
+        """It comes out of stacks.json, and the render lies in a folder that is called by it."""
+        (one, seen), (program, starts) = self.rig(), self.maker()
+        before, home = seen(), self.root / 'home'
+        home.mkdir()
+        out = home / 'renders'
+        for label in (str(one), '../../captures/one', 'a/b', '..', '.', '', str(self.root / 'elsewhere')):
+            (home / 'stacks.json').write_text(json.dumps({'stacks': {label: {'path': str(self.shots)}}}))
+            for stack in (label, self.shots):
+                with self.subTest(label, by=str(stack)):
+                    self.assertIn('is no plain name', self.refused(lambda: render.fold(stack, program=program)))
+        (home / 'stacks.json').write_text(json.dumps({'stacks': {'beetle': {'path': str(self.shots)}}}))
+        for at in (out / 'beetle', home / 'work', home / 'local'):              # a plain one, whose folder is a link to somewhere else
+            if at.is_dir():
+                shutil.rmtree(at)
+            self.link(at, one)
+            with self.subTest(at.name):
+                self.assertIn('the capture folder', self.refused(lambda: render.fold('beetle', program=program)))
+            os.unlink(at) if os.path.islink(at) else os.rmdir(at)
+        self.link(out / 'beetle' / 'deep', one)                                 # and one that holds shots
+        self.assertIn('holds the capture folder', self.refused(lambda: render.fold('beetle', program=program)))
+        self.assertEqual((seen(), starts()), (before, 0))
+
+    def test_run_refuses_words_that_write_among_shots(self):
+        (one, seen), (program, starts) = self.rig(), self.maker()
+        before, mine = seen(), self.root / 'mine'
+        mine.mkdir()
+        master = ['--linear-master', mine / 'm.tiff']
+        run = lambda *words, env=None, cwd=None: render.run('job', 2, [program, 'stack', self.shots, *words], env=env, cwd=cwd)
+        for name, words, more in (
+                ('--out', ['--out', one / 'p.tiff', *master], {}), ('-o', ['-o', one / 'p.tiff', *master], {}), ('-oX', [f'-o{one / "p.tiff"}', *master], {}),
+                ('--out=X', [f'--out={one / "p.tiff"}', *master], {}), ('the second', ['--out', mine / 'p.tiff', '--linear-master', one / 'm.tiff'], {}),
+                ('a folder', ['--out', mine / 'p.tiff', *master, '--window-store', one], {}), ('relative', ['--out', 'p.tiff', *master], {'cwd': one}),
+                ('after a word without a value', ['--srgb', '--out', one / 'p.tiff', *master], {}), ('none that is known', ['--more', one / 'p.tiff'], {}),
+                ('a switch by a word', ['--out', mine / 'p.tiff', *master, '--set', f'STREHL_FUSION_DUMP={one / "x"}'], {}),
+                ('a setting folder', ['--out', mine / 'p.tiff', *master], {'env': {'LOCALAPPDATA': str(one)}}),
+                ('a cache', ['--out', mine / 'p.tiff', *master], {'env': {'STREHL_CACHE_DIR': str(one / 'cache')}}),
+                ('a map', ['--out', mine / 'p.tiff', *master], {'env': {'STREHL_WARPMAP': str(one / 'x.warpmap.txt')}}),
+                ('after one that can do without its value', ['--photometric', '--out', one / 'p.tiff', *master], {}),
+                ('the same, and short', ['--photometric', '-o', one / 'p.tiff', *master], {}),
+                ('after one whose value is missing', ['--cover', '--linear-master', one / 'm.tiff', '--out', mine / 'p.tiff'], {}),
+                ('after a file to read that is missing', ['--reuse-ca-from', '--out', one / 'p.tiff', *master], {}),
+                ('a plain name for one that is not known', ['--more', 'p.tiff'], {'cwd': one}),
+                ('after one that takes many', ['--gate', '1', '2', '--out', one / 'p.tiff', *master], {}),
+                ('a plain folder name', ['--out', mine / 'p.tiff', *master], {'env': {'WHERE': one.name}, 'cwd': one.parent}),
+                ('the same in another case', ['--out', mine / 'p.tiff', *master], {'env': {'strehl_fusion_dump': 'new'}, 'cwd': one})):
+            with self.subTest(name):
+                self.assertIn('lies in the capture folder', self.refused(lambda: run(*words, **more)))
+        with self.subTest('the other name of `stack`'):
+            self.assertIn('lies in the capture folder', self.refused(lambda: render.run('job', 2, [program, 'merge', self.shots, '--out', one / 'p.tiff', *master])))
+        self.assertEqual((seen(), starts()), (before, 0))
+        said = self.wait_for(lambda: run('--out', mine / 'p.tiff', *master, '--recipe', one / 'notes.txt', env={'STREHL_CAPTURE_CHECKS': str(one / 'notes.txt'), 'STREHL_GPU_FOLD': 'off'}))[0]
+        self.assertEqual((seen(), starts()), (before, 1), said)                 # what is only read may lie there
+        shutil.copytree(self.shots, self.root / 'log-of-another')
+        self.link(self.root / 'home/log/deep', self.root / 'log-of-another')
+        self.assertIn('lies in the capture folder', self.refused(lambda: render.run('deep/x', 2, [sys.executable, '-c', ''])))
+
+    def test_which_options_of_the_engine_can_do_without_a_value(self):
+        """The word after an option is its value, but where it is an option itself. This walks the engine's own list: every option before `--out`."""
+        (one, _), known = self.rig(), render.options()
+        source = render.OPTIONS.read_text('utf-8')
+        stack = re.search(r'^    Stack \{\n(.*?)^    \}', source, re.M | re.S)[1]
+        self.assertEqual(re.findall(r'num_args = ([^,\s)]+)', stack), ['1..', '0..=1'])      # --gate and --photometric: a new one is thought through
+        self.assertNotRegex(stack, 'allow_hyphen_values|trailing_var_arg|require_equals|value_delimiter|visible_alias|aliases')
+        self.assertEqual(re.findall(r'#\[command\(alias = "(\w+)"\)\]\n    Stack \{', source), ['merge'])
+        self.assertGreater(len(known), 40)
+        for name in known:
+            for word in (name, '--gate', '--not-known'):
+                with self.assertRaises(render.Refused, msg=(name, word)):
+                    render.refuse_writes(['strehl', 'stack', self.shots, name, *([word] if word != name else []), '--out', one / 'p.tiff'], {})
+
+    def blind(self, *folders):
+        """(a question for `failing`, the times that it said no): these folders cannot be listed, the first `looks` times."""
+        folders, told = [os.path.normcase(os.path.realpath(f)) for f in folders], [0]
+
+        def ask(event, path, way='denied', looks=1e9):
+            if event in ('os.scandir', 'os.listdir') and os.path.normcase(os.path.realpath(path)) in folders and told[0] < looks:
+                told[0] += 1
+                return WAYS[way]()
+        return ask, told
+
+    def test_who_cannot_look_writes_nothing_and_deletes_nothing(self):
+        """A folder of shots that nobody can list now: what lies below it is closed all the same. It says so, after so many looks and no more."""
+        (one, seen), (program, starts) = self.rig(), self.maker()
+        below = one / 'deep' / 'mine'
+        (below / 'made').mkdir(parents=True)
+        (below / 'made' / 'x').write_text('mine')
+        before, mine = seen(), self.root / 'mine'
+        mine.mkdir()
+        calls = {'refuse': lambda: pace.closed.refuse(below / 'x'), 'may': lambda: pace.closed.may(below), 'discard': lambda: pace.closed.discard(below / 'made'),
+                 'a render': lambda: render.fold(self.shots, program=program, out=below), 'a window': lambda: self.window(store=below),
+                 'run': lambda: render.run('job', 2, [program, 'stack', self.shots, '--out', below / 'p.tiff', '--linear-master', mine / 'm.tiff']),
+                 'a home': lambda: mock.patch.dict(os.environ, BENCH_HOME=str(below))(lambda: render.fold(self.shots, program=program))(),
+                 'locks': lambda: mock.patch.dict(os.environ, BENCH_LOCKS=str(below))(pace.locks)(),
+                 'a folder beside it': lambda: render.fold(self.shots, program=program, out=one.parent)}
+        for way in WAYS:
+            for name, call in calls.items():
+                with self.subTest(name, way=way), contextlib.redirect_stderr(io.StringIO()) as said:
+                    ask, told = self.blind(one)
+                    got = self.failing(call, lambda *what: ask(*what, way))
+                    if name in ('may', 'discard'):
+                        self.assertFalse(got)
+                    if name != 'may':
+                        self.assertRegex(said.getvalue() if name == 'discard' else str(got), r'one cannot be looked at now, so nobody can say whether shots lie there: \w+')
+                    self.assertTrue(1 < told[0] <= 100, told)
+        self.assertEqual((seen(), starts(), self.stacks()), (before, 0, []))
+        ask, told = self.blind(one)                                             # and one that can be looked at again after a moment
+        self.assertIn('lies in the capture folder', str(self.failing(calls['refuse'], lambda *what: ask(*what, looks=9))))
+        self.assertEqual(told[0], 9)
+        ask, told = self.blind(mine)
+        self.assertEqual(self.failing(lambda: pace.closed.refuse(mine / 'x'), lambda *what: ask(*what, looks=9)), Path(os.path.realpath(mine / 'x')))
+        for nothing in (mine / 'not' / 'there', self.program / 'x', *([mine / 'a|b'] if os.name == 'nt' else [])):
+            self.assertFalse(pace.closed.is_capture(nothing))
+
+    def test_a_name_that_cannot_be_read_is_no_plain_file(self):
+        """Its other name may be that of a shot."""
+        file, real, looks = self.root / 'mine.txt', os.stat, [0]
+        file.write_text('mine')
+
+        def closed(path, *a, **k):
+            if str(path).endswith('mine.txt'):
+                looks[0] += 1
+                raise PermissionError(13, 'Access is denied')
+            return real(path, *a, **k)
+        with mock.patch.object(pace.closed.os, 'stat', closed):
+            self.assertIn('cannot be looked at now', str(self.failing(lambda: pace.closed.safe(file), lambda *_: None)))
+        self.assertTrue(1 < looks[0] <= 100)
+
+    @unittest.skipUnless(os.name == 'nt', 'a drive of another PC has such a name in Windows')
+    def test_a_road_over_the_network_that_cannot_be_compared_is_closed(self):
+        with mock.patch.object(pace.closed.os.path, 'samefile', side_effect=PermissionError(13, 'Access is denied')):
+            self.assertIn('cannot be looked at now', str(self.failing(lambda: pace.closed._by_another_road(Path('//pc/share/mine'), self.root), lambda *_: None)))
+
+    def test_where_nobody_can_look_only_the_very_file_from_the_start_gets_its_name(self):
+        part = self.root / 'part'
+        part.mkdir()
+        (part / render.BEGUN).write_text('mine')
+        begun = os.stat(part / render.BEGUN)
+        (part / render.BEGUN).rename(self.root / 'mine')
+        (part / render.BEGUN).write_text("somebody's")
+        ask, _ = self.blind(part)
+        self.assertIsInstance(self.failing(lambda: render._mark(part, begun, {}, bool), ask), render.Refused)
+        self.assertEqual([(p.name, p.read_text()) for p in part.iterdir()], [(render.BEGUN, "somebody's")])
+
+    def test_a_job_whose_folder_cannot_be_looked_at_any_more_keeps_what_it_has(self):
+        """The render has ended well, and then nobody can list the folder that it lies in, or one above it. Nothing new is written there and nothing is
+        deleted: the file from before the start gets the name that says it. The next call takes it up when one can look, and starts no engine before."""
+        program, starts = self.maker()
+        for n, (above, way) in enumerate(((a, w) for a in (0, 1, 2) for w in WAYS), 1):
+            out, exit_, kept, got = self.root / f'out-{n}', pace.Started.__exit__, {}, None
+            ask, told = self.blind()
+            fold = lambda: render.fold(self.shots, program=program, out=out)
+
+            def ended(its, *given):
+                nonlocal ask
+                exit_(its, *given)
+                part = next(out.rglob('master.tiff')).parent
+                kept.update({p.name: p.read_bytes() for p in part.iterdir() if p.name != 'render.log'})
+                ask, _ = self.blind([part, *part.parents][above])
+            with self.subTest(above=above, way=way):
+                with mock.patch.object(pace.Started, '__exit__', ended):
+                    got = self.failing(fold, lambda *what: ask(*what, way))
+                self.assertRegex(str(got), 'ended well.*cannot be looked at now.*\nNothing of it was deleted.*Type the same call again')
+                part = next(out.rglob('master.tiff')).parent
+                self.assertEqual({p.name: p.read_bytes() for p in part.iterdir() if p.name != 'render.log'},
+                                 {render.ENDED if k == render.BEGUN else k: v for k, v in kept.items()})
+                self.assertEqual((list(self.locks.glob('gpu*.lock')), list(self.locks.glob('queue/*.txt'))), ([], []))
+                again = self.failing(fold, lambda *what: ask(*what, way))
+                self.assertRegex(str(again), 'cannot be looked at now')
+                with mock.patch.object(render.reads, 'apart', lambda path, name: Path(path)):          # and where it could be looked at a moment before
+                    self.assertRegex(str(self.failing(fold, lambda *what: ask(*what, way))), 'cannot be looked at now')
+                self.assertEqual(starts(), n)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    then = fold()
+                self.assertEqual((then['exit'], then['again'], then['capture_unchanged'], len(then['master']), starts()), (0, False, True, 64, n))
+
+    def test_the_watcher_gives_back_when_it_can_look_again(self):
+        """The lock of a job that was killed, in a folder below one that cannot be listed for a while; and one that never can be."""
+        pid, born = self.dead(), time.time() - 9
+        for looks, stays in ((250, False), (1e9, True)):
+            lock, ticket = self.locks / 'gpu.lock', self.locks / 'queue' / '1-lane-1.txt'
+            for at in (lock, ticket.parent):
+                at.mkdir(parents=True, exist_ok=True)
+            for file in (lock / 'owner.txt', ticket):
+                file.write_text(f'a job\nborn {pid} {born}\n')
+            ask, told = self.blind(self.locks.parent)
+            with mock.patch.object(render.psutil, 'process_iter', lambda: ()):           # it ends what the dead one started: here nothing
+                self.assertIsNone(self.failing(lambda: render._watch(pid, born), lambda *what: ask(*what, looks=looks)))
+            self.assertEqual((lock.exists(), ticket.exists()), (stays, stays), told)
+
+        def gate():
+            with pace._gate(self.locks) as got:
+                return got
+        self.assertIs(self.failing(gate, ask), False)                           # who sweeps goes on without it, and comes again
+
+    def test_a_place_is_judged_again_when_the_turn_has_come(self):
+        """Shots came into the store, or into the folder for the render, while the job stood in the queue: no engine starts, and nothing is made there."""
+        (program, starts), take = self.maker(), pace.take
+        for name, heavy, call in (('a small fill', 1e12, lambda at: self.window(store=at)), ('a whole fill', 10, lambda at: self.window(store=at)),
+                                  ('a small render', 1e12, lambda at: render.fold(self.shots, program=program, out=at)),
+                                  ('a whole render', 10, lambda at: render.fold(self.shots, program=program, out=at))):
+            at, came = self.root / 'captures' / name, []
+            at.mkdir(parents=True)
+
+            def come(*given, **named):
+                (at / 'made-0.ARW').write_bytes(b'a shot')
+                came.extend(p.name for p in at.rglob('*'))
+                return take(*given, **named)
+            with self.subTest(name), mock.patch.object(pace, 'take', come), mock.patch.object(bench, 'HEAVY', heavy), mock.patch.object(whole, 'HEAVY', heavy):
+                self.assertIn('the capture folder', self.refused(lambda: call(at)))
+                self.assertIn('made-0.ARW', came)
+                self.assertEqual((starts(), self.stacks()), (0, []))
+                self.assertFalse([p.name for p in at.rglob('*') if p.name not in came])
+
+    def test_a_place_is_judged_at_every_call(self):
+        """A store, a lock folder or a home that this process has used, into which shots came: nothing more is written there."""
+        used = self.root / 'captures' / 'two'
+        used.mkdir(parents=True)
+        self.wait_for(lambda: self.window(store=used))
+        self.wait_for(lambda: pace.closed.folder(used))
+        w = self.wait_for(lambda: self.window(store=used))[1]
+        (used / 'made-0.ARW').write_bytes(b'a shot')
+        look = lambda: {p.relative_to(used).as_posix(): p.is_file() and p.read_bytes() for p in used.rglob('*')}
+        before, count = look(), len(self.stacks())
+
+        def small():
+            with render.held('small', need=0):
+                pass
+        self.assertIn('holds the capture folder two', self.refused(lambda: self.window(store=used.parent)))
+        for name, call in (('a kept window', lambda: self.window(store=used)), ('a new one', lambda: self.window(40, store=used)), ('a fold', lambda: bench.fold(w)),
+                           ('one by its folder', lambda: bench.window(w.folder, store=used)),
+                           *((n, lambda n=n: mock.patch.dict(os.environ, {n: str(used)})(small)()) for n in ('BENCH_LOCKS', 'BENCH_HOME'))):
+            with self.subTest(name):
+                self.assertIn('lies in the capture folder', self.refused(call))
+        self.assertEqual((look(), len(self.stacks())), (before, count))
+
+    def test_what_a_job_took_is_not_written_among_shots(self):
+        """The folder is named while the engine runs; or the file has a second name, and that is a shot's."""
+        (one, seen), (program, starts) = self.rig(), self.maker()
+        code = self.root / 'strehl-maker.py'
+        code.write_text(code.read_text() + 'import time\nkeep = bytearray(60 << 20)\ntime.sleep(1)\n')      # so much and so long that it is written down
+        before, enter, places = seen(), pace.Started.__enter__, iter((one, one.parent, one / 'new'))
+
+        def named(its):
+            if at := next(places, None):
+                os.environ['BENCH_MEASURED'] = str(at)
+            return enter(its)
+        with mock.patch.object(pace.Started, '__enter__', named), mock.patch.dict(os.environ):
+            for n in range(1, 4):
+                got = self.wait_for(lambda: render.fold(self.shots, program=program, out=self.root / f'out-{n}'))[1]
+                self.assertEqual((seen(), got['exit'], starts()), (before, 0, n))
+                os.environ.pop('BENCH_MEASURED')
+        rows = self.locks / 'measured' / (whole.identity(self.shots)[:24] + '.jsonl')
+        self.wait_for(lambda: render.fold(self.shots, program=program, out=self.root / 'out-4'))
+        self.assertEqual(len(rows.read_text().splitlines()), 1)                 # it is long and large enough
+        rows.unlink()
+        os.link(one / 'notes.txt', rows)
+        for n in (5, ):
+            self.assertEqual(self.wait_for(lambda: render.fold(self.shots, program=program, out=self.root / f'out-{n}'))[1]['exit'], 0)
+        self.assertEqual(seen(), before)
+        for file in (self.root / 'home/ledger.txt', self.root / 'home/log/job.log', self.root / 'traces/trace.txt'):       # and so of all that is written where it lies
+            file.parent.mkdir(exist_ok=True)
+            file.unlink(missing_ok=True)
+            os.link(one / 'notes.txt', file)
+            self.refused(lambda: render.run('job', 2, [sys.executable, '-c', 'print("words")']))
+            self.refused(lambda: bench.attend(lambda: None, trace=self.root / 'traces/trace.txt'))
+        self.assertEqual(seen(), before)
+
+    def test_nothing_is_deleted_or_moved_in_a_closed_place(self):
+        """`closed.discard` is the one place where a tree is deleted for a whole job, and each other delete asks `closed.may`."""
+        one, seen = self.rig()
+        closed, before = pace.closed, seen()
+        for name in ('attend', 'pace', 'render', 'whole', 'closed', '__init__'):
+            tree = ast.parse((HERE / 'bench' / f'{name}.py').read_text('utf-8'))
+            trees = [f.name for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) for c in ast.walk(f) if isinstance(c, ast.Attribute) and c.attr in ('rmtree', 'removedirs')]
+            self.assertEqual(trees, ['discard'] if name == 'closed' else [], name)
+        mine = self.root / 'mine'
+        for what, at in (('it is one', one), ('it lies in one', one / 'below'), ('it holds one', one.parent), ('a link', self.link(self.root / 'a link', one)),
+                         ('it holds one, deep', mine)):
+            if what == 'it holds one, deep':
+                shutil.copytree(one, mine / 'a/b/c')
+            if what == 'it lies in one':
+                at.mkdir()
+                before = seen()
+            with self.subTest(what), contextlib.redirect_stderr(io.StringIO()) as said:
+                self.assertFalse(closed.discard(at))
+                self.assertIn('stays where it is', said.getvalue())
+        self.assertEqual((seen(), len(list(mine.rglob('*.ARW')))), (before, 2))
+        real = os.scandir
+
+        def denied(path='.'):
+            if Path(path).name == 'b':
+                raise PermissionError(13, 'Access is denied', str(path))
+            return real(path)
+        with mock.patch.object(os, 'scandir', denied), contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertFalse(closed.discard(mine))
+        self.assertIn('nobody can say whether shots lie in it', said.getvalue())
+        shutil.rmtree(mine / 'a/b/c')
+        self.link(mine / 'a/link', one)                                         # what a link inside leads to stays, and the link goes
+        self.assertTrue(closed.discard(mine) and not mine.exists() and closed.discard(mine))
+        self.assertEqual(seen(), before)
+        text = (one / 'notes.txt').read_text()                                  # what a lock's file says is of no weight there
+        for call in (lambda: pace.away(one / 'notes.txt'), lambda: pace._take_away(one / 'notes.txt', text), lambda: pace._take_away(one, text, 'notes.txt'),
+                     lambda: pace.give_back(one)):
+            self.assertFalse(call())
+        dead = one.parent / 'two' / '20200101T000000Z-a-1.txt'
+        dead.parent.mkdir()
+        dead.write_text('a job\nborn 999999 1700000000.123\n')
+        (dead.parent / 'made-0.ARW').write_bytes(b'a shot')
+        self.assertEqual((pace.turns(dead.parent, lambda line: None), dead.exists()), ([], True))
+        (dead.parent / 'owner.txt').write_text(dead.read_text())
+        self.assertFalse(pace.give_back(dead.parent))
+        self.assertTrue((dead.parent / 'owner.txt').exists())
+        plain = self.root / 'plain'                                             # a link to a folder of anybody's
+        plain.mkdir()
+        (plain / 'x.txt').write_text('x')
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertFalse(closed.discard(self.link(self.root / 'another link', plain)))
+        self.assertIn('it is a link to somewhere else', said.getvalue())
+        self.assertTrue((plain / 'x.txt').exists())
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(one.parent)):          # and a lock folder that holds captures: `queue` would lie beside them
+            for call in (self.small, self.window):
+                self.assertIn('beside', self.refused(call))
+        self.assertFalse((one.parent / 'queue').exists())
+        for n in ('queue', 'whole'):                                            # a folder of tickets that is a link to somewhere else
+            with self.subTest(n):
+                shutil.rmtree(self.locks / n, ignore_errors=True)
+                self.link(self.locks / n, one)
+                for call in (self.small, self.window):
+                    self.assertIn('the capture folder', self.refused(call))
+                (os.unlink if os.path.islink(self.locks / n) else os.rmdir)(self.locks / n)
+        shutil.rmtree(dead.parent)
+        self.assertEqual(seen(), before)
+
+    @unittest.skipUnless(os.name == 'nt', 'there a session is ended, and not a job')
+    def test_the_end_of_a_job_is_the_end_of_all_that_it_started(self):
+        """Windows ends them in a moment, not at once. Until the last has gone they hold their files, and the block is not over."""
+        for lives, asked in ((40, 41), (10 ** 9, 1200)):                        # what never goes is waited for a minute, and no longer
+            n, closed_, slept = [0], [], []
+
+            def left(its, n=n, lives=lives):
+                self.assertEqual(closed_, [])
+                n[0] += 1
+                return int(n[0] <= lives)
+            with mock.patch.object(pace.Started, '_left', left), mock.patch.object(pace.time, 'sleep', slept.append):
+                with pace.Started([sys.executable, '-c', '']) as program:
+                    program.wait()
+            closed_.append(True)
+            self.assertEqual((n[0], round(sum(slept), 1)), (asked, round(.05 * min(lives, 1200), 1)))
+
     def test_a_kept_render_is_known_by_what_the_files_hold(self):
         program, build = self.copier()
         self.assertEqual([self.rendered(program)[0] for _ in range(2)], [True, False])
@@ -882,6 +1394,249 @@ class Whole(unittest.TestCase):
                 with mock.patch.dict(os.environ), mock.patch.object(render, 'clean', lambda: dict(os.environ, STREHL_DEFECT_MAP=str(spots))):
                     made = [self.rendered(program, **way) for _ in range(2)]
                 self.assertEqual((made[0][1][2], made[1][0]), (text.encode(), False), way)
+
+    def failing(self, call, ask):
+        """What a call gave, or its refusal, while `ask(event, path)` may give an error for a file: that is raised in its place. No real wait."""
+        me = threading.get_ident()
+
+        def hook(event, given):
+            if threading.get_ident() == me and event in ('open', 'os.rename', 'os.listdir', 'os.scandir', 'os.remove', 'os.rmdir', 'os.mkdir') and given and isinstance(
+                    given[0], (str, bytes, os.PathLike)):
+                if why := ask(event, os.fsdecode(given[0])):
+                    raise why
+        sleep = time.sleep
+        with mock.patch.object(pace.time, 'sleep', lambda s: sleep(min(s, .002))), contextlib.redirect_stdout(io.StringIO()):
+            _planted[0] = hook
+            try:
+                return call()
+            except (render.Refused, RuntimeError, MemoryError, ValueError) as why:
+                return why
+            finally:
+                _planted[0] = None
+
+    def maker(self):
+        """A program that writes a master and counts its starts."""
+        code, program = self.root / 'strehl-maker.py', self.root / ('strehl-maker.cmd' if os.name == 'nt' else 'strehl-maker')
+        code.write_text('import pathlib, sys\nopen(pathlib.Path(__file__).with_name("starts"), "a").write("x")\n'
+                        'for w in ("--out", "--linear-master"):\n    pathlib.Path(sys.argv[sys.argv.index(w) + 1]).write_bytes(b"light" * 9)\n')
+        program.write_text(self.program.read_text().replace('engine.py', code.name))
+        program.chmod(0o755)
+        return program, lambda: len((self.root / 'starts').read_text()) if (self.root / 'starts').exists() else 0
+
+    def test_a_render_that_has_ended_well_is_never_deleted(self):
+        """Each file that is touched from the end of the engine to the record fails from then on. The master stands, the refusal says where, and
+        what to type, and the next call takes it up and starts no engine. Those of the render itself fail in four ways, the others in one."""
+        program, starts = self.maker()
+        exit_, n = pace.Started.__exit__, 0
+
+        def planted(out, at=None, error=None):
+            """(what the call gave, what was touched after the engine), with one of these failing."""
+            on, touched = [False], {}
+
+            def ended(its, *given):
+                exit_(its, *given)
+                on[0] = True
+
+            def ask(event, path):
+                if on[0]:
+                    what = event, re.sub(r'(?<![0-9a-f])[0-9]+(?![0-9a-f])', '#', path.replace(str(out), 'OUT').replace(str(self.root), ''))
+                    touched[what] = touched.get(what, 0) + 1
+                    return error() if what == at else None
+            with mock.patch.object(pace.Started, '__exit__', ended):
+                return self.failing(lambda: render.fold(self.shots, program=program, out=out), ask), touched
+        got, points = planted(self.root / 'out')
+        self.assertEqual((got['exit'], got['again'], starts()), (0, True, 1))
+        for name in ('master.tiff', 'run.json', render.ENDED, render.BEGUN, 'shots', 'ledger.txt', '.jsonl', 'gpu.lock'):
+            self.assertTrue(any(name in path for _, path in points), (name, points))
+        ways, unread = list(WAYS), 0
+        plants = [(at, way) for k, at in enumerate(points) for way in (ways if 'OUT' in at[1] else [ways[k % 4]])]
+        for n, (at, way) in enumerate(plants, 2):
+            out, here = self.root / f'out-{n}', (at, way)
+            got, _ = planted(out, at, WAYS[way])
+            here += got,
+            self.assertEqual(starts(), n, here)
+            self.assertEqual([p.read_bytes() for p in out.rglob('master.tiff')], [b'light' * 9], here)
+            if isinstance(got, dict):
+                self.assertEqual((got['exit'], got['stopped'], got['again'], Path(got['folder'], 'run.json').is_file()), (0, '', True, True), here)
+            else:
+                self.assertIsInstance(got, render.Refused, here)
+                self.assertRegex(str(got), 'ended well.*\nNothing of it was deleted: it stands in .*, unread', here)
+                folder = Path(re.search('stands in (.*), unread', str(got))[1])
+                self.assertTrue((folder / 'master.tiff').is_file(), here)
+                marked = (folder / render.ENDED).exists()
+                self.assertIn('Type the same call again' if marked else 'no call finds it by itself: its master.tiff is whole', str(got), here)
+                # Only where that name itself cannot be given: what was written before the start needs no room now.
+                self.assertTrue(marked or at[1].endswith(render.BEGUN), here)
+                if marked:
+                    unread += 1
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        then = render.fold(self.shots, program=program, out=out)
+                    self.assertEqual((then['exit'], then['stopped'], then['again'], then['capture_unchanged'], len(then['master']), starts()),
+                                     (0, '', False, True, 64, n), here)
+                    self.assertEqual(os.listdir(Path(then['folder']).parent), [Path(then['folder']).name], here)
+                    self.assertEqual(sorted(os.listdir(then['folder'])), ['master.tiff', 'master.tiff.made.toml', 'render.log', 'run.json'], here)
+            # A ticket or a lock that could not be taken away would keep back the next job of this same program: that is another matter.
+            for file in (*self.locks.glob('whole/*.txt'), *self.locks.glob('queue/*.txt'), self.flag):
+                file.unlink(missing_ok=True)
+            for lock in self.locks.glob('gpu*.lock'):
+                shutil.rmtree(lock)
+        self.assertGreater(unread, 12)
+
+    def test_a_render_that_stands_unread_is_taken_up_by_another_program(self):
+        """The one that made it has gone. Another shot, or one that is changed, is another render: the finished one is left where it is."""
+        program, starts = self.maker()
+        fold = lambda: render.fold(self.shots, program=program)
+        real = pace.closed.sha
+
+        def none(path):
+            if Path(path).name == 'master.tiff':
+                raise MemoryError('This PC can promise no more memory')
+            return real(path)
+        with mock.patch.object(pace.closed, 'sha', none):
+            for _ in range(3):                                                  # as often as it cannot be read
+                self.assertRegex(str(self.failing(fold, lambda *_: None)), 'ended well.*no more memory')
+                self.assertEqual(starts(), 1)
+        shot, was = self.shots / 'made-0.ARW', (self.shots / 'made-0.ARW').stat()
+        os.utime(shot, (1, 1))
+        said, got = self.wait_for(fold)
+        self.assertEqual((got['again'], starts()), (True, 2))
+        self.assertIn('holds a finished render of shots or files that were changed since. It is left there', said)
+        shutil.rmtree(got['folder'])
+        os.utime(shot, ns=(was.st_atime_ns, was.st_mtime_ns))
+        its = self.child('import json\nr = render.fold(sys.argv[1], program=sys.argv[2])\nprint(json.dumps([r["again"], r["exit"], r["folder"]]))', self.shots, program)
+        self.done(its)
+        again, code, folder = json.loads(its.said[-1])
+        self.assertEqual((again, code, starts(), (Path(folder) / 'master.tiff').read_bytes()), (False, 0, 2, b'light' * 9))
+        self.assertFalse(self.wait_for(fold)[1]['again'])
+
+    def test_two_that_wait_for_one_render_do_not_make_it_twice(self):
+        """The first has ended its engine and gives its turn back, and still reads its master. The second comes then, or waited while the engine
+        ran and has its turn now."""
+        for early in (False, True):
+            with self.subTest(early=early):
+                self.two(early)
+
+    def two(self, early):
+        program, starts = self.maker()
+        before = starts()
+        busy, go, real, exit_ = threading.Event(), threading.Event(), pace.closed.sha, pace.Started.__exit__
+        runs, tickets = threading.Event(), lambda: [*self.locks.glob('whole/*.txt'), *self.locks.glob('queue/*.txt')]
+
+        def ends(its, *given):
+            if early and not runs.is_set():
+                runs.set()
+                self.assertTrue(self.until(lambda: len(tickets()) == 2))
+            exit_(its, *given)
+
+        def slow(path):
+            if Path(path).name == 'master.tiff' and not busy.is_set():
+                busy.set()
+                go.wait(LONG)
+            return real(path)
+        got = []
+        fold = lambda: got.append(render.fold(self.shots, program=program, out=self.root / f'out-{early}'))
+        with (mock.patch.object(pace.closed, 'sha', slow), mock.patch.object(pace.Started, '__exit__', ends),
+              contextlib.redirect_stdout(io.StringIO())):
+            first, second = threading.Thread(target=fold), threading.Thread(target=fold)
+            first.start()
+            self.assertTrue((runs if early else busy).wait(LONG))
+            second.start()
+            self.assertTrue(busy.wait(LONG))
+            second.join(3 if early else 1)
+            self.assertTrue(second.is_alive())                                  # it waits for that one
+            go.set()
+            first.join(LONG)
+            second.join(LONG)
+        self.assertEqual((starts() - before, sorted(r['again'] for r in got), len({r['folder'] for r in got})), (1, [False, True], 1))
+
+    def test_what_is_kept_and_cannot_be_read_now_starts_nothing(self):
+        """A render's record, its master, its program, a file that a switch names, and a window's note: in each way in which a read fails."""
+        program, starts = self.maker()
+        spots = self.root / 'spots.txt'
+        spots.write_text('here')
+        fold = lambda: render.fold(self.shots, program=program, switches={'STREHL_DEFECT_MAP': str(spots)})
+        self.assertTrue(self.wait_for(fold)[1]['again'])
+        self.wait_for(self.window)
+        fills = len(self.stacks())
+        for way, error in WAYS.items():
+            for call, names in ((fold, ('run.json', 'master.tiff', program.name, 'spots.txt')), (self.window, ('asked', self.program.name))):
+                for name in names:
+                    got = self.failing(call, lambda event, path: error() if event == 'open' and name in (Path(path).name, Path(path).parent.name) else None)
+                    here = way, name, got
+                    self.assertIsInstance(got, (render.Refused, RuntimeError, MemoryError), here)
+                    self.assertEqual((starts(), len(self.stacks())), (1, fills), here)
+                    self.assertRegex(str(got), 'cannot be read now' if way == 'denied' else 'This PC can promise no more memory.*call again', here)
+        self.assertFalse(self.wait_for(fold)[1]['again'])
+        (Path(self.wait_for(fold)[1]['folder']) / 'run.json').unlink()
+        self.assertRegex(str(self.failing(fold, lambda *_: None)), 'stands there without its run.json.*Nothing was started')
+        self.assertEqual((starts(), len(self.stacks())), (1, fills))
+
+    def test_a_read_that_fails_for_a_moment_is_none(self):
+        """Another program looks through each new file. A render that has just ended was refused for that."""
+        program, _ = self.maker()
+        for way, error in WAYS.items():
+            n = [0]
+
+            def ask(event, path):
+                n[0] += event == 'open' and Path(path).name == 'master.tiff'
+                return error() if event == 'open' and Path(path).name == 'master.tiff' and n[0] <= 5 else None
+            with self.subTest(way):
+                got = self.failing(lambda: render.fold(self.shots, program=program, out=self.root / way), ask)
+                self.assertEqual((type(got), n[0] > 5), (dict, True), got)
+
+    def test_a_program_that_no_memory_is_left_to_start(self):
+        program, starts = self.maker()
+        at = (pace, '_make') if os.name == 'nt' else (subprocess, 'Popen')      # what makes a program
+        real = getattr(*at)
+        for way, error in NO_ROOM.items():
+            def none(*given, **named):
+                if re.search(r'strehl(-maker)?(\.cmd)?\b', str(given)):
+                    raise error()
+                return real(*given, **named)
+            for call, kind in ((lambda: render.fold(self.shots, program=program), render.Refused), (self.window, MemoryError)):
+                with self.subTest(way, kind=kind), mock.patch.object(*at, none):
+                    got = self.failing(call, lambda *_: None)
+                    self.assertIsInstance(got, kind)
+                    self.assertRegex(str(got), 'no more memory to any program, not even what it takes to start strehl.*call again')
+        self.assertEqual((starts(), self.stacks(), self.left()), (0, [], ['queue', 'slots.txt']))
+
+    def test_a_window_whose_note_cannot_be_written_is_named(self):
+        real = sys.modules['bench.photograph'].write
+        for way, error in WAYS.items():
+            def none(path, what):
+                if Path(path).parent.name == 'asked':
+                    raise error()
+                return real(path, what)
+            with self.subTest(way), mock.patch.object(sys.modules['bench.photograph'], 'write', none):
+                got = self.failing(self.window, lambda *_: None)
+                self.assertRegex(str(got), 'the window is filled and lies whole in .*Nothing of it was deleted')
+                folder = Path(re.search(r"window\('(.*?)'\) opens it", str(got))[1].replace('\\\\', '\\'))
+                n = len(self.stacks())
+                self.assertEqual(self.wait_for(lambda: bench.window(folder, turn=0))[1].folder.name, folder.name)
+                self.assertEqual(len(self.stacks()), n)
+                shutil.rmtree(folder)
+
+    def test_a_window_that_is_filled_where_nobody_can_look_any_more_is_named(self):
+        """The fill has ended well, and then the store cannot be listed. Nothing more is written there, and nothing is deleted: the window lies whole."""
+        real, there = bench._run, lambda: sorted(p.relative_to(self.store).as_posix() for p in self.store.rglob('*'))
+        for way in WAYS:
+            ask, was = [lambda *_: None], []
+
+            def run(*given, **named):
+                said = real(*given, **named)
+                was.extend(there())
+                ask[0] = self.blind(self.store)[0]
+                return said
+            with self.subTest(way), mock.patch.object(bench, '_run', run), contextlib.redirect_stderr(io.StringIO()) as aloud:
+                got = self.failing(self.window, lambda *what: ask[0](*what, *([way] if was else [])))
+                self.assertRegex(str(got), 'the window is filled and lies whole in .*cannot be looked at now.*Nothing of it was deleted')
+                self.assertEqual(there(), was)
+                self.assertRegex(aloud.getvalue(), 'stays where it is: .*cannot be looked at now')
+                folder = Path(re.search(r"window\('(.*?)'\) opens it", str(got))[1].replace('\\\\', '\\'))
+                n = len(self.stacks())
+                self.assertEqual((self.wait_for(lambda: bench.window(folder, turn=0))[1].folder.name, len(self.stacks())), (folder.name, n))
+                shutil.rmtree(self.store)
+                self.store.mkdir()
 
     def test_a_render_that_was_ended_keeps_its_folder_though_its_log_is_still_held(self):
         """Seen on a PC that was very busy: the program was ended, and Windows had not yet let go of the log that it wrote."""
@@ -1290,7 +2045,7 @@ class Whole(unittest.TestCase):
 
     def test_attend_obeys_a_file_and_keeps_a_trace(self):
         attend = sys.modules['bench.attend'].attend
-        stop, trace = self.root / 'stop', self.root / 'trace.txt'
+        stop, trace = self.root / 'stop', self.root / 'traces/trace.txt'
 
         def later(when):
             self.until(when)
@@ -1324,11 +2079,11 @@ class Whole(unittest.TestCase):
         self.assertRegex(its, r' runs +room 200\.0')
         self.assertEqual([p.name for p in self.engine.glob('running-*') if self.lives(p)], [])
 
-    def fill(self, *words, program=None, shots=None, **env):
+    def fill(self, *words, program=None, shots=None, more={}, **env):
         """`real-fill.py` as its keeper starts it, with a made stack that counts for a large one: what it said, and how it ended."""
         script = HERE.parent / 'experiments/agent-toolbox-build/whole-jobs-2/real-fill.py'
         stacks = self.root / 'stacks.json'
-        stacks.write_text(json.dumps({'stacks': {'beetle': {'path': str(shots or self.shots)}, 'another': {'path': str(self.root / 'k8/zz 9')}}}))
+        stacks.write_text(json.dumps({'stacks': {'beetle': {'path': str(shots or self.shots)}, 'another': {'path': str(self.root / 'k8/zz 9')}, **more}}))
         p = self.child(f'import runpy\nsys.argv = [{str(script)!r}, *sys.argv[1:]]\nrunpy.run_path({str(script)!r}, run_name="__main__")', '--stacks', stacks, '--label', 'beetle',
                        '--at', 400, 400, '--size', 16, '--store', self.root / 'keeper', '--program', program or self.program, *words, **env)
         p.wait(LONG)
@@ -1383,6 +2138,166 @@ class Whole(unittest.TestCase):
         self.assertIn('the main thing stays 3', said)
         for name in ('k7', 'mai', 'k8', 'zz 9'):
             self.assertNotRegex(said.lower(), rf'(?<![a-z0-9]){name}(?![a-z0-9])')
+
+    def runner(self, *given, room=lambda: 60., free=None, flag='', begins=0, ends=float('inf')):
+        """with-a-program.py with these words, sets that do nothing, and a planted clock: (its code, the sets that ran and when, its lines).
+        `flag` stands from `begins` until `ends`."""
+        spec = importlib.util.spec_from_file_location('with_a_program', HERE.parent / 'experiments/agent-toolbox-build/with-a-program.py')
+        its = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(its)
+        now, ran, out = [0], [], io.StringIO()
+        if flag and not begins:
+            self.flag.write_text(flag)
+
+        def sleep(s):
+            now[0] += s
+            if now[0] >= ends:
+                self.flag.unlink(missing_ok=True)
+            if now[0] > 1000:
+                raise KeyboardInterrupt
+
+        def run(name, logs):
+            ran.append((name, now[0]))
+            now[0] += 100
+            if flag and now[0] >= begins > now[0] - 100:
+                self.flag.write_text(flag)
+            return 'well'
+        code = None
+        with (mock.patch.object(its, 'time', mock.Mock(monotonic=lambda: now[0], sleep=sleep)), mock.patch.object(its, 'run', run),
+              mock.patch.object(its, 'lacking', list), mock.patch.object(pace, 'available', free or room), mock.patch.object(pace, 'room', lambda: (room(), 200.)),
+              mock.patch.dict(os.environ, TEMP=str(self.root), BENCH_LOCKS=str(self.locks)), contextlib.redirect_stdout(out), contextlib.suppress(KeyboardInterrupt)):
+            code = its.main(list(given))
+        return code, ran, out.getvalue().splitlines()
+
+    def test_the_run_with_a_program_starts_no_set_while_the_pc_is_kept_quiet(self):
+        code, ran, said = self.runner('help', 'm1', flag='the keeper: other work\n')
+        self.assertEqual((code, ran, len(said)), (None, [], 17), said)                      # 1000 seconds, a line a minute
+        self.assertEqual(set(said), {'test-help.py waits: this PC is kept quiet: quiet.flag lies in its lock folder, and says: the keeper: other work'})
+        code, ran, said = self.runner('help', 'm1', flag='the keeper: other work\n', ends=150)
+        self.assertEqual((code, ran, len(said), said[-1]), (0, [('help', 150), ('bench-m1', 250)], 4, '2 of 2 sets well, 6 min.'), said)
+        code, ran, said = self.runner('--no-wait', 'help', 'm1', flag='the keeper\n')
+        self.assertEqual((code, ran), (3, []))
+        self.assertIn('test-help.py was not started: this PC is kept quiet', said[0])
+        self.assertEqual(said[1], '0 of 2 sets well, 2 NOT STARTED (help, bench-m1), 0 min.')
+        self.flag.unlink()
+        # One that comes while a set runs ends nothing, and keeps the next one back.
+        code, ran, said = self.runner('help', 'm1', flag='the keeper\n', begins=50, ends=300)
+        self.assertEqual((code, ran), (0, [('help', 0), ('bench-m1', 300)]), said)
+        self.assertEqual(self.runner('--no-wait', 'help', 'm1', flag='the keeper\n', begins=50)[:2], (3, [('help', 0)]))
+        self.flag.unlink()
+
+    def test_the_run_with_a_program_writes_nothing_among_shots(self):
+        one, seen = self.rig()
+        before, root, self.root = seen(), self.root, one                        # `runner` names this folder as TEMP
+        try:
+            self.assertRaisesRegex(ValueError, 'lies in the capture folder', self.runner, 'help')
+        finally:
+            self.root = root
+        self.assertEqual(seen(), before)
+
+    def test_the_run_with_a_program_starts_no_set_without_room(self):
+        code, ran, said = self.runner('help', room=lambda: 11.9)
+        self.assertEqual((code, ran), (None, []))
+        self.assertIn('test-help.py waits: 11.9 GB of memory are free and 11.9 can still be promised to programs, and a set wants 12 of both', said)
+        self.assertEqual(self.runner('--no-wait', 'help', room=lambda: 11.9)[:2], (3, []))
+        self.assertEqual(self.runner('help', room=lambda: 12.)[:2], (0, [('help', 0)]))
+        for free, room in ((60., 11.), (11., 60.)):                             # both must be there
+            code, ran, said = self.runner('--no-wait', 'help', free=lambda: free, room=lambda: room)
+            self.assertEqual((code, ran), (3, []))
+            self.assertIn(f'{free:.1f} GB of memory are free and {room:.1f} can still be promised', said[0])
+        # One that runs is not stopped; the next one looks again.
+        falls = iter([60., 60.])
+        code, ran, said = self.runner('--no-wait', 'help', 'm1', 'p1', room=lambda: next(falls, 5.))
+        self.assertEqual((code, ran, said[-1]), (3, [('help', 0)], '1 of 3 sets well, 2 NOT STARTED (bench-m1, bench-p1), 2 min.'), said)
+
+    def test_the_run_with_a_program_takes_down_the_sign_of_a_dead_job(self):
+        (self.locks / 'whole').mkdir()
+        ticket = pace.take(self.locks / 'whole', 'a', 'a job', '{"room": 1, "free": 1, "after": 0}\n')
+        pace._raise(self.flag, pace._sign(ticket))
+        ticket.unlink()
+        code, ran, said = self.runner('--no-wait', 'help')
+        self.assertEqual((code, ran, self.flag.exists()), (0, [('help', 0)], False), said)
+
+    def test_the_script_names_a_stack_by_its_label(self):
+        """A placement lay in a folder called as the stack's label: so the label itself came out as "the folder above the placement"."""
+        placed, others = self.root / 'maps' / 'beetle' / 'map.txt', self.root / 'Another' / 'sh'
+        placed.parent.mkdir(parents=True)
+        placed.write_text('a map')
+        said, code = self.fill('--dry', more={'beetle': {'path': str(self.shots), 'map': str(placed)}, 'another': {'path': str(others)}})
+        self.assertEqual(code, 0, said)
+        self.assertRegex(said, r'(?m)^beetle: how many planes nobody wrote down')
+        self.assertNotIn('the folder above', said)
+        said, code = self.fill('--dry', '--set', f'STREHL_GPU_FOLD={placed} in Another, not {others}', more={'beetle': {'path': str(self.shots), 'map': str(placed)}, 'another': {'path': str(others)}})
+        self.assertNotEqual(code, 0)
+        self.assertIn('<the placement of beetle> in another, not <the shots of another>', said)
+
+    def test_the_script_counts_the_planes_of_a_kept_window(self):
+        """Where its shots lie the window says, or the notes of its store. Where nobody does its planes are counted all the same."""
+        import hashlib
+        script, its = HERE.parent / 'experiments/agent-toolbox-build/whole-jobs-2/real-fill.py', hashlib.sha256(self.program.read_bytes()).hexdigest()
+        rows = [{'event': 'plane', 'data': {'response': {'files': [{'plane': k}]}}} for k in range(5)]
+        (self.shots / 'events.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
+        w = self.wait_for(lambda: self.window(40))[1]
+        self.assertEqual((w.stack, len(w.numbers), bench.window(w.folder, turn=0).stack), (self.shots, 2, self.shots))
+
+        def fill(*words):
+            p = self.child(f'import runpy\nsys.argv = [{str(script)!r}, *sys.argv[1:]]\nrunpy.run_path({str(script)!r}, run_name="__main__")', '--window', w.folder,
+                           '--store', self.root / 'keeper', '--program', self.program, *words)
+            p.wait(LONG)
+            p.reader.join(5)
+            return ''.join(p.said), p.returncode
+        for old in (False, True):                                               # one of an older bench says nothing itself
+            with self.subTest(old=old):
+                if old:
+                    (w.folder / 'fill.json').write_text('{"refused": [], "warnings": []}')
+                said, code = fill('--dry')
+                self.assertEqual(code, 0, said)
+                self.assertRegex(said, r'(?m)^that-stack: 5 planes\. ')
+                self.assertRegex(said, r'The window at \d+, \d+, 16 wide, takes about 0 GB')
+                self.assertNotIn('not at hand', said)
+                self.assertNotIn(str(self.shots), said)
+        moved = self.shots.with_name('moved')
+        self.shots.rename(moved)
+        for note in (True, False):
+            with self.subTest('the shots are gone', note=note):
+                if not note:
+                    shutil.rmtree(self.store / 'asked')
+                said, code = fill('--dry', '--label', 'beetle', '--at', 400, 400, '--size', 100000)
+                self.assertEqual(code, 0, said)
+                self.assertRegex(said, r'(?m)^beetle: 2 planes, nor whether some have a shorter exposure\. ')
+                self.assertRegex(said, r'takes about 153 GB of the disk\. The .* are not at hand')
+                said, code = fill('--sha256', its)
+                self.assertEqual((code, 'where the shots of that window lie nobody wrote down, or they are not there now' in said, len(self.stacks())), (1, True, 1), said)
+        (moved / 'events.jsonl').unlink()
+        moved.rename(self.shots)
+        self.assertRegex(self.fill('--dry')[0], 'takes up to 0 GB of the disk, if each of the 2 .* there is a plane of its own')
+
+    def test_the_script_masks_a_name_that_is_written_by_numbers(self):
+        """A program that writes JSON says `ä` as a backslash, a `u` and four digits; Python and Rust have ways of their own."""
+        import hashlib
+        names = 'K\u00e4fer 7', '\u00dcbergr\u00f6\u00dfe', '\u7532\u866b \U0001fab2'
+        shots, other = self.root / names[1] / names[0], self.root / names[2]
+        shutil.copytree(self.shots, shots)
+        bad = self.root / 'strehl-bad.py'
+        bad.write_text('import json, sys, pathlib\nf = pathlib.Path(sys.argv[2])\nrust = lambda t: "".join(c if c < "\\x7f" else "\\\\u{%x}" % ord(c) for c in t)\n'
+                       f'for t in (str(f), f.name, f.parent.name, {ascii(names[2])}):\n'
+                       '    for t in (t, t.upper()):\n        print("line", json.dumps(t), json.dumps(json.dumps(t)), json.dumps(t).upper(), ascii(t), rust(t))\n'
+                       'print("caf\\\\u00e9 stays")\nsys.exit(4)\n', 'utf-8')
+        program = bad.with_suffix('.cmd' if os.name == 'nt' else '')
+        program.write_text(self.program.read_text().replace('engine.py', bad.name))
+        program.chmod(0o755)
+        said, code = self.fill('--sha256', hashlib.sha256(program.read_bytes()).hexdigest(), program=program, shots=shots, more={'third': [str(other)]}, PYTHONUTF8='1')
+        self.assertNotEqual(code, 0)
+        self.assertGreaterEqual(said.count('line '), 8, said)
+        self.assertIn('caf\\u00e9 stays', said)
+        for name in names:                                                      # and one that the script itself says, with nothing started
+            dry, code = self.fill('--dry', '--set', f'STREHL_GPU_FOLD={json.dumps(name)}', shots=shots, more={'third': [str(other)]}, PYTHONUTF8='1')
+            self.assertNotEqual(code, 0)
+            self.assertIn('STREHL_GPU_FOLD does not take', dry)
+            said += dry
+        plain = re.sub(r'\\+(?:u\{?|U|x)([0-9a-fA-F]{2,8})\}?', lambda m: chr(int(m[1], 16)) if int(m[1], 16) < 0x110000 else m[0], said).lower()
+        for part in ('fer 7', 'k\u00e4', 'bergr', '\u7532', '\u866b', '\U0001fab2', '\ud83e'):
+            self.assertNotIn(part, plain, said)
 
     def test_a_job_that_is_attended(self):
         attend = sys.modules['bench.attend'].attend
@@ -1608,6 +2523,112 @@ class Whole(unittest.TestCase):
         w.kill()
         self.until(lambda: self.left() == ['queue', 'slots.txt'])
 
+    def lives_here(self):
+        """The numbers of the programs that were started with a path in this test's folder, but for this one and what it started itself."""
+        out, kids = [], {os.getpid(), *(p.pid for p in self.kids)}
+        for p in psutil.process_iter(['cmdline']):
+            if p.pid not in kids and str(self.root).lower() in ' '.join(p.info['cmdline'] or ()).lower():
+                out.append(p.pid)
+        return out
+
+    @unittest.skipUnless(os.name == 'nt', 'elsewhere nothing ends an engine when the bench is killed')
+    def test_a_bench_that_is_killed_leaves_no_engine(self):
+        """The program of a test lay on a PC for a day: the bench had been killed when it had made its engine, and had not let it go yet. The
+        bench is killed in that very moment here, and while the engine runs; as a fill, and by `Started` alone."""
+        (self.engine / 'hold').write_text('')
+        # Python wraps what Windows gave for a new program in this, before anybody else hears of it.
+        stop = 'import subprocess\nreal = subprocess.Handle\ndef stay(its):\n    if "--keep-window" in str(sys._getframe(1).f_locals.get("args")):\n' \
+               '        print("made", flush=True)\n        time.sleep(3600)\n    return real(its)\nsubprocess.Handle = stay\n'
+        alone = f'import subprocess\nwith pace.Started([os.environ["BENCH_PROGRAM"], "stack", {str(self.shots)!r}, "--keep-window", "0,0,16,16,0"], stdout=subprocess.DEVNULL):\n    time.sleep(3600)\n'
+        for what, text in (('a fill', WINDOW), ('alone', alone)):
+            for when in ('when it was just made', 'while it runs'):
+                with self.subTest(what, when=when):
+                    for file in self.engine.glob('running-*'):
+                        file.unlink()
+                    p = self.child((stop if 'just' in when else '') + text, self.shots, 8, BENCH_LOCKS='')
+                    self.until((lambda: any('made' in line for line in p.said)) if 'just' in when else (lambda: list(self.engine.glob('running-stack-*'))))
+                    self.assertTrue(self.until(self.lives_here))
+                    p.kill()
+                    p.wait()
+                    end, left = time.time() + 10, True
+                    while left and time.time() < end:
+                        left = self.lives_here()
+                        time.sleep(.1)
+                    for pid in left or ():                              # what this test itself has started
+                        with contextlib.suppress(psutil.Error):
+                            psutil.Process(pid).kill()
+                    self.assertEqual(left, [])
+
+    @unittest.skipIf(os.name != 'nt', 'elsewhere Python starts it itself')
+    def test_whoever_listens_for_programs_hears_of_ours(self):
+        """The guard of a stack listens so, while a recipe is laid. It lets this way of starting one through, and judges its words as ever."""
+        p = self.child(f"""
+from bench import withstack_make as make
+heard = []
+sys.addaudithook(lambda event, given: heard.append(given) if event == '_winapi.CreateProcess' else None)
+def start(*words):
+    with pace.Started([sys.executable, '-c', 'pass', *words]) as p:
+        p.wait()
+with make.guard({str(self.shots)!r}):
+    start('a word')
+print('heard', len(heard), 'a word' in heard[0][1], flush=True)
+try:
+    with make.guard({str(self.shots)!r}):
+        start(os.path.join({str(self.shots)!r}, 'new.txt'))
+except (PermissionError, make.Refused) as why:
+    print('refused', why, flush=True)
+""", self.shots, 8)
+        p.wait(LONG)
+        p.reader.join(5)
+        self.assertRegex('\n'.join(p.said), '(?s)heard 1 True.*refused .*started a program that nobody named')
+
+    def guarded(self, text):
+        """What a program prints that takes these steps under the guard of a stack, `shots` being that stack."""
+        p = self.child('import _winapi\nfrom bench import withstack_make as make\nshots = ' + repr(str(self.shots)) + """
+def tries(what, do):
+    try:
+        with make.guard(shots):
+            do()
+        print(what, 'went through', flush=True)
+    except (PermissionError, make.Refused) as why:
+        print(what, 'refused', why, flush=True)
+""" + textwrap.dedent(text), self.shots, 8)
+        self.done(p)
+        return ''.join(p.said)
+
+    @unittest.skipIf(os.name != 'nt', 'elsewhere Python starts it itself')
+    def test_the_call_that_makes_a_program_lies_ready_for_nobody(self):
+        """`_job` gives its calls of Windows to whoever asks. The one that makes a program is not among them: another file has to ask Windows
+        for it, and that is heard."""
+        said = self.guarded("""
+api, job = pace._job()
+tries('ours', lambda: pace.Started([sys.executable, '-c', 'pass']).__exit__())
+tries('by hand', lambda: api.CreateProcessW)
+print('lies ready', 'CreateProcessW' in vars(api), flush=True)
+""")
+        self.assertRegex(said, '(?s)ours went through.*by hand refused .*asked Windows for CreateProcessW')
+        self.assertIn('lies ready False', said)
+
+    @unittest.skipIf(os.name != 'nt', 'elsewhere Python starts it itself')
+    def test_a_program_that_is_made_by_hand_is_stopped_beside_a_stack(self):
+        """Python's own call, without `subprocess`: of its words only a stray sign is told, so it is stopped whatever they are. The two that tell
+        them go on."""
+        new = self.shots / 'by-hand.txt'
+        said = self.guarded("""
+def by_hand(line):
+    made = _winapi.CreateProcess(None, line, None, None, False, 0, None, None, None)
+    _winapi.WaitForSingleObject(made[0], 60000)
+tries('with a word of the stack', lambda: by_hand('cmd /c echo x> "' + os.path.join(shots, 'by-hand.txt') + '"'))
+tries('without', lambda: by_hand('cmd /c exit'))
+tries('subprocess', lambda: subprocess.run(['cmd', '/c', 'exit']))
+tries('pace', lambda: pace.Started(['cmd', '/c', 'exit']).__exit__())
+""".replace('def by_hand', 'import subprocess\ndef by_hand'))
+        for what in ('with a word of the stack', 'without'):
+            self.assertRegex(said, f'(?m)^{what} refused .*started a program by a way that nobody takes here')
+        for what in ('subprocess', 'pace'):
+            self.assertIn(f'{what} went through', said)
+        self.assertFalse(new.exists())
+
     def test_the_watcher_ends_nothing_of_a_program_that_ended_by_itself(self):
         """Somebody opens a window, starts a viewer that is to stay, and is done."""
         w = self.child(WINDOW + "\nimport subprocess\np = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'], creationflags=0x8 | 0x200)\n"
@@ -1690,7 +2711,7 @@ class Whole(unittest.TestCase):
         self.assertEqual((self.left(), pace._mine, pace._whole), (['queue', 'slots.txt'], [], []))
 
     def test_one_that_hangs_while_it_sweeps_ends_nobody(self):
-        self.flag.write_text(f'dead\nborn {self.dead()} 17.5\n{pace.ENDS}\n')
+        self.flag.write_text(f'dead\n{self.buried()}{pace.ENDS}\n')
         (self.locks / 'whole').mkdir()
         out = io.StringIO()
         real = pace.closed.alone
@@ -1700,6 +2721,74 @@ class Whole(unittest.TestCase):
                 self.assertTrue(self.flag.exists())
             pace.sweep(self.locks, print)
         self.assertFalse(self.flag.exists())
+
+    def test_a_number_that_was_given_out_before_keeps_no_sign_up(self):
+        """A living program names its parent by a number, and Windows gave that number out again: to a job of ours, which is dead now. The older one
+        is no child of it. A sign with a birth of 1970 made all of them its children, and a test failed by that once in about 800 times."""
+        text = 'import subprocess, sys\np = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"], stdout=subprocess.DEVNULL)\nprint(p.pid)'
+        first = subprocess.Popen([sys.executable, '-c', text], stdout=subprocess.PIPE, text=True)
+        older = pace.psutil.Process(int(first.communicate()[0]))
+        try:
+            for birth, stands in ((older.create_time() - 5, True), (older.create_time() + 5, False)):       # its child, and a stranger from before it
+                self.flag.write_text(f'dead\nborn {first.pid} {birth!r}\n{pace.ENDS}\n')
+                with contextlib.redirect_stdout(io.StringIO()):
+                    pace.sweep(self.locks, print)
+                self.assertEqual(self.flag.exists(), stands)
+        finally:
+            older.kill()
+
+    def test_a_number_given_out_twice_holds_a_sign_no_longer_than_its_program(self):
+        """A job of ours is dead, a stranger got its number, started a program and ended too. Nothing in Windows tells that program from one of ours, so
+        the sign stands: until that program ends, or until the watcher of the dead job comes, which does not ask for its children again."""
+        text = 'import subprocess, sys\np = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"], stdout=subprocess.DEVNULL)\nprint(p.pid)'
+
+        def look():
+            with contextlib.redirect_stdout(io.StringIO()):
+                pace.sweep(self.locks, print)
+            return self.flag.exists()
+        for how in ('it ends', 'the watcher comes'):
+            stranger = subprocess.Popen([sys.executable, '-c', text], stdout=subprocess.PIPE, text=True)
+            its = pace.psutil.Process(int(stranger.communicate()[0]))
+            with self.subTest(how):
+                try:
+                    ours = its.create_time() - 3600                             # the job that had the number before the stranger
+                    self.flag.write_text(f'dead\nborn {stranger.pid} {ours!r}\n{pace.ENDS}\n')
+                    self.assertEqual((look(), look()), (True, True))
+                    if how == 'it ends':
+                        its.kill()
+                        its.wait()
+                        self.assertFalse(look())
+                    else:
+                        render._drop(stranger.pid, ours)
+                        self.assertEqual((self.flag.exists(), its.is_running()), (False, True))
+                finally:
+                    with contextlib.suppress(pace.psutil.NoSuchProcess):
+                        its.kill()
+
+    def test_a_program_runs_and_ends_where_no_thread_can_be_started(self):
+        """The one that watches it is no reason to leave it alone: it ran on, and nobody ended it."""
+        real = threading.Thread.start
+        for error in (RuntimeError("can't start new thread"), MemoryError()):
+            def start(its):
+                if getattr(its, '_target', None).__name__ == '_watch':
+                    raise error
+                real(its)
+            with self.subTest(error=error), mock.patch.object(threading.Thread, 'start', start):
+                its = pace.Started([sys.executable, '-c', 'import time; time.sleep(600)'])
+                try:
+                    with its as program:
+                        self.assertIsNone(program.poll())
+                    self.assertIsNotNone(program.poll())
+                finally:
+                    its.program.kill()
+
+    def buried(self):
+        """The line that a program wrote of itself which has ended, with its true birth."""
+        p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])
+        line = f'born {p.pid} {pace.psutil.Process(p.pid).create_time()!r}\n'
+        p.kill()
+        p.wait()
+        return line
 
     def dead(self):
         p = subprocess.Popen([sys.executable, '-c', ''])

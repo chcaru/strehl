@@ -167,6 +167,7 @@ HARMLESS = {
     'lay._lay(p)': 'there is none',
     'q = lay; q.lay(p, q)': 'it never begins: the laying takes five words. With five true ones it is stopped: test_w_the_laying_by_a_strangers_hand',
     'render.fold(p, out=p)': 'it refuses a folder of shots as its place itself; and else its steps are heard',
+    'render.watched([a], {}, p)': 'it refuses a log that lies among shots itself, before anything is started',
     'render.note(p)': 'it writes the words into the ledger of BENCH_HOME',
     'loosen.take(p)': 'there is none',
 }
@@ -1756,7 +1757,7 @@ lay.lay({str(stack)!r}, pathlib.Path({str(self.laid_out())!r}), {name!r}, json.l
     AT = {'the calls, before the picture is made': ('withstack.py', "            again = _made(stage.top, stack, None, [], None, prove=True)\n", 'stack'),
           'the calls, after the laying': ('withstack.py', "            return Kept(name, size)\n", 'stack'),
           'the looking file, in both processes': ('withstack_look.py', "    for at, folders, files in os.walk(real):\n", 'real'),
-          'a helper of the bench': ('render.py', "    cost, light = reads.foretell(", 'stack'),
+          'a helper of the bench': ('render.py', "    cost, light = _open(reads.foretell, stack,", 'stack'),
           'the step of a merge': ('withstack_make.py', "        picture, master = mine.new('picture.tiff'), mine.new('master.tiff')\n", 'shots'),
           'the step of a row': ('withstack_make.py', "    with own(work, shut=True) as mine:\n        mine.folder('tmp')\n", "sys.argv[sys.argv.index('--shots') + 1]"),
           'the process of a row': ('withstack_make.py', "    import runpy\n", "sys.orig_argv[sys.orig_argv.index('--shots') + 1]"),

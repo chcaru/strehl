@@ -5,12 +5,14 @@ installed program with its settings. A path is judged by where it leads and not 
 other capitals and the long form of Windows lead to the same folder. `render.py` asks here too, so all doors say the same.
 """
 import contextlib
+import errno
 import functools
 import hashlib
 import os
 import pathlib
 import re
 import shutil
+import stat
 import sys
 import tempfile
 import threading
@@ -24,12 +26,36 @@ CAPTURES = 'strehlcaptures'                          # the folder where the rece
 # The one switch of a path that is only read, among those that change no pixel.
 READ_ONLY = ('STREHL_CAPTURE_CHECKS',)
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
-_fine = set()                                       # folders that were judged in this process
+NO_ROOM = 8, 14, 1450, 1455                         # Windows' numbers for: there is no memory to give
+NO_NAME = 123, 161                                  # and for: nothing can have such a name
 _told = set()                                       # what a person was told in it
 
 
 class Closed(ValueError):
     """Nothing is written there."""
+
+
+class Unseen(Closed):
+    """Nobody can look there now. So nobody can say that no shots lie there, and nothing is written or deleted there either."""
+
+
+def _look(at, do):
+    """What `do` sees, None where there is nothing. A look that is refused says nothing about what lies there. So it looks again, for two seconds,
+    and for half a minute where this PC has no memory to give; then it refuses."""
+    n = 0
+    while True:
+        try:
+            return do()
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        except (OSError, MemoryError) as why:
+            if getattr(why, 'winerror', None) in NO_NAME or getattr(why, 'errno', None) == errno.ENAMETOOLONG:
+                return None
+            n += 20 if no_room(why) else 1
+            if n >= 600 or n >= 100 and not no_room(why):
+                raise Unseen(f'{at} cannot be looked at now, so nobody can say whether shots lie there: {type(why).__name__}: {why}. Nothing is '
+                             'written or deleted there. Call again; if it stays so, see who may list that folder, or name another place') from None
+            time.sleep(1 if no_room(why) else .02)
 
 
 def areas():
@@ -40,16 +66,25 @@ def areas():
 
 
 def is_capture(folder):
-    try:
+    """Whether shots lie in a folder. Unseen where nobody can say it."""
+    def ask():
         with os.scandir(folder) as there:
-            return any(p.name.lower() == JOURNAL or p.name.lower().endswith(SHOTS) and p.is_file() for p in there)
-    except OSError:
-        return False
+            return any(_shot(p.name) and (p.name.lower() == JOURNAL or p.is_file()) for p in there)
+    return bool(_look(folder, ask))
+
+
+def listed(folder):
+    """What lies in a folder; nothing where there is none. Unseen where nobody can say it."""
+    return _look(folder, lambda: list(os.scandir(folder))) or []
+
+
+def _shot(name):
+    return name.lower() == JOURNAL or name.lower().endswith(SHOTS)
 
 
 def refuse(path):
     """Refuse a path in a closed place. Gives back where the path leads."""
-    real = pathlib.Path(os.path.realpath(path))
+    real = _look(path, lambda: pathlib.Path(os.path.realpath(path)))
     if os.name == 'nt' and any(':' in part for part in real.parts[1:]):
         raise Closed(f'{path} names a place behind a colon, which Windows hides inside another file. Take a plain name')
     if CAPTURES in (part.casefold() for part in real.parts):
@@ -71,14 +106,65 @@ def captured(path):
 
 
 def folder(path):
-    """A folder of the caller's own, refused as `refuse` does. Judged once in each process for each place that it leads to: the
-    store is asked for at every turn, and may have become a link meanwhile."""
-    path = pathlib.Path(path)
-    at = os.path.realpath(path)
-    if at not in _fine:
-        refuse(path)
-        _fine.add(at)
-    return path
+    """A folder of the caller's own, refused as `refuse` does. Judged at every call, for one or two thousandths of a second: it may have
+    become a link meanwhile, or shots may have come into it."""
+    refuse(path)
+    return pathlib.Path(path)
+
+
+def safe(file):
+    """A file that is written where it lies, or added to: refused as `refuse` does, and where it has a second name, a hard link. That may be the
+    name of a shot, and no path tells."""
+    real = refuse(file)
+    its = _look(file, lambda: os.stat(real))
+    if its and stat.S_ISREG(its.st_mode) and its.st_nlink > 1:
+        raise Closed(f'{file} has a second name somewhere, a hard link, so what is written into it is written there too. Move it away, and call again')
+    return pathlib.Path(file)
+
+
+def may(path):
+    """Whether the bench may delete or move what lies there: not in a closed place. The deletes and moves of whole jobs ask this at the moment
+    when they do it, wherever the path came from."""
+    try:
+        return bool(refuse(path))
+    except (OSError, MemoryError, ValueError):
+        return False
+
+
+def _within(folder, unread):
+    """(a folder, the names of its files) of `folder` and of all below it, but for what a link leads to: a delete goes no further either.
+    `unread` is told of one that cannot be listed."""
+    for at, folders, files in os.walk(folder, onerror=unread):
+        folders[:] = [n for n in folders if not os.path.isjunction(os.path.join(at, n))]        # `walk` goes into those
+        yield at, files
+
+
+def discard(folder):
+    """Take away a folder that the bench made, with all that lies in it: whether it did. The one place where a whole tree is deleted for a whole
+    job. One in a closed place stays, and so does one that is a link, one in which shots lie at any depth, and one that cannot be listed to
+    the end; that is said."""
+    folder, why, unread = pathlib.Path(folder), '', []
+    try:
+        if not _look(folder, lambda: os.lstat(folder)):
+            return True
+        refuse(folder)
+    except Unseen as unseen:
+        why = str(unseen)
+    except (OSError, MemoryError, ValueError):
+        why = 'nothing is deleted there'
+    if os.path.islink(folder) or os.path.isjunction(folder):
+        why = 'it is a link to somewhere else'
+    elif why:
+        pass
+    elif shots := next((at for at, files in _within(folder, unread.append) if any(_shot(n) for n in files)), None):
+        why = f'{shots} holds shots'
+    elif unread:
+        why = f'nobody can say whether shots lie in it: {unread[0]}'
+    if why:
+        print(f'bench: {folder} stays where it is: {why}', file=sys.stderr, flush=True)
+        return False
+    shutil.rmtree(folder, ignore_errors=True)
+    return not folder.exists()
 
 
 def home(tell=True):
@@ -96,8 +182,8 @@ def home(tell=True):
 @functools.lru_cache(1)
 def _register():
     try:
-        return tomllib.loads(REGISTER.read_text('utf-8'))
-    except OSError:
+        return tomllib.loads(read(REGISTER).decode('utf-8'))
+    except FileNotFoundError:
         return {}
 
 
@@ -106,9 +192,8 @@ def _by_another_road(real, area):
     if not real.drive.startswith('\\\\') or not area.is_dir():
         return False
     for folder in (real, *real.parents):
-        with contextlib.suppress(OSError):
-            if os.path.samefile(folder, area):
-                return True
+        if _look(folder, lambda: os.path.samefile(folder, area)):
+            return True
     return False
 
 
@@ -146,17 +231,36 @@ def patiently(do):
     return do()
 
 
-def sha(path):
-    """The SHA-256 of a file, whatever its size, for a quarter of a MB. Where this PC cannot promise even that it tries again for half a
-    minute, for a build beside it lets go in a moment, and then says so in words."""
+def no_room(why):
+    """Whether an error says that this PC has no memory to give. Python has a name for it; what Windows says itself comes as an OSError."""
+    return isinstance(why, MemoryError) or isinstance(why, OSError) and (why.errno == errno.ENOMEM or getattr(why, 'winerror', None) in NO_ROOM)
+
+
+def none_for(what):
+    return f'This PC can promise no more memory to any program, not even what it takes to {what}. End what nobody needs, and call again'
+
+
+def _of(path, do):
+    """What `do` makes of an open file. Where this PC cannot promise even that it tries again for half a minute, for a build beside it lets
+    go in a moment, and then says so in words."""
     for _ in range(30):
         try:
-            with open(path, 'rb') as f:
-                return hashlib.file_digest(f, 'sha256').hexdigest()
-        except MemoryError:
-            time.sleep(1)
-    raise MemoryError(f'This PC can promise no more memory to any program, not even what it takes to read {pathlib.Path(path).name}. End what '
-                      'nobody needs, and call again')
+            with patiently(lambda: open(path, 'rb')) as f:
+                return do(f)
+        except (MemoryError, OSError) as why:
+            if not no_room(why):
+                raise
+        time.sleep(1)
+    raise MemoryError(none_for(f'read {pathlib.Path(path).name}'))
+
+
+def sha(path):
+    """The SHA-256 of a file, whatever its size, for a quarter of a MB."""
+    return _of(path, lambda f: hashlib.file_digest(f, 'sha256').hexdigest())
+
+
+def read(path):
+    return _of(path, lambda f: f.read())
 
 
 def keep(file, write):
@@ -192,6 +296,7 @@ def new(out):
     one stroke, with what the engine wrote beside it; where a file of that name has come meanwhile, FileExistsError. A block that
     ends badly leaves nothing; a program that is ended by force leaves a folder `.part-...`, and no file under the name."""
     out = pathlib.Path(out)
+    refuse(out)
     room = pathlib.Path(tempfile.mkdtemp(prefix='.part-', dir=out.parent))
     try:
         yield room / out.name
@@ -205,7 +310,7 @@ def new(out):
                 file.unlink(missing_ok=True)
             raise
     finally:
-        shutil.rmtree(room, ignore_errors=True)
+        discard(room)
 
 
 def named(file, name):
