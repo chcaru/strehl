@@ -1511,61 +1511,79 @@ class AToneThatIsOfTheMerge(_Teal, unittest.TestCase):
 
 
 class WhatARowLaid(unittest.TestCase):
-    """A row that fills one square, and a rule that tones another for what the merge showed there, with rows beside them whose light nobody can read."""
+    """A row that fills one square, and a rule that tones another for what the merge showed there, with rows beside them whose light nobody can read. a: the fill alone; b: the tone alone; c: both."""
     A, B = np.s_[10:20, 10:20], np.s_[30:40, 30:40]
-    PATCH = {'name': 'patch', 'mark': 'toned', 'changes': 'light', 'tone_of': 'the merge'}
-    FILL = {'name': 'fill', 'mark': 'drawn', 'changes': 'light'}
-    OUTLINE = {'name': 'outline', 'mark': 'cut to black', 'changes': 'light', 'gives': ['alpha.npy']}
+    LIGHTS = {'a.npy': [A], 'a2.npy': [A], 'b.npy': [B], 'c.npy': [A, B], 'c2.npy': [A, B]}
+    TWO = 'fill, which gives no one light to read, or patch, toned,'
 
-    def asked(self, rows, reads, **lights):
-        """(the px that are held, those that a rule of the merge toned, the name of the row at A)."""
+    def patch(self, reads, gives):
+        return {'name': 'patch', 'mark': 'toned', 'changes': 'light', 'tone_of': 'the merge', 'reads': reads, 'gives': [gives]}
+
+    def fill(self, *gives, reads=('up.npy',)):
+        return {'name': 'fill', 'mark': 'drawn', 'changes': 'light', 'reads': list(reads), 'gives': list(gives)}
+
+    def outline(self, name='outline', *gives):
+        return {'name': name, 'mark': 'cut to black', 'changes': 'light', 'reads': ['up.npy'], 'gives': list(gives) or ['alpha.npy']}
+
+    def asked(self, rows, reads):
+        """(the px that are held, those that a rule of the merge toned, the names of the rows at A and at B)."""
         T, merge = sys.modules['bench.through'], np.full((60, 60, 3), .2, np.float32)
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True) as top, mock.patch.object(T.ph, 'opened', return_value=merge):
-            np.save(Path(top) / 'alpha.npy', np.ones((60, 60), np.float32))
-            for name, places in lights.items():
+            for name in ('alpha.npy', 'drawn.npy'):
+                np.save(Path(top) / name, np.ones((60, 60), np.float32))
+            for name, places in ({'up.npy': []} | self.LIGHTS).items():
                 a = merge.copy()
                 for at in places:
                     a[at] = .5 if at is self.A else .16
-                np.save(Path(top) / f'{name}.npy', a)
-            f = types.SimpleNamespace(rows=[*rows, {'name': 'look', 'changes': 'light', 'gives': ['out.tif'], 'reads': reads}])
+                np.save(Path(top) / name, a)
+            up = {'name': 'upright', 'changes': 'nothing', 'reads': ['the merge'], 'gives': ['up.npy']}
+            f = types.SimpleNamespace(rows=[up, *rows, {'name': 'look', 'changes': 'light', 'gives': ['out.tif'], 'reads': reads}])
             names, places = T._by(types.SimpleNamespace(master='', turn=0), Path(top), f, Path(top))
             by, toned = (np.array(np.load(Path(top) / n)) for n in ('held-by.npy', 'toned.npy'))
         np.testing.assert_array_equal(places, by > 0)
-        return places, toned, names[by[self.A][0, 0]]
+        return places, toned, names[by[self.A][0, 0]], names[by[self.B][0, 0]]
 
-    def on(self, *some):
-        out = np.zeros((60, 60), bool)
-        for at in some:
-            out[at] = True
-        return out
+    def is_so(self, rows, reads, held, toned, *names):
+        got = self.asked(rows, reads)
+        for a, some in zip(got, (held, toned)):
+            want = np.zeros((60, 60), bool)
+            for at in some:
+                want[at] = True
+            np.testing.assert_array_equal(a, want)
+        self.assertEqual(got[2:], names)
 
     def test_each_row_is_known_by_its_own_light(self):
-        places, toned, name = self.asked([self.FILL | {'gives': ['a.npy']}, self.PATCH | {'gives': ['c.npy']}, self.OUTLINE], ['c.npy', 'alpha.npy'], a=[self.A], c=[self.A, self.B])
-        np.testing.assert_array_equal(places, self.on(self.A))
-        np.testing.assert_array_equal(toned, self.on(self.B))
-        self.assertEqual(name, 'fill, drawn,')
+        self.is_so([self.fill('a.npy'), self.patch(['a.npy'], 'c.npy'), self.outline()], ['c.npy', 'alpha.npy'], [self.A], [self.B], 'fill, drawn,', '')
 
     def test_a_fill_that_gives_two_lights_is_not_let_go_by_the_next_row(self):
-        """And the next row is not blamed alone: nobody can tell the two apart."""
-        places, toned, name = self.asked([self.FILL | {'gives': ['a.npy', 'b.npy']}, self.PATCH | {'gives': ['c.npy']}], ['c.npy'], a=[self.A], b=[self.A], c=[self.A, self.B])
-        np.testing.assert_array_equal(places, self.on(self.A, self.B))
-        self.assertFalse(toned.any())
-        self.assertEqual(name, 'fill, which gives no one light to read, or patch, toned,')
+        """And the next row is not blamed alone. After that one the finish goes on as before."""
+        self.is_so([self.fill('a.npy', 'a2.npy'), self.patch(['a.npy'], 'c.npy')], ['c.npy'], [self.A, self.B], [], self.TWO, self.TWO)
+        self.is_so([self.fill('a.npy', 'a2.npy'), self.fill('a2.npy') | {'name': 'cover'}, self.patch(['a2.npy'], 'c.npy')], ['c.npy'], [self.A], [self.B],
+                   'fill, which gives no one light to read, or cover, drawn,', '')
 
-    def test_a_row_that_gives_no_light_at_all_is_such_a_row(self):
-        places, *_ = self.asked([self.FILL | {'gives': ['fill.npz']}, self.PATCH | {'gives': ['c.npy']}], ['c.npy'], c=[self.A, self.B])
-        np.testing.assert_array_equal(places, self.on(self.A, self.B))
+    def test_what_a_row_read_tells_whether_its_change_is_its_own(self):
+        """A fill whose light is in a file that nobody can read here. The rule after it reads that, by a row between them too, or it does not."""
+        through = {'name': 'between', 'changes': 'nothing', 'reads': ['fill.npz'], 'gives': ['same.npz']}
+        for rows in ([self.patch(['up.npy', 'fill.npz'], 'c.npy')], [self.patch(['up.npy', 'fill.npz of fill'], 'c.npy')], [through, self.patch(['up.npy', 'same.npz'], 'c.npy')]):
+            with self.subTest(len(rows)):
+                self.is_so([self.fill('fill.npz'), *rows], ['c.npy'], [self.A, self.B], [], self.TWO, self.TWO)
+        self.is_so([self.fill('fill.npz'), self.patch(['up.npy'], 'b.npy')], ['b.npy'], [], [self.B], '', '')
+        self.is_so([self.fill('fill.npz'), self.patch(['up.npy', 'fill.npz of another'], 'b.npy')], ['b.npy'], [], [self.B], '', '')
+        self.is_so([self.fill('fill.npz'), self.patch(['up.npy'], 'b.npy'), self.patch(['b.npy', 'fill.npz'], 'c.npy')], ['c.npy'], [self.A], [self.B], self.TWO, '')      # a row later
+        self.is_so([self.fill('a.npy'), self.outline(), self.patch(['up.npy'], 'c.npy')], ['c.npy'], [self.A, self.B], [], 'fill, drawn,',
+                   'outline, which gives no one light to read, or patch, toned,')               # it reads another light than the last
 
-    def test_as_the_last_one_before_the_look_it_is_held_too(self):
-        places, toned, name = self.asked([self.PATCH | {'gives': ['a.npy']}, self.FILL | {'gives': ['c.npy', 'd.npy']}], ['d.npy'], a=[self.B], c=[self.A, self.B], d=[self.A, self.B])
-        np.testing.assert_array_equal(places, self.on(self.A))
-        np.testing.assert_array_equal(toned, self.on(self.B))
-        self.assertEqual(name, 'fill, which gives no one light to read,')
+    def test_an_outline_before_a_rule_holds_its_tone_only_if_the_rule_reads_it(self):
+        self.is_so([self.outline(), self.patch(['up.npy'], 'b.npy')], ['b.npy'], [], [self.B], '', '')
+        self.is_so([self.outline(), self.patch(['up.npy', 'alpha.npy'], 'b.npy')], ['b.npy'], [self.B], [], '', 'outline, which gives no one light to read, or patch, toned,')
+        self.is_so([self.outline(), self.outline('hold'), self.patch(['up.npy', 'alpha.npy of hold'], 'b.npy')], ['b.npy'], [self.B], [], '', 'hold, which gives no one light to read, or patch, toned,')
 
     def test_an_outline_before_a_fill_is_not_named_for_it(self):
-        places, _, name = self.asked([self.OUTLINE, self.FILL | {'gives': ['a.npy']}, self.OUTLINE], ['a.npy', 'alpha.npy'], a=[self.A])
-        np.testing.assert_array_equal(places, self.on(self.A))
-        self.assertEqual(name, 'fill, drawn,')
+        self.is_so([self.outline(), self.fill('a.npy', reads=['up.npy', 'alpha.npy']), self.outline()], ['a.npy', 'alpha.npy'], [self.A], [], 'fill, drawn,', '')
+
+    def test_as_the_last_one_before_the_look_it_is_held_too(self):
+        self.is_so([self.patch(['up.npy'], 'b.npy'), self.fill('c.npy', 'c2.npy', reads=['b.npy']), self.outline()], ['c2.npy', 'alpha.npy'], [self.A], [self.B],
+                   'fill, which gives no one light to read,', '')
 
 
 class ThroughAFinish(unittest.TestCase):

@@ -408,38 +408,44 @@ def _laid_there(a, b):
 def _by(S, work, f, folder):
     """What each row laid, for every row's light is still in the work folder. held-by.npy: the row that was the last to fill, cover or tone each px for the place's own sake. toned.npy: where a row
     whose tone is of what the merge showed there moved the light by STUMP or more. Gives the names of the rows, and all px that a row of the first sort laid.
-    Of a row that changes the light and gives no full-size light, or several, nobody can read here what it laid. So the row after it may not say for the two that the tone is of the merge: what they
-    laid together is held, and both are named. A row that gives a mask alone, as an outline does, is such a row too: let it stand after a row that says so."""
-    was, last, names, unread, several = np.rot90(ph.opened(S.master), S.turn), None, [''], [], []
+    Of a row that changes the light and gives no full-size light, or several, nobody can read here what it laid. The next row's change is its own if it reads the light from before that one, and
+    nothing that came of it; for finish.toml says what each reads. Else nobody can tell the two apart: what they laid is held, though the next one says that its tone is of the merge, and both are
+    named. Right after a row that gives several lights it is always held."""
+    was, last, names, dark = np.rot90(ph.opened(S.master), S.turn), None, [''], []      # dark: of each such row its name, [(row, file) that came of it], masks alone, several lights just now
     by, toned = np.zeros(was.shape[:2], np.uint8), np.zeros(was.shape[:2], bool)
-    lights = lambda some: [n for n in some if n.endswith('.npy') and (work / n).is_file() and np.load(work / n, mmap_mode='r').shape == was.shape]
+    shape = lambda n: np.load(work / n, mmap_mode='r').shape if n.endswith('.npy') and (work / n).is_file() else ()
+    lights = lambda some: [n for n in some if shape(n) == was.shape]
+    of = lambda r, came: any(n == file and row in ('', q) for n, _, row in (read.partition(' of ') for read in r['reads']) for q, file in came)
 
-    def told(now, name, of_the_merge):
-        before = unread if of_the_merge or not name else several
-        names.append(' or '.join([f'{q}, which gives no one light to read,' for q in before] + [name] * bool(name)))
+    def told(now, some, of_the_merge):
+        names.append(' or '.join(some))
         for y in range(0, len(by), 256):
             on = np.s_[y:y + 256]
             laid = _laid_there(was[on], now[on])
-            if of_the_merge and not unread:
+            if of_the_merge:
                 far = np.abs(points.root(np.asarray(was[on], np.float32) * WHITE) - points.root(np.asarray(now[on], np.float32) * WHITE)).max(-1)
                 toned[on] |= laid & (far >= STUMP)
             else:
                 by[on][laid] = len(names) - 1
 
+    said = lambda q: f'{q[0]}, which gives no one light to read,'
     for r in f.rows[:-1]:                               # of a row that was left out, being for another merge, only the light that went past it is there
-        if r['changes'] != 'light':
-            continue
-        full = lights(r['gives'])
+        full, gave, rule = lights(r['gives']) if r['changes'] == 'light' else [], [(r['name'], n) for n in r['gives']], made.BELONGS in r
         if len(full) != 1:
-            unread.append(r['name'])
-            several += [r['name']] * bool(full)
+            for q in dark:                              # what a row made of the files of such a one came of it too
+                q[1] += gave if of(r, q[1]) else []
+            if r['changes'] == 'light':
+                dark.append([r['name'], gave, not full and all(n.endswith('.json') or shape(n) == was.shape[:2] for n in r['gives']), bool(full)])
             continue
+        mixed = [q for q in dark if q[3] or of(r, q[1]) or last not in (None, *map(made._file, r['reads']))]
         now, last = np.load(work / full[0], mmap_mode='r'), full[0]
-        told(now, f'{r["name"]}, {r["mark"]},' if r.get('mark') else r['name'], made.BELONGS in r)
-        was, unread, several = now, [], []
+        told(now, [said(q) for q in mixed if rule or not q[2]] + [f'{r["name"]}, {r["mark"]},' if r.get('mark') else r['name']], rule and not mixed)      # a fill inside an outline is the fill's
+        was = now
+        for q in dark:
+            q[3] = False
     end = lights(made._file(q) for q in f.rows[-1]['reads'])[0]
-    if unread and end != last:                          # no row after it gave a light: what the last row reads has it
-        told(np.load(work / end, mmap_mode='r'), '', False)
+    if dark and end != last:                            # the last row reads the light of such a one
+        told(np.load(work / end, mmap_mode='r'), [said(q) for q in dark if not q[2]] or [said(q) for q in dark], False)
     np.save(folder / BY, by)
     np.save(folder / TONED, toned)
     return names, by > 0

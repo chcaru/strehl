@@ -8,6 +8,7 @@ import sys
 top = pathlib.Path(sys.argv[1])
 GUARDED = r"import sys, runpy, pathlib; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(2.5); sys.argv = sys.argv[1:]; sys.path.insert(0, str(pathlib.Path(sys.argv[0]).parent)); runpy.run_path(sys.argv[0], run_name='__main__')"
 PLACE, SMALL, GIVE, HOLD = ['LightOfAnotherPlace', 'ThroughAFinish.test_light_of_another_place_is_not_laid'], ['OnePixel', 'WhatFell'], ['OnePixel', 'WhatAMendTakes'], ['AFinishThatCutsAtBlack', 'AToneThatIsOfTheMerge', 'ThroughAFinish']
+LAID = ['WhatARowLaid']
 some = [
     ('nothing removed', 'near', '', '', PLACE + SMALL + GIVE),
     ('lay takes light of another place', 'through', '                _same_place(w, known)\n', '                pass\n', PLACE),
@@ -49,7 +50,7 @@ some = [
     ('a finished picture may cover a part', '__init__', '    if a.light or x < x0 or', '    if False and x < x0 or', GIVE),
     ('a px that was only cut at black is held', 'through', ' & ~((a < 0) & (b == 0))', '', HOLD),
     ('a tone of the merge is held', 'through', '    own &= True if places is None else places\n', '', HOLD),
-    ('every tone gives way', 'through', '            if made.BELONGS in r:\n', "            if 'toned' in r.get('mark', ''):\n", HOLD),
+    ('every tone gives way', 'through', "for n in r['gives']], made.BELONGS in r", "for n in r['gives']], 'toned' in r.get('mark', '')", HOLD),
     ('a store from before a row said so is kept', 'through', " or json.loads(told.read_text('utf-8')).get('tones of the merge', []) != _of_the_merge(f)", '', HOLD),
     ('a hand may say that its tone is of the merge', 'remake', " or 'rule' not in r.get('kind', [])", '', HOLD),
     ('the word of a row makes it another finish', 'remake', ' if k != BELONGS}', '}', HOLD),
@@ -61,6 +62,21 @@ some = [
     ('the print names no stump', 'through', '        if self.stumps:\n', '        if False:\n', HOLD),
     ('a row that is left out ends the run', 'through', ' and (work / n).is_file()', '', HOLD),
     ('finished= is taken without a mend', '__init__', "    if finished is not None:\n        raise", '    if False:\n        raise', GIVE),
+    ('a cut file is read from the corner on', '__init__', '    if not a.light and not isinstance(what, tuple) and', '    if False and', GIVE),
+    ('a row that nobody can read is let go with the next', 'through', 'rule and not mixed)', 'rule)', LAID),
+    ('such a row before the look is let go', 'through', '    if dark and end != last:', '    if False:', LAID),
+    ('every row that nobody can read holds the next one', 'through', 'if q[3] or of(r, q[1]) or', 'if True or', LAID),
+    ('several lights are not told from none', 'through', 'if q[3] or of(r, q[1]) or', 'if of(r, q[1]) or', LAID),
+    ('what a row between them made of it is forgotten', 'through', 'q[1] += gave if of(r, q[1]) else []', 'pass', LAID),
+    ('it is not asked which light a rule began from', 'through', " or last not in (None, *map(made._file, r['reads']))", '', LAID),
+    ('an outline is named for the fill inside it', 'through', ' for q in mixed if rule or not q[2]]', ' for q in mixed]', LAID),
+    ('a speck of 13 px comes back by its height', 'points', 'BROAD = 9 ', 'BROAD = 14 ', GIVE),
+    ('the height in the plane is of another measure', 'fallen', 'tips[k] if small else stands[1]', 'tips[k]', SMALL),
+    ('nearer does not say that the finish held a place', 'nearer', ' if kept and kept >= HELD *', ' if False and kept >= HELD *', HOLD),
+    ('nearer does not ask the shot what it held', 'nearer', 'for p in (new, sharp) if', 'for p in (new,) if', HOLD),
+    ('some held px are enough for nearer', 'nearer', 'HELD = .9 ', 'HELD = .1 ', HOLD),
+    ('a freed picture says that it holds', 'through', 'self._parts and not self._freed)', 'self._parts)', HOLD),
+    ('the single shot is not freed', 'sharpest', 'bare=True, freed=freed)', 'bare=True)', HOLD),
 ]
 if sys.argv[2:]:
     some = [q for q in some if q[0].startswith(tuple(sys.argv[2:]))]
