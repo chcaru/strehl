@@ -499,11 +499,11 @@ what to do. This opens no road (ARGUED): for a temporary file a call writes ther
 that it makes new, by a name drawn by lot, and `clear_home` takes away by the list in such a folder
 alone. A shot that lies in that folder itself, or above it, is still refused. The look at what lies
 beside was not taken out for every TEMP: a TEMP that names a folder of captures would get a new
-folder between them, where the desktop looks for runs, and an earlier reader had found that way for
-`BENCH_HOME`. Such a TEMP is refused as before, and the words name the line that helps:
-`os.environ['TEMP'] = os.environ['TMP'] = ` an empty folder, away from all shots. Who makes that
-folder among the shots of a capture is refused again. One that lies between two captures is taken:
-only what lies in a folder and above it is looked at, and the words are what keeps a person from it.
+folder between them, and an earlier reader had found that way for `BENCH_HOME`. Such a TEMP is
+refused as before, and the words name the line that helps: `os.environ['TEMP'] = os.environ['TMP'] =
+` an empty folder, away from all shots. Who makes that folder among the shots of a capture is
+refused again. One that lies between two captures is taken: only what lies in a folder and above it
+is looked at, and the words are what keeps a person from it.
 
 **What this lane's own processes can do.** Since round six each of them listens to itself, from the
 moment in which a stack is named (`Guard` in `withstack_make.py`, by Python's audit hook): the
@@ -880,7 +880,7 @@ gives the number):
 | `tb-engine-recipe` | The refusal of unknown forms. Until then a merge made by a recipe of the engine is refused here, and only one by `switches=` is taken |
 | lane 3 (`render.py`) | `listing()` counts the folder `recipe`. A recipe laid down while another job reads the stack has that render thrown away as "the capture changed". It should skip that one folder |
 | whole jobs that start on this PC | A real stack. A made one is small enough for a small turn |
-| the root | The live trial; a folder for `BENCH_KEPT` with a backup; the program of the chosen scarab put into it; a reader for round seven; one run on a whole copy of that stack in scratch; then one line in `DOOR`, for one stack |
+| the root | The live trial; a folder for `BENCH_KEPT` with a backup; the program of the chosen scarab put into it; a reader for round seven; one run on a whole copy of that stack in scratch; the written word for that one stack, which also names its `TEMP` and its `BENCH_HOME`, on a path that holds no captures, best on another disk; then one line in `DOOR`, for one stack |
 
 ## 6. By hand, because no call did it
 

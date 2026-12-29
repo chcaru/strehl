@@ -1108,3 +1108,122 @@ its id, so I have not stopped it. It holds one file in my scratch and nothing el
 - Lines written by hand for this round: 581 in 18 probes, and the small scripts that start them. Bench calls: `layer`
   and `undo`.
 - Time to the first result that could be repeated: about 70 minutes, of which an hour was the quiet flag.
+
+# Round six (43c943667, merged with main 13036c7eb)
+
+**MAY MERGE, the switch still off.** F13 and F14 are closed, and no new fault was found. Owed before the switch may
+go on: lines 6 and 7 of the trial on a quiet PC, and the owner's own acts at the desktop. Nothing else.
+
+`R` is `G:/strehl-work/tb-review-history-on`. "Main" below is the three programs of a188c6613. No photograph of the
+owner's was used, and nothing was timed.
+
+| My merge | Tree id | `crates` | `third-party` |
+| --- | --- | --- | --- |
+| 9deea64dc | `b8e54b62d706c8043cd227ea4dc8c07d225c5100` | **`0af33ca8959820427c3224b2a4fe0977efee8d5d`** | `799b7b6d08d752226c0a95e80ad2c1e94d25426b` |
+
+The merge is clean. In `crates` the round changes one product file, `history-spare.rs`, and three files of tests
+(VERIFIED).
+
+## 1. F13, the page of `layer`: every clause is true
+
+| The page | Held against |
+| --- | --- |
+| after the curve no pixel beside it, with Relief too | round five: 0 px, Relief on and off (MEASURED) |
+| before the curve none, unless Relief is on | round five: 0 px in PNG and TIFF; with Glints 0 px (MEASURED). Glints take their level from the photograph's own samples (VERIFIED) |
+| the whole subject changes a little, mostly close to it | 1,262,711 px, half of them by less than 31 of 65,535 (MEASURED) |
+| up to 10 of 255 beside one over the edge | 2,697 of 65,535, which is 10.5 (MEASURED) |
+| under 1 of 255 from about 100 px on | the farthest px that changes by 1 or more lies 101 px away (MEASURED) |
+| pure black ground stays black | 0 px (MEASURED) |
+| as if it were in the photograph | the same light put into the photograph gives the same picture to 1 of 65,535 (MEASURED) |
+
+Two things are not on the page. Neither bars anything.
+
+- The numbers were taken with Relief at 0.8. "with Relief at 0.8" would say so in four words.
+- A file that is made smaller, sharpened, or packed as JPEG or AVIF mixes neighbours besides. The README says it. A
+  person who compares two exported files would want half a sentence here: up to 3 of 255 in an AVIF, far from the
+  layer as well (MEASURED in round five).
+
+## 2. F14: closed
+
+`shut5.py`, the 49 cases of round five, with these programs (MEASURED). Of the ten cases with only a piece of line 0,
+zeros or blank lines, **nine are told now**: at the first look, and for good in the history begun next. Before it was one.
+The tenth has no second file and no kept pixels: a beginning broken off, rightly silent. The other three "to see" are
+those of round five, and no fault: a hold whose last sign is missing was never answered (two), and two files that I made to
+contradict each other.
+
+`shut4.py`: 57 cases, 0 to see, as before. `History::open` is asked before any lock is held, so the new line cannot
+wait for itself (VERIFIED).
+
+**The words where the second copy is away** ("is gone, or was cut off as it began: its file has no whole line, and
+the second copy is away"): true in both cases, and calm enough. The end is less even: "Its steps and versions
+are not here any more, and nothing that you held is held: hold it again" speaks as if there had been some. Where a first
+step was cut off there were none. It is not false for the one who reads "or", and it asks for nothing
+harmful. If the sentence is touched again: "If it had steps, versions or holds, they are not here any more". Not owed.
+
+## 3. The order test explains itself
+
+With a lock that asks again and again in the place of the row, it failed and printed both orders and each event
+with its time (MEASURED). The comment names the hole, and how to tell it from a broken row. 100 runs with
+nothing taken out: 0 failed.
+
+One thing for whoever reads such a print: "number 2 asks" gives the order of asking, not whose hand it was.
+
+## 4. What was taken out
+
+One program, each removal by itself (MEASURED). With nothing taken out all pass.
+
+| Taken out | Seen by |
+| --- | --- |
+| the box one pixel narrower | `a_layer_is_left_out_of_the_last_pixel_that_a_key_reads`, "left: mended" |
+| the word for files without a whole line | `files_without_a_whole_line_are_a_history_that_is_gone` |
+| "or was cut off as it began" | the same |
+| the silence after a refused first step | `a_photograph_that_lost_nothing_is_never_told_that_its_history_is_gone` |
+| the row of the lock | `hands_that_write_at_once_take_turns` |
+
+**5 of 5 seen.**
+
+## 5. Off is main
+
+| Compared, switch off | Result (MEASURED) |
+| --- | --- |
+| `strehl.exe`, the bytes | the same but for 153: the commit's name, the time and id of the link, one folder's name |
+| `strehl develop` | 108 of 108 pairs alike, 72 files among them |
+| `strehl-history`, 26 questions and the 11 lines written | alike but for the times in the lines |
+| 15 damaged histories: report, settings, a step, a shutting out, all files | alike in all 15 |
+| the 12 new cases (`offpiece6.py`: four kinds of piece, second copy away, the same, empty) | alike in all 12. With the switch on all 12 differ, as they should |
+| the desktop, 32 commands, every export, the preview | alike |
+| the bench on a made picture: every line said, every file | alike but for times and names made from times |
+
+`strehl-history.exe` and `strehl-ui.exe` have the same lengths as main's, but their code has moved, so for these two
+the rows above are the proof and not the bytes.
+
+## 6. Suites
+
+`strehl-edit`: 485 passed, 5 ignored. `test-history.py` without programs: 77 run, 73 skipped. `test-history-file.py` with
+its program: 8 run, one skipped. The merged head's own `with-a-program.py`, with these programs:
+**12 of 12 sets well** (101 in `test-bench-withstack.py`, for main has one more; one skipped in each of two sets). `strehl-cli` and `strehl-ui` have no change of their own and were built, not tested, again.
+
+## 7. The programs
+
+`strehl 0.1.0-alpha.6 (9deea64dc2cc)`, from a clean worktree, in `R/bin6/`.
+
+| Program | Bytes | SHA-256 |
+| --- | --- | --- |
+| `strehl.exe` | 38,142,464 | `601092e1eed195f9ac1cd256f62a808aaa96f13741d186a36b8c9772fb34234a` |
+| `strehl-history.exe` | 3,425,280 | `843d072783bd8ae1a5401dc53ccbf2a3e75aa542ce241b69d0689389c3d64ee7` |
+| `strehl-ui.exe` | 75,253,248 | `661efad7959c14dafb45cf20b3dcd21cff1da38bdb41633091ae235d369f4a1f` |
+
+## Not verified
+
+The new notice in the desktop's window (it takes the words from the same
+function: VERIFIED). A power cut that really happens: the files were laid as it would leave them. The lock on
+another system than Windows. Times.
+
+*A slip of my own instrument:* `cli.py` said "the lines alike: False". It compares the times too, and passed in round
+five because both ran in the same second. Read line by line they are alike.
+
+## Two numbers, round six
+
+- Lines written by hand for this round: about 95, in two probes, one patch and four starting scripts. Bench calls: none
+  of my own.
+- Time to the first result that could be repeated: about 40 minutes, nearly all of it the build.

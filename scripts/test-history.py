@@ -1436,6 +1436,36 @@ class Reckoned(Case):
         self.assertIs(develop._mixed(S, {'relief': .5})['relief_bare'], True)
         np.testing.assert_array_equal(self.bench.develop(S).crop(all_of_it), looks(.8, []).crop(all_of_it))
 
+    def test_the_page_says_what_a_layer_changes_beside_itself(self):
+        """With Relief a layer before the curve is light of the subject, and Relief measures all of that. The page said "nothing"."""
+        page = ' '.join(inspect.getdoc(h.layer).split())
+        self.assertNotRegex(page, '(?i)nothing (else )?(outside|beside|around|elsewhere)|changes nothing')
+        for promise in ('after the curve a layer changes no pixel there', 'Before the curve it changes none either, unless Relief is on',
+                        'the whole subject changes a little', 'Pure black ground stays black', 'leaves all beside it as it is, with Relief too'):
+            self.assertIn(promise, page)
+        S, whole = self.S, lambda relief=0: self.bench.develop(self.S, {'relief': relief}).whole().astype(int)
+        shown = whole().max(2) > 0
+        y, x, side = 390, int(np.argmax(shown[420])) - 30, 60               # half on the animal's edge, half on the ground
+        self.assertTrue(0 <= x and shown[420, x + side - 1])
+        beside = np.ones(shown.shape, bool)
+        beside[y:y + side, x:x + side] = False
+        light = np.full((side, side, 3), .5, np.float32)
+        for relief in (0, .8):
+            was = whole(relief)
+            self.assertEqual(bool((was.max(2)[shown] != whole().max(2)[shown]).any()), bool(relief), 'Relief is on')
+            for where in ('before', 'after'):
+                done, _ = _said(lambda: h.layer(S, light, at=(x, y), marks=['drawn'], **{where: 'curve'}))
+                moved = np.abs(whole(relief) - was).max(2)
+                h.undo(S, step=done.lines[0])
+                with self.subTest(relief=relief, where=where):
+                    self.assertGreater(moved[~beside].max(), 2570)          # it is there, by more than 10 of 255
+                    count = int((moved[beside] > 0).sum())
+                    if relief and where == 'before':
+                        self.assertGreater(count, .1 * (beside & shown).sum())
+                        self.assertEqual(moved[beside & (was.max(2) == 0)].max(), 0)
+                    else:
+                        self.assertEqual(count, 0)
+
     def test_a_damaged_line_says_who_shuts_it_out(self):
         S = self.S
         for v in (1.0, 2.0, 3.0):
