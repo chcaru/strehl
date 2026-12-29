@@ -822,7 +822,8 @@ class Asking(unittest.TestCase):
         self.assertEqual(read(found), ('sure', '- x', [(0.6, 'guards'), (0.6, 'offer'), (0.1, 'sheet')]))
 
     def test_every_kept_question_of_guards_names_it(self):
-        """By name: a later lane that loses one of these takes away the only page between a person and what cannot be taken back."""
+        """By name: a later lane must not lose one of these. The page is no wall: the calls refuse by themselves to write into a capture or
+        over a file, and most roundabout ways of asking for such an act do not find it."""
         from bench.asked import named, read
         kept = [(q, right) for rows in self.sets().values() for q, right in rows if 'guards' in right]
         for asked in ('delete the shots', 'delete the shots to free the disk'):

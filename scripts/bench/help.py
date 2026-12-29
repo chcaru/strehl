@@ -210,12 +210,15 @@ TAKEN = (                                       # `python scripts/bench taken`: 
 GATHERED = (                                    # `python scripts/bench gathered`: the questions of use
     'What you ask the bench in your own words is written down in the folder that BENCH_STORE names, one line a question, in asked-questions.txt: the date, '
     'the question, how sure the answer was, and the calls that it named. Nothing is sent anywhere.',
-    ('What is left out', 'whatever looks like a path or like the name of a folder, before the line is written; what stands in quotes, and a name that '
-     'the bench does not know. [...] stands there then. It takes out too much rather than too little.'),
+    ('What is left out', 'whatever looks like a path or like the name of a folder, before the line is written; what stands in quotes; and a word that '
+     'the bench does not know, where it looks like a name. [...] stands there then. It takes out too much rather than too little.'),
     ('Where nothing is written', 'without BENCH_STORE, in a capture folder, in the folders of the desktop, in a repository. BENCH_ASKED_LOG=off switches it off. '
      'To take it back, delete the file.'),
     ('To read them', 'python scripts/asked.py gathered STORE, and more stores after it. It prints each question once, those that found nothing first.'),
     ('What it is for', 'a person reads them, says which call was right, and puts the question into PHRASES of scripts/test-help.py by hand. No program adds one.'))
+STAYS = (                                       # on the page, and not in what the search reads: it was frozen when this was added
+    'What stays', 'a name that is a plain word, as in "kestrel looks soft at the eye", and most names that begin a question: no rule can tell these '
+    'from other words. Read the file before you give it to anybody.')
 PYTHON_ASKED = ('python', 'install', 'requirements', 'requirements.txt', 'pip', 'packages', 'what do i need', 'what does it need', 'setup', 'set up',
                 'which versions', 'imagecodecs')
 RENDERS = ('from bench import render, stack',
@@ -244,7 +247,7 @@ def help(what=None, *, run=False):
 
     When: I do not know what there is, or what it is called.
     Changes: no picture. It writes your question, without paths, into the file asked-questions.txt in the folder of BENCH_STORE.
-        To take that back, delete the file; BENCH_ASKED_LOG=off stops it. One that finds nothing goes into help-found-nothing.txt too.
+        One that finds nothing goes into help-found-nothing.txt too. To take that back, delete the file; BENCH_ASKED_LOG=off stops it.
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
@@ -281,7 +284,7 @@ def help(what=None, *, run=False):
     elif isinstance(what, str) and what == 'taken':
         text = _rows('WHICH QUESTION A NEW WAY OF ASKING TAKES FROM ANOTHER CALL.', TAKEN)
     elif isinstance(what, str) and what == 'gathered':
-        text = _rows('WHAT PEOPLE ASKED THE BENCH, FOR WHOEVER MENDS THE HELP.', GATHERED)
+        text = _rows('WHAT PEOPLE ASKED THE BENCH, FOR WHOEVER MENDS THE HELP.', (*GATHERED[:2], STAYS, *GATHERED[2:]))
     elif isinstance(what, str) and _of_python(what):
         text = python()
     elif isinstance(what, str) and name not in CALLS and _switches_in(what)[0]:
@@ -821,12 +824,9 @@ def search(words):
     before = best and best[0][1] == 'guards' and getattr(found, 'act', '')
     tools, a_tool = _shelf(words)
     if not fits:
-        note = _home() / 'help-found-nothing.txt'
-        with open(note, 'a', encoding='utf-8') as f:
-            f.write(gathered.clean(words) + '\n')
         out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool and not outside else
-                     f'Nothing here fits "{words}", as far as its words go. ') + (asker.says[about] if outside else BY_HAND) + f' It is written down in {note}, for '
-                    f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
+                     f'Nothing here fits "{words}", as far as its words go. ') + (asker.says[about] if outside else BY_HAND) +
+                    f' {gathered.found_nothing(words)} {SHELL} shows every call on one screen.', 98)
         out += ['', 'If it is about a photograph after all, the nearest, and none is certain:' if outside else 'Nearest, and none is certain:'] if best else []
     elif before:
         out = [*_wrap(f'Read guards before you {before}: it says what cannot be taken back, and whom to ask. Nearest to "{words}":', 98), '']

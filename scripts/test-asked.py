@@ -4,6 +4,7 @@
 """
 import contextlib
 import io
+import json
 import os
 import pathlib
 import shutil
@@ -46,6 +47,25 @@ def keeps(self, *what):
     return kept[-1][0]
 T.Lines._make = keeps
 '''
+
+
+WATCHED = {'on': False, 'files': set()}
+
+
+def _seen(event, args):
+    """Every file that Python opens to write in it, and every folder that it makes, wherever that is: a third file cannot hide in a place that
+    no test lists."""
+    if not WATCHED['on']:
+        return
+    if event == 'open' and isinstance(args[0], (str, os.PathLike)):
+        writes = args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND) if args[1] is None else set(args[1]) & set('wax+')
+        if writes and '__pycache__' not in str(args[0]):
+            WATCHED['files'].add(os.path.realpath(args[0]))
+    elif event in ('os.mkdir', 'os.rename', 'os.link', 'os.symlink'):
+        WATCHED['files'].add(os.path.realpath(args[1 if event != 'os.mkdir' else 0]))
+
+
+sys.addaudithook(_seen)
 
 
 def lay(folder):
@@ -271,6 +291,29 @@ def test_one():
         self.assertLess(peak, T.ROOM_GB)
         self.assertLess(took, 900)
 
+    def test_the_other_tree_gets_nothing_of_the_caller(self):
+        """Its code runs, so it says itself what it was given: four folders that are one empty one of its own, and no BENCH_ of anybody."""
+        said, own = pathlib.Path(self.t, 'given.json'), {n: f'C:/of-the-caller/{n}' for n in (
+            'BENCH_STORE', 'BENCH_PROGRAM', 'BENCH_SHELF', 'BENCH_LOCKS', 'BENCH_HOME', 'BENCH_KEPT', 'BENCH_HISTORY', 'BENCH_OF_A_LATER_DAY')}
+        self.plant('asked.py', 'import functools\n', 'import functools\nimport json as j, os as o\n'
+                   f"j.dump([dict(o.environ), o.listdir(o.environ['LOCALAPPDATA'])], open({str(said)!r}, 'w'))\n")
+        with mock.patch.dict(os.environ, own | dict.fromkeys(('LOCALAPPDATA', 'APPDATA'), str(self.t))):
+            T.Tree(self.lane, ['take a crumb off the eye'])
+        given, there = json.loads(said.read_text())
+        self.assertEqual([n for n in given if n.upper().startswith('BENCH_')], [])
+        apart = {given[n] for n in ('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP')}
+        self.assertEqual((len(apart), there), (1, []))
+        self.assertNotIn(os.path.realpath(self.t), {os.path.realpath(a) for a in apart})
+        self.assertFalse(os.path.exists(apart.pop()), 'it goes again')
+
+    def test_a_tree_that_needs_too_much_is_told_in_words(self):
+        """The other program may be the one that meets the bound. Then that is what is said, and not that its bench does not start."""
+        for said in ('  File "x"\nMemoryError\n', '  File "x"\nnumpy._core._exceptions._ArrayMemoryError: Unable to allocate 1. GiB\n'):
+            with mock.patch.object(T.subprocess, 'run', return_value=mock.Mock(returncode=1, stderr='Traceback (most recent call last):\n' + said)), \
+                    self.assertRaises(MemoryError) as why:
+                T.Tree(self.lane, [])
+            self.assertNotIn('File', str(why.exception))
+
     def test_after_so_many_searches_it_says_that_it_looked_no_further(self):
         self.plant('asked.txt', '[disk]\n', '[disk]\ndid the noise go up again\n')
         with mock.patch.object(T, 'BUILDS', 1):
@@ -362,33 +405,73 @@ class Gathered(unittest.TestCase):
         text = (self.store / 'help-found-nothing.txt').read_text(encoding='utf-8')
         self.assertNotIn('jewel', text)
 
-    def nothing(self):
-        self.search('take a crumb off the eye')
-        self.assertEqual([f for f in self.files() if f.endswith(G.FILE)], [])
+    ALL = (('take a crumb off the eye', 'cover (a call)'), ('zymurgy of the quux', 'Nothing here fits'), ('delete the shots', 'Read guards before'),
+           ('what is the weather for the weekend', 'Nothing here fits'), ('zymurgy', 'Nothing here fits'))
+
+    def written(self, words):
+        """(the answer, every file that was written and every folder that was made for it, anywhere on this PC)."""
+        before, WATCHED['files'], WATCHED['on'] = self.files(), set(), True
+        try:
+            out, err = self.search(words)
+        finally:
+            WATCHED['on'] = False
+        self.assertEqual(err, '')
+        new = {os.path.realpath(self.t / f) for f in self.files() if f not in before}
+        return ' '.join(out.split()), sorted(new | WATCHED['files'])
+
+    def nothing(self, why):
+        """Each kind of question is answered, no file is written for it, and one that would have been written down says why it was not."""
+        for asked, answer in self.ALL:
+            with self.subTest(asked):
+                out, files = self.written(asked)
+                self.assertIn(answer, out)
+                self.assertEqual(files, [])
+                self.assertNotIn('It is written down in', out)
+                if answer.startswith('Nothing'):
+                    self.assertRegex(out, f'It is not written down, for .*{why}')
+
+    def test_every_file_that_a_question_writes_is_one_of_two(self):
+        two = [os.path.realpath(self.store / f) for f in (G.FILE, 'help-found-nothing.txt')]
+        for asked, answer in self.ALL:
+            with self.subTest(asked):
+                out, files = self.written(asked)
+                self.assertIn(answer, out)
+                self.assertEqual(files, [f for f in two if f.endswith(G.FILE) and ' ' in asked or not f.endswith(G.FILE) and 'Nothing' in answer])
+        self.assertIn(f'It is written down in {self.store / "help-found-nothing.txt"}', self.search('zymurgy')[0].replace('\n', ' '))
+        self.assertEqual(set(self.files()), {os.path.join('store', G.FILE), os.path.join('store', 'help-found-nothing.txt')})
 
     def test_it_can_be_switched_off(self):
-        with mock.patch.dict(os.environ, BENCH_ASKED_LOG='off'):
-            self.nothing()
+        for off in ('off', ' OFF '):
+            with mock.patch.dict(os.environ, BENCH_ASKED_LOG=off):
+                self.nothing('BENCH_ASKED_LOG is off')
 
     def test_without_a_store_nothing_is_written_and_nothing_is_said(self):
         os.environ.pop('BENCH_STORE')
         with mock.patch.dict(os.environ, TEMP=str(self.t), TMP=str(self.t)), mock.patch.object(tempfile, 'tempdir', str(self.t)):
-            out, err = self.search('take a crumb off the eye')
-        self.assertEqual((self.files(), err), ([], ''))
-        self.assertNotIn(G.FILE, out)
+            self.nothing('BENCH_STORE names no folder')
         os.environ['BENCH_STORE'] = str(self.t / 'no-such-folder')
-        self.nothing()
+        self.nothing('is no folder')
 
     def test_a_store_in_a_capture_folder_gets_nothing(self):
-        (self.t / 'made0001.ARW').write_bytes(b'')
-        self.assertIsNone(G.home())
-        self.nothing()
+        shot = self.t / 'made0001.ARW'
+        for at in (self.t, self.store):                         # beside the store, and in it
+            shot = at / 'made0001.ARW'
+            shot.write_bytes(b'')
+            self.assertIsNone(G.home())
+            self.nothing('Captures are only read')
+            shot.unlink()
 
     def test_a_store_in_a_repository_or_in_a_closed_folder_gets_nothing(self):
-        (self.t / '.git').mkdir()
-        self.nothing()
-        (self.t / '.git').rmdir()
+        for repo in (self.t, self.store):
+            (repo / '.git').mkdir()
+            self.nothing('lies in a repository')
+            (repo / '.git').rmdir()
         self.assertIsNotNone(G.home())
+        for closed_ in ('strehl', 'StrehlCaptures'):            # the desktop's own, and the receiver's
+            inside = self.t / closed_ / 'x'
+            inside.mkdir(parents=True)
+            with mock.patch.dict(os.environ, BENCH_STORE=str(inside), LOCALAPPDATA=str(self.t)):
+                self.nothing('is closed' if closed_ == 'strehl' else 'captures of the rig')
         for inside in (ROOT / 'scripts', pathlib.Path(os.environ.get('LOCALAPPDATA', self.t)) / 'strehl'):
             with mock.patch.dict(os.environ, BENCH_STORE=str(inside)):
                 self.assertIsNone(G.home(), inside)
@@ -409,6 +492,7 @@ class Gathered(unittest.TestCase):
         (self.store / G.FILE).write_text('')
         with mock.patch.object(G, 'open', side_effect=PermissionError, create=True):
             self.assertIn('cover (a call)', self.search('take a crumb off the eye')[0])
+            self.assertIn('It is not written down, for', ' '.join(self.search('zymurgy')[0].split()))
 
     def test_the_command_prints_each_question_once_and_writes_nothing(self):
         for how, names, times in (('sure', ['cover', 'retouch'], 2), ('nothing', [], 1)):
@@ -424,6 +508,16 @@ class Gathered(unittest.TestCase):
         self.assertIn('no asked-questions.txt in', err.getvalue())
         self.assertEqual({f: (self.t / f).read_bytes() for f in self.files()}, before)
         self.assertEqual([(ROOT / f).read_bytes() for f in ('scripts/test-help.py', 'scripts/bench/asked.txt')], kept)
+
+    def test_the_page_and_the_readme_say_that_a_plain_name_stays(self):
+        self.assertEqual(G.clean('kestrel looks soft at the eye'), 'kestrel looks soft at the eye')
+        page = ' '.join(self.search('gathered')[0].split())
+        readme = ' '.join((ROOT / 'scripts/bench/README.md').read_text(encoding='utf-8').split())
+        for text in (page, readme):
+            self.assertIn('a plain word', text)
+            self.assertIn('stays', text)
+        self.assertNotIn('a name that the bench does not know', page)
+        self.assertNotIn('without paths and names of folders', readme)
 
     def test_both_have_a_page_and_are_found(self):
         for name, asked in (('taken', 'which of my new lines steals from another call'), ('gathered', 'show me the questions that people asked')):

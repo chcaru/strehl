@@ -1216,7 +1216,8 @@ class Guards(unittest.TestCase):
                          # a hold, which is this Python with render.py, and the program in between that starts it.
                          # The last asks Git Bash for its list of programs; it gets no words of ours and writes nothing.
                          # Two of taken.py: git, which it only asks, and this Python with the bench of the tree that is looked at. That
-                         # one gets an empty folder as LOCALAPPDATA, no BENCH_STORE and the kept questions, and it answers them.
+                         # one gets an empty folder as LOCALAPPDATA, no BENCH_ of anybody and the kept questions, and it answers them: test-asked.py
+                         # holds that.
                          {'__init__.py': 1, 'history.py': 1, 'pace.py': 6, 'remake.py': 1, 'render.py': 2, 'shelf.py': 1, 'studies.py': 1, 'taken.py': 2},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 

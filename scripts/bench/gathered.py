@@ -1,9 +1,10 @@
 """gathered: what people asked the bench, kept in their own store, for a person who writes ways of asking.
 
 `note` writes one line for a search: the date, the question, how sure the answer was, and the calls that it named. The file is
-asked-questions.txt in the folder that BENCH_STORE names, and nowhere else. Without BENCH_STORE, with BENCH_ASKED_LOG=off, and where that
-folder is closed (closed.py) or lies in a repository, nothing is written and nothing is said. What looks like a path or like the name of a
-folder is taken out of the question first: `clean`. The command only prints. Nobody but a person puts a question on the kept list."""
+asked-questions.txt in the folder that BENCH_STORE names, and nowhere else. One that found nothing goes into help-found-nothing.txt there too:
+`found_nothing`. Without BENCH_STORE, with BENCH_ASKED_LOG=off, and where that folder is closed (closed.py) or lies in a repository, neither
+is written: `place`. What looks like a path or like the name of a folder is taken out of the question first: `clean`. A name that is a plain
+word stays, and most that begin a question. The command only prints. Nobody but a person puts a question on the kept list."""
 import argparse
 import datetime
 import functools
@@ -15,7 +16,7 @@ import sys
 from . import closed
 from .asked import FILLS, HERE, QUIET, STILL, words
 
-FILE = 'asked-questions.txt'
+FILE, NOTHING = 'asked-questions.txt', 'help-found-nothing.txt'
 OUT = '[...]'                                   # stands where something was taken out
 FOLDER = re.compile(r'folders?|director(?:y|ies)|path', re.I)               # a word that a name follows or stands before
 PLACE = re.compile(r'drive|disk|files?|stack|photograph|photo|capture|render|master', re.I)       # here too, if the name is a word that nobody knows
@@ -39,7 +40,8 @@ def _photographs():
 
 
 def clean(question):
-    """The question without what looks like a path or the name of a folder. It takes out too much rather than too little."""
+    """The question without what looks like a path or the name of a folder. Where it looks so it takes out too much
+    rather than too little; but a name that is a plain word stays."""
     text = ' '.join(re.sub(r'[\x00-\x1f\x7f\u2028\u2029|]', ' ', question).replace('\u2019', "'").split())
     text = re.sub(r'(["\u201c\u201d`\u00ab\u00bb]).*?(?:["\u201c\u201d`\u00ab\u00bb]|$)|(?<!\w)[\'\u2018].*?(?:\'(?!\w)|$)', f' {OUT} ', text)     # what stands in quotes is a name
     mine, out, given = _photographs() - _spelt(), [], text.split()
@@ -84,19 +86,30 @@ def _like_a_name(word, place):
     return bool(place) and word[0].isupper() and _strange(word)                      # a name in the middle of a sentence
 
 
-def home():
-    """The folder where questions are kept, or None where none are."""
+def place(name=FILE):
+    """(the folder where questions are kept, '') or (None, why none are), for both files alike."""
     given = os.environ.get('BENCH_STORE')
-    if not given or os.environ.get('BENCH_ASKED_LOG', '').strip().lower() == 'off':
-        return None
+    if os.environ.get('BENCH_ASKED_LOG', '').strip().lower() == 'off':
+        return None, 'BENCH_ASKED_LOG is off'
+    if not given:
+        return None, 'BENCH_STORE names no folder'
     try:
         real = closed.refuse(given)
-        if not real.is_dir() or real.is_relative_to(HERE.parents[1]) or any((p / '.git').exists() for p in (real, *real.parents)):
-            return None
-        file = closed.refuse(real / FILE)
-        return real if file == real / FILE and (file.is_file() or not file.exists()) else None       # and no link that leads elsewhere
-    except (OSError, ValueError):
-        return None
+        if not real.is_dir():
+            return None, f'{given} is no folder'
+        if real.is_relative_to(HERE.parents[1]) or any((p / '.git').exists() for p in (real, *real.parents)):
+            return None, f'{given} lies in a repository'
+        file = closed.refuse(real / name)
+        if file != real / name or file.exists() and not file.is_file():             # a link that leads elsewhere
+            return None, f'{real / name} is no file of its own'
+        return real, ''
+    except (OSError, ValueError) as why:
+        return None, str(why).rstrip('.')
+
+
+def home():
+    """The folder where questions are kept, or None where none are."""
+    return place()[0]
 
 
 def note(question, how, names):
@@ -110,6 +123,20 @@ def note(question, how, names):
             f.write(f'{datetime.date.today()} | {said} | {how} | {" ".join(names) or "-"}\n')
     except (OSError, ValueError):
         pass
+
+
+def found_nothing(question):
+    """Write a question that found nothing into a file of its own too, where one may, and give back the sentence that says so, or why not."""
+    there, why = place(NOTHING)
+    if there:
+        file = pathlib.Path(os.environ['BENCH_STORE']) / NOTHING
+        try:
+            with open(file, 'a', encoding='utf-8') as f:
+                f.write(clean(question) + '\n')
+            return f'It is written down in {file}, for whoever mends the help.'
+        except (OSError, ValueError):
+            why = f'{file} cannot be written'
+    return f'It is not written down, for {why}.'
 
 
 def read(stores):

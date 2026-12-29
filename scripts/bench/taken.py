@@ -63,11 +63,13 @@ class Tree:
 
     def __init__(self, folder, questions, of_tests=()):
         self.folder = pathlib.Path(folder)
-        with tempfile.TemporaryDirectory(prefix='bench-taken-') as apart:       # another tree's code runs: no settings of a person, no store
-            text = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONDONTWRITEBYTECODE': '1'} | dict.fromkeys(('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP'), apart)
-            text.pop('BENCH_STORE', None)
+        with tempfile.TemporaryDirectory(prefix='bench-taken-') as apart:       # another tree's code runs: no settings of a person, and no BENCH_ at all
+            text = {name: value for name, value in os.environ.items() if not name.upper().startswith('BENCH_')}
+            text |= {'PYTHONIOENCODING': 'utf-8', 'PYTHONDONTWRITEBYTECODE': '1'} | dict.fromkeys(('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP'), apart)
             done = subprocess.run([sys.executable, '-c', OWN, str(self.folder / 'scripts')], input=json.dumps([questions, list(of_tests)]), capture_output=True, text=True,
                                   encoding='utf-8', env=text)
+        if done.returncode and 'MemoryError' in done.stderr:
+            raise MemoryError(f'the bench of {folder} met it')
         if done.returncode:
             raise ValueError(f'the bench of {folder} does not start: {done.stderr.strip()[-600:]}')
         cards, self.answers, self.texts = json.loads(done.stdout)
@@ -492,7 +494,7 @@ def _bounded(gb):
 
 def main(given):
     a = argparse.ArgumentParser(prog='python scripts/asked.py taken', description=__doc__.split('\n\n')[0])
-    a.add_argument('--tree', default=str(ROOT), help='the tree to look at: this one, if you say nothing')
+    a.add_argument('--tree', default=str(ROOT), help='the tree to look at: this one, if you say nothing. Its code runs: give none that you would not run yourself')
     a.add_argument('--against', help='what to hold it against: a commit, a branch, or a folder with a whole tree. The place where it left main, if you say nothing')
     a = a.parse_args(given)
     _bounded(ROOM_GB)

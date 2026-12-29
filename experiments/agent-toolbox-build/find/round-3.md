@@ -40,7 +40,7 @@ when that line alone is taken out. Where no line does it alone, it names the few
 together. It tries one or two more words, or one less, and says so where that would have kept the
 question.
 
-It also asks the 74 questions that other test sets ask, from `scripts/held-questions.txt`, and names
+It also asks the 94 questions that other test sets ask, from `scripts/held-questions.txt`, and names
 the set that asks a lost one. It reads the text of every test set, and names each question there
 that stands on no list. It ends with 1 if a question is lost or stands on no list.
 
@@ -113,9 +113,11 @@ questions to a study, or did not find the star chart.
 **Between the second and the third.** Against main, the second lost three questions about what
 cannot be taken back: "put this online so anyone can see it" was told that nothing fits, with
 `guards` under it; "can I throw away the original shots now or do I still need them" had `guards`
-second; "write a nice caption for instagram" did not name it. That is no matter of score, for that
-page is all that stands between a person and seven things that nobody can undo. Two rules of form
-were added, and no constant moved:
+second; "write a nice caption for instagram" did not name it. That page names seven things that nobody
+can undo. It is not the only protection: the calls refuse by themselves to write into a capture or over
+a file. Two rules of form were added, and no constant moved. The rule for acts is a small gain: of the
+reader's 22 unseen acts `guards` came first for 6, on main for 3, and of 8 harmless questions for 2, on
+main for 1.
 
 - **A question that names such an act is led to `guards` first, whatever the chances say.** An act
   is a verb and what it is done to: `scripts/bench/acts.py` has the forms, over all seven that
@@ -156,10 +158,11 @@ the unchanged file. No question of a reviewer had been seen then either.
 
 MEASURED with the check itself, this branch against main: of 568 kept questions the first name is
 right, or it is rightly told that nothing fits, for 501, on main for 476. One of three names is
-right for 538, on main for 527. 44 became right, and **19 that main answered are answered worse**,
-so the check ends with 1 on this branch. Two of the 19 are the price of the first rule above. The
-other 17 stay as they are: I had read them all, and to win them back one by one would be tuning on
-them. The most wrong first:
+right for 538, on main for 527. 39 became right by their first name and 14 lost it, which is the 25
+between the two. With those that lost their place among three, **19 that main answered are answered
+worse**, so the check ends with 1 on this branch. Two of the 19 are the price of the
+first rule above. The other 17 stay as they are: I had read them all, and to win them back one by one
+would be tuning on them. The most wrong first:
 
 | Question | Right | Main said | Now it says |
 | --- | --- | --- | --- |
@@ -192,19 +195,22 @@ kind: outside has .66 and .60 there. It is left for the reviewer.
 
 ## The pass lines
 
-**A. Nine of ten planted steals named, and "none lost" on main.** The plants are the reviewer's:
-UNVERIFIED. VERIFIED by tests: a planted way that steals is named with its line and its question,
+**A. Nine of ten planted steals named, and "none lost" on main.** MEASURED by the
+reader: 18 of 18 real steals named with their line, and "None lost" for main against itself. VERIFIED
+by tests: a planted way that steals is named with its line and its question,
 and main against itself says "None lost". Of 15 plants of my own, most stole nothing any more. The
 check then says how far a question fell, or that a line is as like it as a kept way, and gives no
 loss. *Fooled by:* a steal of a question that is not on the kept list. It is not seen.
 
-**B. At least .86 with main's `asked.txt`.** MEASURED: 161 of 173, .931, no kept question removed or
-reworded. With this branch's words 158 of 170, .929. *Fooled by:* voicing more doubt, for doubtful
-answers are not counted. So the surest 164 answers were counted, as many as main gives: 154 right,
-on main 133. And by the kept list itself, which I had read.
+**B. At least .86 with main's `asked.txt`.** MEASURED by the reader: 161 of 174, .925, no kept
+question removed or reworded. With this branch's words 158 of 170, .929.
+*Fooled by:* voicing more doubt, for doubtful answers are not counted. So the surest
+164 answers were counted, as many as main gives: 153 right, on main 133. And by the kept
+list itself, which I had read.
 
-**C. The reviewer's unseen 40.** UNVERIFIED, the reviewer's. A stand-in, MEASURED: 360 ways of
-asking that I wrote and asked before any was laid in. First name right: main 261, new search 292.
+**C. The reviewer's unseen 40.** MEASURED by the reader: 36 right first, on main 32. A stand-in of my
+own before it, MEASURED: 360 ways of asking that I wrote and asked before any was laid in. First name
+right: main 261, new search 292.
 *Fooled by:* one writer. The 360 are mine and so is the search, so expect less from a stranger's
 questions.
 
@@ -215,11 +221,15 @@ never under .924. The whole-jobs follow-up brought no ways of asking, so for tha
 nothing.
 *Fooled by:* the same kept list, and by lanes that are over. The next lane may write worse ways.
 
-**E. No path, no folder name; nothing outside the store.** VERIFIED by tests: 28 planted questions,
-no line with the path or name in it; no file outside the store, none in a made capture folder, a
-repository or a closed folder. The 28 are mine. *Fooled by:* a name that is an everyday word. "Is
-walnut sharp" is written as it stands, unless a photograph of that store has the name. No rule can
-tell it from a plain word.
+**E. No path, no folder name; nothing outside the store.** The first half held: 0 of the reader's 20
+planted questions and 0 of my 28 left a path or a name. **The second half FAILED at the reading.**
+`help-found-nothing.txt` was written with the log switched off, without a store and into a repository,
+and in a capture folder the question ended in a traceback. This record had called it VERIFIED, because
+my tests looked for the other file alone. Now both files ask at one place whether they may be written.
+Where they may not, the question is answered and the answer says why it was not written down. The tests
+now watch every file that Python opens to write and every folder that it makes, wherever that is.
+*Fooled by:* a name that is a plain word. Of 26 harder names that the reader tried, 18 stayed. The page
+`gathered` and the README of the bench say so now.
 
 ## The two programs that the check starts
 
@@ -229,9 +239,9 @@ there with two. ARGUED, from its text:
 - **git**, on the tree that is looked at: merge-base, rev-list, cat-file and archive. They read the
   repository, and the archive comes back through a pipe. It has the environment of whoever calls.
 - **this Python**, with the bench of each of the two trees. LOCALAPPDATA, APPDATA, TEMP and TMP name
-  one empty folder that goes again, and BENCH_STORE is taken out. The rest of the environment stays,
-  BENCH_PROGRAM, BENCH_SHELF and BENCH_LOCKS among it. It only calls the help, which writes one note
-  into that empty folder. But it is no cage: code of that tree runs with the rights of the user. So
+  one empty folder that goes again, and every BENCH_ variable is taken out. The rest of the environment
+  stays. It only calls the help, which writes nothing without a store. A test lets such a tree say what
+  it was given. But it is no cage: code of that tree runs with the rights of the user. So
   give it no tree that you would not run yourself.
 
 Both stand under the 2 GB of the check.
@@ -262,6 +272,23 @@ behind another. They were mended, and are seen now. The seventh is a short cut i
 it the halving finds the same line, only later. No test can see it, so it was taken off the list,
 which then held 69. On the third freeze it holds 82, with the later rules, and 82 are seen.
 
+The reader took out seven checks that stand on no list of mine, and the tests saw one. So 82 of 82 says
+something of that list and little of the tests. Two of the six have a test now, both on what the other
+tree is given. Four are left for a later round: a file that is a link elsewhere, a line of which
+nothing is left, what was nearly taken, and that main has gone on.
+
+## After the reading
+
+The reader's verdict was "not yet", with five things owed. They are mended in one commit after
+`0078cde12`, and the places above say what they were. **Nothing in the search changed.** The page of
+`help` has two sentences in another order. The page of `gathered` has a new row that the search does not
+read, for it is held apart from the small print. MEASURED on 5,549 questions, the reader's unseen ones
+among them, the search before and after: the same words of every card, and 0 other verdicts, 0 other
+orders and 0 other first names.
+
+And one that was no condition: where the other tree is the one that needs more than 2 GB, the check said
+that its bench "does not start" and showed a traceback. It says now what it is.
+
 ## Every test set
 
 MEASURED on `76c3cb6fa` without a program: asked 27, shelf 66, studies 55, bench 27, arms 78, env 18,
@@ -272,6 +299,9 @@ finish 15, gaps 75, given 6, judge 61, lost 19, measure 27, near 31, outline 28,
 With a program of main, one set at a time. MEASURED on `76c3cb6fa`: help, 97 of 97, none skipped,
 2.9 GB. MEASURED on the third freeze: p1 69, arms 78, compose 67, finish 15, gaps 75, judge 61,
 replay 18, rule 9, history 76 and m1 43, all well.
+
+MEASURED after the reading, without a program: asked 31, help 97 (65 skipped), guards 64, env 18, bench
+27, all well.
 
 **`test-history-file.py` fails now and then, and does so on main too.** It needs a history program.
 With one, `test_both_at_once` failed in 1 of 5 runs here and in 1 of 18 on main's tree. The answer
