@@ -79,10 +79,11 @@ def windows(S, stores=None, *, animal=None):
     Example:
         m = made_stack()                                 # a small beetle that a program drew
         w = window(m.stack, at=m.places['mirror'], size=128, store=m.store)
-        S = stack(m.master)
-        kept = windows(S, m.store)
-        print(kept)
-        kept.open(0).whole                               # opened with its border, upright as S stands
+        S = stack('made')                                # and a small shell: another photograph
+        kept = windows(S, m.store)                       # holds no window of the shell
+        for w in kept:                                   # each that is of it, opened with its border, upright as S stands
+            w.whole
+        kept.others[0].why                               # why that one was left out
     Gives: an answer that prints itself. `.all` has a row for each: .folder, .x, .y, .width, .height, .planes, .build. `.open(k)` opens one, and a loop over the answer
         opens each in turn. `.share` is the share of the animal that they hold, `.judged` the share that lies 500 px or more from a cut edge, where
         lost(w, at='grid') asks; `.left` the largest square that none holds: a place for the next window. `.others` are those that were left out, each with .why.
