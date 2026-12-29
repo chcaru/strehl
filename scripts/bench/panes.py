@@ -20,7 +20,7 @@ SPACE = 'urn:strehl:layers'
 
 @call
 def panes(file):
-    """Opens a file with layers, .psd or .psb, and gives them by name: what each shows, where it lies, and what somebody changed.
+    """Opens a file with layers, .psd or .psb: what each shows, where it lies, what was changed.
 
     When: Somebody had the layered file in another program, and I want to know what is in it now, and what they did to it.
     Changes: nothing, and it never asks.
