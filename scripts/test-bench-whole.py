@@ -1216,6 +1216,25 @@ class Whole(unittest.TestCase):
                 self.assertIsNone(self.failing(lambda: render._watch(pid, born), lambda *what: ask(*what, looks=looks)))
             self.assertEqual((lock.exists(), ticket.exists()), (stays, stays), told)
 
+    def test_a_place_is_judged_again_when_the_turn_has_come(self):
+        """Shots came into the store, or into the folder for the render, while the job stood in the queue: no engine starts, and nothing is made there."""
+        (program, starts), take = self.maker(), pace.take
+        for name, heavy, call in (('a small fill', 1e12, lambda at: self.window(store=at)), ('a whole fill', 10, lambda at: self.window(store=at)),
+                                  ('a small render', 1e12, lambda at: render.fold(self.shots, program=program, out=at)),
+                                  ('a whole render', 10, lambda at: render.fold(self.shots, program=program, out=at))):
+            at, came = self.root / 'captures' / name, []
+            at.mkdir(parents=True)
+
+            def come(*given, **named):
+                (at / 'made-0.ARW').write_bytes(b'a shot')
+                came.extend(p.name for p in at.rglob('*'))
+                return take(*given, **named)
+            with self.subTest(name), mock.patch.object(pace, 'take', come), mock.patch.object(bench, 'HEAVY', heavy), mock.patch.object(whole, 'HEAVY', heavy):
+                self.assertIn('the capture folder', self.refused(lambda: call(at)))
+                self.assertIn('made-0.ARW', came)
+                self.assertEqual((starts(), self.stacks()), (0, []))
+                self.assertFalse([p.name for p in at.rglob('*') if p.name not in came])
+
     def test_a_place_is_judged_at_every_call(self):
         """A store, a lock folder or a home that this process has used, into which shots came: nothing more is written there."""
         used = self.root / 'captures' / 'two'
@@ -2688,6 +2707,34 @@ tries('pace', lambda: pace.Started(['cmd', '/c', 'exit']).__exit__())
                 self.assertEqual(self.flag.exists(), stands)
         finally:
             older.kill()
+
+    def test_a_number_given_out_twice_holds_a_sign_no_longer_than_its_program(self):
+        """A job of ours is dead, a stranger got its number, started a program and ended too. Nothing in Windows tells that program from one of ours, so
+        the sign stands: until that program ends, or until the watcher of the dead job comes, which does not ask for its children again."""
+        text = 'import subprocess, sys\np = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"], stdout=subprocess.DEVNULL)\nprint(p.pid)'
+
+        def look():
+            with contextlib.redirect_stdout(io.StringIO()):
+                pace.sweep(self.locks, print)
+            return self.flag.exists()
+        for how in ('it ends', 'the watcher comes'):
+            stranger = subprocess.Popen([sys.executable, '-c', text], stdout=subprocess.PIPE, text=True)
+            its = pace.psutil.Process(int(stranger.communicate()[0]))
+            with self.subTest(how):
+                try:
+                    ours = its.create_time() - 3600                             # the job that had the number before the stranger
+                    self.flag.write_text(f'dead\nborn {stranger.pid} {ours!r}\n{pace.ENDS}\n')
+                    self.assertEqual((look(), look()), (True, True))
+                    if how == 'it ends':
+                        its.kill()
+                        its.wait()
+                        self.assertFalse(look())
+                    else:
+                        render._drop(stranger.pid, ours)
+                        self.assertEqual((self.flag.exists(), its.is_running()), (False, True))
+                finally:
+                    with contextlib.suppress(pace.psutil.NoSuchProcess):
+                        its.kill()
 
     def test_a_program_runs_and_ends_where_no_thread_can_be_started(self):
         """The one that watches it is no reason to leave it alone: it ran on, and nobody ended it."""
