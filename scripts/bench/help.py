@@ -243,8 +243,8 @@ def help(what=None, *, run=False):
     """Shows every call on one screen, the page of one, or the nearest to what you want.
 
     When: I do not know what there is, or what it is called.
-    Changes: no picture. It writes your question, without paths, into the file asked-questions.txt in the folder of BENCH_STORE;
-        BENCH_ASKED_LOG=off stops that. One that finds nothing goes into help-found-nothing.txt too.
+    Changes: no picture. It writes your question, without paths, into the file asked-questions.txt in the folder of BENCH_STORE.
+        To take that back, delete the file; BENCH_ASKED_LOG=off stops it. One that finds nothing goes into help-found-nothing.txt too.
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
