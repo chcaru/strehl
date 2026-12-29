@@ -1,12 +1,12 @@
 """Reviewer's kit: made photographs and headless desktops with settings of their own in scratch."""
-import sys; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(6)
+import os, sys; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(float(os.environ.get('GUARD_GB', '2.5')))
 import base64, hashlib, json, os, re, shutil, subprocess, threading, time
 from pathlib import Path
 import numpy as np, psutil, tifffile
 R = Path(r'G:\strehl-work\tb-review-history-on')
 WT = Path(r'C:\strehl-scratch\impl\wt\tb-review-history-on')
 CTL = WT / 'scripts/strehl-control.py'
-HEAD, MAIN = (R / 'probes/trial-bin/head', R / 'probes/trial-bin/main') if os.environ.get('TRYOUT') else (R / os.environ.get('NEW', 'bin4/head'), R / 'bin3/head')
+HEAD, MAIN = (R / 'probes/trial-bin/head', R / 'probes/trial-bin/main') if os.environ.get('TRYOUT') else (R / os.environ.get('NEW', 'bin5/head'), R / os.environ.get('OLD', 'bin4/head'))
 LINEAR = ('Strehl scene-linear master v1; RGB32Float; BT.709 primaries; D65; linear transfer; unclipped pre-tone values; '
           '1.0 is sensor-normalized reference white.')
 

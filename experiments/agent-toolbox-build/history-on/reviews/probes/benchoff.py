@@ -1,6 +1,6 @@
 """The same calls of the bench with the setting off. benchoff.py <root of a tree> <its programs' folder> <fresh store>. Prints what each
 says and the hash of every file that comes of it."""
-import sys; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(6)
+import sys; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(2.5)
 import contextlib, hashlib, io, json, os, pathlib, re, shutil
 root, prog, store = (pathlib.Path(a).resolve() for a in sys.argv[1:4]); store.mkdir(parents=True)
 assert 'STREHL_EDIT_HISTORY' not in os.environ
