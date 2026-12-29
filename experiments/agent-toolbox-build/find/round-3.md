@@ -53,8 +53,8 @@ MEASURED on main, 252f3be4d: 136 of 164 answers without a doubt are right, .829,
 .82. Three causes, the first MEASURED, the other two ARGUED from the code:
 
 1. **Many answers were near a tie.** In 70 of the 164 the second name had at least seven tenths of
-   the first
-   one's score. Of these 52 were right; of the other 94, 84 were. So every new way had many to tip.
+   the first one's score. Of these 52 were right; of the other 94, 84 were. So every new way had
+   many to tip.
 2. **The sum rewarded size.** A call with more ways of asking gained on every question, whatever it
    was about.
 3. **The order of the words did not count.** "A leg over the eye" and "an eye over the leg" were the
@@ -79,7 +79,8 @@ build set. The floors were watched all the way, so the choice among variants was
 I also added about 450 ways of asking, written from what the calls do. I had read the kept questions
 before I wrote them.
 
-The search was frozen three times, see below. After the third it did not change.
+The search was frozen three times, see below. After the third, one line of small print changed, and no
+answer with it.
 
 ## Three freezes
 
@@ -144,6 +145,13 @@ gets `guards` first by likeness, and `undo`, the right call, is not named: that 
 
 At none of the three freezes had a question of a reviewer been seen.
 
+**One change after the third freeze, `76c3cb6fa`**, allowed as this one line. `test-help.py` with a
+program asks of each call that writes how to take that back, and the page of `help` did not say it. It
+says now: "To take that back, delete the file". The search reads that line as small print. MEASURED on
+5,503 questions, the kept and held-out ones, every way of asking and the acts: the order of the names
+differs for 0, the first name for 0. The largest change of a chance is 1e-15, as between two runs of
+the unchanged file. No question of a reviewer had been seen then either.
+
 ## What the new search loses
 
 MEASURED with the check itself, this branch against main: of 568 kept questions the first name is
@@ -202,7 +210,9 @@ questions.
 
 **D. Never under .84 when the lanes are laid in again.** MEASURED with `headroom.py 02356f49c
 252f3be4d`: each commit of the three lanes that touched the bench, in the words it then had, first
-forms among them. The lowest is .919. Taken out and laid in again one lane at a time: never under .924. The whole-jobs follow-up brought no ways of asking, so for that lane the line asks nothing.
+forms among them. The lowest is .919. Taken out and laid in again one lane at a time:
+never under .924. The whole-jobs follow-up brought no ways of asking, so for that lane the line asks
+nothing.
 *Fooled by:* the same kept list, and by lanes that are over. The next lane may write worse ways.
 
 **E. No path, no folder name; nothing outside the store.** VERIFIED by tests: 28 planted questions,
