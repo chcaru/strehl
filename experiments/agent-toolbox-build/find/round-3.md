@@ -23,7 +23,7 @@ Windows gives it and the programs that it starts 2 GB and no more, and then it e
 | Case, MEASURED | Memory | Time |
 | --- | --- | --- |
 | the first form, 450 new ways | 56.8 GB and growing | stopped after three minutes |
-| the same input now | 0.26 GB | 33 s |
+| the same input now | 0.26 GB | 33 s; on the last head, on a busy PC, 116 s |
 | the test on the whole table, 487 new ways | 0.19 GB | 11 s |
 | the test on ten times the table, 4,866 new ways | 0.54 GB | 52 s |
 
@@ -261,3 +261,22 @@ planted question that needed them alone, two tests were too weak, and one check 
 behind another. They were mended, and are seen now. The seventh is a short cut in `taken`: without
 it the halving finds the same line, only later. No test can see it, so it was taken off the list,
 which then held 69. On the third freeze it holds 82, with the later rules, and 82 are seen.
+
+## Every test set
+
+MEASURED on `76c3cb6fa` without a program: asked 27, shelf 66, studies 55, bench 27, arms 78, env 18,
+guards 64, help 97 (65 skipped), all well. MEASURED on the third freeze without a program, all well:
+finish 15, gaps 75, given 6, judge 61, lost 19, measure 27, near 31, outline 28, stripes 22, compose
+67, masters 99, p1 69, remake 40, whole 86, m1 43, history 76, and replay 18 and rule 9, which skip all.
+
+With a program of main, one set at a time. MEASURED on `76c3cb6fa`: help, 97 of 97, none skipped,
+2.9 GB. MEASURED on the third freeze: p1 69, arms 78, compose 67, finish 15, gaps 75, judge 61,
+replay 18, rule 9, history 76 and m1 43, all well.
+
+**`test-history-file.py` fails now and then, and does so on main too.** It needs a history program.
+With one, `test_both_at_once` failed in 1 of 5 runs here and in 1 of 18 on main's tree. The answer
+that it did not expect, MEASURED on main's tree: "another program has held this photograph's history
+for 20 seconds. Nothing was written; try again". The cause is ARGUED from the code: the program asks
+for the lock every 5 ms and gives up after 20 s, while the Python writers of the test wait in the
+system's own queue and take it again at once. On a quiet PC the test takes 1 to 3 s, on a busy one up
+to 36 s. It is the history's code and test, and it was left as it is.
