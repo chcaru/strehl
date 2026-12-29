@@ -234,6 +234,76 @@ fn both_files_gone_is_said_where_something_of_it_lies_there_still() {
     assert!(said.contains(&kept), "{said}");
 }
 
+/// The files are there, and no line in them is whole: a piece of the first line, the zeros of
+/// a power cut, or blank lines. An agent went in then, and nobody was told.
+#[test]
+fn files_without_a_whole_line_are_a_history_that_is_gone() {
+    let piece = |photo: &Photo| {
+        let first = lines(photo.text().as_bytes())[0].clone();
+        first[..first.len() / 2].to_vec()
+    };
+    for (what, text) in [
+        ("a piece", None),
+        ("a tiny piece", Some(&b"{\"n\":0,"[..])),
+        ("zeros", Some(&[0; 500][..])),
+        ("blank lines", Some(&b"\n\n"[..])),
+    ] {
+        // What the first file has, and what the second.
+        for (first, second) in [
+            (true, Some(true)),
+            (true, Some(false)),
+            (true, None),
+            (false, Some(true)),
+        ] {
+            let how = format!("{what}, {first}, {second:?}");
+            let Laid { photo, .. } = laid();
+            save(&photo.edits(), &worked_on());
+            let text = text.map_or_else(|| piece(&photo), <[u8]>::to_vec);
+            match first {
+                true => write(&photo, &text),
+                false => std::fs::remove_file(history_path(&photo.edits())).unwrap(),
+            }
+            match second {
+                Some(full) => {
+                    std::fs::write(spare(&photo), if full { &text[..] } else { b"" }).unwrap();
+                }
+                None => std::fs::remove_file(spare(&photo)).unwrap(),
+            }
+            assert!(History::open(&photo.edits()).unwrap().is_none(), "{how}");
+            let said = history_is_gone(&photo.edits()).expect(&how);
+            let open = "gone, or was cut off as it began: its file has no whole line";
+            assert_eq!(said.contains(open), second.is_none(), "{how}: {said}");
+            assert!(
+                said.starts_with("The history of this photograph is gone")
+                    && said.contains("no whole line") | said.contains("neither of its two files")
+                    && said.contains("made.strehl-history lies there."),
+                "{how}: {said}"
+            );
+            let got = door::no_history(&photo.edits(), false);
+            assert_eq!(got["noticed"][0], json!(said), "{how}");
+            // What is begun then says it for good, also when its first step is refused.
+            photo.begin(&worked_on());
+            History::take_back_a_beginning(&photo.edits()).unwrap();
+            let mut history = photo.begin(&worked_on());
+            made(&mut history, &agent(), &turn(|r| r.global.tint = 1.0));
+            assert_eq!(photo.open().noticed(), [said], "{how}");
+            assert_eq!(history_is_gone(&photo.edits()), None, "{how}: it has one");
+        }
+    }
+    // A beginning that was broken off, and nothing else that a history leaves.
+    let begun = Photo::new();
+    begun.begin(&worked_on());
+    write(&begun, &piece(&begun));
+    std::fs::remove_file(spare(&begun)).unwrap();
+    assert_eq!(history_is_gone(&begun.edits()), None);
+    // One that cannot be read whole is there, and says so itself.
+    let Laid { photo, .. } = laid();
+    let text = lines(photo.text().as_bytes());
+    write(&photo, &[&b"spoilt\n"[..], &text[1]].concat());
+    assert!(photo.open().read_only().is_some());
+    assert_eq!(history_is_gone(&photo.edits()), None);
+}
+
 /// And where nothing was lost it is never said.
 #[test]
 fn a_photograph_that_lost_nothing_is_never_told_that_its_history_is_gone() {

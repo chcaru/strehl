@@ -269,6 +269,78 @@ fn a_layer_does_not_open_the_black_key_beside_itself() {
     }
 }
 
+/// The farthest pixel that a key reads counts too. The light key draws the ground smooth from
+/// the ground around, so what a dark layer takes from it shows as far as the key reads, and no
+/// farther. The box that is mended must hold that last pixel. It is drawn round whole tiles,
+/// so the layers here end where a tile does: elsewhere the box is wider than it need be.
+#[test]
+fn a_layer_is_left_out_of_the_last_pixel_that_a_key_reads() {
+    let mut image = picture();
+    for (i, p) in image.pixels.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+        p.fill([0.3, 0.4, 0.5][i % 7 % 3]);
+    }
+    let backdrop = Some(Backdrop {
+        enabled: true,
+        threshold: 0.3,
+        softness: 0.5,
+        key: BackdropKey::Light,
+        pedestal: 0.0,
+    });
+    let all = [0, 0, SIZE[0], SIZE[1]];
+    let mut sides = 0;
+    // A tile of the upper row, and the one below it, which the picture cuts short.
+    for [x0, y0, x1, y1] in [[256u32, 0, 512, 256], [256, 256, 512, SIZE[1]]] {
+        let on = |x: u32, y: u32| (x0..x1).contains(&x) && (y0..y1).contains(&y);
+        let bytes = LayerPixels::encode(SIZE, LayerPlace::Before, |x, y| {
+            ([0.0; 3], if on(x, y) { 1.0 } else { 0.0 })
+        });
+        let mut recipe = laid(LayerPlace::Before, 1.0);
+        let pixels = LayerPixels::parse(bytes.unwrap()).unwrap();
+        recipe.layers[0].pixels = Held::Here(Arc::new(pixels));
+        recipe.backdrop = backdrop;
+        let plain = without(&recipe);
+        // The same light in the photograph itself: what the key makes of it unmended.
+        let mut burnt = image.clone();
+        for (i, p) in burnt.pixels.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+            if on(i as u32 % SIZE[0], i as u32 / SIZE[0]) {
+                p.fill(0.0);
+            }
+        }
+        let stage = crate::Neighbourhood::new(&image, &recipe);
+        let mended = stage.region(all);
+        let was = crate::Neighbourhood::new(&image, &plain).region(all);
+        let open = crate::Neighbourhood::new(&burnt, &plain).region(all);
+        let differ = |a: &[f32], b: &[f32], x: u32, y: u32| {
+            let at = ((y * SIZE[0] + x) * 3) as usize;
+            a[at..at + 3] != b[at..at + 3]
+        };
+        let (halo, mid) = (stage.halo(), [(x0 + x1) / 2, (y0 + y1) / 2]);
+        // The last pixel that is read on each side, and the next one.
+        for (side, last, next) in [
+            ("left", [x0 - halo, mid[1]], [x0 - halo - 1, mid[1]]),
+            ("right", [x1 - 1 + halo, mid[1]], [x1 + halo, mid[1]]),
+            (
+                "above",
+                [mid[0], y0.wrapping_sub(halo)],
+                [mid[0], y0.wrapping_sub(halo + 1)],
+            ),
+            ("below", [mid[0], y1 - 1 + halo], [mid[0], y1 + halo]),
+        ] {
+            if last[1] >= SIZE[1] {
+                continue; // the picture ends there
+            }
+            sides += 1;
+            assert!(differ(&open, &was, last[0], last[1]), "{side}: it is read");
+            assert!(!differ(&open, &was, next[0], next[1]), "{side}: no farther");
+            assert!(!differ(&mended, &was, last[0], last[1]), "{side}: mended");
+        }
+        for (x, y) in (0..SIZE[1]).flat_map(|y| (0..SIZE[0]).map(move |x| (x, y))) {
+            assert!(on(x, y) || !differ(&mended, &was, x, y), "at {x}, {y}");
+        }
+    }
+    assert_eq!(sides, 6, "left and right twice, above and below once");
+}
+
 #[test]
 fn a_file_is_read_as_it_was_written_or_not_at_all() {
     for curve in [LayerPlace::Before, LayerPlace::After] {

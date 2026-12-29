@@ -8,6 +8,7 @@ use crate::{
     KeyChoice, LinearImage, RegionAdjustment, RegionShape, SpatialTreatment,
 };
 use std::sync::atomic::AtomicBool;
+use std::time::Instant;
 
 #[path = "history-file-tests.rs"]
 mod file_tests;
@@ -1181,8 +1182,8 @@ fn two_hands_at_once_lose_nothing() {
     }
 }
 
-/// The threads that asked for a file and had to wait, in the order they asked.
-static ASKED: std::sync::Mutex<Vec<(PathBuf, u32)>> = std::sync::Mutex::new(Vec::new());
+/// The threads that asked for a file and had to wait, in the order they asked, and when.
+static ASKED: std::sync::Mutex<Vec<(PathBuf, u32, Instant)>> = std::sync::Mutex::new(Vec::new());
 
 /// Said by a thread that is about to wait for the file.
 pub(super) fn asks(path: &Path) {
@@ -1190,19 +1191,20 @@ pub(super) fn asks(path: &Path) {
     let thread = unsafe { windows_sys::Win32::System::Threading::GetCurrentThreadId() };
     #[cfg(not(windows))]
     let thread = 0;
-    ASKED.lock().unwrap().push((path.to_owned(), thread));
+    let mut asked = ASKED.lock().unwrap();
+    asked.push((path.to_owned(), thread, Instant::now()));
 }
 
 /// Until so many have asked for the file and the last of them stands in the system's row.
 /// Not for ever: a lock that only asks again and again never stands there. Whoever has the
 /// file shows meanwhile that it goes on, or those who wait would give up.
 fn stands_in_the_row(held: &File, path: &Path, many: usize) -> bool {
-    let end = std::time::Instant::now() + 3 * STUCK;
-    while std::time::Instant::now() < end {
+    let end = Instant::now() + 3 * STUCK;
+    while Instant::now() < end {
         held.set_modified(SystemTime::now()).unwrap();
         let asked = ASKED.lock().unwrap();
-        let last = asked.iter().filter(|(file, _)| file == path).nth(many - 1);
-        if last.is_some_and(|&(_, thread)| waits_for_the_system(thread)) {
+        let last = asked.iter().filter(|(file, ..)| file == path).nth(many - 1);
+        if last.is_some_and(|&(_, thread, _)| waits_for_the_system(thread)) {
             return true;
         }
         drop(asked);
@@ -1237,6 +1239,11 @@ fn waits_for_the_system(_: u32) -> bool {
 /// Whoever asked first writes first, so nobody is kept out by another who never stops: that
 /// one comes behind those who wait. Five hands ask one after the other while somebody has
 /// the file; the next begins when the one before is seen to wait, however slow the disk is.
+///
+/// Windows says that somebody waits a moment before he stands in the row, under a millisecond.
+/// Whoever is held up just there is overtaken, about once in some hundred thousand runs. So
+/// when it fails it says what happened and when: is less than a millisecond between two who
+/// asked, it was that. Is it more, the row does not keep its order.
 #[test]
 fn hands_that_write_at_once_take_turns() {
     let photo = Photo::new();
@@ -1247,9 +1254,13 @@ fn hands_that_write_at_once_take_turns() {
     let mut hands: Vec<_> = (0..5).map(|_| photo.open()).collect();
     held.lock().unwrap();
     let (path, mut stood) = (history_path(&photo.edits()), true);
+    let (start, times) = (Instant::now(), std::sync::Mutex::new(Vec::new()));
+    let now = |what: String| times.lock().unwrap().push((Instant::now(), what));
     std::thread::scope(|all| {
         for (hand, history) in hands.iter_mut().enumerate() {
+            let now = &now;
             all.spawn(move || {
+                now(format!("hand {hand} begins"));
                 let mut settings = history.settings(0).unwrap();
                 let global = &mut settings.global;
                 let sliders = [
@@ -1267,16 +1278,38 @@ fn hands_that_write_at_once_take_turns() {
                 };
                 let by = Author::agent(&format!("hand {hand}"));
                 history.step(&by, &settings, &seen).unwrap();
+                now(format!("hand {hand} has written"));
             });
             stood = stood && stands_in_the_row(&held, &path, hand + 1);
+            now(format!("hand {hand} is seen to wait: {stood}"));
         }
+        now("the file is let go".into());
         held.unlock().unwrap();
     });
+    let mut times = times.into_inner().unwrap();
+    let all = ASKED.lock().unwrap().clone();
+    let mine = all.into_iter().filter(|(file, ..)| *file == path);
+    times.extend(
+        mine.zip(1..)
+            .map(|((_, _, at), n)| (at, format!("number {n} asks"))),
+    );
+    times.sort();
+    let told: Vec<String> = times
+        .iter()
+        .map(|(at, what)| format!("{:9.3} ms: {what}", (*at - start).as_secs_f64() * 1e3))
+        .collect();
+    let told = told.join("\n");
     let now = photo.open();
     let wrote: Vec<_> = now.lines()[1..].iter().map(|l| l.by.name.clone()).collect();
     let asked = ["hand 0", "hand 1", "hand 2", "hand 3", "hand 4"];
-    assert_eq!(wrote, asked);
-    assert!(stood, "who waits does not stand in the system's row");
+    assert_eq!(
+        wrote, asked,
+        "written on the left, asked on the right\n{told}"
+    );
+    assert!(
+        stood,
+        "who waits does not stand in the system's row\n{told}"
+    );
 }
 
 /// Those who only read take their turn too: a writer is not kept out by many readers. Each

@@ -9,7 +9,8 @@ The first two rounds were read by an independent reader (`reviews/review-history
 one took what that reader found in the second: it stands under "The third round". It was read as well,
 and a fourth, small one took the three faults of that reading: "The fourth round". It was read too, and
 a fifth took the two small things that were left and what the root's trial on a photograph found: "The
-fifth round". The checks of the fifth are author-run until somebody has read them.
+fifth round". It was read and merged, and a sixth took what that reading left: "The sixth round". The
+checks of the sixth are author-run until somebody has read them.
 
 Words: MEASURED was run here with the command given. VERIFIED was read in the code. ARGUED was neither.
 
@@ -712,10 +713,11 @@ A second form opened the files beforehand and kept the 400 ms. It failed too, 13
 moment. That did not come again in 3,000 runs of the same program, nor in 6,600 with the times written
 down, each of which was served in the order asked. Its cause was not seen. A test that trusts a pause
 can be upset by any stall longer than the pause, so the pause is gone: the next hand begins when Windows
-says that the one before has a request it has not answered. Then nothing about time is assumed, and the
-lock kept the order in 200 of 200 runs from programs not yet in memory, 200 of 200 from one that was,
-and 3,000 of 3,000 more. On another system than Windows the pause stays, for nobody tells there. The
-product has two statements more for this, in builds for tests only.
+says that the one before has a request it has not answered. Then nothing is assumed about time but for
+the last moment before the row (see the sixth round), and the lock kept the order in 200 of 200 runs
+from programs not yet in memory, 200 of 200 from one that was, and 3,000 of 3,000 more. On another
+system than Windows the pause stays, for nobody tells there. The product has two statements more for
+this, in builds for tests only.
 
 `test-history.py` without the programs: 4 run, 72 skipped, exit 0. `test-history-file.py` 7 and one
 skipped, `test-check-history-smoothness.py` 10 and one, `test-trial.py` 1, `test-bench.py` 27,
@@ -737,6 +739,95 @@ skipped, `test-check-history-smoothness.py` 10 and one, `test-trial.py` 1, `test
 
 **11 of 11 sets well.** The first run gave 10 of 11: `test-help.py` found a line of 153 columns that
 this round had put into the page of `layer`. It is mended, and the whole was run again.
+
+## The sixth round
+
+What the reader of the fifth left: two faults, and two things for tests. The lock is as it was.
+
+**1. The page of `layer` promised too much (F13).** It said "nothing outside it changes" and "nothing
+beside itself". With Relief on and a layer before the curve that is untrue, and rightly so, for such a
+layer is light of the photograph. The page says now what happens beside a layer, in each of the cases,
+with the reader's numbers. Relief is the only setting that does it (VERIFIED: covers and Glints read the
+photograph's own samples, and a local treatment is a field that was kept). A file that is made smaller,
+sharpened or packed as JPEG or AVIF mixes neighbours besides, with a layer or without. The page speaks
+of the picture and does not say that.
+
+`test_the_page_says_what_a_layer_changes_beside_itself` holds the page to the pictures: 60 x 60 px over
+the subject's edge, before and after the curve, with Relief at 0.8 and without. It failed, as it must,
+with the page of before, with "nothing outside it changes" put back, and with a layer after the curve
+that lay two pixels wider than it said (496 pixels beside it).
+
+**2. Two files without a whole line (F14).** A piece of line 0, zeros or blank lines in both files, and
+kept pixels beside them: it was read as "no history", and an agent went in without a word. It is told
+now as where the files are empty, and what is begun then says it for good. The same where one file has
+such a piece and the other is empty or away (`files_without_a_whole_line_are_a_history_that_is_gone`: 16
+cases).
+
+One case cannot be told from a loss. The first step of all lays a layer, whose pixels are kept before
+line 0, and the power goes in the middle of that line. The second copy is not there then. So where it is
+away the words are "is gone, or was cut off as it began". A beginning that was broken off with nothing
+beside it stays silent, as before.
+
+**3. The test of the order explains itself.** Windows says that somebody waits up to a millisecond
+before he stands in the row (the reader: 6 of 1.2 million rounds overtaken, each by under 0.6 ms). So
+the test may fail about once in some hundred thousand runs. When it fails it prints both orders and the
+time of each event. Under a millisecond between two who asked: it was that. More: the row does not keep
+its order. Shown with the old lock in the place of this one:
+
+```
+assertion `left == right` failed: written on the left, asked on the right
+    0.614 ms: hand 0 begins
+    2.236 ms: number 1 asks
+60004.183 ms: hand 0 is seen to wait: false
+...
+60009.784 ms: hand 3 has written
+60013.013 ms: hand 4 has written
+60018.978 ms: hand 2 has written
+60025.620 ms: hand 1 has written
+60030.809 ms: hand 0 has written
+  left: ["hand 3", "hand 4", "hand 2", "hand 1", "hand 0"]
+ right: ["hand 0", "hand 1", "hand 2", "hand 3", "hand 4"]
+```
+
+The 13 of 200 of the fifth round stay without a cause. The reader looked for them too.
+
+**4. The last pixel that a key reads.** The box round a layer, one pixel narrower, was seen by no test:
+the ground key rounds its reach up. The light key reads as far as it says, so the test uses that one
+(`a_layer_is_left_out_of_the_last_pixel_that_a_key_reads`). It also shows that the last pixel is changed
+where nothing is mended, and the next one is not. My first form did not see the removal either: the box
+is drawn round whole tiles of 256 pixels, and that layer ended inside one.
+
+### What was run in the sixth round
+
+On top of main 64f1a7424, all author-run (MEASURED). **Taken out**, each by itself: the box one pixel
+narrower, the word of two files without a whole line, the row of the lock. 3 of 3 seen, and all pass
+with nothing taken out.
+
+**Suites**: `strehl-edit`, the whole crate, 485 passed (5 ignored); clippy with `-D warnings` on it,
+tests as well: clean. `strehl-cli` and `strehl-ui` were not run again: no file of theirs changed.
+
+**Without the programs**: `test-history.py` 77 run, 73 of them skipped, exit 0; `test-bench.py` 27,
+`test-bench-guards.py` 64, `test-check-history-smoothness.py` 11 (one skipped), `test-trial.py` 1: all
+well. `test-history-file.py` cannot run without one; with this head's, 8 run, one skipped, well.
+
+**With this head's programs**, by `with-a-program.py`:
+
+| Set | Ran | Failed | Skipped |
+| --- | --- | --- | --- |
+| `test-help.py` | 97 | 0 | 0 |
+| `test-bench-m1.py` | 43 | 0 | 0 |
+| `test-bench-p1.py` | 69 | 0 | 0 |
+| `test-bench-arms.py` | 78 | 0 | 0 |
+| `test-bench-compose.py` | 67 | 0 | 0 |
+| `test-bench-finish.py` | 15 | 0 | 1 |
+| `test-bench-gaps.py` | 75 | 0 | 0 |
+| `test-bench-judge.py` | 61 | 0 | 0 |
+| `test-bench-replay.py` | 18 | 0 | 0 |
+| `test-bench-rule.py` | 9 | 0 | 0 |
+| `test-bench-withstack.py` | 100 | 0 | 0 |
+| `test-history.py` | 77 | 0 | 1 |
+
+**12 of 12 sets well.** No trial on a photograph and no timing in this round.
 
 ## What was run in the first round
 
@@ -798,5 +889,5 @@ In `test-trial.py`: a window made of nothing, that takes a step between two look
 
 Counted from git, round one: 2,940 lines added in code and tests (1,209 of them in tests); round two:
 2,101 (1,398 in tests); round three: 546 (313 in tests); round four: 843 (467 in tests); round five: 866
-(595 in tests). In all five the bench was called for two things, `layer` and `undo`, in the trial. This
-lane builds the bench and the program; it worked on no photograph.
+(595 in tests); round six: 243 (214 in tests). In all six the bench was called for two things, `layer`
+and `undo`, in the trial. This lane builds the bench and the program; it worked on no photograph.
