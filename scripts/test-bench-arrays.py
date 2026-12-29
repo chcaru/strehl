@@ -657,6 +657,15 @@ class Engine(unittest.TestCase):
         self.assertIn(A.SAYS.upper(), Row(S.master, S).marks)
         self.assertEqual(quiet(bench.stack, 'made').marks, [])
 
+    def test_every_place_of_it_is_asked(self):
+        """The grid reads placed planes and never the shots, so it takes this stack, with the word on shots left out."""
+        broken = np.array(self.w.whole)
+        broken[60:140, 60:140] = np.mean(self.planes, 0)[60:140, 60:140]        # the drawn patch as the average has it
+        self.assertEqual(len(quiet(lost, self.w, at='grid')), 0)
+        self.assertGreater(len(quiet(lost, self.w, at='grid', master=broken)), 0)
+        with self.assertRaisesRegex(ValueError, 'never the shots'):
+            quiet(lost, self.w, at='grid', shots=False)
+
     def test_a_page_and_a_study_say_whose_picture_it_is(self):
         studies = importlib.import_module('bench.studies')      # the call has the module's name
         S = quiet(bench.stack, self.w.folder)

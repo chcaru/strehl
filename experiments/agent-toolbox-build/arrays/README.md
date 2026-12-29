@@ -158,6 +158,12 @@ from the start. Those of the first reading, on the whole strip without the tile,
 for 1 a, 1.143, 1.304, 1.190 for 1 b and +5.3, +3.2, -2.9 errors for 1 c. What is met and what is not is
 the same in both but for the colours of 1 c.
 
+**14: the first run of the other sets found five failures, all of this change.** One was real: `lost(w, at='grid')`
+was refused on every window, a camera's too, for `shots=` had got another default and the check above it had not been
+told. The lane's own tests and lines 4 and 14 had asked single places alone. It is mended, and the lane's set asks the
+grid now. The others: the call's first sentence was 9 signs too long, a line of the first screen 3 too long, and
+`finish` asked a stand-in for a window whether it had marks.
+
 **3: a fault that the line found.** A stack said to be folded in pieces, `pieces=`, ended the engine's
 card fold. The list said two half-stacks as well, and the engine keeps those only where all planes are one
 piece. The lane's own tests had not tried it. It is mended, with a test that failed first. Must fail, and
@@ -178,15 +184,28 @@ are other merges. A piece is no small whole.
 **4.** `lost`, `why`, `along`, `by_size` and `replay` at five places. Must fail: the planes upside down, 0
 of 25 the same. Ten folds with `planes=`, `inside=` and `without=` at two places are the same too.
 
-**7: what is missing.** Two of the line's roads do not carry the mark. A row of the shelf names a kind of
-subject in a person's words, and no photograph: nothing in it can say this. And no recipe is kept of such
-a stack (below). The first walk, of 37 roads, found 26, and some of the misses were real: the print of the
-photograph, the record beside a file that `develop` wrote, what `look` and `offer` say, a page of
-`compose`, a study, the counts of `judge`, and a master that lies alone. Each now says it. The rest were
-faults of the script. Told, and not mended: `peek`, `remake`, `sharpest`, `nearer`, `texture`, `foreign`,
-`windows` and `lies_on` end in an error on such a stack, or want other arguments than this walk gave, and
-only some of them say that it has no shots. The bench of `2e07d6ec9` opens no such stack: it ends in
-`KeyError: 'place'`, a stop but no plain word.
+**3: does main have that fault for a camera's stack? No.** It came with this change. The engine writes a camera's
+list itself, and says two half-stacks only where it folds in one piece (`halves_wanted` in `merge_cmd.rs`).
+MEASURED: the drawn stacks as shots, two of which are folded one plane a piece, fold under main's bench on the card
+and on the processor. `stack_from` writes its own list, and had always said half-stacks. The engine takes such a list
+at its word and ends in a panic, not in a sentence. No list that the engine or this bench writes says it now. A word of
+refusal in `window.rs` would be better; it was not built, for no line of the engine is changed here.
+
+**7: the fortieth road, a row of the shelf: NOT DONE.** The words are not in it. `used(subject, result, ...)` writes
+what a person says of a tool on one kind of subject, and is not told which photograph it was. It could carry them: the
+tool would have to remember the marks of the light that it was laid on, and the form of a row, which `shelf.py`
+checks, would need a field for them. That is the shelf's own form, and was left alone. A row has `made=True` today, for
+a made picture, and a person has to say it.
+
+**7: and no kept recipe**, which is not among the 40 (below).
+
+**7: what the walks found.** The first, of 37 roads, found 26. Some of the misses were real: the print of the
+photograph, the record beside a file that `develop` wrote, what `look` and `offer` say, a page of `compose`, a study,
+the counts of `judge`, and a master that lies alone. Each now says it. The rest were faults of the script.
+
+**7: told, and not mended.** `peek`, `remake`, `sharpest`, `nearer`, `texture`, `foreign`, `windows` and `lies_on`
+end in an error on such a stack, or want other arguments than this walk gave, and only some of them say that it has
+no shots. The bench of `2e07d6ec9` opens no such stack: it ends in `KeyError: 'place'`, a stop but no plain word.
 
 **12 e, told: six planes** give 1.006, 1.018, 1.007 for line 1 a and .998, .998, 1.000 for line 2 a.
 
@@ -194,6 +213,26 @@ only some of them say that it has no shots. The bench of `2e07d6ec9` opens no su
 average, and its spread is 15 to 25 steps where the average has 6 to 15: the sharp plane's noise reaches
 that far. Within, it is the sharp plane. No light or dark ring was found in the figures.
 NOT DONE: three tiles looked at by somebody who is not the author. They are in [pictures](pictures).
+
+## Where it meets other lanes
+
+Seven files of the bench were changed only so that the mark goes on (line 7). Lines added and taken away against
+main `7c607d73b`, and where:
+
+| File | + | - | Where, and what |
+| --- | --- | --- | --- |
+| `develop.py` | 15 | 1 | new `_say_origin`, after `_say_marks`; one line in `Picture.write`, inside `closed.new(out)`, right after `_export`; one word in `Picture.said` |
+| `judge.py` | 4 | 0 | one line each in `Counts.__init__`, in its print, in `judge` before `_deck`, in `_write` before `_put_key` |
+| `laid.py` | 3 | 1 | the import; two lines at the end of `Source.__init__` |
+| `overlay.py` | 1 | 1 | `ph.called(other)` for `ph.label(...)` in `of_picture` |
+| `photograph.py` | 17 | 3 | `_named`, which finds the master of such a folder; new `Stack.marks`; one line each in `turn`, `upright` and the print; new `called` |
+| `renders.py` | 4 | 1 | the import; three lines in `Row.__init__`, after `_read` |
+| `studies.py` | 6 | 4 | the import; the call of `_note` in `run`; `_note` takes `origin=` and puts it before the study's own line |
+
+A lane that sends every write through one check meets two places here that write: `_say_origin` writes the record beside a
+picture again, while the picture is still a part that nobody else sees, and `_note` writes `made.json`, as it did.
+Others were changed for the call itself: `__init__.py` (+16, -7), `lost.py` (+6, -2), `finish.py` (+5), `screens.py`
+(+2, -2), `sheet.py` (+1, -1), `replay.py` (+1), `through.py` (+1), `asked.txt` (+16).
 
 ## What it does not do
 

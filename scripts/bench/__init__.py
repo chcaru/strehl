@@ -1089,7 +1089,7 @@ def _filled_with(w):
     """In words, the switches that somebody filled a window with, of its merge or not. What changes no pixel, and what the bench
     itself sets, is left out."""
     given = (getattr(w, 'about', None) or {}).get('switches') or {}
-    its = getattr(w, 'marks', None)
+    its = _arrays.marks(w) if given or getattr(w, 'about', None) else []
     if its:
         return f', of {", ".join(its)}'
     known = _closed._register()

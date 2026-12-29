@@ -539,7 +539,7 @@ def _need(cells):
 @call
 def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None, guess=False, share=None, gate=None, pieces=None, mosaic=False, linear=False,
                placement=None, step=None, what='', store=None, program=None):
-    """Makes a stack of planes that are no shots: arrays of yours, a drawn scene, another program's TIFFs.
+    """Makes a stack of planes that are no shots: your own arrays, or another program's TIFFs.
 
     When: I drew this scene in numpy, so the truth is known. What does Strehl's merge make of it?
     Changes: nothing of yours. It keeps a folder in the store, arrays- and 24 signs, and never writes over one; delete that when nobody needs it. The arrays are only read.

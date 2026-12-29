@@ -10,7 +10,7 @@ A call that stands in no list is still shown, by its name, at the end: so a new 
 
 # What people want, and the calls for it. Without a hint where the line itself says it.
 TASKS = (
-    ('Begin', (('stacks', 'which photographs there are'), ('stack', "open one; author='...' signs"), ('made_stack', 'practise'), ('stack_from', 'of your own arrays'))),
+    ('Begin', (('stacks', 'which photographs there are'), ('stack', "open one; author='...' signs"), ('made_stack', 'practise'), ('stack_from', 'from arrays'))),
     ('Which render is this', (('renders', 'all masters'), ('first_look', 'is a new one sound'), ('lies_on', 'two the same, or shifted'))),
     ('See it', (('look', 'a place or the whole, versions side by side'), ('sheet', 'many places in rows, for a phone'))),
     ('Open one place of a stack', (('window', 'every shot there'), ('windows', 'those already kept'), ('refused', 'what went wrong on the way'))),

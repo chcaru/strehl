@@ -114,7 +114,7 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=None, stack=None, m
                 f' and takes no {", ".join(n + "=" for n in named)}' if named else ''))
         if most is not None and (isinstance(most, bool) or not isinstance(most, (int, np.integer)) or most < 1):
             raise ValueError(f'most={most!r} is how many places are named, from 1 on, or None for all')
-        if not shots:
+        if shots is not None and not shots:
             raise ValueError('at=\'grid\' reads the placed planes and never the shots: leave shots= out')
         from .grid import CELL, Grid
         cell = CELL if size is None else int(size)
