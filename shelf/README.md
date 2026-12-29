@@ -5,7 +5,8 @@ Tools that were made for one animal and may serve another. **Made from the cards
 `from bench.shelf import shelf, use, put`, then: `shelf('what is wrong, in your own words')` for the nearest,
 `use(name)` to load one, `use(name, mine=True)` for a copy to change, `put(it, 'one sentence')` for what the next
 animal may need. Without Strehl search `index.txt`, which also holds each switch of the engine that changes pixels.
-What is *loose* runs, once somebody has read that text of it (`read.txt`). Of the others the code can be read:
+What is *loose* runs, once somebody has read that text of it (`read.txt`: a name there is a claim, and its reader's own
+commit, which changes no program and no card, stands behind it). Of the others the code can be read:
 `use(name).text`. Whole finished things, each with its program, are the studies: `studies()`, in `studies/`. A chosen
 picture that can be made again from its merge is a finish: `remake()`, in `finishes/`.
 

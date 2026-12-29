@@ -13,6 +13,7 @@ file = "experiments/quality-fixes-2026-12-18/qf-hazefloor.md"
 author = "own agent"
 first = "Cyphogastra"
 hash = "68fad55372366e0e"
+wrote = "tb-build-m2a"
 
 [[ran]]
 subject = "Cyphogastra"

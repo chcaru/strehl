@@ -8,6 +8,8 @@
     python scripts/shelf.py --switches FILE             a fresh copy of the engine's register, then --write
     python scripts/shelf.py --read soft-floor "a name"  signs one tool: this person or agent, not its author, has read all of its
                                                         present text. It runs from then on, until its text changes
+    python scripts/shelf.py --signed origin/main        the rows of read.txt that are new since then, each with its commit: one that
+                                                        changes a program or a card as well is no reader's own
 """
 import importlib
 import pathlib
@@ -26,6 +28,12 @@ def main(words):
         S.write()
     elif words[:1] == ['--read'] and len(words) == 3:
         print(S.sign(*words[1:]))
+    elif words[:1] == ['--signed'] and len(words) == 2:
+        rows = S.signed_since(words[1])
+        for row, commit, wrong in rows:
+            print(f'{row} | {commit}' + (f' | NO READER\'S OWN: {wrong}' if wrong else ''))
+        print(f'{len(rows)} new, {sum(bool(w) for *_, w in rows)} of them not in a commit of its reader\'s own')
+        return 1 if any(w for *_, w in rows) else 0
     elif words[:1] in (['--check'], ['--check-cards']):
         wrong = S.check(cards_only=words[0] == '--check-cards')
         print('\n'.join(wrong) or 'the shelf is sound')

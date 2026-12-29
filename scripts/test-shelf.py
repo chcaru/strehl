@@ -610,7 +610,7 @@ class Shelf(unittest.TestCase):
         self.assertEqual(got, shelf_lines(said(S.shelf, 'mirrors turn pale')[1]))
         self.assertTrue(got)
         f = S.ROOT / 'shelf/pure/pure.py'
-        f.write_text(f.read_text('utf-8') + '\n# one line more\n', 'utf-8')
+        f.write_text(f.read_text('utf-8') + '\nMARGIN = 416\n', 'utf-8')
         self.assertEqual(run('--write').returncode, 0)
         self.assertEqual(run('--check-cards').returncode, 1)             # --write does not sign
         self.assertIn('pure: nobody has read this text', run('--check-cards').stdout)
@@ -629,7 +629,7 @@ class Shelf(unittest.TestCase):
         self.addCleanup(os.chdir, HERE)
         S.write()
         self.assertEqual((S.ROOT / 'shelf/read.txt').read_text('utf-8'), signed)
-        self.assertEqual([w.split(':')[0] for w in S.check()], ['pure'])
+        self.assertEqual({w.split(':')[0] for w in S.check()}, {'pure'})
         t, text = said(S.use, 'pure')
         self.assertIn('DOES NOT RUN YET', text)
         self.assertIn('ran.txt', t.text)
@@ -985,6 +985,111 @@ class Review(unittest.TestCase):
     # --- the pointer
     def test_the_pointer_never_sends_anybody_to_a_refused_tool(self):
         self.assertNotIn('refused for everybody', S.pointer('discs of light behind a wing'))
+
+
+class Signed(unittest.TestCase):
+    """What a signature covers, who may give one, and that no harm is offered as a cure. Each stood open on main at 2e07d6ec9."""
+
+    setUp, copy = Shelf.setUp, Shelf.copy
+
+    def program(self, name, text, form='python'):
+        """A program beside a card that has none, as somebody would add one."""
+        d = S.ROOT / 'shelf' / name
+        (d / f'{name}.py').write_text(text, 'utf-8')
+        card = (d / 'card.toml').read_text('utf-8')
+        if not (S.ROOT / '.git').exists():                              # git tells the branch, and a plain folder has none
+            card = card.replace('[from]\n', '[from]\nwrote = "somebody-else"\n')
+        (d / 'card.toml').write_text(re.sub(r'(?m)^form = .*', f'form = "{form}"', card), 'utf-8')
+        S.write()
+
+    def last(self, words):
+        return said(S.shelf, words)[1].splitlines()[-1]
+
+    def test_a_word_on_the_card_cannot_choose_another_function(self):
+        self.program('mend', 'def other(light):\n    return light * 0\n\n\ndef mend(light):\n    return light * .5\n')
+        S.sign('mend', 'a test')
+        one = np.ones((8, 8, 3), np.float32)
+        self.assertEqual(S.use('mend', quiet=True)(one).mean(), .5)
+        f = S.ROOT / 'shelf/mend/card.toml'
+        f.write_text(f.read_text('utf-8').replace('[from]\n', '[from]\nmain = "other"\n'), 'utf-8')
+        self.assertTrue([w for w in S.check() if w.startswith('mend') and 'main' in w], 'the check says nothing')
+        with self.assertRaisesRegex(S.Refused, 'main'):
+            S.use('mend', quiet=True)(one)
+
+    def test_who_wrote_it_is_on_its_card_and_cannot_sign_it(self):
+        self.program('mend', 'def mend(light):\n    return light\n')
+        f = S.ROOT / 'shelf/mend/card.toml'
+        text = f.read_text('utf-8')
+        f.write_text(re.sub('(?m)^wrote = .*\n', '', text), 'utf-8')
+        self.assertTrue([w for w in S.check() if w.startswith('mend') and 'wrote' in w], 'nobody says who wrote it')
+        with self.assertRaisesRegex(S.Refused, 'wrote'):
+            S.sign('mend', 'a test')
+        f.write_text(re.sub('(?m)^wrote = .*\n', '', text).replace('[from]\n', '[from]\nwrote = "a-lane"\n'), 'utf-8')
+        for who in ('a-lane', 'A lane', 'a-lane again'):
+            with self.subTest(who=who), self.assertRaisesRegex(S.Refused, 'wrote'):
+                S.sign('mend', who)
+        S.sign('mend', 'another-lane')
+        row = S.ROOT / 'shelf/read.txt'
+        row.write_text(row.read_text('utf-8').replace('another-lane', 'a-lane'), 'utf-8')      # typed by hand
+        self.assertTrue([w for w in S.check() if w.startswith('mend') and 'a-lane' in w], 'its author signed it, and the check is content')
+
+    def test_the_branch_that_wrote_it_cannot_sign_under_another_name(self):
+        git = lambda *a: subprocess.run(['git', '-c', 'user.name=a', '-c', 'user.email=a@example.org', '-c', 'core.autocrlf=false', *a],
+                                        cwd=S.ROOT, check=True, capture_output=True)
+        git('init', '-q', '-b', 'impl/a-lane')
+        git('add', '.'), git('commit', '-q', '-m', 'as it was')
+        self.program('mend', 'def mend(light):\n    return light\n')
+        self.assertIn('wrote = "a-lane"', (S.ROOT / 'shelf/mend/card.toml').read_text('utf-8'))
+        self.assertNotIn('a-lane', (S.ROOT / 'shelf/split/card.toml').read_text('utf-8'), 'a text that it did not touch became its own')
+        with self.assertRaisesRegex(S.Refused, 'branch'):
+            S.sign('mend', 'the shelf lane')
+        git('checkout', '-q', '-b', 'impl/a-reader')
+        with self.assertRaisesRegex(S.Refused, 'commit'):
+            S.sign('mend', 'a-reader')                                  # what nobody can look up again is not signed
+        git('add', '.'), git('commit', '-q', '-m', 'a program')
+        S.sign('mend', 'a-reader')
+        (S.ROOT / 'shelf/mend/mend.py').write_text('def mend(light):\n    return light * 1\n', 'utf-8')
+        with self.assertRaisesRegex(S.Refused, 'write'):
+            S.sign('mend', 'a-reader')                                  # its card is of the older text, and names its older writer
+        S.write()
+        with self.assertRaisesRegex(S.Refused, 'branch'):
+            S.sign('mend', 'a third')                                   # a reader who mends it has written it
+        git('checkout', '-q', '-b', 'impl/a-third')
+        git('add', '.'), git('commit', '-q', '-m', 'mended')
+        S.sign('mend', 'a third')
+        self.assertIn('no commit', S.signed_since('impl/a-lane')[0][2])
+        git('add', '.'), git('commit', '-q', '-m', 'read')
+        self.assertEqual([(r.split(' | ')[0], w) for r, _, w in S.signed_since('impl/a-lane')], [('mend', '')])
+        (S.ROOT / 'shelf/mend/mend.py').write_text('def mend(light):\n    return light * 2\n', 'utf-8')
+        S.write()
+        row = S.ROOT / 'shelf/read.txt'
+        row.write_text(re.sub('mend \\| [0-9a-f]{16}', f"mend | {S.cards()['mend'].card['from']['hash']}", row.read_text('utf-8')), 'utf-8')
+        git('add', '.'), git('commit', '-q', '-m', 'both at once')
+        self.assertIn('mend', S.signed_since('impl/a-lane')[0][2], 'one commit brought a program and its signature')
+
+    def test_a_refused_tool_is_never_the_cure(self):
+        words = 'discs of blurred glints behind a thin wing drawn as if sharp'
+        for name in ('fine-floor', 'hunt'):
+            self.program(name, f'def {name.replace("-", "_")}(light):\n    return light\n')
+            S.sign(name, 'a test')
+        for ask, name in ((words, 'fine-floor'), (S.cards()['hunt'].card['answers'], 'hunt')):
+            got, out = said(S.shelf, ask)
+            self.assertIn(name, [e.name for e in got])
+            self.assertNotIn(f"use('{name}') loads it", out)
+            self.assertNotRegex(out, f'can run here[^.]*{name}')
+        self.assertIn('refused for everybody: It takes light from real small things', self.last(words))
+        self.assertNotIn('fine-floor', S.pointer(words))
+        tried = said(S.shelf, np.full((64, 64, 3), .2, np.float32))[0]
+        self.assertNotIn('fine-floor', tried.arrays)
+        self.assertIn('refused for everybody', tried.could_not['fine-floor'])
+        self.assertIn('split', said(S.shelf, 'halos beside contrast, details without colour fringes')[1])
+
+    def test_what_is_offered_tells_its_harm_in_the_same_line(self):
+        for name, ask in (('split', S.cards()['split'].card['answers']), ('haze', S.cards()['haze'].card['answers'])):
+            last = self.last(ask)
+            self.assertIn(f"use('{name}') loads it", last)
+            first = S.cards()[name].harms
+            self.assertIn(first[0][1][:40] if first else 'ails on', last)
 
 
 TABLE = np.float32([1, .5, 2])

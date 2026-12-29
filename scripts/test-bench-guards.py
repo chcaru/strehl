@@ -594,7 +594,7 @@ class Guards(unittest.TestCase):
         """No name proves a reading. But the names of nobody, and the author's own in other letters, are none."""
         shelf = self.root / 'repository'
         (shelf / 'shelf').mkdir(parents=True)
-        e = types.SimpleNamespace(loose=True, author='the maker', file=self.root / 'tool.py')
+        e = types.SimpleNamespace(loose=True, author='the maker', file=self.root / 'tool.py', card={'from': {'hash': S._print_of('def tool(p): return p')}})
         e.file.write_text('def tool(p): return p')
         with mock.patch.object(S, 'cards', lambda *_: {'tool': e}), mock.patch.object(S, 'ROOT', shelf):
             for who in ('agent', 'own agent', 'Own  Agent', 'another own agent', 'author unknown', 'The Maker', ' the  maker ', 'its person',
