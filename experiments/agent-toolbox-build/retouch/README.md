@@ -1,0 +1,174 @@
+# `new_edges`, `body` and `retouch`: the record
+
+The pass lines are in [lines.md](lines.md). They were read by somebody else before anything was counted,
+and changed by that reader. This page says what was built, what was measured, and which lines are not
+met.
+
+## The even bend: the reference of R1 at the joints
+
+[A program of its own](even-bend.py), which imports nothing of the bench, bends made skin forth and back
+along one arc of 3 half widths, and turns the same skin as one stiff piece. Both read by Lanczos with 4
+lobes. What differs after both ways, within 1.5 half widths of the joint (MEASURED, `python -B
+experiments/agent-toolbox-build/retouch/even-bend.py`):
+
+| Detail, px | Degrees | Half width, px | Even bend over stiff turn, rms | 99th hundredth |
+| --- | --- | --- | --- | --- |
+| 0.8 | 5 | 18 | 0.87 | 0.89 |
+| 0.8 | 5 | 35 | 0.93 | 0.98 |
+| 0.8 | 15 | 18 | 1.01 | 1.07 |
+| 0.8 | 15 | 35 | 1.00 | 0.97 |
+| 0.8 | 25 | 18 | 1.01 | 1.01 |
+| 0.8 | 25 | 35 | 1.01 | 1.04 |
+| 1.5 | 5 | 18 | 0.92 | 0.95 |
+| 1.5 | 5 | 35 | 0.92 | 0.93 |
+| 1.5 | 15 | 18 | 0.92 | 0.91 |
+| 1.5 | 15 | 35 | 0.92 | 0.91 |
+| 1.5 | 25 | 18 | 0.86 | 0.81 |
+| 1.5 | 25 | 35 | 0.90 | 0.92 |
+
+It stays within 1.07 everywhere. So the stricter bound was in reach, and by the words of the line it
+holds up to 25 degrees too: 1.25 times the stiff turn. **The lane had argued that no build could do
+better than its first bend. That was wrong.** That bend, which stretches the angle round the joint and
+lets a stiff part begin at once, stood at 1.58 and 1.66 in the two hardest cases. It is not used.
+
+## `body` and `retouch`: a part that turns, is drawn or is covered
+
+`field(S, 'body', {...})` names the parts of an animal and what each hangs on. On a photograph they are
+kept; on a finished file they are handed out. `retouch` turns a part along its joints, with all that
+hangs on it, lays another in its place or covers a fault. Each step is kept as what was asked, in the
+places of the first picture, so a step in the middle can be taken out and the later ones are done anew.
+
+**The bend.** Each bone carries the skin about it as one stiff piece, and at a joint an arc of 3 half
+widths leads from the one to the other. A bone that does not turn does not move. The 12 made cases of
+the even bend, read forth and back by the call's own bend, beside the stiff turn at the same px
+(MEASURED, `python -B experiments/agent-toolbox-build/retouch/bend-cases.py`):
+
+| Where | rms over the stiff turn's | 99th hundredth |
+| --- | --- | --- |
+| Within 1.5 half widths of the joint | .85 to 1.03 | .82 to 1.08 |
+| The whole arm | .73 to .80 | .87 to .93 |
+
+A hinge and a linear kernel are over 1.25 at 25 degrees, as they must be. **Two builds before it are
+gone.** The first is named above. The second drew each arc through its joint: its joints landed to the
+last digit, but it tipped the bones beside them, so a thigh that was to stay turned by about a degree
+(DERIVED). The price of the third: the skin right at an inner joint comes in where the bend grows
+sharper, by 3.5 px at 25 degrees for a leg 33 px wide.
+
+**On made pictures only.** No line of the table is counted yet: R1 to R13 ask for real animals. What the
+tests hold, on a made animal whose every px is known (`python scripts/test-bench-retouch.py`, MEASURED):
+
+| Line | What the test holds | Must fail, and does |
+| --- | --- | --- |
+| R1 | a leg turned at two joints and back, from the finished file: within 1.25 times a stiff turn by each bone's own angle | the joints 1 px beside; a linear kernel; a hinge |
+| R1, its twin | no move gives the picture bit for bit; a move by 7 whole px is exact where the mask is whole | |
+| R2 | three discs in the picture and in a map: within 1 px, and no new number in the map | |
+| R3 | the light's own address, read from the finished file: within 1 px | |
+| R4 | one leg over another, and under it by `under=`; `part=` names the lower one | |
+| R7, twin | nothing outside the part's old and new place changes, and what is laid bare is black | |
+| R8b, R9 | with no shot the answer and the record say "not known" in words | 0, an empty list and nothing are refused |
+| R10 | step 3 of 5 out: the file equals the one made of the other four | |
+| R11 | half strength, half the angle, one leg; other lengths are named | |
+| R12 | drawn, moved and ground are told apart; another animal is named in the mark | no name for it: refused |
+| R13 | shin and foot go along with the thigh, within 1 px | a ring of holders; a holder that is no part |
+| R14 | no file is written over, and none into a folder that holds shots | each is tried |
+
+**Three faults that the first run found, and their cures.** A part that was asked to go nowhere had its
+rim mixed anew; now nothing is written. The soft rim of the body's own edge was wiped as if it were the
+glow of the leg; now skin that stays keeps its rim. A bone that did not turn was lifted and laid down,
+which drew skin at the shoulder; now its px stay.
+
+**Two more, found by looking at the pictures and by no count.** A leg turned from its root left bites in
+the outline of the body. Two causes. What lay under the leg was guessed from the nearest px; a part of a
+*body* now has the other parts to say how the skin goes on. And the black ground beside the leg, inside
+its mask, was laid over the body; now ground stays behind, and so does the half lit rim beside it, which
+drew a dark hairline. Px that lie more than 1 px on the wrong side of the outline, round the old place
+and the new one: 66 before, and under 10 now (MEASURED,
+`test_the_edge_of_the_body_goes_on_under_a_part_that_left`). A leg that is named wider than it is still
+takes a chip of the body along; the page says so.
+
+**`new_edges` loaded scipy at every start of the bench.** So one test of `test-bench-env.py` failed from
+6c2494665 to eaaba5c33, and it was this lane's fault: main passes it. It is loaded now when a count
+needs it, and all 18 pass. The `scripts` of main alone, without the rest of the repository, print a first
+screen of 46 lines where 45 are allowed; on a whole checkout of main there are 45 (VERIFIED, by another).
+
+**Two tests that were wrong, and not the call.** One held every bone to a stiff turn by 20 degrees,
+where the line says *by the same angle*: beside black ground a turn by 5 loses more than one by 20 (.62
+against .46 to .58). It is now each bone's own angle; the bound did not move. The other read a light's
+address where black was mixed in, within 4 px of the leg's edge; a third colour, the same all over, now
+tells such px, and they are not asked.
+
+**What is told and not cured.** Where a part is turned out of skin, at a shoulder, the call draws skin,
+marks it *drawn* and names the new hard edges that it leaves. On the made animal a leg turned from its
+root by 25 degrees leaves 1, with a step of 128 of 255, where its cut end lies across the body; by 12
+degrees none is named (MEASURED, no shot given, so that says nothing of held px). Cut a part where the
+animal has an edge.
+
+## `new_edges`: hard edges that a change left
+
+**One judge, and not two.** The lane of the near calls was going to build this call in its next round.
+This is meant to be that call too. The measure is not this lane's: it is the one of the black jewel
+beetle's mends, in the words of the reader who settled it. A side is a step between two neighbours of
+over 10 of 255 in one colour, more than each reference has in the same direction within 1 px. What lies
+within 2 px of an edge of the old picture is not new. Eight sides or more that touch are an edge, and a
+chain is made whole before anybody asks whose it is.
+
+What is new beside that measure: a picture of any size, read in squares, with chains that run on over
+their borders; and `giver=`, the light as it was where it came from. With it an edge is *made*, by the
+change, or *carried*: the giver had it already and the sharp shot has none.
+
+| Checked | Found | |
+| --- | --- | --- |
+| The same edges as the program of the mends, 60 made pictures of random size, 1 to 3 shots | 60 of 60 | MEASURED |
+| First lot, a block of 25 steps at 40 places: black jewel beetle against its freed shot; Cyphogastra alone | **35**; 37 (36 were asked) | MEASURED, **NOT MET** |
+| Second lot, after the reader had changed the bar: the same two | 37; 38 (32 are asked) | MEASURED, met |
+| Second lot, plants that lie blind, by the line's rule | 2; 1 (12 at the most) | MEASURED, met |
+| Second lot, misses at plants that do not lie blind | **3**; 1 (1 at the most, each animal) | MEASURED, **NOT MET** |
+| Third lot, R8c: what the call says of 40 blocks that it hid for itself, and what a test from outside finds of its own 40 | beetle 38 and 39; Cyphogastra 40 and 40 (6 apart at the most) | MEASURED, met |
+| the same, the call's 10 steps set to 22 | 14 and 9 found; both begin "I see badly here" | MEASURED, fails as it must |
+| the same, a call that lays its blocks on flat black | caught by where they lay, on both | MEASURED, fails as it must |
+| Both lots and both animals: the rim faded over 8 px; the picture moved by half a px; by 2 px | 0; 0; 40 each | MEASURED, met |
+| The turned-down beetle at 4324, 3228, against the freed shot | named: 5 edges within 29 px, of 67 in all | MEASURED, met |
+| the same, against the shot and that of every plane | 8 edges there, of 80 | MEASURED |
+| the same with no shot | begins "Not known"; at least 425 edges, true detail among them | MEASURED |
+| the same with no shot, but the giver with nothing held | begins "Not known"; at least 40, 9 of them there | MEASURED |
+| the same with no shot, and the giver as the finish gave it | **finds none, and refuses to say 0**: `.count`, `.sides`, `.edges` | MEASURED, met |
+
+`python -B experiments/agent-toolbox-build/retouch/edges-real.py KEPT OLD TURNED-DOWN OTHER` made all
+rows but the first; [the script](edges-real.py) says in its head what was fixed before each lot.
+
+**The line that is not met, and a cause that was wrong.** This page said at first that the missed blocks
+lie on skin whose steps are as high as the block. That is not so. By the line's rule only one of the 13
+misses in both lots lies blind, and one has a rim of which no side does. What the 13 share (MEASURED, by
+a look at the lots that were already counted): at a third of the rim or more no side counts, so the
+chain falls into pieces of under 8. Two things do that. The skin's own step there runs the other way and
+eats a part of the block's; the rule asks only what the reference steps, and not that. And in several,
+most of them on the beetle, a colour stood near black or white, so the plant was cut off and was no 25
+steps there. No other share of the rim, taken as the bound, parts the misses from the hits either. The
+rule for blind places was therefore taken out, on the reader's word, and stays here as a failure.
+Nothing was tuned on these lots.
+
+**The call tries its own sight.** At each use it hides 40 blocks in what it is asked about, one at a
+time and in memory only, and its first sentence says how many of them it found. Under four in five it
+begins with *I see badly here*. The lot is drawn from the pictures, so asking again gives the same. It
+adds about half a second (1.2 s in place of .7 and .8, on the mends of the beetle and on 2048 px of the
+Cyphogastra; the PC was not quiet). About one small block in twelve is missed (13 of 160 in the first
+two lots), and the count speaks for blocks of 25 steps, not for fainter or softer ones. It does not see
+px that a finish held either: on the turned-down beetle with its own giver it finds 40 of its 40 blocks,
+and none of the 67 edges.
+
+**No shot, no clean bill.** Px that the finish held in the light that is taken cannot be seen without
+the sharp shot: every one of the 67 edges goes unnamed. That is how the blocks came into the beetle, and
+it is how a retouch of a bare file will mostly run. So where no shot was given and nothing is found, the
+call refuses with a ValueError, by whatever name it is asked, and its answer begins with *Not known: no
+sharp shot*.
+
+**The sets that need a program** (MEASURED, `python experiments/agent-toolbox-build/with-a-program.py`, main's
+programs of 9deea64dc, `crates` the same as here). At 91eb132ba 11 of 12 sets were well; `help` failed 2 of
+96, both this lane's fault: the page of `retouch` did not say how to be rid of its files, and a test still
+asked that `field` say of joints that nothing uses them. At 0cb79a173 `help` alone, again: 96 ran, none
+failed, none skipped. The other 11 sets were not run again; between the two lie one sentence of a page, one
+line of a test and this record.
+
+**A breach of the quiet flag.** For about twenty minutes on 2026-12-29 this lane started light Python,
+one job at a time, under a flag whose words forbade it; the starter had looked for the flag and not read
+it. No timing and no fill ran then. The starter now reads the words before every start.

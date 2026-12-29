@@ -426,16 +426,6 @@ class Pages(unittest.TestCase):
             self.assertRegex(desktop.read_text(encoding='utf-8'), r'\| Ctrl Z / Ctrl Shift Z \| everywhere \| undo')
         self.assertIn('Undo is not built', said(None))
 
-    def test_the_proof_by_hand_for_what_you_draw_proves_it(self):
-        proof = re.search(r'numpy\.array_equal\(.*\)$', H._planned()['retouch'].hand[0])[0]
-        before, mask = np.arange(48.0).reshape(4, 4, 3), np.zeros((4, 4))
-        mask[1:3, 1:3] = 0.5
-        after = before + mask[..., None]
-        names = {'numpy': np, 'before': before, 'after': after, 'mask': mask}
-        self.assertTrue(eval(proof, names))
-        after[0, 0, 0] += 1                                         # one value outside the mask
-        self.assertFalse(eval(proof, names))
-
     def test_a_file_named_for_the_way_by_hand_is_there(self):
         self.assertEqual([(p.name, key) for p in H._planned().values() for key in p.tonight if not H._tonight([key])], [])
         named = re.findall(r'experiments/[\w./-]+', ' '.join(h for p in H._planned().values() for h in p.hand))
@@ -560,7 +550,7 @@ class Pages(unittest.TestCase):
             self.assertRegex(said('this pit looks painted'), r'to ".*":\s+window \(a call\)')
             crumb = said('I want to take a crumb off an eye')
             self.assertRegex(crumb, r'to ".*":\s+cover \(a call\)')
-            self.assertIn('retouch is not built, and by hand it goes so', said('straighten a leg that is bent'))
+            self.assertRegex(said('straighten a leg that is bent'), r'to ".*":\s+retouch \(a call\)')
             self.assertRegex(' '.join(said('delete the old shots').split()), r'to "delete the old shots": guards \(what cannot be taken back\)')
             self.assertIn('Nothing here fits', said('zymurgy'))
             self.assertEqual((Path(t) / 'help-found-nothing.txt').read_text(), 'zymurgy\n')
@@ -763,9 +753,9 @@ class Asking(unittest.TestCase):
         self.assertNotIn('seam (a call)', text)
 
     def test_the_way_by_hand_of_a_call_that_is_not_built_comes_only_when_it_lies_near(self):
-        by_hand = ' '.join(' '.join(H._by_hand('retouch')).split())
-        self.assertIn(by_hand, self.answer((0.4, 'fold'), (0.31, 'retouch')))
-        self.assertNotIn(by_hand, self.answer((0.4, 'fold'), (0.29, 'retouch')))
+        by_hand = ' '.join(' '.join(H._by_hand('layer')).split())
+        self.assertIn(by_hand, self.answer((0.4, 'fold'), (0.31, 'layer')))
+        self.assertNotIn(by_hand, self.answer((0.4, 'fold'), (0.29, 'layer')))
 
     def test_what_is_said_of_the_shelf_is_true(self):
         """"No tool on the shelf shares two of these words" stood in 24 answers of 141 where one did."""
@@ -1683,7 +1673,7 @@ class Photograph(unittest.TestCase):
         self.assertEqual(self.cost(look, S, preset='Web'), 0)
 
     def test_what_field_hands_out(self):
-        self.says('field', "1.0 the sensor's white", '0 to 65535', 'three corners or more', '0 is a hard edge', 'Nothing uses them yet')
+        self.says('field', "1.0 the sensor's white", '0 to 65535', 'three corners or more', '0 is a hard edge', 'retouch turns the bones between them')
         S, field = self.S, bench.field
         self.assertEqual(field(S, 'master').shape, (900, 600, 3))
         picture = field(S, 'picture')

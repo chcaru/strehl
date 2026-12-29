@@ -1,0 +1,560 @@
+"""`new_edges`, the judge of hard edges, and `retouch` with the body: parts that turn, are drawn or covered. On made skin and a made animal, with faults put in on purpose. No engine and no card. Run: python scripts/test-bench-retouch.py"""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
+
+import cv2
+import numpy as np
+import tifffile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench                                            # noqa: E402
+from bench import new_edges, retouch                    # noqa: E402
+
+ED, JO, RT = (sys.modules['bench.' + n] for n in ('edges', 'joints', 'retouch'))
+
+
+def skin(h=600, w=700, seed=3, size=1.6):
+    a = cv2.GaussianBlur(np.random.default_rng(seed).normal(0, 1, (h, w, 3)).astype(np.float32), (0, 0), size)
+    return np.clip(110 + 18 * a / a.std(), 0, 255)
+
+
+def bits(a):
+    return np.uint16(np.clip(a, 0, 255) * 257 + .5)
+
+
+def moved(a, by):
+    return cv2.warpAffine(a, np.float32([[1, 0, by], [0, 1, by]]), a.shape[1::-1], flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+
+
+class HardEdges(unittest.TestCase):
+    """What is planted is found, what is honest is not, and a chain stays whole wherever the squares that are read meet."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.skin = skin()
+        cls.at = [(40 + 105 * k, 40 + 108 * r) for r in range(5) for k in range(6)]         # x, y of the corners
+
+    def patched(self, height, width, step, fade=0):
+        out, inside = self.skin.copy(), np.zeros(self.skin.shape[:2], np.float32)
+        for k, (x, y) in enumerate(self.at):
+            inside[y:y + height, x:x + width] = 1 if k % 2 else -1
+        if fade:
+            inside = cv2.blur(inside, (fade, fade))
+        return out + step * inside[..., None]
+
+    def found(self, answer, reach=12):
+        return sum(any(abs(e.x - x - 4) <= reach and abs(e.y - y - 4) <= reach for e in answer) for x, y in self.at)
+
+    def test_a_block_is_named_at_its_place(self):
+        for h, w in ((6, 7), (8, 8), (5, 16)):
+            r = new_edges(bits(self.skin), bits(self.patched(h, w, 25)), bits(self.skin))
+            self.assertGreaterEqual(self.found(r, 18), 27, (h, w, r))
+
+    def test_a_rim_that_fades_is_not(self):
+        self.assertEqual(new_edges(bits(self.skin), bits(self.patched(20, 20, 25, fade=9)), bits(self.skin)).count, 0)
+
+    def test_the_picture_itself_is_clean(self):
+        r = new_edges(bits(self.skin), bits(self.skin), bits(self.skin))
+        self.assertEqual((r.count, r.asked), (0, 0))
+
+    def test_half_a_pixel_is_no_edge_and_two_pixels_are(self):
+        """The controls of the picture lane: a shot laid half a px beside its place, and one laid 2 px beside it."""
+        on = np.zeros(self.skin.shape[:2], bool)
+        for x, y in self.at:
+            on[y:y + 30, x:x + 30] = True
+        named = [self.found(new_edges(bits(self.skin), bits(moved(self.skin, by)), bits(self.skin), inside=on), 40) for by in (.5, 2)]
+        self.assertLessEqual(named[0], 1)
+        self.assertGreaterEqual(named[1], 27)
+
+    def test_a_chain_over_the_border_of_two_squares_is_one(self):
+        flat = np.full((1200, 1200, 3), 90, np.uint8)
+        new = flat.copy()
+        new[500:530, 300:900] += 30
+        r = new_edges(flat, new)
+        self.assertEqual((r.count, r.edges[0].sides, r.edges[0].box[2:]), (1, 2 * 600 + 2 * 30, (602, 32)))
+
+    def test_seven_sides_are_no_edge_and_eight_are(self):
+        flat = np.full((60, 60, 3), 90, np.uint8)
+        for (h, w), count in (((1, 2), 0), ((2, 2), 1)):                        # 6 sides, and 8
+            new = flat.copy()
+            new[30:30 + h, 30:30 + w] += 40
+            self.assertEqual(new_edges(flat, new, flat).count, count)
+
+    def test_what_the_old_picture_had_is_not_new(self):
+        old = self.patched(8, 8, 25)
+        new = old.copy()
+        new[:300] += 3
+        r = new_edges(bits(old), bits(new), bits(self.skin))
+        self.assertEqual(r.count, 0, r)
+        self.assertGreater(r.old[0], 10)
+
+    def test_a_block_that_the_giver_had_is_carried_and_a_rim_is_made(self):
+        giver, new = self.skin.copy(), self.skin.copy()
+        giver[100:109, 100:109] += 30                                           # held by the finish where the light was taken
+        new[80:140, 80:140] = giver[80:140, 80:140]
+        new[300:320, 300:320] += 30                                             # a rim of the laying itself
+        known = new_edges(bits(self.skin), bits(new), bits(self.skin), giver=bits(giver))
+        self.assertEqual({(e.kind, e.y // 100) for e in known}, {('carried', 1), ('made', 3)} if known.edges[0].y > 90 else None, known)
+        self.assertIn('carried from the giver', repr(known))
+        blind = new_edges(bits(self.skin), bits(new), giver=bits(giver))
+        self.assertEqual([e.kind for e in blind], ['made'])
+        self.assertTrue(repr(blind).startswith('Not known: no sharp shot'), blind)
+        self.assertIn('at least 1 new', repr(blind))
+        self.assertIn('no shot there', repr(blind))
+        self.assertNotIn('Not known', repr(known))
+
+    def test_an_edge_that_one_plane_has_is_not_named_by_every_plane(self):
+        new, other = self.skin.copy(), self.skin.copy()
+        new[200:220, 200:220] += 30
+        other[200:220, 200:220] += 30
+        r = new_edges(bits(self.skin), bits(new), bits(self.skin), planes=[bits(other)])
+        self.assertEqual([e.by for e in r], ['the shot'])
+        r = new_edges(bits(self.skin), bits(new), bits(self.skin), planes=[bits(self.skin)])
+        self.assertEqual([e.by for e in r], ['the shot + every plane'])
+
+    def test_no_clean_bill_without_a_shot(self):
+        """R8b. The giver brings its held block along, and nothing here can see it: every way to read a 0, a nothing or a no must fail."""
+        new = self.skin.copy()
+        new[100:109, 100:109] += 30
+        for more in ({'giver': bits(new)}, {}):
+            old = bits(self.skin) if more else bits(new)                        # without a giver: a change that is too soft to have an edge
+            r = new_edges(old, bits(new if more else new + 3), **more)
+            for read in (lambda: r.count, lambda: r.sides, lambda: r.edges, lambda: len(r), lambda: bool(r), lambda: list(r), lambda: not r, lambda: not r.count, lambda: getattr(r, 'count', 0)):
+                with self.assertRaisesRegex(ValueError, '^Not known: no sharp shot'):
+                    read()
+            self.assertTrue(repr(r).startswith('Not known: no sharp shot'), r)
+            self.assertNotIn('0 new', repr(r))
+        r = new_edges(bits(self.skin), bits(new), bits(self.skin), giver=bits(new))
+        self.assertEqual([e.kind for e in r], ['carried'])
+        clean = new_edges(bits(self.skin), bits(self.skin + 3), bits(self.skin))
+        self.assertEqual((clean.count, len(clean), bool(clean)), (0, 0, False))
+        self.assertRegex(repr(clean).splitlines()[0], '^0 new hard edges, 0 sides; of 40 small blocks that I hid here I found [34]')
+
+    def test_the_call_hides_blocks_of_its_own(self):
+        """R8c: where they lie, that they are the same when asked again, in no picture and among no edges, and that a call which cannot see says so first."""
+        old = bits(self.skin)
+        old[:, 350:] = 0                                                        # cut ground, asked about as well
+        new = old.copy()
+        new[100:140, 100:140] = bits(self.skin + 30)[100:140, 100:140]
+        kept, on = new.copy(), np.ones(old.shape[:2], bool)
+        r = new_edges(old, new, old, inside=on)
+        self.assertEqual(len(r.hidden), 40)
+        self.assertEqual((sum(h.step > 0 for h in r.hidden), sorted({(h.height, h.width) for h in r.hidden})), (20, [(5, 16), (6, 7), (8, 8)]))
+        taken = np.zeros(old.shape[:2], int)
+        for h in r.hidden:
+            c = np.s_[h.y:h.y + h.height, h.x:h.x + h.width]
+            v = new[c] / 257
+            taken[c] += 1
+            self.assertTrue((v.max(-1) > 2).all() and v.min() + h.step >= 0 and v.max() + h.step <= 255, h)
+        self.assertEqual(taken.max(), 1)
+        self.assertTrue((new == kept).all())
+        self.assertEqual((r.count, r.edges[0].box), (1, (99, 99, 42, 42)))
+        self.assertEqual(r.hidden, new_edges(old, new, old, inside=on).hidden)
+        self.assertGreaterEqual(sum(h.found for h in r.hidden), 36)
+        with mock.patch.object(ED, 'STEP', 22.):
+            self.assertTrue(repr(new_edges(old, old, old, inside=on)).startswith('I see badly here: of 40 small blocks'))
+            self.assertRegex(repr(new_edges(old, old, inside=on)), '^Not known: no sharp shot was given, and I see badly here: of 40')
+        small = np.zeros(old.shape[:2], bool)
+        small[10:22, 10:40] = True
+        self.assertIn('too few places to try', repr(new_edges(old, old, old, inside=small)))
+        self.assertIn('too few places to try, 0', repr(new_edges(old, old, old, inside=np.arange(700)[None] + np.zeros((600, 1)) > 400)).replace(' how well I see here', ''))
+
+    def test_places_are_told_in_the_photograph(self):
+        flat = np.full((60, 60, 3), 90, np.uint8)
+        new = flat.copy()
+        new[30:40, 20:30] += 40
+        e, = new_edges(flat, new, corner=(1000, 2000))
+        self.assertEqual(e.box, (1019, 2029, 12, 12))
+
+    def test_files_are_only_written_new_and_wrong_sizes_are_refused(self):
+        flat = np.full((60, 60, 3), 90, np.uint8)
+        new = flat.copy()
+        new[30:40, 20:30] += 40
+        r = new_edges(flat, new)
+        with tempfile.TemporaryDirectory() as d:
+            r.save(Path(d) / 'a.png')
+            with self.assertRaises(Exception):
+                r.save(Path(d) / 'a.png')
+        self.assertEqual(r.crop(0).shape, (49, 147, 3))
+        with self.assertRaises(ValueError):
+            new_edges(flat, new[1:])
+        with self.assertRaises(ValueError):
+            new_edges(flat, new, inside=np.ones((3, 3)))
+
+
+def animal(h=560, w=720):
+    """A made animal on black ground, both sides alike but for the fine skin: a body, and two legs of three bones each. ([y, x, 3] in steps of 255, the joints of the left leg, of the right one)."""
+    left = np.array([(300., 240.), (215., 215.), (130., 270.), (95., 380.)])
+    right = np.stack([720 - left[:, 0], left[:, 1]], 1)
+    light, dist = np.zeros((h, w), np.float32), lambda p, q, X, Y: np.hypot(X - p[0] - (t := np.clip(((X - p[0]) * (q - p)[0] + (Y - p[1]) * (q - p)[1]) / ((q - p) @ (q - p)), 0, 1)) * (q - p)[0], Y - p[1] - t * (q - p)[1])
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    for legs in (left, right):
+        for a, b in zip(legs[:-1], legs[1:]):
+            light = np.maximum(light, np.clip(16.5 - dist(a, b, X, Y), 0, 1))
+    light = np.maximum(light, np.clip(1.5 * (90 - np.hypot((X - 360) / 1., (Y - 260) / 1.6)), 0, 1))
+    return np.clip(skin(h, w, 8, 1.2) * light[..., None], 0, 255), left, right
+
+
+def round_(p, wide=22):
+    """Points round a leg, from its joints."""
+    p = np.asarray(p, float)
+    d = np.gradient(p, axis=0)
+    n = np.stack([-d[:, 1], d[:, 0]], 1) / np.hypot(*d.T)[:, None] * wide
+    end = (p[-1] - p[-2]) / np.hypot(*(p[-1] - p[-2])) * wide
+    return [tuple(v) for v in np.concatenate([p + n + np.r_[np.zeros((len(p) - 1, 2)), end[None]], (p - n + np.r_[np.zeros((len(p) - 1, 2)), end[None]])[::-1]])]
+
+
+class Moves(unittest.TestCase):
+    """`retouch` and the body, on a made animal whose every pixel is known."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.room = tempfile.TemporaryDirectory()
+        cls.to = Path(cls.room.name)
+        light, cls.left, cls.right = animal()
+        cls.a = bits(light)
+        cls.file = cls.to / 'first.tiff'
+        tifffile.imwrite(cls.file, cls.a, photometric='rgb')
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.room.cleanup()
+
+    def out(self, end='.tiff'):
+        Moves.n += 1
+        return self.to / f'out{Moves.n}{end}'
+
+    def leg(self, side='left', file=None, **more):
+        p = getattr(self, side)
+        return bench.field(file or self.file, side + ' leg', round_(p), joints=p, edge=2, **more)
+
+    def turned(self, *degrees, side='left'):
+        p = getattr(self, side)
+        a = JO._angles(p) + np.radians(degrees)
+        return np.concatenate([p[:1], p[0] + np.cumsum(np.stack([np.cos(a), np.sin(a)], 1) * JO.lengths(p)[:, None], 0)])
+
+    def read(self, r):
+        return tifffile.imread(r.file)
+
+    def inside(self, p, wide=13):
+        """Px of a leg that lies along these joints, 3 px in from its edge."""
+        m = np.zeros(self.a.shape[:2], np.uint8)
+        cv2.polylines(m, [np.int32(np.round(p))], False, 1, 2 * wide)
+        return m > 0
+
+    def test_the_way_back_is_exact(self):
+        lot = np.random.default_rng(1)
+        for degrees in ((5, -12, 25), (-25, 25, -8)):
+            b = JO.Bend(self.left, self.turned(*degrees), [16., 16.])
+            at = self.left[1] + lot.uniform(-16, 16, (500, 2))
+            self.assertLess(np.abs(np.array(b.back(*b.there(*at.T))).T - at).max(), 1e-6)
+            off = np.hypot(*(np.array(b.there(*self.left.T)).T - b.q).T)
+            self.assertLess(max(off[0], off[-1]), 1e-6)                         # the ends land where they were typed, the skin at an inner joint near it
+            bend = np.array([JO._short(np.diff(JO._angles(p))) for p in (b.p, b.q)])
+            self.assertLess(np.abs(off[1:-1] - b.near[0] * np.abs(np.diff(np.tan(bend / 4), axis=0))[0]).max(), 1e-6)
+        b, still = JO.Bend(self.left, self.turned(0, 25, 0), [16., 16.]), self.left[0] + (.5 * (self.left[1] - self.left[0]))
+        self.assertLess(np.abs(np.array(b.there(*still)) - still).max(), 1e-9)  # a bone that does not turn stays
+        self.assertLess(np.hypot(*(np.array(JO.Bend(self.left, self.turned(0, 25, 0), [20.25, 20.25]).there(*self.left.T)).T - self.turned(0, 25, 0)).T).max(), 3.6)
+        self.assertEqual(JO.Bend(self.left, self.turned(5, 5, 5), [16., 16.]).tight, [])
+        self.assertEqual(JO.Bend([(0, 0), (100, 0), (10, 40)], [(0, 0), (100, 0), (5, 20)], [40.]).tight, [1])
+
+    def test_a_joint_bends_evenly(self):
+        """R1 at the joints: 25 degrees, beside the stiff turn, on skin that fills the picture. A hinge and a kernel that blurs are over the line."""
+        a, p, half = np.rint(skin(560, 560, 8, .8) * 257), np.array([(80., 280.), (280., 280.), (480., 280.)]), 24.
+        q = np.array([p[0], p[1], p[1] + 200 * np.array([np.cos(np.radians(25)), np.sin(np.radians(25))])])
+        Y, X = np.mgrid[0:560, 0:560].astype(np.float64)
+        near = (np.hypot(X - 280, Y - 280) < 1.5 * half) & (np.abs(Y - 280) < half - 3)
+        read = lambda a, at, how=cv2.INTER_LANCZOS4: np.rint(np.clip(cv2.remap(np.float32(a), *np.float32(at), how, borderMode=cv2.BORDER_REFLECT), 0, 65535))
+        left = lambda back, there, how=cv2.INTER_LANCZOS4: np.abs(read(read(a, back, how), there, how) - a)[near] / 257
+        b, c, z = JO.Bend(p, q, [half]), np.cos(np.radians(25)), np.sin(np.radians(25))
+        turn = lambda z: (280 + c * (X - 280) + z * (Y - 280), 280 - z * (X - 280) + c * (Y - 280))
+
+        def hinge(p, q):
+            d = [np.hypot(X - k[0] - (t := np.clip((X - k[0]) * u[0] + (Y - k[1]) * u[1], 0, 200)) * u[0], Y - k[1] - t * u[1]) for k, u in zip(p, np.diff(p, axis=0) / 200)]
+            return [np.where(d[0] <= d[1], *v) for v in zip(*(JO._rigid(p, q, k, X, Y) for k in (0, 1)))]
+
+        stiff = left(turn(z), turn(-z))
+        over = lambda e: max(np.sqrt((e ** 2).mean() / (stiff ** 2).mean()), np.percentile(e, 99) / np.percentile(stiff, 99))
+        self.assertLess(over(left(b.back(X, Y), b.there(X, Y))), 1.25)
+        self.assertGreater(over(left(hinge(q, p), hinge(p, q))), 1.25)
+        self.assertGreater(over(left(b.back(X, Y), b.there(X, Y), cv2.INTER_LINEAR)), 1.25)
+
+    def test_a_leg_moved_and_moved_back(self):
+        """R1, on made skin: from the file of the way forth, as a bare picture. Held to a stiff turn there and back."""
+        to = self.turned(0, 20, -5)                                             # the joints bend by 20 and by 25 degrees
+        forth = retouch(self.file, self.leg(), joints=to, out=self.out(), why='it lay crooked')
+        self.assertGreater(np.hypot(*(to[-2:].mean(0) - self.left[-2:].mean(0))), 20)
+        bare = self.to / 'bare.tiff'
+        bare.write_bytes(Path(forth.file).read_bytes())
+        part = bench.field(bare, 'left leg', round_(to), joints=to, edge=2)
+        back = retouch(bare, part, joints=self.left, out=self.out(), why='back')
+        on = self.inside(self.left) & (np.hypot(*(np.indices(self.a.shape[:2])[::-1] - self.left[0][:, None, None])) > 50)
+        off = np.abs(self.read(back).astype(float) - self.a)[on] / 257
+        Y, X = np.mgrid[0:560, 0:720].astype(np.float64)
+        b = JO.Bend(self.left, to)
+        bone = np.array([[b.bone(x, y) for x, y in zip(X[on], Y[on])]])[0]
+
+        def there_and_back(degrees, how):
+            """What a stiff turn by this angle and back leaves, at the px of the leg."""
+            c, z = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
+            turn = lambda a, z: np.rint(np.clip(cv2.remap(np.float32(a), np.float32(200 + c * (X - 200) + z * (Y - 300)), np.float32(300 - z * (X - 200) + c * (Y - 300)), how), 0, 65535))
+            return np.abs(turn(turn(self.a, z), -z) - self.a)[on] / 257
+
+        # each px is held to a turn by its own bone's angle: "the same light turned as one stiff piece by the same angle"
+        stiff, soft = (np.choose(bone[:, None], [there_and_back(v, how) for v in (0, 20, -5)]) for how in (cv2.INTER_LANCZOS4, cv2.INTER_LINEAR))
+        self.assertGreater(np.sqrt((soft ** 2).mean()), 1.25 * np.sqrt((stiff ** 2).mean()))        # a kernel that blurs is over the line
+        self.assertLess(np.sqrt((off ** 2).mean()), 1.25 * np.sqrt((stiff ** 2).mean()))
+        self.assertLess(np.percentile(off, 99), 1.25 * np.percentile(stiff, 99))
+        wrong = retouch(bare, part, joints=self.left + 1, out=self.out(), why='1 px beside')
+        self.assertGreater(np.sqrt(((self.read(wrong).astype(float) - self.a)[on] ** 2).mean()) / 257, 1.25 * np.sqrt((stiff ** 2).mean()))
+
+    def test_no_move_and_a_move_by_whole_pixels_are_exact(self):
+        same = retouch(self.file, self.leg(), joints=self.left, out=self.out(), why='nothing')
+        self.assertTrue((self.read(same) == self.a).all())
+        self.assertEqual(same.shares, {})
+        r = retouch(self.file, self.leg(), joints=self.left + (0, 7), out=self.out(), why='down')
+        on = (np.asarray(self.leg()) == 1) & self.inside(self.left)              # the leg: its rim is mixed with what lies under it, and the ground beside it stays behind
+        self.assertGreater(on.sum(), 7000)
+        self.assertTrue((self.read(r)[7:][on[:-7]] == self.a[:-7][on[:-7]]).all())
+
+    def test_nothing_else_moves_and_the_ground_stays_black(self):
+        r = retouch(self.file, self.leg(), joints=self.turned(0, 15, 15), out=self.out(), why='crooked')
+        b = self.read(r)
+        differs = (b != self.a).any(-1)
+        self.assertEqual(int((differs & (r.marks == 0)).sum()), 0)
+        self.assertEqual(int(((r.marks > 0) & ~differs).sum()), 0)
+        there = bench.field(self.file, 'there', round_(self.turned(0, 15, 15)), joints=self.turned(0, 15, 15), edge=2)
+        room = cv2.dilate(np.uint8((np.asarray(self.leg()) > 0) | (np.asarray(there) > 0)), np.ones((9, 9))) > 0
+        self.assertEqual(int((differs & ~room).sum()), 0)
+        self.assertEqual(int(b[~room & (self.a.max(-1) == 0)].sum()), 0)
+        left = self.inside(self.left, 20) & ~self.inside(self.turned(0, 15, 15), 24) & (np.indices(b.shape[:2])[1] < 190)
+        self.assertGreater(left.sum(), 500)
+        self.assertEqual(int(b[left].max()), 0)                                 # no leg is left lying where it was
+        self.assertEqual(r.shares.keys(), {'moved', 'ground'})                  # the thigh stays, so no skin is drawn at the shoulder
+        self.assertEqual(int((r.marks[np.indices(b.shape[:2])[1] > 262] > 0).sum()), 0)
+        r = retouch(self.file, self.leg(), joints=self.turned(12, 12, 12), out=self.out(), why='from the root')
+        drawn = r.marks == RT.MARKS.index('drawn')                              # and where the leg lay over the body, skin is drawn and is said to be
+        Y, X = np.indices(drawn.shape)
+        self.assertGreater(drawn.sum(), 20)
+        self.assertEqual(int((drawn & (np.hypot(X - 360, (Y - 260) / 1.6) > 91)).sum()), 0)
+
+    def test_a_pixel_that_no_step_names_stops_the_call(self):
+        """R7: planted, one px in the far corner. Nothing is written, neither the picture nor its record."""
+        real, out = RT._do, self.out()
+
+        def planted(a, *more):
+            got = real(a, *more)
+            a[-1, -1, 0] += 1
+            return got
+        with mock.patch.object(RT, '_do', planted), self.assertRaisesRegex(RuntimeError, '1 px that no step names'):
+            retouch(self.file, self.leg(), joints=self.turned(0, 15, 15), out=out, why='crooked')
+        self.assertEqual(list(self.to.glob(out.stem + '*')), [])
+
+    def test_strength_is_how_far_the_joints_go(self):
+        to = self.turned(0, 20, 20)
+        r = retouch(self.file, self.leg(), joints=to, strength=.5, out=self.out(), why='half')
+        self.assertLess(np.abs(np.array(r.steps[0]['pieces'][0]['q']) - self.turned(0, 10, 10)).max(), 1e-6)
+        lit = lambda a: int((a.max(-1) > 0).sum())
+        self.assertLess(abs(lit(self.read(r)) - lit(self.a)), .1 * lit(self.a * self.inside(self.left, 18)[..., None].astype(np.uint16)))
+        long = retouch(self.file, self.leg(), joints=self.left * (1, 1.1), out=self.out(), why='longer')
+        self.assertIn('stretched', repr(long))
+
+    def test_a_step_is_taken_out_whole(self):
+        """R10: step 3 lies partly under step 4, and step 5 takes its light from where step 3 lies."""
+        tail = lambda file: bench.field(file, 'right leg', round_(self.right), joints=self.right, edge=2)
+        do = [lambda f: retouch(f, self.leg(), joints=self.turned(0, 12, 4), out=self.out(), why='1'),
+              lambda f: retouch(f, (360, 200, 7), out=self.out(), why='2'),
+              lambda f: retouch(f, (330, 300, 9), out=self.out(), why='3'),
+              lambda f: retouch(f, (338, 306, 9), out=self.out(), why='4'),
+              lambda f: retouch(f, tail(f), by=retouch.given(tifffile.imread(f)[280:480, 290:420], 'the test', at=(560, 280)), out=self.out(), why='5')]
+        def chain(which):
+            r = self.file
+            for k in which:
+                r = do[k](r if isinstance(r, Path) else r.file)
+            return r
+        whole = chain(range(5))
+        self.assertEqual([s['n'] for s in whole.steps], [1, 2, 3, 4, 5])
+        less = whole.without(3, out=self.out())
+        other = self.file
+        for k in (0, 1, 3):
+            other = do[k](other if isinstance(other, Path) else other.file)
+        five = whole._asked[-1]['giver'][0]                                     # the same light that step 5 was given
+        other = retouch(other, tail(other.file), by=retouch.given(five, 'the test', at=(560, 280)), out=self.out(), why='5')
+        self.assertTrue((self.read(less) == self.read(other)).all())
+        self.assertTrue((self.read(less) != self.read(whole)).any())
+        self.assertTrue((self.read(whole.without('all', out=self.out())) == self.a).all())
+        again = retouch(whole.file, (380, 330, 6), out=self.out(), why='6')     # from the file alone, another day
+        self.assertTrue((self.read(again.without(6, out=self.out())) == self.read(whole)).all())
+        with self.assertRaisesRegex(ValueError, 'no step 9'):
+            whole.without(9, out=self.out())
+
+    def test_where_light_came_from(self):
+        """R3, with a picture whose light is its own address, read out of the finished file."""
+        a = np.zeros_like(self.a)
+        Y, X = np.indices(a.shape[:2])
+        lit = self.a.max(-1) > 0
+        a[..., 0], a[..., 1], a[..., 2] = X * 80 + 2000, Y * 80 + 2000, 40000
+        a[~lit] = 0
+        file = self.out()
+        tifffile.imwrite(file, a, photometric='rgb')
+        to = self.turned(0, 14, -9)
+        r = retouch(file, self.leg(file=file), joints=to, out=self.out(), why='turned')
+        b, lot, seen = self.read(r).astype(float), np.random.default_rng(3), 0
+        ys, xs = np.nonzero(self.inside(to, 11) & (r.marks == RT.MARKS.index('moved')) & (np.abs(b[..., 2] - 40000) <= 2))       # the third colour is the same all over: where it is not, black was mixed in, and the address with it
+        self.assertGreater(len(ys), 3000)
+        for k in lot.permutation(len(ys))[:40]:
+            p = r.where(xs[k], ys[k])
+            self.assertLess(np.hypot((b[ys[k], xs[k], 0] - 2000) / 80 - p.exact[0], (b[ys[k], xs[k], 1] - 2000) / 80 - p.exact[1]), 1)
+            seen += np.hypot(p[0] - xs[k], p[1] - ys[k]) > 5
+            self.assertEqual((p.mark, p.step), ('moved', 1))
+        self.assertGreater(seen, 20)
+        self.assertEqual(tuple(r.where(360, 260)), (360, 260))
+
+    def test_a_map_goes_along(self):
+        """R2: discs drawn into the picture and into a map of whole numbers."""
+        a, m, spots = self.a.copy(), np.zeros(self.a.shape[:2], np.uint8), [self.left[1:3].mean(0), self.left[2:].mean(0), self.left[1] + (3, 4)]
+        for k, p in enumerate(spots, 1):
+            cv2.circle(a, tuple(int(v) for v in p), 5, (65535, 0, 65535), -1)
+            cv2.circle(m, tuple(int(v) for v in p), 5, 40 * k, -1)
+        file = self.out()
+        tifffile.imwrite(file, a, photometric='rgb')
+        r = retouch(file, self.leg(file=file), joints=self.turned(0, 18, 7), out=self.out(), why='turned')
+        b, n = self.read(r).astype(int), r.carry(m)
+        self.assertLessEqual(set(np.unique(n)), {0, 40, 80, 120})
+        for k in (1, 2, 3):
+            i, j = np.nonzero(n == 40 * k)
+            c = np.s_[int(i.mean()) - 12:int(i.mean()) + 13, int(j.mean()) - 12:int(j.mean()) + 13]
+            y, x = np.nonzero((b[c][..., 0] > 40000) & (b[c][..., 1] < 20000))
+            self.assertLess(np.hypot(y.mean() + c[0].start - i.mean(), x.mean() + c[1].start - j.mean()), 1)
+
+    def test_one_leg_over_another(self):
+        """R4: the upper one answers, and the one below by its name."""
+        shift = self.right - self.right[2] + self.left[2] + (12, -8)
+        r = retouch(self.file, self.leg('right'), joints=shift, out=self.out(), why='laid over')
+        x, y = (int(v) for v in shift[2])
+        p = r.where(x, y)
+        self.assertLess(np.hypot(p[0] - self.right[2][0], p[1] - self.right[2][1]), 1.5)
+        under = retouch(self.file, self.leg('right'), joints=shift, under=self.leg(), out=self.out(), why='laid under')
+        self.assertEqual(tuple(under.where(x, y)), (x, y))
+        p = under.where(x, y, part='right leg')
+        self.assertLess(np.hypot(p[0] - self.right[2][0], p[1] - self.right[2][1]), 1.5)
+
+    def test_a_foot_from_the_other_side(self):
+        torn = self.a.copy()
+        torn[290:, :180] = 0
+        file = self.out()
+        tifffile.imwrite(file, torn, photometric='rgb')
+        foot = lambda side, f: bench.field(f, side + ' foot', round_(getattr(self, side)[2:]), joints=getattr(self, side)[2:], edge=2)
+        r = retouch(file, foot('left', file), by=retouch.twin(foot('right', file)), out=self.out(), why='torn off')
+        b = self.read(r)
+        lit, truth = b[300:, :180].max(-1) > 2570, self.a[300:, :180].max(-1) > 2570
+        self.assertGreater((lit & truth).sum() / (lit | truth).sum(), .9)
+        self.assertEqual(r.steps[0]['mark'], 'drawn')
+        self.assertIn('mirrored', repr(r))
+        self.assertGreater(r.shares['drawn'], 1000)
+        line = [(360, 0), (360, 500)]
+        self.assertLess(np.abs(np.array(retouch.flipped(foot('right', file), line)) - self.left[2:]).max(), 1e-6)
+        other = retouch(file, foot('left', file), by=retouch.other(self.file, foot('left', self.file), animal='a second one'), out=self.out(), why='torn off')
+        self.assertIn('another animal, a second one', repr(other))
+        self.assertIn('a second one', Path(other.record).read_text('utf-8'))
+        with self.assertRaisesRegex(ValueError, 'name the other animal'):
+            retouch.other(self.file, foot('left', self.file), animal='')
+
+    def test_what_is_not_known_is_said_in_words(self):
+        """R8b in the answer and in the record."""
+        r = retouch(self.file, (360, 260, 7), out=self.out(), why='a crumb')
+        note = json.loads(Path(r.record).read_text('utf-8'))['steps'][0]
+        self.assertIn('Not known: no sharp shot', repr(r))
+        self.assertEqual(note['new edges']['carried'], 'not known')
+        self.assertNotIn(note['new edges']['made'], (0, None, []))
+        self.assertNotIn(note['new edges']['at'], (0, None, []))
+        self.assertEqual(note['held by the finish'], 'not known')
+        known = retouch(self.file, self.leg(), joints=self.turned(0, 9, 9), out=self.out(), why='crooked', sharp=self.a)
+        self.assertNotIn('no sharp shot', repr(known))
+        self.assertIn('small blocks that I hid here', repr(known))
+
+    def test_files_are_refused(self):
+        r = retouch(self.file, (360, 260, 7), out=self.out(), why='a crumb')
+        with self.assertRaises(FileExistsError):
+            retouch(self.file, (360, 260, 7), out=r.file, why='again')
+        with self.assertRaises(ValueError):
+            retouch(self.file, (360, 260, 7), out=self.to / 'a.jpg', why='another kind')
+        shots = self.to / 'capture'
+        shots.mkdir(exist_ok=True)
+        (shots / 'one.arw').write_bytes(b'x')
+        with self.assertRaisesRegex(ValueError, 'capture'):
+            retouch(self.file, (360, 260, 7), out=shots / 'a.tiff', why='among the shots')
+        for bad in (dict(why=''), dict(why='x', joints=self.left), dict(why='x', light='mine')):
+            with self.assertRaises(ValueError):
+                retouch(self.file, (360, 260, 7), out=self.out(), **bad)
+        with self.assertRaisesRegex(ValueError, 'joints= names 3'):
+            retouch(self.file, self.leg(), joints=self.left[:3], out=self.out(), why='too few')
+
+
+    def parts(self):
+        p = self.left
+        return {'trunk': dict(points=[(300, 110), (420, 110), (450, 260), (420, 410), (300, 410), (270, 260)]),
+                'thigh': dict(points=round_(p[:2]), hangs_on='trunk', joints=p[:2]), 'shin': dict(points=round_(p[1:3]), hangs_on='thigh', joints=p[1:3]),
+                'foot': dict(points=round_(p[2:]), hangs_on='shin', joints=p[2:])}
+
+    def test_what_hangs_on_a_part_goes_along(self):
+        """R13."""
+        body = bench.field(self.file, 'body', self.parts())
+        self.assertEqual((list(body), body.held('thigh'), body['foot'].hangs_on), (['trunk', 'thigh', 'shin', 'foot'], ['shin', 'foot'], 'shin'))
+        self.assertAlmostEqual(body['foot'].length, JO.lengths(self.left)[2], places=3)
+        self.assertGreater(body.told(self.a.max(-1) > 0)['in no part'], 0)
+        self.assertGreater(body.told()['in two or more'], 0)
+        self.assertIsNone(body.told()['in no part'])
+        r = retouch(self.file, body['thigh'], joints=self.turned(15, 15, 15)[:2], out=self.out(), why='the whole leg')
+        self.assertIn('with it went shin, foot', repr(r))
+        foot = r.steps[0]['pieces'][2]
+        there = np.array(RT._there(foot, *self.left[3]))
+        self.assertLess(np.abs(there - self.turned(15, 15, 15)[3]).max(), 1)
+        b = self.read(r)
+        self.assertGreater(b[self.inside(self.turned(15, 15, 15), 8)].max(-1).astype(bool).mean(), .97)
+
+    def test_the_edge_of_the_body_goes_on_under_a_part_that_left(self):
+        """A leg turned from its root lays bare the edge of the trunk. The body says how that edge runs."""
+        t = np.linspace(0, 2 * np.pi, 90, endpoint=False)
+        parts = {'trunk': dict(points=[(360 + 90 * np.cos(v), 260 + 144 * np.sin(v)) for v in t]), 'leg': dict(points=round_(self.left, 17), hangs_on='trunk', joints=self.left)}
+        to = self.turned(35, 35, 35)
+        Y, X = np.mgrid[0:560, 0:720]
+        r = np.hypot(X - 360, (Y - 260) / 1.6)
+        asked = (self.inside(self.left, 22) | self.inside(to, 24)) & ~self.inside(to, 18)      # where it was, and close beside where it is: no black comes along with it
+        self.assertGreater((asked & (r < 89)).sum(), 60)
+        b = self.read(retouch(self.file, bench.field(self.file, 'body', parts)['leg'], joints=to, out=self.out(), why='from the root')).max(-1) > 50 * 257
+        self.assertLess(int(((b & (r > 91) | ~b & (r < 89)) & asked).sum()), 10)               # the edge, to 1 px
+
+    def test_a_ring_and_a_stranger_are_refused(self):
+        p = self.parts()
+        with self.assertRaisesRegex(ValueError, 'ring'):
+            bench.field(self.file, 'body', p | {'trunk': p['trunk'] | {'hangs_on': 'foot'}})
+        with self.assertRaisesRegex(ValueError, "no part has that name"):
+            bench.field(self.file, 'body', p | {'shin': p['shin'] | {'hangs_on': 'hip'}})
+        with self.assertRaisesRegex(ValueError, 'a body is a dict'):
+            bench.field(self.file, 'body', [(1, 2)])
+
+    def test_a_photograph_keeps_its_body(self):
+        with mock.patch.dict(os.environ, BENCH_STORE=str(self.to), BENCH_HOME=str(self.to)):
+            self.kept()
+
+    def kept(self):
+        S = bench.stack('made')
+        bench.field(S, 'body', {'shell': dict(points=[(100, 100), (300, 100), (300, 300), (100, 300)]), 'leg': dict(points=[(140, 380), (240, 380), (240, 480), (140, 480)], hangs_on='shell', joints=[(190, 385), (190, 475)])})
+        again = bench.field(bench.stack('made'), 'body')
+        self.assertEqual((list(again), again['leg'].hangs_on, again['leg'].joints), (['shell', 'leg'], 'shell', [[190., 385.], [190., 475.]]))
+        self.assertAlmostEqual(bench.field(S, 'leg').length, 90)
+        self.assertIsNone((again['leg'] - again['shell']).joints)
+
+
+if __name__ == '__main__':
+    unittest.main()

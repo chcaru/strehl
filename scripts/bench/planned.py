@@ -22,16 +22,6 @@ PLANNED = [
             'effect, own code, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, glow, black '
             'ground, background, dodge, burn, brush, even light, only this part, two lights mixed, blend',
             ('`layer`', '`ground`', 'several captures')),
-    Planned('retouch', 'Change the picture', 'P4',
-            'Completes or straightens a part, and marks what was drawn or moved. A crumb: crumbs and cover are built.',
-            'missing leg, broken, '
-            'torn, foot, complete, repair, straighten, crooked, pose, bend, symmetry, symmetrical, mirror a leg, '
-            'a hair drawn, finish a claw',
-            ('a part',),
-            ('a part that you draw in numpy: lay it in with a soft mask, with the grain of the place. Keep the mask, '
-             'write a new file, and prove the rest: '
-             'numpy.array_equal(after[mask == 0], before[mask == 0])',
-             'lay.py, that the next row names, lies on main too: experiments/agent-toolbox-4/synthetic/lay.py')),
     Planned('film', 'Change the picture', 'P6 and P7',
             'Sets a page in motion, pulls it apart, turns it, or lets it answer whoever opens it.',
             'exploded, explode, pulled apart, separation, layers apart, animation, a film through the focus, film, movie, video, mp4, turn, '
