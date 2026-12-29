@@ -4,6 +4,14 @@ The pass lines are in [lines.md](lines.md). They were read by somebody else befo
 and changed by that reader. This page says what was built, what was measured, and which lines are not
 met.
 
+**What is new on the bench.** Two calls, each with a page: `retouch` and `new_edges`. The body is no call
+and has no page of its own: it is a word of `field`, `field(S, 'body', {...})`, and stands on that page.
+
+**This branch has not been run.** It holds these calls without the second round of the outline. That
+round stays on `impl/tb-retouch`, and the pass lines of the outline in lines.md speak of it, not of what
+is here. Every number and every *holds* below comes from that older branch, unless a row says otherwise.
+The mends at the end were written while nothing was allowed to start (UNVERIFIED).
+
 ## The even bend: the reference of R1 at the joints
 
 [A program of its own](even-bend.py), which imports nothing of the bench, bends made skin forth and back
@@ -55,7 +63,8 @@ last digit, but it tipped the bones beside them, so a thigh that was to stay tur
 sharper, by 3.5 px at 25 degrees for a leg 33 px wide.
 
 **On made pictures only.** No line of the table is counted yet: R1 to R13 ask for real animals. What the
-tests hold, on a made animal whose every px is known (`python scripts/test-bench-retouch.py`, MEASURED):
+tests hold, on a made animal whose every px is known (`python scripts/test-bench-retouch.py`, MEASURED on
+the older branch; what stands as *written* has not been run, UNVERIFIED):
 
 | Line | What the test holds | Must fail, and does |
 | --- | --- | --- |
@@ -65,12 +74,29 @@ tests hold, on a made animal whose every px is known (`python scripts/test-bench
 | R3 | the light's own address, read from the finished file: within 1 px | |
 | R4 | one leg over another, and under it by `under=`; `part=` names the lower one | |
 | R7, twin | nothing outside the part's old and new place changes, and what is laid bare is black | |
-| R8b, R9 | with no shot the answer and the record say "not known" in words | 0, an empty list and nothing are refused |
+| R8b | with no shot the answer and the record say "not known" in words | 0, an empty list and nothing are refused |
 | R10 | step 3 of 5 out: the file equals the one made of the other four | |
-| R11 | half strength, half the angle, one leg; other lengths are named | |
-| R12 | drawn, moved and ground are told apart; another animal is named in the mark | no name for it: refused |
+| R11 | half strength, half the angle, one leg; other lengths are named. Written: bones by discs in the finished file, at 15 degrees; a rim of glow that goes with its leg | written: a leg made longer |
+| R12 | another animal is named in the mark. Written: moved, and drawn with ground, counted from the two files; a cover over a pattern says so | no name for it: refused |
 | R13 | shin and foot go along with the thigh, within 1 px | a ring of holders; a holder that is no part |
-| R14 | no file is written over, and none into a folder that holds shots | each is tried |
+| R14 | no file is written over, and none into a folder that holds shots. Written: none beside a master, none in what the desktop keeps | each is tried |
+
+**What no test asks.** These are not met, and not half met either:
+
+- **R1**: what lies within 50 px of the shoulder is left out. The joints are tried on the bend itself.
+- **R5**: nothing. No call covers a second pass from one record, so there is nothing to ask yet.
+- **R6 and R15**: nothing. They need real animals and readers.
+- **R7**: the answer does not name its soft rim.
+- **R9**: **not built.** The call tells no px that a finish held. It says that this is not known, always,
+  and also where it could be known.
+- **R11**: with discs the bones may fail at larger turns. The skin right at an inner joint comes in, and
+  along the bone that is up to about 1.5 px at 25 degrees (DERIVED), where the line allows 1. The test
+  that is written asks 15 degrees, where it should be about .7. This goes back to the reader before the
+  line is counted.
+- **R12**: ground and drawn are counted together, not each by itself.
+- **R13**: the picture between lifting and laying is not written, so nobody can look at it. The px of
+  other parts that change under a turned part are not counted in the answer.
+- **R14**: the most memory that a move takes is not told.
 
 **Three faults that the first run found, and their cures.** A part that was asked to go nowhere had its
 rim mixed anew; now nothing is written. The soft rim of the body's own edge was wiped as if it were the
@@ -103,6 +129,32 @@ root by 25 degrees leaves 1, with a step of 128 of 255, where its cut end lies a
 degrees none is named (MEASURED, no shot given, so that says nothing of held px). Cut a part where the
 animal has an edge.
 
+## The mends after the first review
+
+Written on this branch and not run (UNVERIFIED). Each came with a test that should fail without it.
+
+- **A cover along a line** works out by itself how far the detail of a patch stands off the light led in
+  round the fault, and refuses over .27. Before, that figure came from the outline's second round and
+  only ranked the places. A cover without `along=` has no such bound: main's cover has none.
+- **Nothing beside a master.** The page said so, and nothing looked.
+- **Light of 8 bits** is brought to a picture of 16, and the other way round, and the answer says so.
+  Before, it went in as it stood. Numbers that are neither are refused. The colour profile of another
+  file is not looked at.
+- **A part that would leave the page** is refused, unless only ground would leave it. The test of one
+  leg over another had itself laid a leg partly outside, and nobody had seen it.
+- **What does nothing is refused**: `joints=`, `strength=` and `light=` with given light; `strength=`,
+  `under=` and `light=` with a cover; `pattern=` with a part.
+- **An edge count does not outlive its picture.** When a step is taken out, the counts of the steps after
+  it read *not known*. A step that changed no px says that none was asked about.
+- **The order of the body.** A part goes under what is named after it. Each piece that goes along keeps
+  its own place, so a thigh can lie under the trunk and its shin over it. `under=` departs from that. Px
+  of an upper part that lie inside the mask of the lower one stay as captured. Whether the hard edge at a
+  cut end goes away by this is not known: nobody has measured it.
+- **Edges at a cut end** are named by themselves in the answer. Nothing is refused for them. Whether the
+  call should refuse, or ask that such an edge be accepted by name, waits for a count of false alarms.
+- **The proof** that nothing else changed stands on the page of `retouch`, and the test that reads it is
+  back in `test-help.py`, which has its 97 tests again.
+
 ## `new_edges`: hard edges that a change left
 
 **One judge, and not two.** The lane of the near calls was going to build this call in its next round.
@@ -132,6 +184,10 @@ change, or *carried*: the giver had it already and the sharp shot has none.
 | the same with no shot | begins "Not known"; at least 425 edges, true detail among them | MEASURED |
 | the same with no shot, but the giver with nothing held | begins "Not known"; at least 40, 9 of them there | MEASURED |
 | the same with no shot, and the giver as the finish gave it | **finds none, and refuses to say 0**: `.count`, `.sides`, `.edges` | MEASURED, met |
+
+**What the Cyphogastra's rows do not say.** She had no freed shot, so her own picture was handed in as
+one. A picture held against itself has no noise between the two. So 40 of 40 says that the call's own
+count and one from outside agree, and nothing of how well it sees beside a real shot.
 
 `python -B experiments/agent-toolbox-build/retouch/edges-real.py KEPT OLD TURNED-DOWN OTHER` made all
 rows but the first; [the script](edges-real.py) says in its head what was fixed before each lot.
