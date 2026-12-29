@@ -254,7 +254,7 @@ tell. MEASURED, with a test that fails without the change. That this one was fou
 | **C** | PASSED, MEASURED; and it says "cut" of too many | four are called cut, with a side; 3411,2519 is taken whole. Of the 190 other places 143 are called cut too |
 | **D** | PASSED by its words, MEASURED; weak for the third speck | all three are named: 3184,1486 is the sixth in the list and one of 31 that "fell and are real". 3166,1486, the 67th, and 3642,2225, the 93rd, are left open. Itself against itself: nothing. The planted speck: named |
 | **E** | PASSED, MEASURED; its second half could not fail | 9 of the ten discs are named doubtful, 0 of 40 real places by lot, 0 of all 195 |
-| **F** | **NOT SETTLED** when this was written | below |
+| **F** | PASSED, MEASURED | below |
 | **H** | **one of its six places FAILED**, MEASURED | the arm, the half ring and three places without a shot get their right answers. At 2496,4511 the loss in green, 39 to 6, is not named. Of the other known places none is called the other way |
 | **K** | PASSED, MEASURED | px of a second merge, against the file that a lane laid by hand |
 | **G** | PASSED, MEASURED; not on fresh input | 8 of the 8 blurred things are named never sharp, and 11 of the 180 real pieces; of 10 more it says "cannot tell". At ten of ten mended places the shot is of the same plane as the picture lane's |
@@ -427,8 +427,9 @@ are blended twice, which the author did at first (21.8 steps, 6,790 px over one)
 Ten plain questions for each new call were written after the ways of asking and were none of them. At
 the first trial the right call came first at 9 of 30 for `fallen`, `nearer` and `windows`, and among the
 first three at 16. For `sharpest` it was 2 and 3 of 10. More ways were added, in other words than the
-misses, so those questions are seen data since. Before the narrowing below it was 14 and 20 of
-30, and 2 and 7 of 10. It was not counted again after it.
+misses, so those questions are seen data since. MEASURED after the narrowing below: 15 first and 22
+among three of 30, and 2 and 5 of 10 for `sharpest`, which is the weak one. "Is it a blurred thing or a
+hair", a question of the kept test, does not find it: an open miss.
 
 After main with the search's third round came in, its check found five kept questions that the new words
 of this lane had taken, among them "was this claw ever in focus" and "what bugs do i have here?". Nine
@@ -445,12 +446,45 @@ stand on the pages of `through` and `lost`. In both designs on trial the four ca
 
 ### The tests of this round
 
-**Line F is open.** On the merged code `test-bench-near.py` ran through before its last test was made
-sharper (73 tests), and that test alone since. `test-help.py` failed at two of 97, both for a first
-screen of 46 lines. The screen has 45 now, counted by hand under five settings; the set was not run to
-its end again. The other sets were all sound on earlier heads of this branch, before main with the stack
-recipe came in. The whole run with a program, and every set without one, had been started on this code
-and had not ended when this was written. MEASURED as far as it goes.
+On the merged code, MEASURED. `python experiments/agent-toolbox-build/with-a-program.py`, with main's
+two programs of `a188c6613`: **12 of 12 sets well**. It has twelve sets since the stack recipe came. The
+run was paused once, for 16 minutes, while the PC had no room. Then every set without a program:
+
+| Set | Tests, without a program | Skipped |
+| --- | --- | --- |
+| `test-help` | 97, all sound | 69 |
+| `test-shelf` | 66, all sound | 0 |
+| `test-bench-env` | 18, all sound | 0 |
+| `test-bench-guards` | 64, all sound | 0 |
+| `test-bench-near` | 73, all sound | 0 |
+| `test-bench-lost` | 19, all sound | 0 |
+| `test-bench` | 27, all sound | 0 |
+| `test-bench-arms` | 78, all sound | 1 |
+| `test-bench-compose` | 67, all sound | 3 |
+| `test-bench-finish` | 15, all sound | 2 |
+| `test-bench-gaps` | 75, all sound | 4 |
+| `test-bench-given` | 6, all sound | 0 |
+| `test-bench-judge` | 61, all sound | 2 |
+| `test-bench-m1` | 43, all sound | 21 |
+| `test-bench-masters` | 99, all sound | 0 |
+| `test-bench-measure` | 27, all sound | 0 |
+| `test-bench-outline` | 28, all sound | 0 |
+| `test-bench-p1` | 69, all sound | 35 |
+| `test-bench-remake` | 40, all sound | 0 |
+| `test-bench-replay` | 18, all sound | 18 |
+| `test-bench-rule` | 9, all sound | 9 |
+| `test-bench-stripes` | 22, all sound | 0 |
+| `test-bench-whole` | 86, all sound | 0 |
+| `test-bench-withstack` | 101, all sound | 1 |
+| `test-asked`, its second run | 31, all sound | 1 |
+| `test-history` | 76, all sound | 72 |
+| `test-studies` | 55, all sound | 1 |
+| `test-history-file` | 8, stops: it needs a program | 1 |
+
+`test-asked.py` failed first, at two lines that this lane had put on `held-questions.txt`: one asked for
+two names where either will do, and one was the open miss above. It ran again after the lines were set
+right. `test-history-file.py` stops where no history program is named, on main too; with it its 8 are
+sound, 1 of them skipped.
 
 ### What is weak
 
