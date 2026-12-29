@@ -10,6 +10,7 @@ against; without it this tree draws both, and line D says little.
 import contextlib
 import importlib.util
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -158,11 +159,11 @@ def strange(path):
             'dots': struct.unpack('>I', notes[1005][:4])[0] / 65536}
 
 
-def laid(got):
-    """All layers over each other, as a program lays them that reckons in codes."""
+def laid(got, on=0):
+    """All layers over each other, as a program lays them that reckons in codes. They begin on black, or on a grey, `on` of 1."""
     W, H = got['size']
-    out = np.zeros((H, W, 3), np.float64)
     top = (1 << got['bits']) - 1
+    out = np.full((H, W, 3), on * top, np.float64)
     for _, _, (x, y, w, high), dots in got['layers']:
         x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, W), min(y + high, H)
         if x0 < x1 and y0 < y1:
@@ -280,6 +281,8 @@ class Second(unittest.TestCase):
                     self.assertAlmostEqual(got['dots'], 300, 2)
                     self.assertEqual(self.alone(got, name), [])
                     off = np.abs(np.round(laid(got)) - got['flat'].astype(float)).max(-1)
+                    # The lowest layer is the colour of the page. So the pile begins on another colour, and the same comes out: layer 1 hides it.
+                    np.testing.assert_array_equal(laid(got, .7), laid(got))
                     if bits == 8:
                         self.assertLessEqual(off.max(), most)
                     else:
@@ -318,7 +321,9 @@ class Second(unittest.TestCase):
             some = got | {'layers': got['layers'][:i] + got['layers'][i + 1:]}
             gone = np.abs(laid(some) - flat).max(-1) > 9
             if n in OWN:
-                continue                            # black under black: a page of another colour misses it, below
+                on_grey = np.abs(laid(some, .7) - flat).max(-1) > 9                # black under black: begun on a grey, it is missed
+                self.assertTrue(on_grey.any() if n == 'the page itself' else True, n)
+                continue
             self.assertTrue(gone.any(), n)
             # Named from the dots: the one layer whose own cover holds every dot that is wrong, and that alone puts it right.
             hits = []
@@ -519,6 +524,78 @@ class Changed(unittest.TestCase):
             for zipped in (False, True):
                 for xmp in (None, b''):
                     self.assertEqual(self.held(layers, got, zipped=zipped, xmp=xmp), [], (zipped, xmp))
+
+    def named(self, got, names, change=lambda n, row: row):
+        """The file with its layers under other names, {old: new}, and its table as it was: (the layers read, what .against says)."""
+        Changed.many += 1
+        layers = [change(n, (names.get(n, n), g, place, a)) for n, g, place, a in got['layers']]
+        p = quiet(bench.panes, again(got | {'layers': layers}, Path(HOME.name) / f'named-{Changed.many}.psd'))[0]
+        return p, list(quiet(p.against, page('plate'))[0])
+
+    def test_two_names_changed_over_and_the_table_left(self):
+        """The case that the reader of line K's key found in the code: a source must not go to another layer's words."""
+        told = {'beetle': [], 'mirror': ['seen'], 'pit': ['record: a list of parts'], 'species': ['open'], 'title': [], 'bar': [], 'sources': []}
+        for bits in (16, 8):
+            got = strange(file('plate', bits=bits))
+            what = {q.name: q.what for q in quiet(bench.panes, file('plate', bits=bits))[0]}
+            for a, b in itertools.combinations(told, 2):
+                if bits == 16 and (a, b) != ('mirror', 'pit'):
+                    continue
+                with self.subTest(bits=bits, names=(a, b)):
+                    p, said = self.named(got, {a: b, b: a})
+                    self.assertEqual(said, [f'In the file, {a!r} is called {b!r}', f'In the file, {b!r} is called {a!r}'])
+                    for now, was in ((a, b), (b, a)):
+                        self.assertEqual((p[now].source, p[now].what), (told[was], what[was]))
+                        self.assertIn(f'was called {was!r}', repr(p[now]))
+                    for n in set(told) - {a, b}:
+                        self.assertEqual((p[n].source, 'called' in repr(p[n])), (told[n], False))
+
+    def test_a_source_goes_only_to_the_dots_that_it_was_said_of(self):
+        got = strange(file('plate', bits=8))
+
+        def painted(n, row):
+            if n not in ('mirror', 'pit'):
+                return row
+            a = row[3].copy()
+            r, s = np.argwhere(a[..., 3] > 0)[0]
+            a[r, s, 0] ^= 1
+            return (*row[:3], a)
+
+        def moved(n, row):
+            x, y, w, high = row[2]
+            return row if n not in ('mirror', 'pit') else (row[0], row[1], (x + 3, y, w, high), row[3])
+        over = {'mirror': 'pit', 'pit': 'mirror'}
+        with self.subTest('changed over, and other dots'):              # the place still says it, and that is no proof
+            p, _ = self.named(got, over, painted)
+            for n in over:
+                self.assertEqual((p[n].source, p[n].what), ([], ''))
+                self.assertIn('nobody can say', repr(p[n]))
+        with self.subTest('changed over, and moved'):
+            p, _ = self.named(got, over, moved)
+            for n in over:
+                self.assertEqual((p[n].source, p[n].what), ([], ''))
+                self.assertIn('nobody can say', repr(p[n]))
+        with self.subTest('other dots alone'):
+            p, _ = self.named(got, {}, painted)
+            self.assertEqual(p['mirror'].source, ['seen'])
+            self.assertIn('other dots than', repr(p['mirror']))
+            self.assertNotIn('other dots than', repr(p['title']))
+        with self.subTest('moved alone'):
+            p, _ = self.named(got, {}, moved)
+            self.assertEqual((p['mirror'].source, 'other dots' in repr(p['mirror'])), (['seen'], False))
+        with self.subTest('a new name'):
+            p, _ = self.named(got, {'mirror': 'wing'})
+            self.assertEqual(p['wing'].source, ['seen'])
+            self.assertIn("was called 'mirror'", repr(p['wing']))
+
+    def test_the_table_has_the_words_that_a_layer_shows(self):
+        rows = {r['name']: r for r in quiet(bench.panes, file('plate'))[0].table['layers']}
+        self.assertEqual(len({tuple(sorted(r)) for r in rows.values()}), 1)                                     # rows of one shape
+        self.assertEqual([rows[n]['text'] for n in ('the page itself', 'beetle', 'mirror', 'species')], [[], [], ['mirror'], ['species?']])
+        self.assertIn('100 px', rows['bar']['text'])
+        self.assertIn('pixels of the master', ' '.join(rows['bar']['text']))
+        for words in ('no person has checked them', 'pit: a list of parts', 'open: species?'):
+            self.assertIn(words, ' '.join(rows['sources']['text']))
 
     def test_whose_change_it_was(self):
         own_store(self)

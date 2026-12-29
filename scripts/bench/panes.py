@@ -1,4 +1,5 @@
 """A page as a file with layers: written from its panes, read back by their names, and held against a page."""
+import functools
 import hashlib
 import json
 import pathlib
@@ -74,13 +75,29 @@ def panes(file):
 class Pane:
     """One layer of a file: see help(panes)."""
 
-    def __init__(self, layer, row, k):
-        self._layer, self.row, self.name = layer, row or {}, layer.name
+    def __init__(self, layer, k, of, i):
+        self._layer, self._of, self._i, self.name = layer, of, i, layer.name
         self.group = '/'.join(layer.group) or None
         self.place = layer.x, layer.y, layer.w, layer.h
         self.box = tuple(v / k for v in self.place) if k else None
         self.hidden, self.opacity, self.odd = layer.hidden, layer.opacity, layer.odd
-        self.source, self.what, self.note = self.row.get('source', []), self.row.get('what', ''), self.row.get('note', '')
+
+    @property
+    def row(self):
+        """Its row in the file's table, found by its dots and not by its name alone; {} where nobody can say which it is."""
+        return self._of._rows[self._i][0]
+
+    @property
+    def source(self):
+        return self.row.get('source', [])
+
+    @property
+    def what(self):
+        return self.row.get('what', '')
+
+    @property
+    def note(self):
+        return '; '.join(w for w in (self._of._rows[self._i][1], self.row.get('note', '')) if w)
 
     @property
     def dots(self):
@@ -103,12 +120,44 @@ class Panes(list):
         self.path, self._file, self.bits, self.dots = path, file, file.bits, file.dots
         self.table = _table(file.xmp)
         self.lost = self.table is None
-        rows = {}
-        for r in (self.table or {}).get('layers', []):
-            rows.setdefault(r['name'], r)
         self.wide, self.high = file.width, file.height
         self.size = tuple(v / file.dots for v in (file.width, file.height)) if file.dots else None
-        super().__init__(Pane(layer, rows.get(layer.name), file.dots) for layer in file.layers)
+        super().__init__(Pane(layer, file.dots, self, i) for i, layer in enumerate(file.layers))
+
+    @functools.cached_property
+    def _are(self):
+        """What each layer's dots are by number, and where they lie: read once, one layer after the other."""
+        return [_known(q.place[0], q.place[1], q.dots) for q in self]
+
+    @functools.cached_property
+    def _rows(self):
+        """For each layer its row of the table, and what there is to say of that. A name is typed by anybody: two that were changed over in
+        an editor must not give each layer the other's source. So the dots say whose row it is, and the name only where they say nothing."""
+        table = (self.table or {}).get('layers', [])
+        out, left = [({}, '')] * len(self), list(table)
+        if not table:
+            return out
+        open_ = list(range(len(self)))
+        is_it = (lambda q, sha, place, r: r['sha'] == sha and r['place'] == place and r['name'] == q.name,
+                 lambda q, sha, place, r: sha and r['sha'] == sha and r['place'] == place,
+                 lambda q, sha, place, r: r['sha'] == sha and r['name'] == q.name)
+        for test in is_it:
+            for i in list(open_):
+                r = next((r for r in left if test(self[i], *self._are[i], r)), None)
+                if r is not None:
+                    out[i] = r, '' if r['name'] == self[i].name else f'was called {r["name"]!r}'
+                    left = [x for x in left if x is not r]
+                    open_.remove(i)
+        for i in open_:
+            q, (sha, place) = self[i], self._are[i]
+            mine = next((r for r in left if r['name'] == q.name), None)
+            other = [r['name'] for r in left if r is not mine and sha
+                     and (r['sha'] == sha or r['place'] == place and (mine is None or mine['place'] != place))]
+            if other:
+                out[i] = {}, f'nobody can say what it is or where its words come from: its dots or its place are those of {other[0]!r} in the table'
+            elif mine is not None:
+                out[i] = mine, 'it has other dots than the table knows, so what is said of it is said by its name alone'
+        return out
 
     def __getitem__(self, what):
         if not isinstance(what, str):
@@ -237,11 +286,13 @@ def write(part, page, drawing, k, bits, big):
 def _row(one, stands, sha, place, k):
     """What the table says of a layer."""
     p = stands.get(one.name)
-    row = {'name': one.name, 'group': one.group, 'what': '', 'source': [], 'note': '', 'sha': sha, 'place': place, 'box': place and [v / k for v in place]}
+    row = {'name': one.name, 'group': one.group, 'what': '', 'kind': 'page', 'source': [], 'text': [], 'note': '', 'sha': sha, 'place': place,
+           'box': place and [v / k for v in place]}
+    drawn = [m.text for sheet in one.marks for m in (sheet.marks if isinstance(sheet, mk.Sheet) else [sheet]) if isinstance(m, mk.Words)]
     if p is None:
         return row | {'what': {apart.GROUND: 'the colour of the page', apart.FRAMES: 'the edges of the sheets',
-                               apart.TIES: 'what belongs together, and the name of each sheet'}[one.name]}
-    words = [t for _, t, _, _ in laid.worded({'': p})]
+                               apart.TIES: 'what belongs together, and the name of each sheet'}[one.name], 'text': drawn}
+    words = [t for _, t, _, _ in laid.worded({'': p})] or drawn         # as typed; or, of a size bar and the list of sources, as drawn
     note = []
     if steps.is_step(p):
         note += [f'its light is {", ".join(p["of"]["marks"])}'] if p['of'].get('marks') else []
@@ -277,7 +328,8 @@ def _table(xmp):
     m = re.search(r'<strehl:layers>(.*?)</strehl:layers>', xmp.decode('utf-8', 'replace'), re.S)
     try:
         table = json.loads(unescape(m[1])) if m else None
-        return table if isinstance(table, dict) and table.get('form') == FORM and all('name' in r for r in table['layers']) else None
+        return table if isinstance(table, dict) and table.get('form') == FORM and all(
+            w in r for r in table['layers'] for w in ('name', 'group', 'sha', 'place')) else None
     except (ValueError, KeyError, TypeError):
         return None
 
@@ -299,8 +351,7 @@ def _differs(p, c):
         sha, place = _known(*dots())
         mine.append({'name': one.name, 'group': one.group, 'sha': sha, 'place': place})
     theirs = []
-    for q in p:
-        sha, place = _known(q.place[0], q.place[1], q.dots)
+    for q, (sha, place) in zip(p, p._are):
         theirs.append({'name': q.name, 'group': q.group, 'sha': sha, 'place': place, 'pane': q})
     if not table:
         # Whose change it was nobody can tell then: the file is held against the page as it stands.
@@ -311,23 +362,19 @@ def _differs(p, c):
 
 def _between(old, new, begin):
     """What was done to the layers `old` to make them `new`, a sentence each. Layers of one name are taken in their order."""
-    said, left, there = [], [], list(new)
-    pairs = []
-    for a in old:
-        b = next((b for b in there if b['name'] == a['name']), None)
-        if b is None:
-            left.append(a)
-        else:
-            there.remove(b)
-            pairs.append((a, b))
-    for a in left:
-        b = next((b for b in there if b['sha'] == a['sha'] and a['sha'] and b['place'] == a['place'] and b['group'] == a['group']), None)
-        if b is not None:
-            there.remove(b)
-            pairs.append((a, b))
-            said.append(f'{a["name"]!r} is called {b["name"]!r}')
-        else:
-            said.append(f'{a["name"]!r} is not there')
+    said, left, there, pairs = [], list(old), list(new), []
+    same = lambda a, b, *what: all(a[w] == b[w] for w in what)
+    # The dots and the place first, then the dots, then the name: two names that were changed over are two new names, not two painted layers.
+    for is_it in (lambda a, b: same(a, b, 'name', 'sha', 'place'), lambda a, b: a['sha'] and same(a, b, 'sha', 'place', 'group'),
+                  lambda a, b: same(a, b, 'name', 'sha'), lambda a, b: same(a, b, 'name')):
+        for a in list(left):
+            b = next((b for b in there if is_it(a, b)), None)
+            if b is not None:
+                left, there = [x for x in left if x is not a], [x for x in there if x is not b]
+                pairs.append((a, b))
+    pairs.sort(key=lambda pair: next(i for i, a in enumerate(old) if a is pair[0]))
+    said += [f'{a["name"]!r} is called {b["name"]!r}' for a, b in pairs if a['name'] != b['name']]
+    said += [f'{a["name"]!r} is not there' for a in left]
     said += [f'{b["name"]!r} is new' for b in there]
     for a, b in pairs:
         name = b['name']
