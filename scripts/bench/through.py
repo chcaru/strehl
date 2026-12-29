@@ -26,6 +26,8 @@ LACKS = 'without the glint layer and the restoration'
 FREED = 'freed: the px that the finish had filled, covered or toned gave way too; to look at beside a mend, no picture to give away'
 HELD = 'held.npy'               # which px keep the light of the finish, whatever is laid
 BY = 'held-by.npy'              # and which row was the last to change each: its number in told.json, from 1 on
+TONED = 'toned.npy'             # where a row toned what the merge showed: not held
+STUMP = .5                      # of the root of the light, a shot's noise: a tone that moved a px by less leaves no stump beside a mend
 RIM = 48                        # pixels round a place that go through the finish with it, for what the look reads round a pixel
 
 
@@ -44,11 +46,35 @@ class Through:
         self._told = json.loads((folder / 'told.json').read_text('utf-8'))
         self.corner, self.same = tuple(self._told['corner']), self._told['same']
         self.key = f'{folder.name}/{file}'
-        self._matrices, self._held_at, self._freed = {}, None, freed
+        self._matrices, self._held_at, self._cut, self._freed = {}, None, None, freed
 
     @property
     def codes(self):
         return np.load(self._folder / self._file, mmap_mode='r')
+
+    @property
+    def stumps(self):
+        """The mends that end inside a patch that a row had toned by what the merge showed there: [(x, y, px)], the middle of the mend and how many toned px lie right past its edge, the most
+        first. What is left of the patch stays toned beside the mend."""
+        if self._cut is None:
+            self._cut, file = [], self._folder / TONED
+            parts = self._parts if file.is_file() and not self._freed else ()
+            if parts:
+                toned, mine = np.load(file, mmap_mode='r'), np.zeros(np.load(file, mmap_mode='r').shape, bool)
+                for i, j, _, m in parts:                                        # a patch that the next mend covers is no stump
+                    mine[i:i + m.shape[0], j:j + m.shape[1]] |= m > 0
+                for i, j, _, m in parts:
+                    on = np.pad(m > 0, 1).astype(np.uint8)
+                    n, which, _, middle = cv2.connectedComponentsWithStats(on)
+                    y, x = np.nonzero(cv2.dilate(on, np.ones((3, 3), np.uint8)) > on)
+                    r, c = y + i - 1, x + j - 1
+                    ok = (r >= 0) & (c >= 0) & (r < mine.shape[0]) & (c < mine.shape[1])
+                    y, x, r, c = (v[ok] for v in (y, x, r, c))
+                    ok = np.asarray(toned[r, c]) & ~mine[r, c]
+                    whose = cv2.dilate(which.astype(np.float32), np.ones((3, 3), np.uint8))[y[ok], x[ok]].astype(int)
+                    self._cut += [(round(middle[q][0]) - 1 + j, round(middle[q][1]) - 1 + i, int(k)) for q, k in enumerate(np.bincount(whose, minlength=n)) if q and k]
+            self._cut.sort(key=lambda q: -q[2])
+        return self._cut
 
     @property
     def bare(self):
@@ -107,7 +133,7 @@ class Through:
         from . import _same_place
         from .finish import Finish
         from .rule import marks_of_light
-        parts, words, marks, seal = [], [], [], hashlib.sha256(HELD.encode())
+        parts, words, marks, seal = [], [], [], hashlib.sha256(closed.sha(self._folder / HELD).encode())
         for one in some:
             if isinstance(one, tuple) and len(one) == 2 and isinstance(one[0], ph.Stack):
                 mine, what = self._of_another(*one)
@@ -207,7 +233,7 @@ class Through:
             raise FileExistsError(f'{folder} holds {", ".join(taken)} already, and nothing is written over: name another folder')
         folder.mkdir(parents=True, exist_ok=True)
         self.run(self._parts, folder, self._freed)
-        kept = {'finish': self.finish.name, 'laid': self.laid, 'marks': self.marks, 'px of the finish': self.drawn, 'mends with px of the finish': self.drawn_at, 'files': {n: closed.sha(folder / n) for n in names}}
+        kept = {'finish': self.finish.name, 'laid': self.laid, 'marks': self.marks, 'px of the finish': self.drawn, 'mends with px of the finish': self.drawn_at, 'mends that end inside a toned patch': self.stumps, 'files': {n: closed.sha(folder / n) for n in names}}
         with closed.new(folder / 'laid.json') as part:
             part.write_text(json.dumps(kept, indent=1), 'utf-8')
         return [folder / n for n in names]
@@ -265,6 +291,10 @@ class Through:
                        'that was to be laid, in the root, middle and largest: ' + '; '.join(f'{x}, {y} ({n} px, {middle:g} and {most:g}; {who})' for x, y, n, middle, most, who in some[:8])
                        + (f'; and {len(some) - 8} more' if len(some) > 8 else '')
                        + '. There a mend stops px by px, with no soft edge, and an old smear may stay: look there, beside the shot with lay(..., freed=True)')
+        if self.stumps:
+            some = self.stumps
+            out.append(f'  {len(some)} mend{"s end" if len(some) != 1 else " ends"} inside a patch that a rule of the finish had toned, .stumps: ' + '; '.join(f'{x}, {y} ({n} px of its edge)' for x, y, n in some[:8])
+                       + (f'; and {len(some) - 8} more' if len(some) > 8 else '') + '. The rest of the patch stays toned and may stand beside the mend like a stump: grow the mend over the patch, or leave it out')
         return '\n'.join(out)
 
 
@@ -327,7 +357,7 @@ def through(finish, *, on=None, let=None, take=None):
         .lay, however many places are in it; so lay all in one go. .files runs that row once more. The green scarab keeps 2 GB on the disk and 0.4 GB for each .lay. No card.
     Cannot: change what the finish measured over the whole picture, its outline or its wide level of light: those stay as the finished picture has them. So a shot whose light
         is much wider or darker than the merge's looks a little other than a whole picture of such shots would. A place that the finish had filled or covered keeps the
-        finish's light, px by px and with no soft edge, and so does one that it toned: .drawn says how many px, .drawn_at in which mends and by which row. What it only cut at black is not held. An old smear may stay there with a hard edge, and a shot that you lay keeps the same px: lay the shot with freed=True to see it. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
+        finish's light, px by px and with no soft edge, and so does one that it toned: .drawn says how many px, .drawn_at in which mends and by which row. Not held is what it only cut at black, and the tone of a row that says of itself tone_of = "the merge": such a tone answers what the merge showed there, and a mend shows something else. The rest of the patch keeps its tone, and the two meet in the mend's own soft edge, 2 px wide as fold and (x, y, r) give it; a wider one is a mask of your own. So a mend smaller than its patch leaves a stump: .stumps names those. An old smear may stay there with a hard edge, and a shot that you lay keeps the same px: lay the shot with freed=True to see it. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
         restoration are not on it. A shot has its own grain, and the look may lift it. Only finishes in `finishes/`, whose last row
         reads one full-size light. Know where a plain array is from: what the calls gave is refused over another place, turn or photograph, and an array of
         another place of the same size is laid without a word.
@@ -344,7 +374,8 @@ def through(finish, *, on=None, let=None, take=None):
     sha = made._sha(S.master)
     words = json.dumps([sorted((let or {}).items()), sorted((take or {}).items())]) if let or take else ''
     folder = ph.home() / 'through' / f'{f.name}-{sha[:12]}-{f.text[:8]}{hashlib.sha256(words.encode()).hexdigest()[:6] if words else ""}'
-    if not (folder / 'told.json').is_file():
+    told = folder / 'told.json'
+    if not told.is_file() or json.loads(told.read_text('utf-8')).get('tones of the merge', []) != _of_the_merge(f):           # what each row laid is known only while the rows run
         folder.mkdir(parents=True, exist_ok=True)
 
         def keep(run, shas):
@@ -358,6 +389,11 @@ def through(finish, *, on=None, let=None, take=None):
     return Through(f, S, folder)
 
 
+def _of_the_merge(f):
+    """The rows whose tone is of what the merge showed at a px, and not of the place."""
+    return [r['name'] for r in f.rows if made.BELONGS in r]
+
+
 def _laid_there(a, b):
     """Of two lights, before and after a row: where it laid light, and not where it only cut at black."""
     a, b = np.asarray(a, np.float32), np.asarray(b, np.float32)
@@ -365,29 +401,39 @@ def _laid_there(a, b):
 
 
 def _by(S, work, f, folder):
-    """The row that was the last to lay light at each px, held-by.npy, and their names. Every row's light is still in the work folder."""
+    """What each row laid, for every row's light is still in the work folder. held-by.npy: the row that was the last to fill, cover or tone each px for the place's own sake. toned.npy: where a row
+    whose tone is of what the merge showed there moved the light by STUMP or more. Gives the names of the rows, and all px that a row of the first sort laid."""
     was, names = np.rot90(ph.opened(S.master), S.turn), ['']
-    by = np.zeros(was.shape[:2], np.uint8)
-    for r in f.rows[:-1]:
-        full = [n for n in r['gives'] if n.endswith('.npy') and np.load(work / n, mmap_mode='r').shape == was.shape] if r['changes'] == 'light' else []
+    by, toned = np.zeros(was.shape[:2], np.uint8), np.zeros(was.shape[:2], bool)
+    for r in f.rows[:-1]:                               # of a row that was left out, being for another merge, only the light that went past it is there
+        full = [n for n in r['gives'] if n.endswith('.npy') and (work / n).is_file() and np.load(work / n, mmap_mode='r').shape == was.shape] if r['changes'] == 'light' else []
         if len(full) != 1:
             continue
         now = np.load(work / full[0], mmap_mode='r')
         names.append(f'{r["name"]}, {r["mark"]},' if r.get('mark') else r['name'])
         for y in range(0, len(by), 256):
-            by[y:y + 256][_laid_there(was[y:y + 256], now[y:y + 256])] = len(names) - 1
+            on = np.s_[y:y + 256]
+            laid = _laid_there(was[on], now[on])
+            if made.BELONGS in r:
+                far = np.abs(points.root(np.asarray(was[on], np.float32) * WHITE) - points.root(np.asarray(now[on], np.float32) * WHITE)).max(-1)
+                toned[on] |= laid & (far >= STUMP)
+            else:
+                by[on][laid] = len(names) - 1
         was = now
     np.save(folder / BY, by)
-    return names
+    np.save(folder / TONED, toned)
+    return names, by > 0
 
 
-def _held(S, folder, light):
+def _held(S, folder, light, places=None):
     """Which px a row of the finish filled, covered or toned: there its light stays, whatever is laid. A colour below black that a row only cut at black is none of these:
-    nothing was laid there, and it hides nothing. So a px whose only change is that cut is not held."""
+    nothing was laid there, and it hides nothing. So a px whose only change is that cut is not held. `places`: only these, where a row says that its tone is of the merge."""
     up, now = np.rot90(ph.opened(S.master), S.turn), np.load(folder / light, mmap_mode='r')
     own = np.zeros(up.shape[:2], bool)
     for y in range(0, len(own), 256):
         own[y:y + 256] = _laid_there(up[y:y + 256], now[y:y + 256])
+    own &= True if places is None else places
+    (folder / HELD).unlink(missing_ok=True)
     with closed.new(folder / HELD) as part, open(part, 'wb') as f:
         np.save(f, own)
     return own
@@ -407,8 +453,8 @@ def _keep(run, shas, f, S, folder):
         box = [v - f.card['margin'] for v in made._job(work, 'the count', check='counted', file=f.card['animal'])[0]['animal'][1]]
     codes, corner = _picture(work / f.card['pictures'][0], box, S.size)
     np.save(folder / 'picture.npy', codes)
-    names = _by(S, work, f, folder)
+    names, places = _by(S, work, f, folder)
     for n in reads:
         closed.patiently(lambda: os.replace(work / n, folder / n))
-    own = _held(S, folder, light[0])
-    ph.write(folder / 'told.json', {'reads': reads, 'light': light[0], 'rows': names, 'frame': box, 'corner': corner, 'same': f.kept.get('pixels') == shas, 'px of its own': int(own.sum())})
+    own = _held(S, folder, light[0], places if _of_the_merge(f) else None)
+    ph.write(folder / 'told.json', {'reads': reads, 'light': light[0], 'rows': names, 'tones of the merge': _of_the_merge(f), 'frame': box, 'corner': corner, 'same': f.kept.get('pixels') == shas, 'px of its own': int(own.sum())})

@@ -1298,9 +1298,10 @@ class LightOfAnotherPlace(Windows):
                 bench.nearer(w.whole, w.whole, q, shots=w)
 
 
-class AFinishThatCutsAtBlack(unittest.TestCase):
-    """The drawn animal with deep teal skin, whose red lies below black at every second px. Its finish fills the crumbs, and a row after that tones one square and cuts all colours of a box at black. The cut hides nothing."""
-    BOX, SQUARE = np.s_[240:330, 105:195], np.s_[250:270, 160:180]
+class _Teal:
+    """The drawn animal with deep teal skin, whose red lies below black at every second px. Its finish fills the crumbs. The row `patch` tones one square and cuts all colours of a box at black, which
+    hides nothing; `newer` is for another merge and is left out; the row `spot` tones another square. `SAYS`: what the row `patch` says of its tone."""
+    BOX, SQUARE, SPOT, SAYS = np.s_[240:330, 105:195], np.s_[250:270, 160:180], np.s_[250:265, 108:123], ''
 
     @classmethod
     def setUpClass(cls):
@@ -1314,15 +1315,21 @@ class AFinishThatCutsAtBlack(unittest.TestCase):
             skin[(np.indices(skin.shape).sum(0) % 2) == 0] = False
             m[skin, 0] = -.002
             return m
-        start, patch = "if sys.argv[1] == 'find':", """if sys.argv[1] == 'patch':
-    out = np.load(D + 'up-clean.npy'); s = out[250:270, 160:180]; s *= .9; b = out[240:330, 105:195]
+        start, more = "if sys.argv[1] == 'find':", """if sys.argv[1] == 'patch':
+    out = np.load(D + 'up-clean.npy'); s = out[250:270, 160:180]; s *= .8; b = out[240:330, 105:195]
     np.maximum(b, 0, out=b); np.save(D + 'patched.npy', out); sys.exit()
+if sys.argv[1] == 'spot':
+    out = np.load(D + 'newer.npy'); s = out[250:265, 108:123]; s *= .8; np.save(D + 'spotted.npy', out); sys.exit()
 """
         assert start in old.DUST and "'up-clean.npy'" in old.LOOK
         rows = [r for r in old.ROWS if r[0] != 'look'] + [('patch', 'light', 'toned', 'dust.py', ['patch'], ['up.npy', 'up-clean.npy'], ['patched.npy'], ''),
-                                                          *((*r[:5], [q.replace('up-clean', 'patched') for q in r[5]], *r[6:]) for r in old.ROWS if r[0] == 'look')]
+                                                          ('newer', 'light', 'toned', 'dust.py', ['newer'], ['patched.npy'], ['newer.npy', 'newer-mask.npy'], ''),
+                                                          ('spot', 'light', 'toned', 'dust.py', ['spot'], ['up.npy', 'newer.npy'], ['spotted.npy'], ''),
+                                                          *((*r[:5], [q.replace('up-clean', 'spotted') for q in r[5]], *r[6:]) for r in old.ROWS if r[0] == 'look')]
         card = old.card
-        with mock.patch.multiple(old, animal=teal, DUST=old.DUST.replace(start, patch + start), LOOK=old.LOOK.replace('up-clean', 'patched'), card=lambda notes: card(rows, notes)):
+        with mock.patch.multiple(old, animal=teal, DUST=old.DUST.replace(start, more + start), LOOK=old.LOOK.replace('up-clean', 'spotted'),
+                                 card=lambda notes: card(rows, notes).replace('name = "patch"\n', 'name = "patch"\n' + cls.SAYS).replace(
+                                     'name = "newer"\n', 'name = "newer"\nonly = "another merge"\nwas = "patched.npy"\nnow = "newer.npy"\n')):
             old.Remake.setUpClass.__func__(cls)
         cls.m = teal()
         light = cls.m @ CAMERA * WHITE
@@ -1335,6 +1342,10 @@ class AFinishThatCutsAtBlack(unittest.TestCase):
     def tearDownClass(cls):
         cls.t = None
         old.Remake.tearDownClass.__func__(cls)
+
+
+class AFinishThatCutsAtBlack(_Teal, unittest.TestCase):
+    """And no row says that its tone is of the merge: so every tone stays."""
 
     def test_a_mend_takes_every_px_that_was_only_cut_at_black(self):
         x, y = 150, 305                                                         # no crumb and no tone within 20 px
@@ -1373,6 +1384,85 @@ class AFinishThatCutsAtBlack(unittest.TestCase):
             self.assertRegex(a.drawn_at[0][-1], 'a row that this store does not name [0-9]+$')
         finally:
             (self.top / 'away.npy').rename(by)
+
+
+class AToneThatIsOfTheMerge(_Teal, unittest.TestCase):
+    """The row `patch` says that it tones what the merge showed there. Under a mend it has nothing left to tone; what `spot` toned, and what was filled, stays."""
+    SAYS = 'tone_of = "the merge"\n'
+
+    def lay(self, *some, **more):
+        return quiet(self.t.lay, *((self.w, 20, q) for q in some), bare=True, **more)
+
+    def test_a_mend_over_the_whole_patch_keeps_none_of_its_tone(self):
+        a = self.lay((170, 260, 24))
+        self.assertEqual((a.drawn, a.drawn_at, a.stumps), (0, [], []))
+        np.testing.assert_array_equal(a.codes, self.lay((170, 260, 24), freed=True).codes)
+        self.assertGreater(float((a.at(170, 260, 20) != self.t.at(170, 260, 20)).any(-1).mean()), .99)
+
+    def test_the_tone_of_another_row_and_a_fill_stay_held(self):
+        """To the px: all that they laid, and nothing of the row that says so."""
+        held = np.load(self.t._folder / 'held.npy')
+        changed = (np.abs(self.now - self.m)[..., 1:] > 1e-5 * np.abs(self.m[..., 1:]) + 1e-7).any(-1)
+        want = changed.copy()
+        want[self.SQUARE] = False
+        self.assertTrue(want[self.SPOT].all())
+        self.assertGreater(int(want.sum()), 225 + 3 * 100)
+        np.testing.assert_array_equal(held, want)
+        for (x, y), size, by in (((115, 257), 12, 'spot, toned'), (old.CRUMBS[2], 8, 'fill, drawn')):
+            a = self.lay((x, y, 14))
+            np.testing.assert_array_equal(a.at(x, y, size), self.t.at(x, y, size))
+            self.assertIn(by, a.drawn_at[0][-1])
+
+    def test_a_mend_smaller_than_its_patch_names_the_stump(self):
+        a = self.lay((165, 256, 5), (150, 305, 12))
+        (x, y, n), = a.stumps
+        self.assertEqual((x, y), (165, 256))
+        self.assertGreater(n, 10)
+        self.assertIn(f'165, 256 ({n} px of its edge)', repr(a))
+        self.assertIn('stump', repr(a))
+        far = np.hypot(*(v - c for v, c in zip(np.mgrid[250:270, 160:180], (256, 165)))) > 7
+        left, top = self.t.corner
+        at = np.s_[250 - top:270 - top, 160 - left:180 - left]
+        np.testing.assert_array_equal(a.codes[at][far], self.t.codes[at][far])  # the rest of the patch keeps its tone
+        two = np.zeros(self.w.shape, np.float32)
+        two[252:258, 162:168] = two[300:306, 140:146] = 1
+        (x, y, n), = quiet(self.t.lay, (self.w, 20, two), bare=True).stumps     # one mask with two mends in it
+        self.assertLess(np.hypot(x - 164.5, y - 254.5), 1)
+        self.assertEqual(json.loads((a.files(self.top / 'stump')[0].parent / 'laid.json').read_text('utf-8'))['mends that end inside a toned patch'], [list(q) for q in a.stumps])
+
+    def test_two_mends_that_cover_a_patch_together_leave_no_stump(self):
+        self.assertEqual(self.lay((163, 260, 16), (177, 260, 16)).stumps, [])
+        self.assertEqual(len(self.lay((163, 260, 6), (177, 260, 6)).stumps), 2)
+
+    def test_only_a_rule_that_tones_may_say_so(self):
+        f = R.Finish('drawn-animal')
+        self.assertEqual(R.wrong_rows(f), [])
+        good = next(r for r in f.rows if r['name'] == 'patch')
+        for change in ({'kind': ['hand']}, {'kind': ['rule', 'drawn'], 'mark': 'drawn'}, {'mark': 'cut to black'}, {'tone_of': 'the place'}):
+            f.rows = [r | change if r is good else r for r in f.rows]
+            self.assertIn('only a rule that tones may say it', '; '.join(R.wrong_rows(f)), change)
+            f.rows = R.Finish('drawn-animal').rows
+            good = next(r for r in f.rows if r['name'] == 'patch')
+
+    def test_the_word_changes_no_px_of_the_finish_so_it_is_the_same_finish(self):
+        f = R.Finish('drawn-animal')
+        said = f.text
+        for r in f.card['row']:
+            r.pop('tone_of', None)
+        self.assertEqual(f.text, said)
+        self.assertTrue(self.t.same)
+
+    def test_a_store_from_before_the_row_said_so_is_made_again(self):
+        file = self.t._folder / 'told.json'
+        was = file.read_text('utf-8')
+        told = json.loads(was)
+        del told['tones of the merge']
+        file.write_text(json.dumps(told), 'utf-8')
+        try:
+            with mock.patch.object(R, '_make', side_effect=RuntimeError('the finish runs')), self.assertRaisesRegex(RuntimeError, 'the finish runs'):
+                quiet(bench.through, 'drawn-animal', on=self.S)
+        finally:
+            file.write_text(was, 'utf-8')
 
 
 class ThroughAFinish(unittest.TestCase):

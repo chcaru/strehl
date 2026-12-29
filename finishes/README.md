@@ -109,7 +109,9 @@ rules hold. With a `kind` its pieces are asked about. `then = "covers"` holds a 
 `then = "cuts"` looks at the places that a hand cut. A row that reads a file of the folder itself writes
 `<name> of the finish`. A card without `margin` gives the whole frame. A row with
 `only = "another merge"` mends what a newer merge got wrong: on the chosen one it is left out, and the
-light goes past it as it is.
+light goes past it as it is. A row with `tone_of = "the merge"` tones by a rule what the merge showed at
+a px, as `patches` does with flat patches; where `through(...)` lays a mend, that tone is not held, for
+the mend shows something else there. A tone that a hand chose for a place, a fill and a cover are held.
 
 After each row of fills what was laid is held against the place that its list names, and a program that
 copied another one is refused.
