@@ -1495,6 +1495,64 @@ class AToneThatIsOfTheMerge(_Teal, unittest.TestCase):
             file.write_text(was, 'utf-8')
 
 
+class WhatARowLaid(unittest.TestCase):
+    """A row that fills one square, and a rule that tones another for what the merge showed there, with rows beside them whose light nobody can read."""
+    A, B = np.s_[10:20, 10:20], np.s_[30:40, 30:40]
+    PATCH = {'name': 'patch', 'mark': 'toned', 'changes': 'light', 'tone_of': 'the merge'}
+    FILL = {'name': 'fill', 'mark': 'drawn', 'changes': 'light'}
+    OUTLINE = {'name': 'outline', 'mark': 'cut to black', 'changes': 'light', 'gives': ['alpha.npy']}
+
+    def asked(self, rows, reads, **lights):
+        """(the px that are held, those that a rule of the merge toned, the name of the row at A)."""
+        T, merge = sys.modules['bench.through'], np.full((60, 60, 3), .2, np.float32)
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True) as top, mock.patch.object(T.ph, 'opened', return_value=merge):
+            np.save(Path(top) / 'alpha.npy', np.ones((60, 60), np.float32))
+            for name, places in lights.items():
+                a = merge.copy()
+                for at in places:
+                    a[at] = .5 if at is self.A else .16
+                np.save(Path(top) / f'{name}.npy', a)
+            f = types.SimpleNamespace(rows=[*rows, {'name': 'look', 'changes': 'light', 'gives': ['out.tif'], 'reads': reads}])
+            names, places = T._by(types.SimpleNamespace(master='', turn=0), Path(top), f, Path(top))
+            by, toned = (np.array(np.load(Path(top) / n)) for n in ('held-by.npy', 'toned.npy'))
+        np.testing.assert_array_equal(places, by > 0)
+        return places, toned, names[by[self.A][0, 0]]
+
+    def on(self, *some):
+        out = np.zeros((60, 60), bool)
+        for at in some:
+            out[at] = True
+        return out
+
+    def test_each_row_is_known_by_its_own_light(self):
+        places, toned, name = self.asked([self.FILL | {'gives': ['a.npy']}, self.PATCH | {'gives': ['c.npy']}, self.OUTLINE], ['c.npy', 'alpha.npy'], a=[self.A], c=[self.A, self.B])
+        np.testing.assert_array_equal(places, self.on(self.A))
+        np.testing.assert_array_equal(toned, self.on(self.B))
+        self.assertEqual(name, 'fill, drawn,')
+
+    def test_a_fill_that_gives_two_lights_is_not_let_go_by_the_next_row(self):
+        """And the next row is not blamed alone: nobody can tell the two apart."""
+        places, toned, name = self.asked([self.FILL | {'gives': ['a.npy', 'b.npy']}, self.PATCH | {'gives': ['c.npy']}], ['c.npy'], a=[self.A], b=[self.A], c=[self.A, self.B])
+        np.testing.assert_array_equal(places, self.on(self.A, self.B))
+        self.assertFalse(toned.any())
+        self.assertEqual(name, 'fill, which gives no one light to read, or patch, toned,')
+
+    def test_a_row_that_gives_no_light_at_all_is_such_a_row(self):
+        places, *_ = self.asked([self.FILL | {'gives': ['fill.npz']}, self.PATCH | {'gives': ['c.npy']}], ['c.npy'], c=[self.A, self.B])
+        np.testing.assert_array_equal(places, self.on(self.A, self.B))
+
+    def test_as_the_last_one_before_the_look_it_is_held_too(self):
+        places, toned, name = self.asked([self.PATCH | {'gives': ['a.npy']}, self.FILL | {'gives': ['c.npy', 'd.npy']}], ['d.npy'], a=[self.B], c=[self.A, self.B], d=[self.A, self.B])
+        np.testing.assert_array_equal(places, self.on(self.A))
+        np.testing.assert_array_equal(toned, self.on(self.B))
+        self.assertEqual(name, 'fill, which gives no one light to read,')
+
+    def test_an_outline_before_a_fill_is_not_named_for_it(self):
+        places, _, name = self.asked([self.OUTLINE, self.FILL | {'gives': ['a.npy']}, self.OUTLINE], ['a.npy', 'alpha.npy'], a=[self.A])
+        np.testing.assert_array_equal(places, self.on(self.A))
+        self.assertEqual(name, 'fill, drawn,')
+
+
 class ThroughAFinish(unittest.TestCase):
     """The drawn animal of test-bench-remake.py, its finish of seven rows, and a window over the whole of it: plane 21 is the merge, 20 is darker."""
 

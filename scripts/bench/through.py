@@ -402,24 +402,39 @@ def _laid_there(a, b):
 
 def _by(S, work, f, folder):
     """What each row laid, for every row's light is still in the work folder. held-by.npy: the row that was the last to fill, cover or tone each px for the place's own sake. toned.npy: where a row
-    whose tone is of what the merge showed there moved the light by STUMP or more. Gives the names of the rows, and all px that a row of the first sort laid."""
-    was, names = np.rot90(ph.opened(S.master), S.turn), ['']
+    whose tone is of what the merge showed there moved the light by STUMP or more. Gives the names of the rows, and all px that a row of the first sort laid.
+    Of a row that changes the light and gives no full-size light, or several, nobody can read here what it laid. So the row after it may not say for the two that the tone is of the merge: what they
+    laid together is held, and both are named. A row that gives a mask alone, as an outline does, is such a row too: let it stand after a row that says so."""
+    was, last, names, unread, several = np.rot90(ph.opened(S.master), S.turn), None, [''], [], []
     by, toned = np.zeros(was.shape[:2], np.uint8), np.zeros(was.shape[:2], bool)
-    for r in f.rows[:-1]:                               # of a row that was left out, being for another merge, only the light that went past it is there
-        full = [n for n in r['gives'] if n.endswith('.npy') and (work / n).is_file() and np.load(work / n, mmap_mode='r').shape == was.shape] if r['changes'] == 'light' else []
-        if len(full) != 1:
-            continue
-        now = np.load(work / full[0], mmap_mode='r')
-        names.append(f'{r["name"]}, {r["mark"]},' if r.get('mark') else r['name'])
+    lights = lambda some: [n for n in some if n.endswith('.npy') and (work / n).is_file() and np.load(work / n, mmap_mode='r').shape == was.shape]
+
+    def told(now, name, of_the_merge):
+        before = unread if of_the_merge or not name else several
+        names.append(' or '.join([f'{q}, which gives no one light to read,' for q in before] + [name] * bool(name)))
         for y in range(0, len(by), 256):
             on = np.s_[y:y + 256]
             laid = _laid_there(was[on], now[on])
-            if made.BELONGS in r:
+            if of_the_merge and not unread:
                 far = np.abs(points.root(np.asarray(was[on], np.float32) * WHITE) - points.root(np.asarray(now[on], np.float32) * WHITE)).max(-1)
                 toned[on] |= laid & (far >= STUMP)
             else:
                 by[on][laid] = len(names) - 1
-        was = now
+
+    for r in f.rows[:-1]:                               # of a row that was left out, being for another merge, only the light that went past it is there
+        if r['changes'] != 'light':
+            continue
+        full = lights(r['gives'])
+        if len(full) != 1:
+            unread.append(r['name'])
+            several += [r['name']] * bool(full)
+            continue
+        now, last = np.load(work / full[0], mmap_mode='r'), full[0]
+        told(now, f'{r["name"]}, {r["mark"]},' if r.get('mark') else r['name'], made.BELONGS in r)
+        was, unread, several = now, [], []
+    end = lights(made._file(q) for q in f.rows[-1]['reads'])[0]
+    if unread and end != last:                          # no row after it gave a light: what the last row reads has it
+        told(np.load(work / end, mmap_mode='r'), '', False)
     np.save(folder / BY, by)
     np.save(folder / TONED, toned)
     return names, by > 0
