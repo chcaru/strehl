@@ -67,3 +67,5 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-30,tb-arrays (a stack from arrays that a program wrote),toolbox build,1056,34,,experiments/agent-toolbox-build/arrays/README.md
 2026-12-30,tb-review-arrays (review of the stack from arrays),review,555,12,,experiments/agent-toolbox-build/arrays/reviews/review-arrays.md
 2026-12-30,qf-r3,picture work,1552,2,0.33,experiments/quality-fixes-2026-12-18/qf-r3/README.md
+2026-12-30,tb-doubt (when the search is sure: its judge and a kept sealed set),toolbox build,986,2,0.01,experiments/agent-toolbox-build/doubt/README.md
+2026-12-30,tb-review-doubt (review of the search's doubt; not counted by its reviewer),review,,,,experiments/agent-toolbox-build/doubt/reviews/review-doubt.md
