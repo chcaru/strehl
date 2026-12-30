@@ -1,0 +1,34 @@
+TEST: 4, to be measured 4; the finished light over the lower shot: middle 0.15, under half at 4, under a quarter at 4
+   3031-1312: 4 in the finished file, 135 and 143 in the shots, 0.03
+   1977-1883: 11 in the finished file, 52 and 59 in the shots, 0.21
+   1730-2409: 9 in the finished file, 66 and 68 in the shots, 0.14
+   4610-4962: 18 in the finished file, 115 and 119 in the shots, 0.16
+light halved: 8, to be measured 8; the finished light over the lower shot: middle 0.91, under half at 1, under a quarter at 0
+   3246-2828: 35 in the finished file, 74 and 85 in the shots, 0.48
+   4447-2534: 102 in the finished file, 106 and 113 in the shots, 0.96
+   4284-5283: 104 in the finished file, 109 and 112 in the shots, 0.96
+   2196-3558: 59 in the finished file, 59 and 59 in the shots, 1.00
+   2940-2409: 115 in the finished file, 125 and 127 in the shots, 0.92
+   4026-4826: 82 in the finished file, 91 and 91 in the shots, 0.90
+   3223-1295: 113 in the finished file, 128 and 129 in the shots, 0.88
+   3463-2356: 46 in the finished file, 54 and 60 in the shots, 0.85
+falls from half: 10, to be measured 10; the finished light over the lower shot: middle 1.00, under half at 1, under a quarter at 0
+   4396-5066: 50 in the finished file, 48 and 49 in the shots, 1.04
+   3246-2828: 35 in the finished file, 74 and 85 in the shots, 0.48
+   4284-5283: 104 in the finished file, 109 and 112 in the shots, 0.96
+   3311-2086: 143 in the finished file, 149 and 156 in the shots, 0.96
+   4268-5234: 57 in the finished file, 16 and 34 in the shots, 3.56
+   2036-3517: 120 in the finished file, 114 and 118 in the shots, 1.05
+   4117-5435: 41 in the finished file, 56 and 56 in the shots, 0.73
+   4244-4942: 57 in the finished file, 50 and 56 in the shots, 1.15
+   4037-5303: 74 in the finished file, 82 and 87 in the shots, 0.91
+   4449-4388: 107 in the finished file, 86 and 86 in the shots, 1.24
+brought back: 8, to be measured 8; the finished light over the lower shot: middle 0.97, under half at 0, under a quarter at 0
+   4114-4634: 103 in the finished file, 108 and 112 in the shots, 0.95
+   2187-2594: 60 in the finished file, 63 and 66 in the shots, 0.95
+   3014-2018: 130 in the finished file, 136 and 145 in the shots, 0.96
+   4567-4285: 81 in the finished file, 83 and 85 in the shots, 0.98
+   1998-2245: 108 in the finished file, 112 and 120 in the shots, 0.96
+   5081-5253: 89 in the finished file, 85 and 89 in the shots, 1.05
+   1890-3059: 42 in the finished file, 41 and 44 in the shots, 1.02
+   5114-5423: 70 in the finished file, 66 and 87 in the shots, 1.05

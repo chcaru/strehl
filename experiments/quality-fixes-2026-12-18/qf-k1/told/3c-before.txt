@@ -1,0 +1,36 @@
+Written down before an answer was opened by the author.
+The key's sha-256: 523801c9f69cb095b712bdca67e8afdbf0264ba0ddd3cd047abb603c69e1784f
+By the lines (d2ad31a00) only 'the thing' is a yes. 'Something else' and 'nothing' both count as not found:
+on the second-read file's card either makes the hand void, on the chosen file's card either is sound,
+on arm 3's card at row 1 or 3 either calls a second person.
+The ground: no source parts from the others by brightness or tint alone, but arm 1 at row 6 has a tenth less blue.
+
+row 1 chosen less the second-read file within 30 px, steps: middle by colour [0.0, -0.0, -0.370] | px off by over 2 steps 0.657 over 10 0.364
+row 1 arm 3 less the second-read file within 30 px, steps: middle by colour [0.230, 0.699, 0.610] | px off by over 2 steps 0.379 over 10 0.01
+row 1 arm 1 less the second-read file within 30 px, steps: middle by colour [0.0, -0.0, -0.370] | px off by over 2 steps 0.657 over 10 0.364
+row 3 chosen less the second-read file within 30 px, steps: middle by colour [5.320, 3.009, 4.119] | px off by over 2 steps 0.887 over 10 0.057
+row 3 arm 3 less the second-read file within 30 px, steps: middle by colour [0.070, 1.200, 1.200] | px off by over 2 steps 0.242 over 10 0.0
+row 3 arm 1 less the second-read file within 30 px, steps: middle by colour [-0.25, 3.950, 0.300] | px off by over 2 steps 0.762 over 10 0.031
+row 5 chosen less the second-read file within 30 px, steps: middle by colour [0.75, 1.659, 2.740] | px off by over 2 steps 0.784 over 10 0.378
+row 5 arm 3 less the second-read file within 30 px, steps: middle by colour [-0.019, 0.230, 0.019] | px off by over 2 steps 0.431 over 10 0.224
+row 5 arm 1 less the second-read file within 30 px, steps: middle by colour [-0.310, 0.379, -0.469] | px off by over 2 steps 0.576 over 10 0.264
+row 6 chosen less the second-read file within 30 px, steps: middle by colour [-0.129, 0.330, -0.180] | px off by over 2 steps 0.741 over 10 0.126
+row 6 arm 3 less the second-read file within 30 px, steps: middle by colour [-0.180, 1.600, -1.320] | px off by over 2 steps 0.631 over 10 0.412
+row 6 arm 1 less the second-read file within 30 px, steps: middle by colour [-0.819, 1.360, -2.819] | px off by over 2 steps 0.724 over 10 0.445
+The ground of the whole card over its shots, middle by colour (logarithm):
+row 1 second [-0.0, 0.001, -0.006]
+row 1 chosen [-0.004, -0.001, -0.013]
+row 1 arm 3 [-0.002, 0.0, -0.004]
+row 1 arm 1 [-0.004, -0.001, -0.012]
+row 3 second [-0.012, -0.001, -0.010]
+row 3 chosen [-0.004, 0.002, -0.008]
+row 3 arm 3 [-0.008, 0.002, -0.008]
+row 3 arm 1 [-0.014, 0.001, -0.014]
+row 5 second [-0.001, -0.017, -0.032]
+row 5 chosen [0.006, -0.006, -0.016]
+row 5 arm 3 [-0.013, -0.010, -0.034]
+row 5 arm 1 [-0.032, -0.010, -0.071]
+row 6 second [-0.014, -0.009, -0.030]
+row 6 chosen [-0.028, -0.014, -0.057]
+row 6 arm 3 [-0.026, -0.007, -0.048]
+row 6 arm 1 [-0.043, -0.010, -0.104]

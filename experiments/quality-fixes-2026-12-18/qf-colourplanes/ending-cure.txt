@@ -1,0 +1,36 @@
+place 2, rule-and-layer: lies -0.06,-0.05 px from the window, sure 0.86; light [0.9959999918937683, 1.0019999742507935, 0.9959999918937683] of the window's own
+place 2, rule-layer-and-cure: lies -0.04,-0.05 px from the window, sure 0.83; light [1.0, 1.003000020980835, 0.9990000128746033] of the window's own
+place 2, the-newer-final: lies -0.04,-0.05 px from the window, sure 0.83; light [1.0, 1.003000020980835, 0.9990000128746033] of the window's own
+place 1, rule-and-layer: lies 0.29,-0.06 px from the window, sure 0.82; light [1.0019999742507935, 1.0049999952316284, 0.9959999918937683] of the window's own
+place 1, rule-layer-and-cure: lies 0.32,-0.07 px from the window, sure 0.80; light [1.0080000162124634, 1.0049999952316284, 0.9990000128746033] of the window's own
+place 1, the-newer-final: lies 0.25,-0.06 px from the window, sure 0.77; light [1.0080000162124634, 1.0049999952316284, 0.9990000128746033] of the window's own
+place 3, rule-and-layer: lies 0.24,-0.07 px from the window, sure 0.68; light [0.9869999885559082, 0.996999979019165, 0.9869999885559082] of the window's own
+place 3, rule-layer-and-cure: lies 0.25,-0.08 px from the window, sure 0.67; light [1.0019999742507935, 1.0010000467300415, 1.0010000467300415] of the window's own
+place 3, the-newer-final: lies 0.25,-0.07 px from the window, sure 0.67; light [1.0019999742507935, 1.0010000467300415, 1.0010000467300415] of the window's own
+share of the lower shot: fold without the rule, fold with it, rule-and-layer, rule-layer-and-cure, the-newer-final
+   1890-3059: 0.10, 0.81, 0.94, 1.12, 1.12   tight page 29, a light brought back
+   1998-2245: 0.37, 0.93, 1.10, 1.03, 1.03   tight page 02, a light brought back
+   2036-3517: 0.56, 0.18, 0.21, 1.12, 1.12   a light that falls from half to under a quarter
+   2187-2594: 0.24, 0.65, 0.72, 1.07, 1.07   tight page 35, a light brought back
+   2196-3558: 0.32, 0.08, 0.09, 1.17, 1.17   tight page 03, a light halved
+   2940-2409: 0.39, 0.22, 0.23, 1.10, 1.10   tight page 36, a light halved
+   3014-2018: 0.27, 0.47, 0.45, 0.91, 0.91   tight page 47, a light brought back
+   3223-1295: 0.30, 0.21, 0.24, 0.94, 0.94   tight page 12, a light halved
+   3246-2828: 1.04, 0.35, 0.35, 0.35, 0.35   tight page 23, a light halved; a light that falls from half to under a quarter
+   3311-2086: 0.85, 0.71, 0.89, 1.11, 1.11   a light that falls from half to under a quarter
+   3463-2356: 0.52, 0.15, 0.15, 1.13, 1.13   tight page 08, a light halved
+   4026-4826: 0.28, 0.14, 0.09, 0.96, 0.96   tight page 25, a light halved
+   4037-5303: 1.18, 0.43, 0.40, 0.91, 0.91   a light that falls from half to under a quarter
+   4114-4634: 0.22, 0.37, 0.42, 1.02, 1.02   tight page 39, a light brought back
+   4117-5435: 0.85, 0.17, 0.16, 0.79, 0.79   a light that falls from half to under a quarter
+   4244-4942: 0.93, 0.24, 0.26, 1.21, 1.21   a light that falls from half to under a quarter
+   4268-5234: 0.96, 0.20, 1.09, 1.82, 1.82   a light that falls from half to under a quarter
+   4284-5283: 0.73, 0.44, 0.51, 0.97, 0.97   tight page 27, a light halved; a light that falls from half to under a quarter
+   4396-5066: 0.48, 0.22, 0.22, 1.05, 1.05   a light that falls from half to under a quarter
+   4447-2534: 0.73, 0.36, 0.39, 1.01, 1.01   tight page 04, a light halved
+   4449-4388: 0.51, 0.24, 0.65, 1.47, 1.47   a light that falls from half to under a quarter
+   4567-4285: 0.45, 1.04, 1.15, 1.11, 1.11   tight page 40, a light brought back
+   5081-5253: 0.41, 1.03, 1.18, 1.07, 1.07   tight page 21, a light brought back
+   5114-5423: 0.31, 0.76, 0.91, 1.19, 1.19   tight page 32, a light brought back
+middle: fold without the rule 0.46, fold with it 0.35, rule-and-layer 0.41, rule-layer-and-cure 1.07, the-newer-final 1.07; under half: fold without the rule 13, fold with it 17, rule-and-layer 14, rule-layer-and-cure 1, the-newer-final 1 of 24
+THE LINE: of 14 lights under half with "rule-and-layer", 12 stand at .8 or more with "rule-layer-and-cure": so it brings them back

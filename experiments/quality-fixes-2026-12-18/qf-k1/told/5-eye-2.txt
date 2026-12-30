@@ -1,0 +1,124 @@
+01 | A | 86, 13 | 1x | flat teal patch; shots are brown-grey there
+01 | A | 38, 165 | 1x | flat green blotch on the dark
+01 | B | 43, 161 | 3x | faint green blotch on the dark
+01 | B | 148, 105 | 3x | purple spot, whitish in the shots
+02 | A | nothing
+02 | B | 128, 16 | 1x | flat teal patch, shots have speckled blue-teal scales
+02 | B | 45, 115 | 3x | flat greenish dark area, shots violet-dark with specks
+03 | A | 29, 172 | 1x | grey-blue pale blotch
+03 | A | 80, 171 | 3x | second pale blotch
+03 | B | 69, 56 | 1x | teal patch where the shots are dark
+03 | B | 137, 165 | 1x | twig and scales lost, darker and reddish
+03 | B | 103, 27 | 3x | grey-green patch
+04 | A | 33, 43 | 3x | flat teal patch beside the twig
+04 | B | 53, 142 | 3x | teal-grey patch on the dark, not in the shots
+04 | B | 30, 44 | 3x | flat teal patch beside the twig
+05 | A | 107, 108 | 3x | small flat teal patch
+05 | A | 133, 163 | 3x | flat dull teal, scales lost
+05 | B | 107, 109 | 1x | flat bright teal patch
+05 | B | 126, 171 | 1x | flat teal area, scales lost and duller
+05 | B | 72, 71 | 1x | flat teal patch over scales
+06 | A | nothing
+06 | B | nothing
+07 | A | 119, 131 | 3x | darker and less green than the glow in the shots
+07 | B | 31, 176 | 1x | grey-green over the orange lump, with red bits
+07 | B | 165, 135 | 1x | flat grey-green field, detail gone
+07 | B | 22, 98 | 1x | flat teal patch
+08 | A | 60, 72 | 1x | grey-green veil over the dark, detail gone
+08 | A | 20, 105 | 1x | hairs and scales gone, flat dark green-grey
+08 | A | 137, 15 | 3x | flat teal patch
+08 | B | 143, 13 | 3x | flat teal patch
+08 | B | 94, 100 | 3x | hair is purple-red, blue-grey in the shots
+09 | A | 73, 54 | 3x | small flat slate patch
+09 | B | 78, 56 | 1x | flat slate patch, scales gone
+09 | B | 130, 105 | 1x | scales gone, flat dark teal with red specks
+09 | B | 179, 22 | 3x | flat grey-teal patches
+10 | A | 83, 158 | 3x | greyish veil patch, shots green-black
+10 | A | 166, 125 | 3x | teal scales missing, darker
+10 | B | 44, 193 | 1x | flat green blob
+10 | B | 47, 178 | 1x | red-magenta smear with flat green, shots yellow-green
+10 | B | 115, 155 | 1x | grey-teal field over the dark
+11 | A | nothing
+11 | B | nothing
+12 | A | 185, 66 | 1x | lump salmon-red with grey-green, orange in the shots
+12 | A | 183, 48 | 3x | dark red, shots dark blue
+12 | A | 182, 36 | 3x | flat teal, shots blue
+12 | B | 115, 83 | 1x | round dark disc
+12 | B | 178, 34 | 3x | dull teal, shots blue
+13 | A | nothing
+13 | B | nothing
+14 | A | nothing
+14 | B | nothing
+15 | A | 151, 27 | 1x | flat pale teal patch
+15 | A | 161, 170 | 3x | dull green patch
+15 | B | 118, 55 | 1x | slate-grey blotch, another at 82, 38
+15 | B | 161, 104 | 3x | flat green on the dome rim, shots blue-lilac
+15 | B | 180, 97 | 3x | dome edge reddish
+16 | A | nothing
+16 | B | 95, 112 | 3x | smooth teal haze, specks lost
+17 | A | 134, 64 | 3x | top of the lump teal, shots grey-brown
+17 | B | 136, 68 | 1x | flat green patch over the lump
+17 | B | 113, 22 | 1x | flat teal between the scales, scales lost
+17 | B | 25, 40 | 3x | flat teal patch
+18 | A | nothing
+18 | B | 83, 102 | 1x | small lump red-orange and dark grey, pale tan in the shots
+18 | B | 43, 84 | 1x | flat blue patch
+18 | B | 65, 123 | 3x | flat dark blue, texture gone
+19 | A | nothing
+19 | B | 36, 163 | 1x | purple patch, shots blue and tan
+19 | B | 24, 160 | 3x | flat grey-green patch
+19 | B | 83, 158 | 3x | twig reddish, shots green-grey
+20 | A | 183, 60 | 3x | flat teal, scales gone
+20 | A | 148, 40 | 1x | grey-teal veil, fibre gone
+20 | A | 8, 43 | 3x | olive-green blotch
+20 | B | 183, 25 | 3x | darker, teal glow missing round a white scale
+20 | B | 138, 56 | 3x | reddish mark, shots grey-green
+20 | B | 155, 38 | 3x | fibre gone, grey veil
+21 | A | 118, 27 | 1x | dull green blotch
+21 | B | 67, 148 | 1x | lump red (dark red at its top), orange in the shots
+21 | B | 94, 60 | 1x | dull green blotch
+21 | B | 119, 26 | 1x | grey-blue blotch
+22 | A | 131, 152 | 3x | faint green blotch
+22 | A | 24, 177 | 3x | faint teal blotch
+22 | B | 173, 8 | 1x | flat teal patch, shots brown-grey
+22 | B | 126, 155 | 1x | dull green blotch
+22 | B | 25, 177 | 3x | faint teal blotch
+23 | A | 184, 68 | 1x | red patch in the orange
+23 | A | 184, 97 | 1x | dull grey-brown, shots have bright blue-teal scales
+23 | A | 145, 35 | 1x | grey-blue blobs on the black, another at 118, 60
+23 | B | 54, 191 | 3x | flat dark green, shots brown-black
+24 | A | 172, 43 | 1x | flat dark green-teal, scales and glow lost
+24 | A | 142, 163 | 3x | flat teal patch
+24 | A | 188, 97 | 3x | dark green over the dome's top, shots brown
+24 | B | 191, 97 | 3x | dark green over the dome's top, shots brown
+25 | A | 118, 52 | 1x | flat teal streak on the dark, not in the shots
+25 | B | 119, 53 | 1x | flat teal streak on the dark, not in the shots
+25 | B | 138, 67 | 3x | fibre red and dimmer, shots grey-violet
+26 | A | 117, 110 | 1x | flat lighter teal patch, shots darker green with texture
+26 | A | 40, 173 | 3x | teal-grey veil on the dark
+26 | B | nothing
+27 | A | 70, 73 | 1x | dull teal-green blotch
+27 | B | 72, 68 | 1x | large green blotch on the dark
+27 | B | 122, 27 | 1x | flat green blob
+27 | B | 125, 11 | 1x | red band and flat green, shots green and white
+28 | A | nothing
+28 | B | nothing
+29 | A | 137, 48 | 1x | red glow over the lump, scales lost
+29 | A | 117, 34 | 3x | dark red halo above the lump
+29 | B | nothing
+30 | A | 94, 114 | 3x | tiny dull green patch
+30 | B | 40, 119 | 3x | very faint green mark
+31 | A | 187, 176 | 3x | flat slate-teal patch in the dark hole
+31 | B | nothing
+32 | A | 70, 148 | 3x | flat teal patch at the twig's foot
+32 | B | 68, 148 | 3x | flat teal patch at the twig's foot
+33 | A | 82, 76 | 1x | faint teal-green blotch
+33 | B | 83, 76 | 1x | grey blotch
+33 | B | 56, 112 | 3x | second, fainter grey blotch
+34 | A | 123, 82 | 1x | pink-magenta patch, shots pale and speckled
+34 | B | 122, 84 | 1x | flat green-brown patch, shots pale and speckled
+34 | B | 76, 118 | 1x | flat green patch
+34 | B | 166, 68 | 3x | top of the hair lost, a purple remnant
+Sure of nearly all 1x lines; the 3x lines are less sure, least of all 07 A, 16 B, 30 A and B, 31 A, 12 B (178, 34), and many blotches are lighter or of another colour, not darker.
+Hardest: the dark ones 08, 10, 20, 30 and 33, and the bright busy 31.
+Some cards show the same place shifted, so one helps with the other: 01 and 22 (the marked picture is A in one and B in the other), 04 and 32, 02 and 23, perhaps 12 and 21; no label, border or order gave anything away. The yellow rod in both shots of 33 is missing from both pictures; I took it for a loose fibre and did not name it.

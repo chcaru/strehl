@@ -1,0 +1,20 @@
+page 1: the middle shot is plane 92, the cell's sharpest by green at its pair 92; t there 106.7, light 214 steps
+   t of the pairs from 80 on, every second: [6.89, 15.20, 30.79, 55.6875, 73.625, 92.1875, 106.6875, 71.375, 34.5, 29.59, 21.29, 45.6875, 78.1875, 36.09, 11.70, 18.40, 28.70, 21.59]
+   peaks of a quarter or more, 4 planes apart: [(92, 106.7), (104, 78.2), (88, 73.6), (96, 34.5), (84, 30.8), (112, 28.7)]
+   the sharp shots of the 25 cells round it: [74, 104, 104, 105, 125]; in place by the neighbours: True
+   the brightest px within 32 px: highest in plane 104, +12 from the middle shot, 19448 steps there and 961 in the middle shot, 20 times
+page 2: the middle shot is plane 89, the cell's sharpest by green at its pair 89; t there 50.5, light 166 steps
+   t of the pairs from 77 on, every second: [5.39, 13.29, 14.60, 36.0, 41.59, 47.0, 50.5, 32.0, 17.40, 21.90, 7.89, 1.90, 2.90, 3.80, 4.80, 4.69, 8.0, 10.79]
+   peaks of a quarter or more, 4 planes apart: [(89, 50.5), (85, 41.6), (95, 21.9), (80, 17.3), (112, 12.9)]
+   the sharp shots of the 25 cells round it: [89, 111, 112, 112, 112]; in place by the neighbours: True
+   the brightest px within 32 px: highest in plane 111, +22 from the middle shot, 10723 steps there and 338 in the middle shot, 32 times
+page 3: the middle shot is plane 80, the cell's sharpest by green at its pair 80; t there 54.5, light 237 steps
+   t of the pairs from 68 on, every second: [10.70, 12.39, 19.40, 25.20, 28.79, 48.59, 54.40, 39.09, 28.40, 22.90, 9.39, 2.59, 3.30, 8.70, 3.0, 1.59, 1.70, 2.80]
+   peaks of a quarter or more, 4 planes apart: [(80, 54.5), (76, 28.8), (84, 28.4), (72, 19.4)]
+   the sharp shots of the 25 cells round it: [66, 93, 94, 95, 98]; in place by the neighbours: True
+   the brightest px within 32 px: highest in plane 95, +15 from the middle shot, 15119 steps there and 987 in the middle shot, 15 times
+page 4: the middle shot is plane 84, the cell's sharpest by green at its pair 83; t there 1150.0, light 1460 steps
+   t of the pairs from 72 on, every second: [54.0, 119.875, 305.25, 586.0, 827.0, 1055.0, 1106.0, 679.0, 721.5, 849.5, 409.5, 721.5, 829.0, 382.0, 412.75, 498.5, 966.5, 666.0]
+   peaks of a quarter or more, 4 planes apart: [(83, 1150.0), (104, 966.0), (95, 940.5), (90, 850.0), (79, 654.5), (100, 413.0), (108, 410.5)]
+   the sharp shots of the 25 cells round it: [74, 95, 96, 96, 100]; in place by the neighbours: True
+   the brightest px within 32 px: highest in plane 97, +13 from the middle shot, 49834 steps there and 4207 in the middle shot, 12 times

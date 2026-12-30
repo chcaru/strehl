@@ -1,0 +1,44 @@
+Count of the two reads of `pages-1229t` (48 tight pages), by the root by hand from the key, after `valid.txt`.
+Key: `G:\strehl-work\kept-aside-1229t\key.json`, SHA-256 3c7433584541..., as its maker gave it. "on" = the haze rule on.
+"harmed" = a place where the numbers say the rule put light farther off, or halved a small light; "partner" = one
+where it brought light nearer by as much, or brought a small light back. Each group by itself, each reader by himself.
+R1 and R2 are the two readers. Question a = a patch or tint of its own; c = a small light lacking or dimmer;
+d = which side has the shots' light and colour. Question b ("only lighter or darker as a whole") was answered
+"neither" on all 48 pages by both.
+
+BEETLE, harmed (8: pages 01 05 11 16 18 20 24 33)
+  a, on the rule's side: R1 faint 3 (01 05 16), plain 0.  R2 faint 4 (01 05 16 24), plain 0.
+  a, on the other side:  R1 plain 1 (11), faint 1 (33).   R2 faint 2 (11 33).
+  d: the side WITHOUT the rule has the shots' light: R1 3 (01 05 16), R2 3 (01 05 24); the rule's side: 2 and 2 (11 33).
+  Limit ("harm seen" = a PLAIN patch or tint on the rule's side at 2 of the 8): not reached, 0 and 0.
+  But a faint one stands on the rule's side at 3 and 4 of the 8, and at 3 the other side has the shots' light.
+
+BEETLE, partners (8: 09 19 30 31 41 42 44 46)
+  a: R1 neither 7, the other side faint 1 (46). R2: the other side 3 (09 44 46), the rule's side faint 1 (30), neither 4.
+  d: the rule's side has the shots' light: R1 3 (41 44 46), R2 4 (09 41 44 46); alike the rest; the other side 0.
+
+SCARAB, harmed (8: 07 14 15 26 34 38 43 45)
+  a, on the rule's side: R1 0, R2 0.
+  a, on the side WITHOUT the rule: R1 plain 1 (45), faint 4 (14 15 38 43), not seen 1 (26). R2 plain 1 (45), faint 4.
+  d: the rule's side has the shots' light: R1 6 (14 15 34 38 43 45), R2 6 (the same); alike 2; the other side 0.
+  Limit (a plain patch or tint on the rule's side at 2 of the 8): not reached, 0 and 0. At the places that the
+  numbers call harmed, both readers put the patch or tint on the side without the rule.
+
+SCARAB, partners (8: 06 10 13 17 22 28 37 48)
+  a, on the side without the rule: R1 plain 1 (28), faint 2 (10 37). R2 plain 2 (10 28), faint 1 (37). The rule's side 0.
+  d: the rule's side has the shots' light: 3 and 3 (10 28 37); alike 5 and 5.
+
+SMALL LIGHTS OF THE SCARAB, halved by the numbers (8: 03 04 08 12 23 25 27 36)
+  c, the rule's side lacks or has it dimmer: R1 faint 2 (04 23), not seen 1 (12), plain 0. R2 faint 1 (04), plain 0.
+  both have it alike: R1 4, R2 6. No small light in the square: 1 (25), both readers.
+  Limit ("loss seen" = at 2 of the 8 the rule's side PLAINLY lacks a light that both shots have): not reached, 0 and 0.
+
+SMALL LIGHTS OF THE SCARAB, brought back by the numbers (8: 02 21 29 32 35 39 40 47)
+  c, the side WITHOUT the rule lacks or has it dimmer: R1 5 (lacks, plain: 02 29; dimmer, plain: 40; dimmer, faint:
+  21 32). R2 5 (lacks, plain: 02 29; dimmer, plain: 32 40; dimmer, faint: 21). Alike 3 and 3. The rule's side 0.
+  The look's own control asks the right side at 6 of these 8: reached by neither reader (5 and 5). So by its own
+  terms the look at small lights is TOO WEAK to carry "not seen".
+
+The other control ("the right side named at 3 of 4 place partners") names four partners that I do not know from the
+key's fields; their maker's script applies it. To be said with the count: the limits of `valid.txt`; and that the
+two readers agree page by page almost everywhere, which also means that they share whatever the pages make easy.

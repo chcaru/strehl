@@ -1,0 +1,2 @@
+THE NULL: pieces with an edge {'lighter': 160, 'darker': 390, 'pink': 126, 'greenish': 1} ; of them not on guarded px {'lighter': 149, 'darker': 377, 'pink': 123, 'greenish': 1} ; lit cells 2704 ; in 1,000 of them 240.38 , with the guarded 250.37 ; veils {'lighter': 0, 'darker': 1, 'pink': 1, 'greenish': 0}
+THE NULL FAILS: there is no measure, and nothing below is run

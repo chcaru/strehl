@@ -1,0 +1,205 @@
+Lines i and j, window by window, in the order they ran: scarab place 2, scarab place 3, the older beetle, the dragonfly, the clean beetle, scarab place 1.
+i. scarab, 0.5 of the disc, 372 planted: over half of its best in 9 planes, green control 8; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 372, 367 lie where green was under 1 before the plant; of these 367 are named alone
+      red, t 6 0.98 of 62 named alone; {'asked': 62}; t found 6.2
+      blue, t 6 0.98 of 62 named alone; {'asked': 62}; t found 6.2
+      blue, rows laid straight, t 6 0.84 of 62 named alone; {'asked': 53, 'nothing to keep': 9}; t found 4.9
+      red, t 12 1.00 of 62 named alone; {'asked': 62}; t found 11.6
+      blue, t 12 0.97 of 62 named alone; {'asked': 62}; t found 12.2
+      blue, rows laid straight, t 12 0.98 of 62 named alone; {'asked': 62}; t found 9.8
+      red, t 24 1.00 of 62 named alone; {'asked': 62}; t found 20.6
+      blue, t 24 0.98 of 62 named alone; {'asked': 62}; t found 23.7
+      blue, rows laid straight, t 24 0.98 of 62 named alone; {'asked': 62}; t found 18.1
+i. scarab, 1 of the disc, 369 planted: over half of its best in 4 planes, green control 8; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 369, 360 lie where green was under 1 before the plant; of these 360 are named alone
+      red, t 6 0.97 of 62 named alone; {'asked': 62}; t found 6.0
+      blue, t 6 0.97 of 62 named alone; {'asked': 62}; t found 6.1
+      blue, rows laid straight, t 6 0.77 of 62 named alone; {'asked': 50, 'nothing to keep': 12}; t found 4.7
+      red, t 12 0.98 of 62 named alone; {'asked': 62}; t found 11.4
+      blue, t 12 1.00 of 61 named alone; {'asked': 61}; t found 12.0
+      blue, rows laid straight, t 12 1.00 of 61 named alone; {'asked': 61}; t found 9.5
+      red, t 24 0.98 of 61 named alone; {'asked': 61}; t found 20.6
+      blue, t 24 0.97 of 61 named alone; {'asked': 61}; t found 23.2
+      blue, rows laid straight, t 24 0.98 of 61 named alone; {'asked': 61}; t found 17.3
+i. scarab, 2 of the disc, 366 planted: over half of its best in 2 planes, green control 8; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 366, 354 lie where green was under 1 before the plant; of these 354 are named alone
+      red, t 6 1.00 of 61 named alone; {'asked': 61}; t found 5.9
+      blue, t 6 0.93 of 61 named alone; {'asked': 61}; t found 6.0
+      blue, rows laid straight, t 6 0.67 of 61 named alone; {'asked': 43, 'nothing to keep': 18}; t found 4.4
+      red, t 12 0.92 of 61 named alone; {'asked': 61}; t found 11.7
+      blue, t 12 1.00 of 61 named alone; {'asked': 61}; t found 11.9
+      blue, rows laid straight, t 12 1.00 of 61 named alone; {'asked': 61}; t found 8.9
+      red, t 24 0.98 of 61 named alone; {'asked': 61}; t found 20.8
+      blue, t 24 0.97 of 61 named alone; {'asked': 61}; t found 22.8
+      blue, rows laid straight, t 24 0.97 of 61 named alone; {'asked': 61}; t found 17.2
+j. the planes by lot: alone in red, blue, blue straight [1, 2, 3] of 28392 cells: met
+i. scarab, 0.5 of the disc, 90 planted: over half of its best in 9 planes, green control 9; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 90, 86 lie where green was under 1 before the plant; of these 86 are named alone
+      red, t 6 0.93 of 15 named alone; {'asked': 15}; t found 6.6
+      blue, t 6 0.93 of 15 named alone; {'asked': 15}; t found 6.5
+      blue, rows laid straight, t 6 0.80 of 15 named alone; {'asked': 13, 'nothing to keep': 2}; t found 5.0
+      red, t 12 1.00 of 15 named alone; {'asked': 15}; t found 11.7
+      blue, t 12 0.93 of 15 named alone; {'asked': 15}; t found 12.6
+      blue, rows laid straight, t 12 0.93 of 15 named alone; {'asked': 15}; t found 10.2
+      red, t 24 1.00 of 15 named alone; {'asked': 15}; t found 22.4
+      blue, t 24 0.93 of 15 named alone; {'asked': 15}; t found 23.8
+      blue, rows laid straight, t 24 0.93 of 15 named alone; {'asked': 15}; t found 18.4
+i. scarab, 1 of the disc, 87 planted: over half of its best in 4 planes, green control 9; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 87, 82 lie where green was under 1 before the plant; of these 82 are named alone
+      red, t 6 0.93 of 15 named alone; {'asked': 15}; t found 6.4
+      blue, t 6 1.00 of 15 named alone; {'asked': 15}; t found 5.9
+      blue, rows laid straight, t 6 0.53 of 15 named alone; {'asked': 8, 'nothing to keep': 7}; t found 4.0
+      red, t 12 0.93 of 15 named alone; {'asked': 15}; t found 12.0
+      blue, t 12 0.93 of 14 named alone; {'asked': 14}; t found 11.8
+      blue, rows laid straight, t 12 0.93 of 14 named alone; {'asked': 14}; t found 9.7
+      red, t 24 0.86 of 14 named alone; {'asked': 14}; t found 22.0
+      blue, t 24 1.00 of 14 named alone; {'asked': 14}; t found 23.3
+      blue, rows laid straight, t 24 1.00 of 14 named alone; {'asked': 14}; t found 18.8
+i. scarab, 2 of the disc, 84 planted: over half of its best in 2 planes, green control 9; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 84, 78 lie where green was under 1 before the plant; of these 78 are named alone
+      red, t 6 0.93 of 14 named alone; {'asked': 14}; t found 6.4
+      blue, t 6 1.00 of 14 named alone; {'asked': 14}; t found 6.3
+      blue, rows laid straight, t 6 0.79 of 14 named alone; {'asked': 11, 'nothing to keep': 3}; t found 4.7
+      red, t 12 0.86 of 14 named alone; {'asked': 14}; t found 11.6
+      blue, t 12 1.00 of 14 named alone; {'asked': 14}; t found 11.9
+      blue, rows laid straight, t 12 1.00 of 14 named alone; {'asked': 14}; t found 9.0
+      red, t 24 1.00 of 14 named alone; {'asked': 14}; t found 21.9
+      blue, t 24 0.86 of 14 named alone; {'asked': 14}; t found 23.7
+      blue, rows laid straight, t 24 0.86 of 14 named alone; {'asked': 14}; t found 18.6
+j. the planes by lot: alone in red, blue, blue straight [0, 0, 0] of 13530 cells: met
+i. beetle-older, 0.5 of the disc, 92 planted: over half of its best in 4 planes, green control 3; {'red': True, 'blue': False, 'blue, rows laid straight': False}
+      of the 92, 71 lie where green was under 1 before the plant; of these 71 are named alone
+      red, t 6 0.88 of 16 named alone; {'asked': 16}; t found 5.9
+      blue, t 6 0.88 of 16 named alone; {'asked': 16}; t found 5.8
+      blue, rows laid straight, t 6 0.62 of 16 named alone; {'asked': 11, 'nothing to keep': 5}; t found 4.5
+      red, t 12 0.87 of 15 named alone; {'asked': 15}; t found 12.0
+      blue, t 12 0.47 of 15 named alone; {'asked': 15}; t found 11.5
+      blue, rows laid straight, t 12 0.53 of 15 named alone; {'asked': 15}; t found 8.3
+      red, t 24 0.80 of 15 named alone; {'asked': 15}; t found 17.8
+      blue, t 24 0.80 of 15 named alone; {'asked': 15}; t found 23.7
+      blue, rows laid straight, t 24 0.80 of 15 named alone; {'asked': 15}; t found 17.5
+i. beetle-older, 1 of the disc, 90 planted: over half of its best in 2 planes, green control 3; {'red': False, 'blue': False, 'blue, rows laid straight': False}
+      of the 90, 67 lie where green was under 1 before the plant; of these 67 are named alone
+      red, t 6 0.87 of 15 named alone; {'asked': 15}; t found 5.3
+      blue, t 6 0.60 of 15 named alone; {'asked': 15}; t found 5.9
+      blue, rows laid straight, t 6 0.47 of 15 named alone; {'asked': 11, 'nothing to keep': 4}; t found 4.6
+      red, t 12 0.87 of 15 named alone; {'asked': 15}; t found 11.1
+      blue, t 12 0.73 of 15 named alone; {'asked': 15}; t found 12.2
+      blue, rows laid straight, t 12 0.73 of 15 named alone; {'asked': 15}; t found 8.0
+      red, t 24 0.60 of 15 named alone; {'asked': 15}; t found 22.5
+      blue, t 24 0.80 of 15 named alone; {'asked': 15}; t found 22.8
+      blue, rows laid straight, t 24 0.80 of 15 named alone; {'asked': 15}; t found 17.5
+i. beetle-older, 2 of the disc, 90 planted: over half of its best in 1 planes, green control 3; {'red': False, 'blue': False, 'blue, rows laid straight': True}
+      of the 90, 73 lie where green was under 1 before the plant; of these 73 are named alone
+      red, t 6 0.93 of 15 named alone; {'asked': 15}; t found 6.0
+      blue, t 6 0.87 of 15 named alone; {'asked': 15}; t found 5.7
+      blue, rows laid straight, t 6 0.60 of 15 named alone; {'asked': 11, 'nothing to keep': 4}; t found 4.3
+      red, t 12 0.73 of 15 named alone; {'asked': 15}; t found 11.2
+      blue, t 12 0.73 of 15 named alone; {'asked': 15}; t found 11.6
+      blue, rows laid straight, t 12 0.87 of 15 named alone; {'asked': 15}; t found 8.1
+      red, t 24 0.73 of 15 named alone; {'asked': 15}; t found 20.0
+      blue, t 24 0.87 of 15 named alone; {'asked': 15}; t found 22.2
+      blue, rows laid straight, t 24 0.87 of 15 named alone; {'asked': 15}; t found 14.7
+j. the planes by lot: alone in red, blue, blue straight [4, 4, 7] of 25600 cells: met
+i. dragonfly, 0.5 of the disc, 16 planted: over half of its best in 7 planes, green control 8; {'red': False, 'blue': True, 'blue, rows laid straight': True}
+      of the 16, 14 lie where green was under 1 before the plant; of these 14 are named alone
+      red, t 6 0.67 of 3 named alone; {'asked': 3}; t found 6.3
+      blue, t 6 1.00 of 3 named alone; {'asked': 3}; t found 7.0
+      blue, rows laid straight, t 6 1.00 of 3 named alone; {'asked': 3}; t found 5.2
+      red, t 12 0.67 of 3 named alone; {'asked': 3}; t found 12.6
+      blue, t 12 1.00 of 3 named alone; {'asked': 3}; t found 12.7
+      blue, rows laid straight, t 12 1.00 of 3 named alone; {'asked': 3}; t found 7.9
+      red, t 24 1.00 of 2 named alone; {'asked': 2}; t found 22.7
+      blue, t 24 1.00 of 2 named alone; {'asked': 2}; t found 24.4
+      blue, rows laid straight, t 24 1.00 of 2 named alone; {'asked': 2}; t found 20.7
+i. dragonfly, 1 of the disc, 12 planted: over half of its best in 4 planes, green control 8; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 12, 12 lie where green was under 1 before the plant; of these 12 are named alone
+      red, t 6 1.00 of 2 named alone; {'asked': 2}; t found 5.6
+      blue, t 6 1.00 of 2 named alone; {'asked': 2}; t found 5.4
+      blue, rows laid straight, t 6 1.00 of 2 named alone; {'asked': 2}; t found 4.3
+      red, t 12 1.00 of 2 named alone; {'asked': 2}; t found 11.7
+      blue, t 12 1.00 of 2 named alone; {'asked': 2}; t found 10.9
+      blue, rows laid straight, t 12 1.00 of 2 named alone; {'asked': 2}; t found 7.6
+      red, t 24 1.00 of 2 named alone; {'asked': 2}; t found 24.4
+      blue, t 24 1.00 of 2 named alone; {'asked': 2}; t found 24.4
+      blue, rows laid straight, t 24 1.00 of 2 named alone; {'asked': 2}; t found 19.6
+i. dragonfly, 2 of the disc, 12 planted: over half of its best in 2 planes, green control 8; {'red': False, 'blue': False, 'blue, rows laid straight': False}
+      of the 12, 7 lie where green was under 1 before the plant; of these 7 are named alone
+      red, t 6 0.50 of 2 named alone; {'asked': 2}; t found 6.3
+      blue, t 6 1.00 of 2 named alone; {'asked': 2}; t found 6.2
+      blue, rows laid straight, t 6 0.50 of 2 named alone; {'asked': 1, 'nothing to keep': 1}; t found 4.5
+      red, t 12 0.50 of 2 named alone; {'asked': 2}; t found 12.6
+      blue, t 12 1.00 of 2 named alone; {'asked': 2}; t found 11.9
+      blue, rows laid straight, t 12 1.00 of 2 named alone; {'asked': 2}; t found 10.8
+      red, t 24 0.50 of 2 named alone; {'asked': 2}; t found 25.1
+      blue, t 24 0.50 of 2 named alone; {'asked': 2}; t found 24.4
+      blue, rows laid straight, t 24 0.50 of 2 named alone; {'asked': 2}; t found 18.0
+j. the planes by lot: alone in red, blue, blue straight [2, 0, 0] of 40888 cells: met
+i. beetle, 0.5 of the disc, 92 planted: over half of its best in 4 planes, green control 3; {'red': True, 'blue': False, 'blue, rows laid straight': False}
+      of the 92, 71 lie where green was under 1 before the plant; of these 71 are named alone
+      red, t 6 0.88 of 16 named alone; {'asked': 16}; t found 5.9
+      blue, t 6 0.88 of 16 named alone; {'asked': 16}; t found 5.8
+      blue, rows laid straight, t 6 0.62 of 16 named alone; {'asked': 11, 'nothing to keep': 5}; t found 4.5
+      red, t 12 0.87 of 15 named alone; {'asked': 15}; t found 12.0
+      blue, t 12 0.47 of 15 named alone; {'asked': 15}; t found 11.5
+      blue, rows laid straight, t 12 0.53 of 15 named alone; {'asked': 15}; t found 8.3
+      red, t 24 0.80 of 15 named alone; {'asked': 15}; t found 17.8
+      blue, t 24 0.80 of 15 named alone; {'asked': 15}; t found 23.7
+      blue, rows laid straight, t 24 0.80 of 15 named alone; {'asked': 15}; t found 17.5
+i. beetle, 1 of the disc, 90 planted: over half of its best in 2 planes, green control 3; {'red': False, 'blue': False, 'blue, rows laid straight': False}
+      of the 90, 67 lie where green was under 1 before the plant; of these 67 are named alone
+      red, t 6 0.87 of 15 named alone; {'asked': 15}; t found 5.3
+      blue, t 6 0.60 of 15 named alone; {'asked': 15}; t found 5.9
+      blue, rows laid straight, t 6 0.47 of 15 named alone; {'asked': 11, 'nothing to keep': 4}; t found 4.6
+      red, t 12 0.87 of 15 named alone; {'asked': 15}; t found 11.1
+      blue, t 12 0.73 of 15 named alone; {'asked': 15}; t found 12.2
+      blue, rows laid straight, t 12 0.73 of 15 named alone; {'asked': 15}; t found 8.0
+      red, t 24 0.60 of 15 named alone; {'asked': 15}; t found 22.5
+      blue, t 24 0.80 of 15 named alone; {'asked': 15}; t found 22.8
+      blue, rows laid straight, t 24 0.80 of 15 named alone; {'asked': 15}; t found 17.5
+i. beetle, 2 of the disc, 90 planted: over half of its best in 1 planes, green control 3; {'red': False, 'blue': False, 'blue, rows laid straight': True}
+      of the 90, 73 lie where green was under 1 before the plant; of these 73 are named alone
+      red, t 6 0.93 of 15 named alone; {'asked': 15}; t found 6.0
+      blue, t 6 0.87 of 15 named alone; {'asked': 15}; t found 5.7
+      blue, rows laid straight, t 6 0.60 of 15 named alone; {'asked': 11, 'nothing to keep': 4}; t found 4.3
+      red, t 12 0.73 of 15 named alone; {'asked': 15}; t found 11.2
+      blue, t 12 0.73 of 15 named alone; {'asked': 15}; t found 11.6
+      blue, rows laid straight, t 12 0.87 of 15 named alone; {'asked': 15}; t found 8.1
+      red, t 24 0.73 of 15 named alone; {'asked': 15}; t found 20.0
+      blue, t 24 0.87 of 15 named alone; {'asked': 15}; t found 22.2
+      blue, rows laid straight, t 24 0.87 of 15 named alone; {'asked': 15}; t found 14.7
+j. the planes by lot: alone in red, blue, blue straight [4, 4, 7] of 25600 cells: met
+i. scarab, 0.5 of the disc, 324 planted: over half of its best in 9 planes, green control 8; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 324, 317 lie where green was under 1 before the plant; of these 317 are named alone
+      red, t 6 0.98 of 54 named alone; {'asked': 54}; t found 6.3
+      blue, t 6 0.98 of 54 named alone; {'asked': 54}; t found 6.4
+      blue, rows laid straight, t 6 0.83 of 54 named alone; {'asked': 46, 'nothing to keep': 8}; t found 5.0
+      red, t 12 1.00 of 54 named alone; {'asked': 54}; t found 11.9
+      blue, t 12 0.96 of 54 named alone; {'asked': 54}; t found 12.3
+      blue, rows laid straight, t 12 0.98 of 54 named alone; {'asked': 54}; t found 9.1
+      red, t 24 0.96 of 54 named alone; {'asked': 54}; t found 21.9
+      blue, t 24 0.98 of 54 named alone; {'asked': 54}; t found 24.4
+      blue, rows laid straight, t 24 0.98 of 54 named alone; {'asked': 54}; t found 18.6
+i. scarab, 1 of the disc, 322 planted: over half of its best in 4 planes, green control 8; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 322, 318 lie where green was under 1 before the plant; of these 318 are named alone
+      red, t 6 1.00 of 54 named alone; {'asked': 54}; t found 6.1
+      blue, t 6 0.98 of 54 named alone; {'asked': 54}; t found 6.2
+      blue, rows laid straight, t 6 0.74 of 54 named alone; {'asked': 41, 'nothing to keep': 13}; t found 4.8
+      red, t 12 1.00 of 54 named alone; {'asked': 54}; t found 11.6
+      blue, t 12 0.96 of 54 named alone; {'asked': 54}; t found 12.1
+      blue, rows laid straight, t 12 0.96 of 54 named alone; {'asked': 54}; t found 9.0
+      red, t 24 1.00 of 53 named alone; {'asked': 53}; t found 21.5
+      blue, t 24 0.98 of 53 named alone; {'asked': 53}; t found 23.8
+      blue, rows laid straight, t 24 0.98 of 53 named alone; {'asked': 53}; t found 18.8
+i. scarab, 2 of the disc, 318 planted: over half of its best in 2 planes, green control 8; {'red': True, 'blue': True, 'blue, rows laid straight': True}
+      of the 318, 311 lie where green was under 1 before the plant; of these 311 are named alone
+      red, t 6 1.00 of 53 named alone; {'asked': 53}; t found 6.0
+      blue, t 6 0.98 of 53 named alone; {'asked': 53}; t found 6.1
+      blue, rows laid straight, t 6 0.75 of 53 named alone; {'asked': 41, 'nothing to keep': 12}; t found 4.6
+      red, t 12 0.96 of 53 named alone; {'asked': 53}; t found 11.4
+      blue, t 12 0.94 of 53 named alone; {'asked': 53}; t found 12.2
+      blue, rows laid straight, t 12 0.94 of 53 named alone; {'asked': 53}; t found 9.4
+      red, t 24 1.00 of 53 named alone; {'asked': 53}; t found 21.3
+      blue, t 24 1.00 of 53 named alone; {'asked': 53}; t found 23.5
+      blue, rows laid straight, t 24 1.00 of 53 named alone; {'asked': 53}; t found 18.6
+j. the planes by lot: alone in red, blue, blue straight [4, 2, 2] of 28362 cells: met

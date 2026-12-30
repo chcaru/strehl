@@ -1,0 +1,28 @@
+01 | own: right, tint, reddish over the lower light and right of centre, and a brighter green-teal patch at the bottom middle | nearer: left | native: plain | worse: right | the shot is dark at the bottom patch; left has the patch too but weaker
+02 | own: left, tint, a teal patch at the bottom middle, right of the white-blue light | nearer: right | native: faint | worse: left | nothing differs at the marked place at the right; the shot has no such patch
+03 | own: both, right: tint, magenta streak and pale green patches under the top light; left: brighter mottled green in the right part | nearer: left | native: plain | worse: right | the shot has the mottled green and no magenta
+04 | own: right, tint with edges, olive-green and dark red patches at the left rim, strong teal patch over the lower right of the ring | nearer: left | native: plain | worse: right | the shot is dark in all these places; left has weak teal patches of its own
+05 | own: left, tint with an edge, flat green area in the right end of the green band, grains turned red | nearer: right | native: faint | worse: left | the shot shows ochre and pale grains there, not red
+06 | own: both, tint, left: bluish-teal patches on the left side; right: a dark teal patch with an edge just over the yellow light at the centre | nearer: alike | native: faint | worse: neither | differences very small; the shot is blurred there
+07 | own: right, tint, teal patch with magenta round it at the right middle, dark red above and below the lower ring | nearer: left | native: plain | worse: right | the shot has an even dark blue there
+08 | own: left, tint, dark red patches at the right, top right and beside the lower ring, and a dark smooth patch over the light | nearer: right | native: plain | worse: left | the shot has blue-green grains there, no red
+09 | own: left, tint, dark red patch under the diagonal rim right of the middle | nearer: right | native: plain | worse: left | the shot is black-blue there
+10 | own: left, tint, magenta patch left of the upper ring and along the violet rim at the upper right | nearer: right | native: plain | worse: left | the shot has neither
+11 | own: left, tint, green beside the left light and dark red in the gap at the centre | nearer: right | native: plain | worse: left | the shot is blue beside the light and has no red in the gap
+12 | own: left, tint with an edge, flat green round the grain in the green band, the grain turned red | nearer: right | native: plain | worse: left | the grain is orange in the shot, as on the right
+13 | own: right, tint, teal patches at the top middle and top right, dark red in the lower ring | nearer: left | native: plain | worse: right | the shot has none of them; left has a weak trace of the top patch
+14 | own: right, tint, dark red patches beside the ring and at the top right, flat dark green below the ring | nearer: left | native: plain | worse: right | the shot has blue-green grains and no red; left has a small green patch right of the ring
+15 | own: right, tint, faint green-teal patches at the left rim under the line and at the lower right rim | nearer: left | native: faint | worse: neither | left has the same patches, weaker; nothing differs at the marked centre
+16 | own: left, tint, green beside the left light, dark red in the gap and beside the small light near the marked place, flat dark area at the lower right | nearer: right | native: plain | worse: left | the shot has none of these
+17 | own: right, tint, teal patches left of the violet ridge and left of the centre, magenta in and beside the lower ring | nearer: left | native: plain | worse: right | the shot is blurred there but has no teal patch at the ridge and no magenta
+18 | own: right, tint, teal patches under the left ring and at the top middle, dark red round both rings | nearer: left | native: plain | worse: right | the shot is evenly dark blue there; left has a weak trace of the teal
+19 | own: right, tint, green beside the lower light and dark red in the gap | nearer: left | native: faint | worse: right | the shot is blue beside the light; at the marked centre hardly a difference
+20 | own: neither | nearer: alike | native: not seen | worse: neither | no difference in broad light found, also at 2 times
+21 | own: left, tint, teal patch with magenta round it left of the ring, dark red at the right ring and at the bottom right | nearer: right | native: plain | worse: left | the shot has an even dark blue there
+22 | own: right, glow, soft green-teal patch at the upper left of the centre, between the thin hairs | nearer: left | native: plain | worse: right | the shot is black there
+
+Sure on the whole: yes for the 16 pages marked plain; much less for 02, 05, 06, 15 and 19 (faint); 20 looked the same to me. Hardest: 06, then 15 and 02.
+How I worked: step 1 of each page was noted before its shot was opened, but pages were opened in groups of one to four, and this file was written once at the end from those notes, not page by page.
+Giving a side away: no label, border, size or pattern did. But the same kinds of fault (magenta or red beside teal, reddened grains, flat areas) come back from page to page, and some pages show the same place (11, 16, 19; 07, 21; 08, 14; 17, 18; 01, 03), so later pages were not read quite independently.
+Wrong on BOTH sides against the shot: 01 and 03 (green band under the upper crumb, magenta in the lit parts), 06 (the orange slope above the notch is dark green on both), 13 (thin dark lines round the lower light), 17 and 18 (weak teal patches), 09 (flat green patches by the two lights at the left), 12 (flat blue patch in the white area, stronger on the left).
+Viewer: no file failed to open, and it reported no reduced size.

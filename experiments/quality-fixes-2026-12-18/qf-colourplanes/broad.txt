@@ -1,0 +1,64 @@
+6b, TOLD AND JUDGING NOTHING
+   all cells in place: 13832; farther by 10 points or more 88 (0.64%), nearer 4681 (33.84%)
+   without those whose two shots part by 5 in 100: 13431; farther by 10 points or more 84 (0.63%), nearer 4571 (34.03%)
+
+CELLS: 13832 in place, put off 298, mended 4806; new by the colour that is most off: 107
+   put off: 298; the judge is unfit in 14 (4.7%); near a strong light 52 (17.4%), at a step 109 (36.6%); brighter 184
+      L* from the shot at 10, 50, 90, 99 of 100 cells: without [0.07, 0.42, 1.56, 2.94], with [0.32, 0.96, 2.12, 3.95]; 1 L* or more: without 64, with 141
+      colours off by a tenth with the rule: one 70, two 99, three 129, of these to one side 129
+      put off, fit and 1 L* or more: 136; the same and farther than without the rule by .5 L* or more: 82
+   mended: 4806; the judge is unfit in 88 (1.8%); near a strong light 525 (10.9%), at a step 916 (19.1%); brighter without the rule 685
+      L* from the shot at 10, 50, 90, 99 of 100 cells: without [0.55, 1.66, 4.54, 8.35], with [0.05, 0.3, 1.03, 1.92]; 1 L* or more: without 3410, with 517
+   all in place: 13832; the judge is unfit in 401 (2.9%); near a strong light 2280 (16.5%), at a step 3277 (23.7%); brighter 2695
+      L* from the shot at 10, 50, 90, 99 of 100 cells: without [0.11, 0.71, 3.96, 22.86], with [0.06, 0.31, 1.61, 22.32]; 1 L* or more: without 5596, with 2386
+
+SEEN, all cells in place, 1 L* or more off and .5 or more farther than in the other merge
+   the judge fit: 13431 cells; farther with the rule 150 (1.12%), 82 of them among those put off; farther without it 4299 (32.01%); by 1 more 77 and 3247, by 2 more 20 and 1722
+      farther with it: 59 places; brighter than the shot 125
+   all: 13832 cells; farther with the rule 157 (1.14%), 84 of them among those put off; farther without it 4406 (31.85%); by 1 more 77 and 3310, by 2 more 20 and 1751
+      farther with it: 61 places; brighter than the shot 130
+   THE SUSPECTS, 10 L* or more off in both: 216 cells in 62 places, the largest 24; the judge called fit in 169; both merges brighter than the shot 0, both darker 216; near a strong light 157, at a step 216; light of the shot at 10, 50, 90 [166.0, 388.0, 1168.0], of the merge without the rule [15.0, 46.0, 165.0]; the two merges apart by at the median 0.14 L*; asked at a t of 4 to 16 5
+PLACES put off: 162; of one cell 114, two to four 42, five and more 6, the largest 50
+   a tint, brighter: 22 places, 31 cells; L* from the shot, middle and most: 0.62, 1.78
+   a tint, darker: 17 places, 21 cells; L* from the shot, middle and most: 0.46, 1.21
+   a tint, darker, at a step: 16 places, 17 cells; L* from the shot, middle and most: 0.48, 1.81
+   light, brighter: 16 places, 30 cells; L* from the shot, middle and most: 1.91, 5.60
+   light, brighter, at a step: 16 places, 47 cells; L* from the shot, middle and most: 1.08, 3.31
+   the judge is unfit: 12 places, 18 cells; L* from the shot, middle and most: 0.74, 1.88
+   a tint, brighter, at a step: 11 places, 13 cells; L* from the shot, middle and most: 0.65, 1.51
+   light, darker, near a strong light: 10 places, 12 cells; L* from the shot, middle and most: 1.85, 4.13
+   light, darker, near a strong light, at a step: 10 places, 18 cells; L* from the shot, middle and most: 1.98, 2.69
+   a tint, darker, near a strong light: 9 places, 11 cells; L* from the shot, middle and most: 1.72, 2.01
+   light, darker, at a step: 8 places, 14 cells; L* from the shot, middle and most: 0.74, 2.27
+   light, darker: 6 places, 8 cells; L* from the shot, middle and most: 0.48, 1.56
+   a tint, darker, near a strong light, at a step: 3 places, 3 cells; L* from the shot, middle and most: 1.74, 1.79
+   a tint, brighter, near a strong light, at a step: 3 places, 3 cells; L* from the shot, middle and most: 0.90, 1.21
+   light, brighter, near a strong light, at a step: 2 places, 51 cells; L* from the shot, middle and most: 1.66, 2.41
+   light, brighter, near a strong light: 1 places, 1 cells; L* from the shot, middle and most: 4.61, 4.61
+PLACES mended: 204; of one cell 81, two to four 51, five and more 72, the largest 1254
+
+THE COARSE BAND OF LINE 2, dark cells beside drawing
+   all: 288 cells, red green blue
+      shared by the two shots      median [0.416, 1.560, 0.458], mean [1.202, 3.187, 1.018]
+      the merge without the rule   median [0.545, 1.409, 0.555], mean [1.406, 3.170, 1.108]
+      the merge with it            median [0.577, 1.720, 0.679], mean [1.429, 3.180, 1.169]
+      what the merge shares with the shots, over what they share, all cells together: without [0.746, 0.555, 0.639], with [0.773, 0.582, 0.683]
+      cells whose energy with the rule is over what the shots share and over 1.21 of that without: [47, 65, 66]; the other way round [40, 30, 32]
+   best t under 1: 36 cells, red green blue
+      shared by the two shots      median [0.085, 0.236, 0.043], mean [0.469, 0.694, 0.163]
+      the merge without the rule   median [0.082, 0.129, 0.048], mean [0.421, 0.617, 0.238]
+      the merge with it            median [0.079, 0.128, 0.056], mean [0.409, 0.629, 0.245]
+      what the merge shares with the shots, over what they share, all cells together: without [0.488, 0.439, 0.565], with [0.485, 0.432, 0.558]
+      cells whose energy with the rule is over what the shots share and over 1.21 of that without: [1, 2, 6]; the other way round [3, 0, 2]
+   1 to 2: 65 cells, red green blue
+      shared by the two shots      median [0.263, 1.253, 0.360], mean [1.050, 2.069, 0.593]
+      the merge without the rule   median [0.675, 1.187, 0.476], mean [1.498, 2.056, 0.683]
+      the merge with it            median [0.691, 1.702, 0.703], mean [1.493, 2.167, 0.748]
+      what the merge shares with the shots, over what they share, all cells together: without [0.643, 0.342, 0.462], with [0.615, 0.425, 0.546]
+      cells whose energy with the rule is over what the shots share and over 1.21 of that without: [11, 13, 17]; the other way round [8, 7, 7]
+   2 to 4: 187 cells, red green blue
+      shared by the two shots      median [0.537, 2.096, 0.745], mean [1.396, 4.057, 1.330]
+      the merge without the rule   median [0.652, 1.952, 0.774], mean [1.564, 4.047, 1.422]
+      the merge with it            median [0.688, 2.200, 0.953], mean [1.603, 4.024, 1.493]
+      what the merge shares with the shots, over what they share, all cells together: without [0.791, 0.597, 0.669], with [0.833, 0.615, 0.707]
+      cells whose energy with the rule is over what the shots share and over 1.21 of that without: [35, 50, 43]; the other way round [29, 23, 23]

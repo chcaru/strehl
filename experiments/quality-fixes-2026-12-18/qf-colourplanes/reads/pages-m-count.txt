@@ -1,0 +1,37 @@
+Count of the read of `pages-1229m` (22 pages), by the root by hand from the key, after `valid.txt` was written.
+Key: `G:\strehl-work\kept-aside-1229m\key.json`, SHA-256 024d23105815..., as its maker gave it. "on" = the haze rule on.
+
+Each group by itself, never added (the reader was told of no groups):
+
+BY LOT among the places put off (8: pages 01 02 09 10 11 13 15 17)
+  nearer to the shot in broad light: the rule's side 8, the other 0, alike 0
+  a fault of its own (without the shot): the side without the rule alone 8, the rule's side alone 0
+  at native size: plain 6 (01 09 10 11 13 17), faint 2 (02 15)
+  worse at native size: the side without the rule 7, neither 1 (15), THE RULE'S SIDE 0
+  Limit fixed beforehand: the rule's side worse at native size at 2 or more of the 8 = a harm that is seen. 0 of 8.
+
+THE FOUR that moved farthest for the worse (pages 03 04 08 14)
+  nearer: the rule's side 4. A fault of its own: without the rule alone 3, both 1 (03). Native: plain 4.
+  worse at native size: the side without the rule 4, THE RULE'S SIDE 0
+  Limit: the rule's side plainly worse at any of the 4 = a harm that is seen. 0 of 4.
+
+THE SIX named by their kind (the largest place, page 19; five of those held to be seen, pages 06 12 16 18 21)
+  nearer: the rule's side 5, alike 1 (06). A fault of its own: without the rule alone 5, both 1 (06).
+  native: plain 4, faint 2 (06 19). Worse at native size: without the rule 5, neither 1 (06), THE RULE'S SIDE 0
+  Limit: the rule's side worse at native size at 2 or more of the six = a harm that is seen. 0 of 6.
+
+MENDED by lot (4: pages 05 07 20 22)
+  nearer: the rule's side 3, alike 1 (20). A fault of its own: without the rule alone 3, neither 1 (20).
+  native: plain 2, faint 1 (05), not seen 1 (20). Worse: without the rule 3, neither 1.
+
+By the limits as fixed: "line 6 is missed, and at these places it was not seen." The missed line stays missed.
+
+What the reader saw on the side without the rule, in its own words, page after page: teal or green patches,
+dark red or magenta patches, grains turned red, flat areas. On five pages it also names things that are wrong
+on BOTH sides against the shot (01 and 03, 06, 13, and what its last lines list).
+
+To be told with it (beside the limits of `valid.txt`): the reader was asked about broad light "at the marked
+place and round it" on pages of 400 px, while the count that named these places is of single cells; so the
+read says that the cell's harm was not what an eye saw on the page, and that the page as a whole looked worse
+without the rule; it does not say that the cell itself is right. The same kinds of fault come again from page
+to page, so a reader learns the look of one side; the answers then are not 22 separate ones.

@@ -1,0 +1,85 @@
+
+(ii) 4898,3593: the sharp pair 12 13 of [241.71, 1601.63, 603.5] | least of the blurred planes [7.37, 19.03, 10.93] | the blurred least [5.12, 16.52, 8.25] | foretold [6.01, 19.08, 9.25]
+   share, the middle over the planes [0.59, 0.53, 0.55] at 10 and 90 in 100 [0.4, 0.0, 0.41] [0.67, 0.64, 0.62] | most over least of the three colours 1.11
+   at the sharp plane: the model, a px [100.84, 331.19, 246.49] ; the merge reckons with 340.45 for the green luma, a cell
+   found [2.33, 2.5, 2.73] foretold [1.36, -0.04, 1.68] over found [0.58, -0.02, 0.61] | a quarter of the variance [0.14, -0.08, 0.13] four times [1.69, 0.37, 1.82] | the whole model [1.39, 1.11, 1.28]
+   LINE 2 [False, False, False]  | LINE 2b True
+
+lost 3639,4559: the sharp pair 113 114 of [6.85, 16.51, 5.56] | least of the blurred planes [6.38, 16.08, 5.37] | the blurred least [3.65, 13.42, 3.03] | foretold [3.76, 13.87, 2.95]
+   share, the middle over the planes [0.55, 0.58, 0.52] at 10 and 90 in 100 [0.46, 0.46, 0.43] [0.61, 0.65, 0.56] | most over least of the three colours 1.13
+   at the sharp plane: the model, a px [4.7, 4.34, 4.15] ; the merge reckons with 4.22 for the green luma, a cell
+   found [2.7, 2.54, 2.34] foretold [2.62, 2.21, 2.42] over found [0.97, 0.87, 1.04] | a quarter of the variance [0.41, 0.33, 0.43] four times [2.2, 2.08, 2.31] | the whole model [1.45, 1.36, 1.61]
+   LINE 2 [True, True, True]  | LINE 2b True
+
+kept 3670,4760: the sharp pair 114 115 of [7.78, 16.53, 6.45] | least of the blurred planes [7.41, 16.27, 6.06] | the blurred least [4.52, 13.24, 3.39] | foretold [4.51, 14.43, 3.59]
+   share, the middle over the planes [0.55, 0.57, 0.53] at 10 and 90 in 100 [0.48, 0.48, 0.46] [0.6, 0.64, 0.62] | most over least of the three colours 1.07
+   at the sharp plane: the model, a px [4.92, 4.41, 4.46] ; the merge reckons with 4.02 for the green luma, a cell
+   found [2.95, 2.98, 2.62] foretold [2.91, 1.83, 2.46] over found [0.99, 0.62, 0.94] | a quarter of the variance [0.42, 0.2, 0.37] four times [2.21, 1.64, 2.23] | the whole model [1.39, 1.02, 1.38]
+   LINE 2 [True, False, True]  | LINE 2b True
+
+haze 5041,3535: the sharp pair 82 83 of [134.2, 857.78, 307.43] | least of the blurred planes [94.27, 557.18, 226.25] | the blurred least [88.8, 535.21, 213.39] | foretold [96.08, 565.54, 228.09]
+   share, the middle over the planes [0.57, 0.61, 0.54] at 10 and 90 in 100 [0.16, 0.0, 0.0] [0.81, 8.25, 1.48] | most over least of the three colours 1.13
+   at the sharp plane: the model, a px [57.99, 185.33, 135.91] ; the merge reckons with 142.29 for the green luma, a cell
+   found [7.17, 23.43, 12.05] foretold [-1.81, -8.36, -1.84] over found [-0.25, -0.36, -0.15] | a quarter of the variance [-0.51, -0.86, -0.63] four times [0.43, 0.9, 1.05] | the whole model [0.07, -0.93, -0.31]
+
+stump 4995,3649: the sharp pair 83 84 of [33.64, 122.8, 54.97] | least of the blurred planes [32.24, 121.97, 52.64] | the blurred least [26.81, 104.22, 43.75] | foretold [32.69, 121.36, 50.79]
+   share, the middle over the planes [0.58, 0.0, 0.46] at 10 and 90 in 100 [0.0, 0.0, 0.0] [0.65, 0.55, 0.59] | most over least of the three colours 577658891.68
+   at the sharp plane: the model, a px [15.56, 28.23, 26.23] ; the merge reckons with 23.41 for the green luma, a cell
+   found [5.11, 16.0, 9.2] foretold [-0.44, 0.61, 1.85] over found [-0.09, 0.04, 0.2] | a quarter of the variance [-0.1, -0.03, 0.08] four times [0.04, 0.22, 0.49] | the whole model [0.78, 0.19, 0.58]
+
+strip 4294,3641: the sharp pair 100 101 of [140.33, 496.77, 208.08] | least of the blurred planes [108.03, 439.09, 173.13] | the blurred least [86.47, 374.04, 146.47] | foretold [97.12, 398.8, 156.18]
+   share, the middle over the planes [0.58, 0.59, 0.56] at 10 and 90 in 100 [0.0, 0.0, 0.0] [0.87, 6.38, 1.25] | most over least of the three colours 1.06
+   at the sharp plane: the model, a px [57.39, 100.63, 85.47] ; the merge reckons with 95.32 for the green luma, a cell
+   found [19.76, 73.52, 28.43] foretold [10.91, 40.29, 16.95] over found [0.55, 0.55, 0.6] | a quarter of the variance [0.3, 0.3, 0.34] four times [1.22, 1.23, 1.23] | the whole model [0.59, 0.25, 0.49]
+
+sliver 3914,3586: the sharp pair 102 103 of [131.17, 359.17, 157.25] | least of the blurred planes [52.64, 227.08, 75.71] | the blurred least [48.49, 221.88, 71.41] | foretold [48.55, 220.9, 71.83]
+   share, the middle over the planes [0.56, 0.38, 0.52] at 10 and 90 in 100 [0.0, 0.0, 0.0] [0.65, 4.79, 1.55] | most over least of the three colours 1.46
+   at the sharp plane: the model, a px [58.67, 77.54, 68.55] ; the merge reckons with 65.73 for the green luma, a cell
+   found [3.95, 4.72, 4.32] foretold [4.08, 6.18, 3.88] over found [1.03, 1.31, 0.9] | a quarter of the variance [0.38, 0.33, 0.31] four times [2.6, 9.32, 3.41] | the whole model [1.51, 1.07, 1.42]
+
+(i) 4045,3560: the sharp pair 102 103 of [12.91, 66.0, 19.32] | least of the blurred planes [11.27, 53.56, 17.49] | the blurred least [8.14, 49.08, 13.98] | foretold [8.36, 50.6, 14.41]
+   share, the middle over the planes [0.57, 0.46, 0.52] at 10 and 90 in 100 [0.46, 0.0, 0.4] [0.64, 0.63, 0.6] | most over least of the three colours 1.22
+   at the sharp plane: the model, a px [7.4, 14.29, 10.08] ; the merge reckons with 14.32 for the green luma, a cell
+   found [3.13, 4.23, 3.38] foretold [2.91, 2.96, 3.08] over found [0.93, 0.7, 0.91] | a quarter of the variance [0.38, 0.29, 0.38] four times [2.22, 1.64, 2.19] | the whole model [1.38, 1.02, 1.43]
+
+lot 4157,3274 4157,3274: the sharp pair 98 99 of [25.68, 88.08, 39.54] | least of the blurred planes [23.45, 78.78, 35.97] | the blurred least [16.15, 60.17, 26.05] | foretold [19.65, 74.73, 31.49]
+   share, the middle over the planes [0.56, 0.59, 0.53] at 10 and 90 in 100 [0.44, 0.28, 0.38] [0.63, 0.67, 0.59] | most over least of the three colours 1.12
+   at the sharp plane: the model, a px [12.82, 19.48, 18.26] ; the merge reckons with 16.24 for the green luma, a cell
+   found [6.37, 15.88, 7.85] foretold [3.81, 4.05, 4.48] over found [0.6, 0.25, 0.57] | a quarter of the variance [0.26, 0.13, 0.23] four times [1.47, 0.58, 1.37] | the whole model [0.93, 0.37, 0.89]
+
+lot 3683,4251 3683,4251: the sharp pair 111 112 of [45.46, 136.24, 70.15] | least of the blurred planes [18.47, 50.18, 22.65] | the blurred least [11.56, 36.75, 15.14] | foretold [14.58, 46.45, 18.97]
+   share, the middle over the planes [0.55, 0.58, 0.49] at 10 and 90 in 100 [0.32, 0.0, 0.14] [0.61, 0.64, 0.56] | most over least of the three colours 1.17
+   at the sharp plane: the model, a px [27.05, 41.18, 42.13] ; the merge reckons with 9.58 for the green luma, a cell
+   found [5.22, 8.87, 5.55] foretold [3.89, 3.73, 3.68] over found [0.75, 0.42, 0.66] | a quarter of the variance [0.32, 0.21, 0.27] four times [1.75, 0.95, 1.62] | the whole model [1.09, 0.58, 1.04]
+
+lot 3476,4408 3476,4408: the sharp pair 113 114 of [13.47, 30.74, 11.29] | least of the blurred planes [11.24, 25.13, 9.88] | the blurred least [7.47, 19.5, 6.19] | foretold [8.59, 22.75, 7.32]
+   share, the middle over the planes [0.58, 0.59, 0.52] at 10 and 90 in 100 [0.42, 0.19, 0.42] [0.64, 0.67, 0.59] | most over least of the three colours 1.15
+   at the sharp plane: the model, a px [7.38, 7.26, 6.49] ; the merge reckons with 5.94 for the green luma, a cell
+   found [3.78, 5.48, 3.51] foretold [2.66, 2.38, 2.57] over found [0.7, 0.44, 0.73] | a quarter of the variance [0.31, 0.22, 0.32] four times [1.69, 1.04, 1.7] | the whole model [1.08, 0.65, 1.15]
+
+lot 4170,4725 4170,4725: the sharp pair 111 112 of [30.87, 108.92, 50.43] | least of the blurred planes [25.59, 77.58, 33.82] | the blurred least [18.47, 66.14, 27.55] | foretold [21.63, 73.0, 29.65]
+   share, the middle over the planes [0.56, 0.57, 0.52] at 10 and 90 in 100 [0.0, 0.0, 0.0] [0.63, 0.65, 0.59] | most over least of the three colours 1.11
+   at the sharp plane: the model, a px [13.61, 22.95, 22.14] ; the merge reckons with 17.35 for the green luma, a cell
+   found [6.43, 11.49, 6.12] foretold [3.96, 4.58, 4.17] over found [0.62, 0.4, 0.68] | a quarter of the variance [0.3, 0.2, 0.29] four times [1.42, 0.82, 1.62] | the whole model [0.95, 0.54, 1.0]
+
+lot 3430,3051 3430,3051: the sharp pair 101 102 of [5.47, 12.75, 5.43] | least of the blurred planes [4.71, 11.23, 4.63] | the blurred least [2.1, 8.46, 2.04] | foretold [2.3, 9.31, 2.18]
+   share, the middle over the planes [0.59, 0.59, 0.52] at 10 and 90 in 100 [0.5, 0.49, 0.45] [0.67, 0.66, 0.57] | most over least of the three colours 1.12
+   at the sharp plane: the model, a px [4.06, 3.41, 4.06] ; the merge reckons with 3.52 for the green luma, a cell
+   found [2.61, 2.54, 2.56] foretold [2.41, 1.91, 2.45] over found [0.92, 0.75, 0.95] | a quarter of the variance [0.36, 0.3, 0.4] four times [2.15, 1.81, 2.15] | the whole model [1.31, 1.13, 1.41]
+
+lot 3530,4676 3530,4676: the sharp pair 114 115 of [10.32, 23.44, 8.22] | least of the blurred planes [9.41, 21.2, 7.26] | the blurred least [5.84, 16.53, 4.08] | foretold [6.77, 18.82, 4.93]
+   share, the middle over the planes [0.55, 0.58, 0.51] at 10 and 90 in 100 [0.45, 0.42, 0.43] [0.63, 0.64, 0.59] | most over least of the three colours 1.14
+   at the sharp plane: the model, a px [6.05, 5.61, 5.03] ; the merge reckons with 4.32 for the green luma, a cell
+   found [3.27, 3.84, 3.07] foretold [2.64, 2.38, 2.34] over found [0.81, 0.62, 0.76] | a quarter of the variance [0.34, 0.27, 0.29] four times [1.99, 1.43, 1.88] | the whole model [1.23, 0.9, 1.2]
+
+lot 4801,3186 4801,3186: the sharp pair 85 86 of [6.94, 14.57, 5.7] | least of the blurred planes [6.47, 13.84, 5.35] | the blurred least [3.74, 11.48, 3.26] | foretold [4.65, 13.91, 4.02]
+   share, the middle over the planes [0.56, 0.55, 0.52] at 10 and 90 in 100 [0.46, 0.31, 0.42] [0.65, 0.65, 0.59] | most over least of the three colours 1.08
+   at the sharp plane: the model, a px [4.59, 3.84, 4.18] ; the merge reckons with 3.62 for the green luma, a cell
+   found [2.75, 2.37, 2.07] foretold [1.81, -0.07, 1.33] over found [0.66, -0.03, 0.65] | a quarter of the variance [0.22, -0.11, 0.16] four times [1.77, 0.54, 1.9] | the whole model [1.22, 0.94, 1.41]
+
+lot 3470,4071 3470,4071: the sharp pair 110 111 of [16.0, 37.26, 14.58] | least of the blurred planes [12.64, 28.81, 10.97] | the blurred least [8.84, 23.17, 7.49] | foretold [9.67, 26.5, 8.23]
+   share, the middle over the planes [0.57, 0.58, 0.51] at 10 and 90 in 100 [0.46, 0.36, 0.44] [0.64, 0.66, 0.58] | most over least of the three colours 1.13
+   at the sharp plane: the model, a px [8.21, 8.22, 7.44] ; the merge reckons with 6.44 for the green luma, a cell
+   found [3.63, 5.14, 3.24] foretold [2.97, 2.31, 2.74] over found [0.82, 0.45, 0.85] | a quarter of the variance [0.35, 0.22, 0.38] four times [1.87, 1.04, 1.93] | the whole model [1.22, 0.73, 1.3]
+
+LINE 2: 3 of 6 and 5 of 9; MISSED

@@ -1,0 +1,52 @@
+01 | a: left, faint | b: neither | c: right dimmer, not seen | d: right | e: both shots | left has a dark teal haze over the black; one very dim dot, a little weaker right
+02 | a: right, faint | b: neither | c: left lacks, plain | d: right | e: both shots | right has a small group of dots and a purple-grey tint at the edge; left shows one weak dot
+03 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | orange dot at the lower left tick
+04 | a: left, faint | b: neither | c: right dimmer, faint | d: cannot tell | e: both shots | left has an olive patch the shots lack, but also the small tan glint that the shots have and right has weak
+05 | a: right, faint | b: neither | c: both have it alike | d: left | e: both shots | green patch at the right rim of the square, bigger on the right
+06 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen
+07 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen
+08 | a: right, faint | b: neither | c: both have it alike | d: left | e: both shots | faint reddish stripes at the upper left of the square on the right; yellow band above is stronger there
+09 | a: neither | b: neither | c: no small light | d: alike | e: no small light | dark square, no difference seen
+10 | a: left, faint | b: neither | c: both have it alike | d: right | e: both shots | olive-yellow patch on the left where right and the shots are browner
+11 | a: left, plain | b: neither | c: both have it alike | d: right | e: both shots | teal patch at the lower left of the square
+12 | a: neither | b: neither | c: right dimmer, not seen | d: alike | e: both shots | small blue dot a little weaker right
+13 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen
+14 | a: left, faint | b: neither | c: both have it alike | d: right | e: both shots | olive-yellow rim at the bottom of the square on the left
+15 | a: right, faint | b: neither | c: both have it alike | d: left | e: both shots | purple-brown at the upper right rim of the square on the right
+16 | a: right, faint | b: neither | c: both have it alike | d: left | e: both shots | teal haze on the right; left is near black, a trace reddish
+17 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | the violet dot is larger and whiter in the shots than on both sides
+18 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen
+19 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | red cast below the square on the right, not in it
+20 | a: neither | b: neither | c: both have it alike | d: alike | e: no shot | the greenish glint is on both sides but in neither shot; a tiny blue dot is in both shots
+21 | a: right, plain | b: neither | c: right dimmer, faint | d: left | e: both shots | purple cast and a flat grey-olive band on the right; green points weaker there
+22 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen in the square
+23 | a: left, plain | b: neither | c: right dimmer, faint | d: right | e: both shots | olive patch on the left; but the glint is whitish on the left as in the shots, blue and dimmer right
+24 | a: both, not seen | b: neither | c: both have it alike | d: alike | e: both shots | very dark; a dim blue patch on both, a little wider on the right
+25 | a: neither | b: neither | c: no small light | d: alike | e: no small light | the thin yellow line of the shots is a soft brown band on both sides
+26 | a: left, not seen | b: neither | c: both have it alike | d: alike | e: both shots | a trace of olive at the left rim of the square on the left
+27 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen
+28 | a: left, plain | b: neither | c: both have it alike | d: right | e: both shots | olive patch on the left where right and the shots are red-brown
+29 | a: neither | b: neither | c: right lacks, plain | d: left | e: both shots | a group of small reddish points on the left; right is smooth there
+30 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen
+31 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen
+32 | a: right, plain | b: neither | c: right dimmer, faint | d: left | e: both shots | flat grey-tan band on the right where left and the shots are blue; the white glint is violet and dimmer right
+33 | a: right, faint | b: neither | c: left dimmer, not seen | d: left | e: both shots | very dark; blue-teal patch with a border on the right, a weaker one on the left; tiny blue dot at the bottom rim
+34 | a: neither | b: neither | c: right dimmer, faint | d: left | e: both shots | small orange dot in the middle, almost gone on the right
+35 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no sure difference
+36 | a: neither | b: neither | c: both have it alike | d: left | e: both shots | right is perhaps a little browner; seen only beside the shots
+37 | a: left, faint | b: neither | c: both have it alike | d: right | e: both shots | yellow-olive patch with fine stripes, stronger on the left
+38 | a: right, faint | b: neither | c: both have it alike | d: left | e: both shots | yellow-olive lattice at the left rim of the square on the right
+39 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | green glint alike
+40 | a: neither | b: neither | c: right dimmer, plain | d: left | e: both shots | the pale teal glint is small and dark blue on the right; tan and yellow points at the right rim nearly gone there
+41 | a: neither | b: neither | c: both have it alike | d: right | e: both shots | nearly alike; a very dim short streak at the lower left is on the right and in the shots, seen only beside the shots
+42 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | purple cast on the left lies beside the square, not in it
+43 | a: right, faint | b: neither | c: both have it alike | d: left | e: both shots | olive-yellow scrap at the upper left of the square, bigger on the right; not in the shots
+44 | a: neither | b: neither | c: left lacks, plain | d: right | e: both shots | many small bluish points on the right; left has only a few, reddish
+45 | a: left, plain | b: neither | c: both have it alike | d: right | e: both shots | pale olive-green patch on the left over the blue-grey band
+46 | a: left, faint | b: neither | c: both have it alike | d: right | e: both shots | dark red tint and a greener middle on the left; the shots are more orange than both sides
+47 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen in the square
+48 | a: neither | b: neither | c: both have it alike | d: alike | e: both shots | no difference seen in the square
+How sure: fairly sure where I wrote "plain", moderately for "faint"; "not seen" was seen only at 4 times. For "both have it alike" I give no plain/faint, as there is no difference to rate. I opened the pages in groups of 2 to 6: a, b and c of a page were fixed before its own shots were opened, but I had by then seen the shots of earlier pages.
+Hardest pages: 01, 24, 33, 42 (very dark), 04 and 23 (patch speaks for one side, the small light for the other), 20, 36, 41, 46.
+Same place: I saw no two pages of the same place; 21 and 32 look like the same kind of banded edge.
+Give-aways on the pages themselves: no label, border or size that differs between the sides. Fine lattices or stripes and grey scraps in the bright yellow parts occur on both sides, now on one more, now on the other.

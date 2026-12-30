@@ -1,0 +1,27 @@
+A, B
+(ii) at the least [1.0, 1.0, 1.0] | sum under the least [17.7, 198.2, 70.5] | merge lacks, mean [2.7, 3.0, 3.4] | sum lacks [20.6, 198.8, 70.9] | of it broader than {14: [0.66, 0.68, 0.68], 20: [0.67, 0.65, 0.66], 28: [0.88, 0.76, 0.76]}
+lost at the least [0.79, 0.97, 0.91] | sum under the least [1.4, 13.3, 2.2] | merge lacks, mean [3.0, 3.5, 2.5] | sum lacks [4.3, 15.8, 4.7] | of it broader than {14: [0.69, 0.75, 0.75], 20: [0.57, 0.65, 0.64], 28: [0.47, 0.56, 0.55]}
+3430,3051 at the least [0.01, 0.45, 0.1] | sum under the least [-4.7, -0.6, -1.8] | merge lacks, mean [-0.9, 1.9, 1.9] | sum lacks [-0.9, 3.9, 1.9] | of it broader than {14: [-1.03, 2.93, 1.13], 20: [-2.52, 3.86, 1.42], 28: [-4.14, 4.8, 1.77]}
+haze at the least [0.92, 0.92, 0.93] | sum under the least [124.0, 990.6, 296.4] | merge lacks, mean [81.7, 616.7, 192.4] | sum lacks [191.5, 1459.9, 446.2] | of it broader than {14: [1.06, 1.14, 1.15], 20: [0.97, 1.04, 1.1], 28: [0.82, 0.87, 0.96]}
+strip at the least [0.88, 0.96, 0.95] | sum under the least [48.4, 375.4, 105.7] | merge lacks, mean [43.8, 118.8, 66.1] | sum lacks [93.5, 483.6, 168.5] | of it broader than {14: [0.43, 0.44, 0.42], 20: [0.53, 0.6, 0.53], 28: [0.57, 0.7, 0.62]}
+sliver at the least [0.38, 0.95, 0.93] | sum under the least [-20.9, 270.5, 85.0] | merge lacks, mean [43.8, 103.2, 74.2] | sum lacks [56.3, 386.9, 160.5] | of it broader than {14: [0.79, 0.83, 0.73], 20: [0.73, 0.77, 0.67], 28: [0.68, 0.71, 0.62]}
+(i) at the least [0.85, 0.94, 0.88] | sum under the least [11.1, 85.6, 18.8] | merge lacks, mean [5.6, 19.0, 6.1] | sum lacks [16.6, 106.4, 24.9] | of it broader than {14: [1.01, 1.01, 1.03], 20: [0.98, 0.97, 0.99], 28: [0.95, 0.92, 0.95]}
+4801,3186 at the least [0.86, 0.98, 0.98] | sum under the least [2.3, 11.4, 3.3] | merge lacks, mean [3.0, 2.7, 2.3] | sum lacks [5.2, 14.1, 5.5] | of it broader than {14: [0.89, 0.89, 0.94], 20: [0.92, 0.9, 0.95], 28: [1.12, 1.16, 1.16]}
+kept at the least [0.02, 0.05, 0.02] | sum under the least [-3.0, -2.4, -2.9] | merge lacks, mean [-0.3, 0.1, -0.2] | sum lacks [-0.3, 0.1, -0.2] | of it broader than {14: [-0.29, 4.75, -0.2], 20: [-0.86, 7.54, -1.07], 28: [-1.3, 10.21, -1.9]}
+4170,4725 at the least [0.33, 0.52, 0.34] | sum under the least [-1.9, 1.5, -3.2] | merge lacks, mean [4.2, 18.5, 10.7] | sum lacks [5.8, 28.9, 12.6] | of it broader than {14: [0.63, 1.0, 0.79], 20: [0.58, 0.85, 0.7], 28: [0.53, 0.72, 0.63]}
+3683,4251 at the least [0.18, 0.41, 0.26] | sum under the least [-3.7, -1.3, -5.0] | merge lacks, mean [1.3, 4.9, 2.4] | sum lacks [1.7, 7.0, 3.4] | of it broader than {14: [0.43, 0.53, 0.43], 20: [0.34, 0.46, 0.36], 28: [0.34, 0.48, 0.38]}
+plant, disc of 5 px {14: 0.14, 20: 0.07, 28: 0.04}
+plant, bell of 60 px {14: 0.95, 20: 0.9, 28: 0.82}
+C
+lit px, of all 0.588 | at the least, all px [0.167, 0.319, 0.223] lit [0.149, 0.249, 0.195]
+   sum under the least by over 1 DN, lit px [0.123, 0.225, 0.169]
+   sum under the least by over 10 DN, lit px [0.062, 0.152, 0.104]
+   sum under the least by over 100 DN, lit px [0.008, 0.056, 0.023]
+D
+row 1 red over green, then blue over green: missing, greatest, place, round it [0.29, 0.23, 0.58, 0.25, 0.23, 0.24, 0.4, 0.29]
+second spot red over green, then blue over green: missing, greatest, place, round it [0.17, 0.19, 0.44, 0.24, 0.25, 0.23, 0.36, 0.27]
+pieces 659 px of the largest 19478 | left out: near the spots 7 , a colour that does not lack 2 | judged 650
+   greatest GREENER than the place 461 pieces | red over green, middle: missing 0.2 greatest 0.21 place 0.37 round it 0.28 | missing nearer to the greatest than to the place 0.9 ; greener than the place 0.95 ; nearer to the greatest than to what is round it 0.73
+   greatest REDDER than the place 11 pieces | red over green, middle: missing 0.36 greatest 0.39 place 0.3 round it 0.37 | missing nearer to the greatest than to the place 0.64 ; greener than the place 0.18 ; nearer to the greatest than to what is round it 0.64
+   the two alike 178 pieces | red over green, middle: missing 0.25 greatest 0.29 place 0.31 round it 0.3 | missing nearer to the greatest than to the place 0.71 ; greener than the place 0.81 ; nearer to the greatest than to what is round it 0.56
+   the greatest of another piece by lot in its place: missing nearer to it than to the place 0.63 own 0.84

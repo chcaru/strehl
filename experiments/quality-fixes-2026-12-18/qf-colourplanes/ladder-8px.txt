@@ -1,0 +1,317 @@
+beetle: 1 window(s), cells of 8 px, 103684 of them, 95627 with a colour at 4 or more; bright 8.3% of those
+   red: does not rise 0, the sensor's 12, bright 7653; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 2.]
+      green under 4 beside it: 0.09% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.058% of all cells; green under 1: 0.03% of the cells
+      alone              14 cells,  0.014% of all,  0.015% of the drawn; kept  0.021 (median  0.022); the average of all  0.018
+          t  4 to   8:     14 cells, kept  0.021; green of the same t   4992 cells,  0.371
+      another depth      10 cells,  0.010% of all,  0.010% of the drawn; kept  0.094 (median  0.076); the average of all  0.018
+          t  4 to   8:     10 cells, kept  0.094; green of the same t   4992 cells,  0.371
+      little green       36 cells,  0.035% of all,  0.038% of the drawn; kept  0.198 (median  0.099); the average of all  0.026
+          t  4 to   8:     32 cells, kept  0.142; green of the same t   4992 cells,  0.371
+          t  8 to  16:      4 cells, kept  0.479; green of the same t   7151 cells,  0.536
+      with green      69338 cells, 66.874% of all, 72.509% of the drawn; kept  0.864 (median  0.870); the average of all  0.048
+          t  4 to   8:  10263 cells, kept  0.660; green of the same t   4992 cells,  0.371
+          t  8 to  16:  10985 cells, kept  0.734; green of the same t   7151 cells,  0.536
+          t 16 to inf:  48090 cells, kept  0.867; green of the same t  75754 cells,  0.888
+      alone: 0.015% of the drawn, with the sensor's put back 0.023%; the green control keeps 0.887; kinds told apart: yes
+   blue: does not rise 0, the sensor's 47, bright 7536; k. its sharp shot from green's, planes at 5, 50, 95 %: [-1.  0.  2.]
+      green under 4 beside it: 0.22% of the cells asked in this colour, 0.01% of their fine detail by energy, 0.157% of all cells; green under 1: 0.12% of the cells
+      alone              64 cells,  0.062% of all,  0.067% of the drawn; kept  0.026 (median  0.023); the average of all  0.017
+          t  4 to   8:     62 cells, kept  0.025; green of the same t   4992 cells,  0.371
+          t  8 to  16:      2 cells, kept  0.026; green of the same t   7151 cells,  0.536
+      another depth      23 cells,  0.022% of all,  0.024% of the drawn; kept  0.053 (median  0.029); the average of all  0.014
+          t  4 to   8:     23 cells, kept  0.053; green of the same t   4992 cells,  0.371
+      little green       76 cells,  0.073% of all,  0.079% of the drawn; kept  0.036 (median  0.020); the average of all  0.013
+          t  4 to   8:     73 cells, kept  0.029; green of the same t   4992 cells,  0.371
+          t  8 to  16:      3 cells, kept  0.140; green of the same t   7151 cells,  0.536
+      with green      74115 cells, 71.482% of all, 77.504% of the drawn; kept  0.874 (median  0.910); the average of all  0.043
+          t  4 to   8:   9312 cells, kept  0.630; green of the same t   4992 cells,  0.371
+          t  8 to  16:  10649 cells, kept  0.714; green of the same t   7151 cells,  0.536
+          t 16 to inf:  54154 cells, kept  0.877; green of the same t  75754 cells,  0.888
+      alone: 0.067% of the drawn, with the sensor's put back 0.084%; the green control keeps 0.887; kinds told apart: yes
+
+dragonfly: 1 window(s), cells of 16 px, 40888 of them, 40616 with a colour at 2 or more; bright 6.1% of those
+   red: does not rise 0, the sensor's 176, bright 2259; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 2. 3.]
+      green under 4 beside it: 0.01% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.005% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        2 cells,  0.005% of all,  0.005% of the drawn; kept  0.047 (median  0.041); the average of all  0.138
+      with green      37900 cells, 92.692% of all, 93.313% of the drawn; kept  0.837 (median  0.851); the average of all  0.097
+          t  4 to   8:   2832 cells, kept  0.554; green of the same t    235 cells,  0.314
+          t  8 to  16:   3979 cells, kept  0.638; green of the same t   1288 cells,  0.554
+          t 16 to inf:  29867 cells, kept  0.839; green of the same t  36485 cells,  0.875
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.875; kinds told apart: yes
+   blue: does not rise 5, the sensor's 230, bright 2372; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 3.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.002% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        1 cells,  0.002% of all,  0.002% of the drawn; kept  0.049 (median  0.049); the average of all  0.008
+      with green      37658 cells, 92.100% of all, 92.717% of the drawn; kept  0.854 (median  0.881); the average of all  0.094
+          t  4 to   8:   2831 cells, kept  0.585; green of the same t    235 cells,  0.314
+          t  8 to  16:   3784 cells, kept  0.658; green of the same t   1288 cells,  0.554
+          t 16 to inf:  29470 cells, kept  0.857; green of the same t  36485 cells,  0.875
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.875; kinds told apart: yes
+   blue, rows laid straight: does not rise 4, the sensor's 226, bright 2364; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 4.]
+      green under 4 beside it: 0.02% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.020% of all cells; green under 1: 0.01% of the cells
+      alone               2 cells,  0.005% of all,  0.005% of the drawn; kept  0.027 (median  0.027); the average of all  0.031
+      another depth       1 cells,  0.002% of all,  0.002% of the drawn; kept -0.091 (median -0.091); the average of all  0.041
+      little green        5 cells,  0.012% of all,  0.012% of the drawn; kept  0.154 (median  0.160); the average of all  0.046
+      with green      37520 cells, 91.763% of all, 92.377% of the drawn; kept  0.852 (median  0.874); the average of all  0.095
+          t  4 to   8:   3126 cells, kept  0.592; green of the same t    458 cells,  0.440
+          t  8 to  16:   4240 cells, kept  0.671; green of the same t   1768 cells,  0.582
+          t 16 to inf:  28304 cells, kept  0.855; green of the same t  35745 cells,  0.877
+      alone: 0.000% of the drawn, with the sensor's put back 0.005%; the green control keeps 0.877; kinds told apart: yes
+
+dragonfly: 1 window(s), cells of 16 px, 40888 of them, 40312 with a colour at 8 or more; bright 6.2% of those
+   red: does not rise 0, the sensor's 114, bright 2257; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 2. 3.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.000% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      with green      33846 cells, 82.777% of all, 83.960% of the drawn; kept  0.838 (median  0.862); the average of all  0.097
+          t  8 to  16:   3979 cells, kept  0.638; green of the same t   1288 cells,  0.554
+          t 16 to inf:  29867 cells, kept  0.839; green of the same t  36485 cells,  0.875
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.875; kinds told apart: yes
+   blue: does not rise 4, the sensor's 156, bright 2371; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 3.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.000% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      with green      33254 cells, 81.329% of all, 82.492% of the drawn; kept  0.855 (median  0.894); the average of all  0.094
+          t  8 to  16:   3784 cells, kept  0.658; green of the same t   1288 cells,  0.554
+          t 16 to inf:  29470 cells, kept  0.857; green of the same t  36485 cells,  0.875
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.875; kinds told apart: yes
+   blue, rows laid straight: does not rise 4, the sensor's 147, bright 2363; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 3.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.000% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      with green      32544 cells, 79.593% of all, 80.730% of the drawn; kept  0.853 (median  0.890); the average of all  0.095
+          t  8 to  16:   4240 cells, kept  0.671; green of the same t   1768 cells,  0.582
+          t 16 to inf:  28304 cells, kept  0.855; green of the same t  35745 cells,  0.877
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.877; kinds told apart: yes
+
+dragonfly: 1 window(s), cells of 8 px, 166087 of them, 164674 with a colour at 4 or more; bright 4.9% of those
+   red: does not rise 6, the sensor's 419, bright 7231; k. its sharp shot from green's, planes at 5, 50, 95 %: [-1.  2.  5.]
+      green under 4 beside it: 0.03% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.023% of all cells; green under 1: 0.00% of the cells
+      alone               6 cells,  0.004% of all,  0.004% of the drawn; kept  0.405 (median  0.377); the average of all  0.011
+          t  4 to   8:      6 cells, kept  0.405; green of the same t   2544 cells,  0.315
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green       33 cells,  0.020% of all,  0.020% of the drawn; kept -0.023 (median  0.040); the average of all -0.000
+          t  4 to   8:     31 cells, kept  0.026; green of the same t   2544 cells,  0.315
+          t  8 to  16:      2 cells, kept -0.494; green of the same t   9364 cells,  0.505
+      with green     147182 cells, 88.617% of all, 89.378% of the drawn; kept  0.802 (median  0.805); the average of all  0.094
+          t  4 to   8:  16766 cells, kept  0.469; green of the same t   2544 cells,  0.315
+          t  8 to  16:  20417 cells, kept  0.539; green of the same t   9364 cells,  0.505
+          t 16 to inf: 109999 cells, kept  0.805; green of the same t 144906 cells,  0.834
+      alone: 0.004% of the drawn, with the sensor's put back 0.004%; the green control keeps 0.834; kinds told apart: yes
+   blue: does not rise 5, the sensor's 480, bright 7493; k. its sharp shot from green's, planes at 5, 50, 95 %: [-1.  1.  6.]
+      green under 4 beside it: 0.03% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.025% of all cells; green under 1: 0.01% of the cells
+      alone               9 cells,  0.005% of all,  0.005% of the drawn; kept  0.105 (median  0.033); the average of all  0.018
+          t  4 to   8:      9 cells, kept  0.105; green of the same t   2544 cells,  0.315
+      another depth       2 cells,  0.001% of all,  0.001% of the drawn; kept  0.020 (median -0.002); the average of all -0.003
+          t  4 to   8:      2 cells, kept  0.020; green of the same t   2544 cells,  0.315
+      little green       31 cells,  0.019% of all,  0.019% of the drawn; kept  0.077 (median  0.063); the average of all  0.011
+          t  4 to   8:     21 cells, kept  0.077; green of the same t   2544 cells,  0.315
+          t  8 to  16:     10 cells, kept  0.076; green of the same t   9364 cells,  0.505
+      with green     144222 cells, 86.835% of all, 87.580% of the drawn; kept  0.818 (median  0.833); the average of all  0.091
+          t  4 to   8:  17038 cells, kept  0.490; green of the same t   2544 cells,  0.315
+          t  8 to  16:  19216 cells, kept  0.569; green of the same t   9364 cells,  0.505
+          t 16 to inf: 107968 cells, kept  0.822; green of the same t 144906 cells,  0.834
+      alone: 0.005% of the drawn, with the sensor's put back 0.005%; the green control keeps 0.834; kinds told apart: yes
+
+scarab: 3 window(s), cells of 16 px, 70284 of them, 42992 with a colour at 2 or more; bright 42.8% of those
+   red: does not rise 9, the sensor's 472, bright 16140; k. its sharp shot from green's, planes at 5, 50, 95 %: [-2.  1.  2.]
+      green under 4 beside it: 0.49% of the cells asked in this colour, 0.01% of their fine detail by energy, 0.175% of all cells; green under 1: 0.10% of the cells
+      alone              25 cells,  0.036% of all,  0.058% of the drawn; kept  0.099 (median  0.041); the average of all  0.026
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green       98 cells,  0.139% of all,  0.228% of the drawn; kept  0.299 (median  0.257); the average of all  0.041
+          t  4 to   8:     14 cells, kept  0.420; green of the same t    588 cells,  0.317
+          t  8 to  16:      2 cells, kept  0.195; green of the same t    764 cells,  0.417
+      with green      25111 cells, 35.728% of all, 58.409% of the drawn; kept  0.667 (median  0.802); the average of all  0.052
+          t  4 to   8:   1266 cells, kept  0.530; green of the same t    588 cells,  0.317
+          t  8 to  16:   1967 cells, kept  0.604; green of the same t    764 cells,  0.417
+          t 16 to inf:  20983 cells, kept  0.668; green of the same t  23879 cells,  0.711
+      alone: 0.058% of the drawn, with the sensor's put back 0.077%; the green control keeps 0.710; kinds told apart: yes
+   blue: does not rise 1, the sensor's 110, bright 18108; k. its sharp shot from green's, planes at 5, 50, 95 %: [-1.  1. 27.]
+      green under 4 beside it: 0.26% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.085% of all cells; green under 1: 0.18% of the cells
+      alone              41 cells,  0.058% of all,  0.095% of the drawn; kept  0.011 (median  0.015); the average of all  0.018
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green       19 cells,  0.027% of all,  0.044% of the drawn; kept  0.023 (median  0.006); the average of all  0.015
+          t  4 to   8:      1 cells, kept -0.005; green of the same t    588 cells,  0.317
+      with green      22608 cells, 32.167% of all, 52.587% of the drawn; kept  0.852 (median  0.846); the average of all  0.067
+          t  4 to   8:   1953 cells, kept  0.511; green of the same t    588 cells,  0.317
+          t  8 to  16:   2726 cells, kept  0.573; green of the same t    764 cells,  0.417
+          t 16 to inf:  16579 cells, kept  0.857; green of the same t  23879 cells,  0.711
+      alone: 0.095% of the drawn, with the sensor's put back 0.116%; the green control keeps 0.710; kinds told apart: NO
+   blue, rows laid straight: does not rise 0, the sensor's 94, bright 18175; k. its sharp shot from green's, planes at 5, 50, 95 %: [-1.  1. 28.]
+      green under 4 beside it: 0.87% of the cells asked in this colour, 0.02% of their fine detail by energy, 0.279% of all cells; green under 1: 0.79% of the cells
+      alone             177 cells,  0.252% of all,  0.412% of the drawn; kept  0.027 (median  0.022); the average of all  0.019
+          t  4 to   8:      1 cells, kept -0.075; green of the same t    619 cells,  0.365
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green       19 cells,  0.027% of all,  0.044% of the drawn; kept  0.127 (median  0.036); the average of all  0.023
+          t  4 to   8:      3 cells, kept  0.209; green of the same t    619 cells,  0.365
+      with green      22236 cells, 31.637% of all, 51.721% of the drawn; kept  0.856 (median  0.843); the average of all  0.068
+          t  4 to   8:   2203 cells, kept  0.528; green of the same t    619 cells,  0.365
+          t  8 to  16:   2898 cells, kept  0.583; green of the same t    872 cells,  0.498
+          t 16 to inf:  15632 cells, kept  0.863; green of the same t  23507 cells,  0.718
+      alone: 0.072% of the drawn, with the sensor's put back 0.435%; the green control keeps 0.718; kinds told apart: NO
+
+scarab: 3 window(s), cells of 16 px, 70284 of them, 41639 with a colour at 8 or more; bright 44.1% of those
+   red: does not rise 7, the sensor's 351, bright 16139; k. its sharp shot from green's, planes at 5, 50, 95 %: [-2.  1.  2.]
+      green under 4 beside it: 0.01% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.003% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        2 cells,  0.003% of all,  0.005% of the drawn; kept  0.195 (median  0.191); the average of all  0.043
+          t  8 to  16:      2 cells, kept  0.195; green of the same t    764 cells,  0.417
+      with green      22950 cells, 32.653% of all, 55.117% of the drawn; kept  0.667 (median  0.826); the average of all  0.052
+          t  8 to  16:   1967 cells, kept  0.604; green of the same t    764 cells,  0.417
+          t 16 to inf:  20983 cells, kept  0.668; green of the same t  23879 cells,  0.711
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.711; kinds told apart: yes
+   blue: does not rise 0, the sensor's 14, bright 18022; k. its sharp shot from green's, planes at 5, 50, 95 %: [-1.  1. 22.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.000% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      with green      19305 cells, 27.467% of all, 46.363% of the drawn; kept  0.854 (median  0.868); the average of all  0.067
+          t  8 to  16:   2726 cells, kept  0.573; green of the same t    764 cells,  0.417
+          t 16 to inf:  16579 cells, kept  0.857; green of the same t  23879 cells,  0.711
+      alone: 0.000% of the drawn, with the sensor's put back 0.002%; the green control keeps 0.711; kinds told apart: NO
+   blue, rows laid straight: does not rise 0, the sensor's 12, bright 18056; k. its sharp shot from green's, planes at 5, 50, 95 %: [ 0.  1. 23.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.000% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      with green      18530 cells, 26.364% of all, 44.502% of the drawn; kept  0.859 (median  0.868); the average of all  0.068
+          t  8 to  16:   2898 cells, kept  0.583; green of the same t    872 cells,  0.498
+          t 16 to inf:  15632 cells, kept  0.863; green of the same t  23507 cells,  0.718
+      alone: 0.000% of the drawn, with the sensor's put back 0.005%; the green control keeps 0.718; kinds told apart: NO
+
+scarab: 3 window(s), cells of 8 px, 285374 of them, 172308 with a colour at 4 or more; bright 31.8% of those
+   red: does not rise 0, the sensor's 1509, bright 44806; k. its sharp shot from green's, planes at 5, 50, 95 %: [-17.   0.   9.]
+      green under 4 beside it: 0.58% of the cells asked in this colour, 0.01% of their fine detail by energy, 0.238% of all cells; green under 1: 0.19% of the cells
+      alone             215 cells,  0.075% of all,  0.125% of the drawn; kept  0.022 (median  0.022); the average of all  0.023
+          t  4 to   8:    214 cells, kept  0.022; green of the same t   3583 cells,  0.208
+          t  8 to  16:      1 cells, kept  0.021; green of the same t   4743 cells,  0.370
+      another depth       4 cells,  0.001% of all,  0.002% of the drawn; kept -0.027 (median -0.015); the average of all  0.017
+          t  4 to   8:      4 cells, kept -0.027; green of the same t   3583 cells,  0.208
+      little green      460 cells,  0.161% of all,  0.267% of the drawn; kept  0.141 (median  0.100); the average of all  0.031
+          t  4 to   8:    406 cells, kept  0.122; green of the same t   3583 cells,  0.208
+          t  8 to  16:     51 cells, kept  0.211; green of the same t   4743 cells,  0.370
+          t 16 to inf:      3 cells, kept  0.252; green of the same t 114500 cells,  0.546
+      with green     116208 cells, 40.721% of all, 67.442% of the drawn; kept  0.491 (median  0.540); the average of all  0.037
+          t  4 to   8:   7232 cells, kept  0.441; green of the same t   3583 cells,  0.208
+          t  8 to  16:   9692 cells, kept  0.487; green of the same t   4743 cells,  0.370
+          t 16 to inf:  99284 cells, kept  0.491; green of the same t 114500 cells,  0.546
+      alone: 0.125% of the drawn, with the sensor's put back 0.180%; the green control keeps 0.546; kinds told apart: NO
+   blue: does not rise 0, the sensor's 209, bright 52967; k. its sharp shot from green's, planes at 5, 50, 95 %: [-2.  1. 36.]
+      green under 4 beside it: 1.04% of the cells asked in this colour, 0.03% of their fine detail by energy, 0.376% of all cells; green under 1: 0.66% of the cells
+      alone             667 cells,  0.234% of all,  0.387% of the drawn; kept  0.026 (median  0.020); the average of all  0.019
+          t  4 to   8:    662 cells, kept  0.026; green of the same t   3583 cells,  0.208
+          t  8 to  16:      5 cells, kept -0.000; green of the same t   4743 cells,  0.370
+      another depth      12 cells,  0.004% of all,  0.007% of the drawn; kept  0.279 (median  0.107); the average of all  0.006
+          t  4 to   8:     12 cells, kept  0.279; green of the same t   3583 cells,  0.208
+      little green      393 cells,  0.138% of all,  0.228% of the drawn; kept  0.036 (median  0.022); the average of all  0.016
+          t  4 to   8:    389 cells, kept  0.039; green of the same t   3583 cells,  0.208
+          t  8 to  16:      4 cells, kept -0.099; green of the same t   4743 cells,  0.370
+      with green     101558 cells, 35.588% of all, 58.940% of the drawn; kept  0.771 (median  0.719); the average of all  0.062
+          t  4 to   8:  12017 cells, kept  0.395; green of the same t   3583 cells,  0.208
+          t  8 to  16:  14869 cells, kept  0.433; green of the same t   4743 cells,  0.370
+          t 16 to inf:  74672 cells, kept  0.777; green of the same t 114500 cells,  0.546
+      alone: 0.387% of the drawn, with the sensor's put back 0.425%; the green control keeps 0.546; kinds told apart: NO
+
+beetle-older: 1 window(s), cells of 16 px, 25600 of them, 24422 with a colour at 2 or more; bright 11.0% of those
+   red: does not rise 0, the sensor's 2, bright 2617; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 1.]
+      green under 4 beside it: 0.07% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.051% of all cells; green under 1: 0.01% of the cells
+      alone               1 cells,  0.004% of all,  0.004% of the drawn; kept  0.581 (median  0.581); the average of all  0.041
+      another depth       1 cells,  0.004% of all,  0.004% of the drawn; kept  0.067 (median  0.067); the average of all  0.030
+      little green       11 cells,  0.043% of all,  0.045% of the drawn; kept  0.367 (median  0.298); the average of all  0.032
+          t  4 to   8:      3 cells, kept  0.387; green of the same t    732 cells,  0.368
+          t  8 to  16:      1 cells, kept  0.514; green of the same t   1255 cells,  0.486
+      with green      19777 cells, 77.254% of all, 80.980% of the drawn; kept  0.857 (median  0.862); the average of all  0.049
+          t  4 to   8:   2173 cells, kept  0.647; green of the same t    732 cells,  0.368
+          t  8 to  16:   2676 cells, kept  0.705; green of the same t   1255 cells,  0.486
+          t 16 to inf:  13270 cells, kept  0.861; green of the same t  19419 cells,  0.870
+      alone: 0.004% of the drawn, with the sensor's put back 0.004%; the green control keeps 0.869; kinds told apart: yes
+   blue: does not rise 0, the sensor's 22, bright 2608; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 0. 1.]
+      green under 4 beside it: 0.06% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.047% of all cells; green under 1: 0.03% of the cells
+      alone               6 cells,  0.023% of all,  0.025% of the drawn; kept  0.102 (median  0.036); the average of all  0.018
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        6 cells,  0.023% of all,  0.025% of the drawn; kept  0.143 (median  0.137); the average of all  0.022
+          t  4 to   8:      1 cells, kept -0.048; green of the same t    732 cells,  0.368
+      with green      20373 cells, 79.582% of all, 83.421% of the drawn; kept  0.861 (median  0.887); the average of all  0.045
+          t  4 to   8:   1950 cells, kept  0.597; green of the same t    732 cells,  0.368
+          t  8 to  16:   2445 cells, kept  0.672; green of the same t   1255 cells,  0.486
+          t 16 to inf:  14590 cells, kept  0.864; green of the same t  19419 cells,  0.870
+      alone: 0.025% of the drawn, with the sensor's put back 0.025%; the green control keeps 0.869; kinds told apart: yes
+   blue, rows laid straight: does not rise 0, the sensor's 23, bright 2605; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 0. 1.]
+      green under 4 beside it: 0.15% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.121% of all cells; green under 1: 0.06% of the cells
+      alone              11 cells,  0.043% of all,  0.045% of the drawn; kept  0.027 (median  0.019); the average of all  0.015
+      another depth       1 cells,  0.004% of all,  0.004% of the drawn; kept -0.014 (median -0.014); the average of all  0.011
+      little green       19 cells,  0.074% of all,  0.078% of the drawn; kept  0.235 (median  0.233); the average of all  0.018
+          t  4 to   8:      2 cells, kept  0.084; green of the same t    889 cells,  0.425
+      with green      20056 cells, 78.344% of all, 82.123% of the drawn; kept  0.861 (median  0.884); the average of all  0.045
+          t  4 to   8:   2109 cells, kept  0.616; green of the same t    889 cells,  0.425
+          t  8 to  16:   2623 cells, kept  0.684; green of the same t   1487 cells,  0.537
+          t 16 to inf:  13787 cells, kept  0.865; green of the same t  18836 cells,  0.875
+      alone: 0.012% of the drawn, with the sensor's put back 0.057%; the green control keeps 0.874; kinds told apart: yes
+
+beetle-older: 1 window(s), cells of 16 px, 25600 of them, 23289 with a colour at 8 or more; bright 11.5% of those
+   red: does not rise 0, the sensor's 0, bright 2609; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 1.]
+      green under 4 beside it: 0.01% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.004% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        1 cells,  0.004% of all,  0.004% of the drawn; kept  0.514 (median  0.514); the average of all  0.035
+          t  8 to  16:      1 cells, kept  0.514; green of the same t   1255 cells,  0.486
+      with green      15946 cells, 62.289% of all, 68.470% of the drawn; kept  0.859 (median  0.879); the average of all  0.049
+          t  8 to  16:   2676 cells, kept  0.705; green of the same t   1255 cells,  0.486
+          t 16 to inf:  13270 cells, kept  0.861; green of the same t  19419 cells,  0.870
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.869; kinds told apart: yes
+   blue: does not rise 0, the sensor's 1, bright 2606; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 0. 1.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.000% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      with green      17035 cells, 66.543% of all, 73.146% of the drawn; kept  0.862 (median  0.911); the average of all  0.045
+          t  8 to  16:   2445 cells, kept  0.672; green of the same t   1255 cells,  0.486
+          t 16 to inf:  14590 cells, kept  0.864; green of the same t  19419 cells,  0.870
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.869; kinds told apart: yes
+   blue, rows laid straight: does not rise 0, the sensor's 1, bright 2603; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 0. 1.]
+      green under 4 beside it: 0.00% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.000% of all cells; green under 1: 0.00% of the cells
+      alone               0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      another depth       0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      little green        0 cells,  0.000% of all,  0.000% of the drawn; kept    nan (median    nan); the average of all    nan
+      with green      16410 cells, 64.102% of all, 70.462% of the drawn; kept  0.863 (median  0.909); the average of all  0.045
+          t  8 to  16:   2623 cells, kept  0.684; green of the same t   1487 cells,  0.537
+          t 16 to inf:  13787 cells, kept  0.865; green of the same t  18836 cells,  0.875
+      alone: 0.000% of the drawn, with the sensor's put back 0.000%; the green control keeps 0.874; kinds told apart: yes
+
+beetle-older: 1 window(s), cells of 8 px, 103684 of them, 95627 with a colour at 4 or more; bright 8.3% of those
+   red: does not rise 0, the sensor's 12, bright 7653; k. its sharp shot from green's, planes at 5, 50, 95 %: [0. 1. 2.]
+      green under 4 beside it: 0.09% of the cells asked in this colour, 0.00% of their fine detail by energy, 0.058% of all cells; green under 1: 0.03% of the cells
+      alone              14 cells,  0.014% of all,  0.015% of the drawn; kept  0.021 (median  0.021); the average of all  0.018
+          t  4 to   8:     14 cells, kept  0.021; green of the same t   4992 cells,  0.320
+      another depth      10 cells,  0.010% of all,  0.010% of the drawn; kept  0.103 (median  0.095); the average of all  0.018
+          t  4 to   8:     10 cells, kept  0.103; green of the same t   4992 cells,  0.320
+      little green       36 cells,  0.035% of all,  0.038% of the drawn; kept  0.197 (median  0.100); the average of all  0.026
+          t  4 to   8:     32 cells, kept  0.140; green of the same t   4992 cells,  0.320
+          t  8 to  16:      4 cells, kept  0.481; green of the same t   7151 cells,  0.437
+      with green      69338 cells, 66.874% of all, 72.509% of the drawn; kept  0.838 (median  0.837); the average of all  0.048
+          t  4 to   8:  10263 cells, kept  0.576; green of the same t   4992 cells,  0.320
+          t  8 to  16:  10985 cells, kept  0.651; green of the same t   7151 cells,  0.437
+          t 16 to inf:  48090 cells, kept  0.842; green of the same t  75754 cells,  0.832
+      alone: 0.015% of the drawn, with the sensor's put back 0.023%; the green control keeps 0.831; kinds told apart: yes
+   blue: does not rise 0, the sensor's 47, bright 7536; k. its sharp shot from green's, planes at 5, 50, 95 %: [-1.  0.  2.]
+      green under 4 beside it: 0.22% of the cells asked in this colour, 0.01% of their fine detail by energy, 0.157% of all cells; green under 1: 0.12% of the cells
+      alone              64 cells,  0.062% of all,  0.067% of the drawn; kept  0.025 (median  0.023); the average of all  0.017
+          t  4 to   8:     62 cells, kept  0.025; green of the same t   4992 cells,  0.320
+          t  8 to  16:      2 cells, kept  0.026; green of the same t   7151 cells,  0.437
+      another depth      23 cells,  0.022% of all,  0.024% of the drawn; kept  0.141 (median  0.069); the average of all  0.014
+          t  4 to   8:     23 cells, kept  0.141; green of the same t   4992 cells,  0.320
+      little green       76 cells,  0.073% of all,  0.079% of the drawn; kept  0.056 (median  0.021); the average of all  0.013
+          t  4 to   8:     73 cells, kept  0.047; green of the same t   4992 cells,  0.320
+          t  8 to  16:      3 cells, kept  0.194; green of the same t   7151 cells,  0.437
+      with green      74115 cells, 71.482% of all, 77.504% of the drawn; kept  0.825 (median  0.849); the average of all  0.043
+          t  4 to   8:   9312 cells, kept  0.525; green of the same t   4992 cells,  0.320
+          t  8 to  16:  10649 cells, kept  0.593; green of the same t   7151 cells,  0.437
+          t 16 to inf:  54154 cells, kept  0.828; green of the same t  75754 cells,  0.832
+      alone: 0.067% of the drawn, with the sensor's put back 0.084%; the green control keeps 0.831; kinds told apart: yes

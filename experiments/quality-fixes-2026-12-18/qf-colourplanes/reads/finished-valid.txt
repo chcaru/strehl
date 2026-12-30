@@ -1,0 +1,22 @@
+Written by the root before the list of `set-25-b` (which files are tests, what each place is about) was opened by
+anybody but its maker, and before any count.
+
+The read of the thirty files of `G:\strehl-work\blind-b\set-25-b` is VALID as a read: every file has its line
+(30 of 30). Whether it COUNTS is decided by the limit that the sheet's maker fixed beforehand: "dimmer" or "gone" at 3 of the 4 hidden tests, or "there" on the
+other files carries nothing.
+First 16 hex of the SHA-256: shown-1 dbfca6f29c9e23e4, answers-1 d3a6e0c0e7f8e40e.
+
+Limits, all to be told with the result:
+1. One reader. Each reader wrote down beforehand what its session had been shown; nothing in it named these places,
+   a loss or a right answer; those notes are kept outside the record.
+2. Each file was looked at once. Each line was put down before the next file was opened; the answers file was saved
+   after files 10, 22 and 30.
+3. The reader's own words on what could tell a file apart: four files have a larger square (3463-2356, 4026-4826,
+   4500-4655, 4612-4639); two show overlapping ground (4268-5234, 4284-5283). It saw no label, border, seam or
+   pattern that tells a test from another file.
+4. Its surest "gone" are 3031-1312, 3246-2828 and 4610-4962; its hardest files 4117-5435, 1890-3059, 1977-1883,
+   4500-4655 and 4610-4962.
+5. On the sheet the shots went through the same finish as the picture but without the glint layer and the
+   restoration (its maker's word), and the finished tiles are the chosen file px for px except the four tests.
+
+The count follows by the sheet's maker with its list; I look at the list only after this file is written.

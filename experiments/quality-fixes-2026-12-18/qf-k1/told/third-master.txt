@@ -1,0 +1,18 @@
+
+the blot: the piece 955 px; the map from 14232 px misses the other half by 3.5 steps; share left {'cured': 0.56, 'unset': 1.33} -> ('no word', 'no word')
+   middle of the piece, steps, red green blue: second-read file [64.4000015258789, 78.5999984741211, 102.80000305175781] chosen file [38.900001525878906, 72.69999694824219, 59.900001525878906] ; carried: its master [50.2, 68.2, 88.5] the chosen one's [32.0, 66.0, 54.1]
+   lit in the file and black in its carried master, px within 25 0 ; black in the file and lit in the carried master: second-read 0 chosen 0
+
+row 6: the piece 193 px; the map from 10976 px misses the other half by 1.8 steps; share left {'cured': 0.88, 'unset': 0.97} -> ('no', 'no')
+   middle of the piece, steps, red green blue: second-read file [6.400000095367432, 63.20000076293945, 30.0] chosen file [7.599999904632568, 63.900001525878906, 31.0] ; carried: its master [5.5, 62.1, 25.7] the chosen one's [5.8, 59.5, 25.7]
+   lit in the file and black in its carried master, px within 25 0 ; black in the file and lit in the carried master: second-read 0 chosen 0
+
+3026,1533: the piece 171 px; the map from 4389 px misses the other half by 6.2 steps; share left {'cured': 0.38, 'unset': 1.23} -> ('no word', 'no word')
+   middle of the piece, steps, red green blue: second-read file [16.5, 6.400000095367432, 3.299999952316284] chosen file [14.800000190734863, 6.900000095367432, 9.100000381469727] ; carried: its master [18.1, 11.4, 5.8] the chosen one's [17.4, 10.2, 8.4]
+   lit in the file and black in its carried master, px within 25 3 ; black in the file and lit in the carried master: second-read 8 chosen 4
+
+2995,1508: the piece 529 px; the map from 3639 px misses the other half by 6.9 steps; share left {'cured': 0.26, 'unset': 0.86} -> ('no word', 'no word')
+   middle of the piece, steps, red green blue: second-read file [5.199999809265137, 4.599999904632568, 4.099999904632568] chosen file [22.399999618530273, 16.799999237060547, 6.300000190734863] ; carried: its master [0.0, 0.0, 0.0] the chosen one's [20.8, 14.9, 6.8]
+   lit in the file and black in its carried master, px within 25 41 ; black in the file and lit in the carried master: second-read 3 chosen 13
+
+CONTROLS {'the blot': ('no word', 'no word'), 'row 6': ('no', 'no')} FAIL: the test does not count
