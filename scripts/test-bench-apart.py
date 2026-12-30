@@ -1205,6 +1205,31 @@ class Merges(Of):
             for word in ('Odd Users', 'my maps', 'x.tif'):
                 self.assertNotIn(word.encode(), f.read_bytes())
 
+    def test_a_label_of_ones_own_keeps_the_folders_name_at_home(self):
+        """A render that is called `master` is named by its folder, on the page and in the file; a label of one's own takes both away."""
+        with pages.at(self.store()):
+            S = quiet(bench.stack, 'made')[0]
+            renders = Path(S.master).parents[1]
+            shutil.copytree(renders / 'layer-off', renders / 'Zq-verborgen')
+            S = quiet(bench.stack, 'made')[0]
+            S.master = 'layer-on'
+            words = ['Zq-verborgen', 'layer-on']
+            for own in (False, True):
+                its = S.steps(merges=['Zq-verborgen'])
+                if own:
+                    for sheet, name in zip(its.sheets, ('the old switch', 'the new switch')):
+                        sheet.name = name
+                for apart_ in (0, 1):
+                    with self.subTest(own=own, apart=apart_):
+                        c = quiet(lambda: compose_call(S, f'labels {own} {apart_}', its))[0]
+                        c.apart = apart_
+                        f = quiet(c.write, Path(HOME.name) / f'labels-{own}-{apart_}.psd')[0]
+                        there = f.read_bytes()
+                        found = [w for w in words if any(w.encode(form) in there for form in ('utf-8', 'utf-16-be', 'utf-16-le'))]
+                        self.assertEqual(found, [] if own else words)
+                        names = [q.name for q in quiet(bench.panes, f)[0]]
+                        self.assertEqual([n for n in ('the old switch', 'the new switch') if n in names], ['the old switch', 'the new switch'] if own else [])
+
     def test_a_switch_of_the_merge(self):
         store = self.store()
         with pages.at(store):

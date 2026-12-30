@@ -183,7 +183,9 @@ failed on that code, author-run, and holds now.
   the guard stopped at the first space. It runs over every row of the table now, and takes names with spaces, shares,
   `~` and paths without a drive. It takes a word too many rather than one too few. A name or words that somebody typed on
   the page stay as they were typed, for they are drawn; the call says which of them tell of a folder. A render that is
-  laid as a sheet is called by its label, which is the name of its folder where the file is called `master`.
+  laid as a sheet is called by its label, which is the name of its folder where the file is called `master`. The page
+  shows it too, so it stays; a label of one's own, `s.sheets[0].name = 'the old switch'`, takes it out of both, and a
+  test holds that.
 - **The first page of a photograph with a crop in its person's settings was uncut,** and said nothing. The cut is read
   before the page takes its size, and is told.
 - **`against` said that nothing differs** where an editor had changed how a layer is filled, its newer effects or its

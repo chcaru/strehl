@@ -111,6 +111,8 @@ def compose(S, name, steps=None, *, page=None, colour=None, faces=None, dpi=None
         yours made, nobody can say how many pixels of which master it shows: there a bar counts pixels, and
         gives no millimetres. For a file of the photograph alone take develop. A whole plate with the names of the
         parts at its sides is made already: studies('labelled-plate').
+        A layer is named by the label drawn on the page; give a label of your own if the folder's name should not go out: a render
+        is called by its folder. s = S.steps(merges=[...]); s.sheets[0].name = 'the old switch'; compose(S, 'a page', s).
         In a file with layers all is pictures: no word can be retyped there, a light under a pane is baked into the picture
         that it lights, and to take out the layer of a step does not undo it. An editor: UNTRIED. Pillow and ffmpeg have
         read its flat picture, and Pillow the names and places of its layers of 8 bits; their dots only with help. A .psb was
