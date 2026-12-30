@@ -606,9 +606,11 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
         steps over black. There is no master, so finish, stack, and with them develop, look on a photograph and measure, do not take it. Do not give a plane twice, or an empty one,
         to reach seven: the merge counts each as a new look with noise of its own.
         The same arrays with the same words give the same stack again. The same values in another kind of number are another stack with the same light.
-        THAT IT IS NO CAMERA'S goes with it: into every print, every merge and finish of it, the record beside every file that develop writes, and the name and the description of its
-        master. A picture without its record whose description another program took away says it no more. Somebody who writes false names of shots into the list is not stopped.
-        retouch drops it as yet: neither the picture that it writes nor the record beside that says it, so say it yourself.
+        THAT IT IS NO CAMERA'S goes with it into its own prints, its merges and finishes, the record beside every file that develop writes, the name and the description of its
+        master, a .psd page of it or of its steps, and what panes and offer print. A picture without its record whose description another program took away says it no more.
+        Somebody who writes false names of shots into the list is not stopped.
+        IT DOES NOT YET GO into the record of a shelf's tool that is run from its card, the .psd of a camera's page that holds its finished file, the print of a page of steps,
+        version.json, or the page over all studies. And retouch drops it: neither the picture that it writes nor the record beside that says it. Say it yourself there.
         The noise of drawn stacks, over that of the average of all planes: 1.03 to 1.14 on flat ground, up to 1.23 near a texture, up to 1.27 where neighbours share their noise.
         That is so with .999 of the sharp plane's detail kept in green: the plain average is quieter and keeps none. Where all planes hold one broad shape the engine's merge
         is far less quiet: 2.0 with waves of 250 pixels, half as strong as the light, and 5.2, one plane's own noise, with waves of 60 pixels, a tenth as strong.
