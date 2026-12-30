@@ -47,6 +47,15 @@ number of kept questions whose voice changes (sure, a guess, nothing fits) is no
 today's reckoning, summed over all draws.
 *Must fail:* a form that reckons as though there were ten calls.
 
+**D2. Nor where the bench grows after the number was fixed.** Added after the first commit and before
+the count, on the root's question. Line D takes calls away, and a number fixed too low does its harm
+only when calls come. So ten benches of half the calls are drawn by chance, with all that is outside.
+The number and the weights are fixed there, on the first half of the ways of asking. Then the other
+calls are laid in, and the second half of the ways is asked. The share of right first names is no more
+than half a point under that of today's reckoning, treated the same.
+*Must fail:* the first form that was thought of, whose fixed number is the count of calls that day.
+*Told beside it:* a bench of twice today's calls, made by parting the ways of each call in two.
+
 **E. The tool tells the number from the words.** `python scripts/asked.py taken` says for each answer
 that became sure and wrong, or lost its sureness, or was lost, whether calls and lines of nonsense in
 place of the lane's do the same. Three planted lanes, against trees with today's `asked.py`:
