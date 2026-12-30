@@ -21,6 +21,13 @@ faults (`see.py`, `doubles.py`; counted by `python -B count.py see`; all that th
 | Spot | faint, 0 px off, "missing" | faint, 0 px off, "missing" | it is there, by the page's words |
 | Streak | nothing | one thing 17 px off, faint | not seen by a fresh eye |
 
+**The streak's card, added after the lane closed** (its reader's later reading, `reviews/lines-read.md`,
+section 24): "On the streak's card two depths meet, and by the reader's rule it showed one shot of each.
+Only one of the two is sharp at the streak itself. The hands were told that a shot is out of focus in
+part and that this is no answer, but not that it was so at this thing. So 'not seen by a fresh eye' says
+little there: whether a fresh eye would see it beside two sharp shots was not tried. The other four had
+two shots sharp at the place."
+
 - **The spot**: the count as committed says "not seen", because its list of senses, which the author
   chose, left out "missing". The reader of the lines ruled that it counts, after the answers were
   known.

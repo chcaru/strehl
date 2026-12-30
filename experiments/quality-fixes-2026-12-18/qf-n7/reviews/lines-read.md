@@ -791,3 +791,27 @@ And the last sentence of the record's end:
 > "These six are the plainest that are known, and not all. The first two were known before. The other four come from twelve small squares taken by lot in two parts of the picture. In ten of the twelve two readers, each alone, found a difference from the sharp shots at the same place. In three they both called one plain. Most are faint. Whether they matter at the size at which you look is for you to say."
 
 **So: no sheet goes as it is, and no picture on them needs a change.** All six want the sentence and the side ticks, and 1, 2, 3, 5 and 6 their new line. Then all six may go without another reading.
+
+## 24. Were the shots of the first deck sharp? The streak, and one that is only called soft
+
+A later lane found two cards of the five where its figure of fine detail calls the shots soft. I read its note on the streak, which holds nothing of any reader. For the second I had its figures only. I measured the pairs of all five and of the six sheets again, by its figure (light less a blur of 1.2 px) and by that of section 12 (`probes-lines/softness.py`). No answer was looked up. MEASURED, each shown plane over the window's best:
+
+| | Box and 6 px, its figure | Box and 24 px, its figure | Box and 24 px, section 12 |
+| --- | --- | --- | --- |
+| Blocks, 143 and 144 | .60, .57 | .78, 1.0 | .87, 1.0 |
+| Ribs, 141 and 142 | .79, .66 | .89, 1.0 | .86, 1.0 |
+| Thread, 124 and 125 | .98, .97 | 1.0, 1.0 | 1.0, 1.0 |
+| **Spot, 129 and 130** | **.14, .14** | .89, 1.0 | .92, 1.0 |
+| **Streak, 61 and 82** | **1.0, .45** | 1.0, .97 | .93, 1.0 |
+
+**The second card is by its figures the spot, and there the figure is not fair.** The "sharpest" plane of that small box is 97. Its brightest px stands at 4,553 where the shown shots have 356 and 370: a glow from another depth lies over the box. An eye had passed the pair at that very place (section 12), and the shown shots are the best of all planes near them (1.0 and .99 of the best within 6). The shots are right. The same happens at sheet 6, .13 and .15, for the same reason.
+
+**The streak is as the note says, and it is my own ruling.** Section 13: "one shot of each depth, 61 and 82". It was committed before the deck went out. Shot 82 is sharp at the shell and has under half the detail at the streak itself. So on that card only ONE shot is sharp at the thing. (In a square of 120 px round the streak I find 61 at .70 to .99 of the best, not .07. The later deck's square was framed otherwise.)
+
+*What that changes.* Nothing for the four that were named: each of them had two shots sharp at the place. Nothing for the 19 places of line 3e: the rule of the two boxes was never used for the streak, and section 22 says that it is not good where two depths cross. But the streak's own line said more than its card could. The page for the hands even said that a shot "is out of focus in part: that is no answer". A hand that puts a difference there down to the soft shot keeps silent as it was asked to. **I take back, for the streak, "it stands higher, and there silence weighs more" (section 19).**
+
+**For the record of `qf-n7`, below its table of the five:**
+
+> "On the streak's card two depths meet, and by the reader's rule it showed one shot of each. Only one of the two is sharp at the streak itself. The hands were told that a shot is out of focus in part and that this is no answer, but not that it was so at this thing. So 'not seen by a fresh eye' says little there: whether a fresh eye would see it beside two sharp shots was not tried. The other four had two shots sharp at the place."
+
+The sentence on the five stands as it is. The streak is on none of the six sheets. Sheets 1 and 2 are the blocks and the ribs. The shots of all six are the best of their depth or close to it.
