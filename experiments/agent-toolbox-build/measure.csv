@@ -61,3 +61,4 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-29,tb-review-apart (review of the page pulled apart),review,825,78,0.03,experiments/agent-toolbox-build/apart/reviews/review-apart.md
 2026-12-30,tb-shelf-run (shelf cards that run: offered; run; signed by a reader),toolbox build,,,,experiments/agent-toolbox-build/shelf-run/README.md
 2026-12-30,tb-review-shelf-run2 (review of the shelf cards that run),review,,,,experiments/agent-toolbox-build/shelf-run/reviews/review-shelf-run.md
+2026-12-30,qf-n7,picture work,3024,4,0.53,experiments/quality-fixes-2026-12-18/qf-n7/README.md

@@ -1,0 +1,479 @@
+{
+ "made": [
+  {
+   "case": 0,
+   "cut from": [28, 29],
+   "laid": "whole",
+   "small piece, rests": {
+    "likeliest": 28,
+    "likeness": 0.64,
+    "likeness of the plane cut from": 0.64,
+    "its height, times": 0.58,
+    "planes that hold it": 0,
+    "found": false
+   },
+   "small piece, whole": {
+    "likeliest": 29,
+    "likeness": 0.946,
+    "likeness of the plane cut from": 0.946,
+    "its height, times": 0.99,
+    "planes that hold it": 173,
+    "found": true
+   },
+   "whole square, rests": {
+    "likeliest": 29,
+    "likeness": 0.831,
+    "likeness of the plane cut from": 0.831,
+    "its height, times": 1.2,
+    "planes that hold it": 2,
+    "found": true
+   },
+   "whole square, whole": {
+    "likeliest": 29,
+    "likeness": 0.993,
+    "likeness of the plane cut from": 0.993,
+    "its height, times": 1.0,
+    "planes that hold it": 174,
+    "found": true
+   }
+  },
+  {
+   "case": 1,
+   "cut from": [0, 1],
+   "laid": "half",
+   "small piece, rests": {
+    "likeliest": 50,
+    "likeness": 0.623,
+    "likeness of the plane cut from": 0.522,
+    "its height, times": 1.05,
+    "planes that hold it": 0,
+    "found": false
+   },
+   "small piece, whole": {
+    "likeliest": 172,
+    "likeness": 0.793,
+    "likeness of the plane cut from": 0.747,
+    "its height, times": 1.44,
+    "planes that hold it": 59,
+    "found": false
+   },
+   "whole square, rests": {
+    "likeliest": 1,
+    "likeness": 0.896,
+    "likeness of the plane cut from": 0.896,
+    "its height, times": 2.18,
+    "planes that hold it": 9,
+    "found": true
+   },
+   "whole square, whole": {
+    "likeliest": 1,
+    "likeness": 0.971,
+    "likeness of the plane cut from": 0.971,
+    "its height, times": 2.04,
+    "planes that hold it": 116,
+    "found": true
+   }
+  },
+  {
+   "case": 3,
+   "cut from": [164, 165],
+   "laid": "half",
+   "small piece, rests": {
+    "likeliest": 165,
+    "likeness": 0.483,
+    "likeness of the plane cut from": 0.483,
+    "its height, times": 1.45,
+    "planes that hold it": 0,
+    "found": false
+   },
+   "small piece, whole": {
+    "likeliest": 165,
+    "likeness": 0.984,
+    "likeness of the plane cut from": 0.984,
+    "its height, times": 1.95,
+    "planes that hold it": 172,
+    "found": true
+   },
+   "whole square, rests": {
+    "likeliest": 165,
+    "likeness": 0.796,
+    "likeness of the plane cut from": 0.796,
+    "its height, times": 2.49,
+    "planes that hold it": 2,
+    "found": true
+   },
+   "whole square, whole": {
+    "likeliest": 164,
+    "likeness": 0.996,
+    "likeness of the plane cut from": 0.996,
+    "its height, times": 2.01,
+    "planes that hold it": 173,
+    "found": true
+   }
+  },
+  {
+   "case": 4,
+   "cut from": [42, 43],
+   "laid": "whole",
+   "small piece, rests": {
+    "likeliest": 24,
+    "likeness": 0.808,
+    "likeness of the plane cut from": 0.775,
+    "its height, times": 0.41,
+    "planes that hold it": 0,
+    "found": false
+   },
+   "small piece, whole": {
+    "likeliest": 32,
+    "likeness": 0.779,
+    "likeness of the plane cut from": 0.769,
+    "its height, times": 0.88,
+    "planes that hold it": 156,
+    "found": false
+   },
+   "whole square, rests": {
+    "likeliest": 42,
+    "likeness": 0.94,
+    "likeness of the plane cut from": 0.94,
+    "its height, times": 1.07,
+    "planes that hold it": 123,
+    "found": true
+   },
+   "whole square, whole": {
+    "likeliest": 42,
+    "likeness": 0.997,
+    "likeness of the plane cut from": 0.997,
+    "its height, times": 1.0,
+    "planes that hold it": 172,
+    "found": true
+   }
+  },
+  {
+   "case": 5,
+   "cut from": [79, 80],
+   "laid": "half",
+   "small piece, rests": {
+    "likeliest": 80,
+    "likeness": 0.935,
+    "likeness of the plane cut from": 0.935,
+    "its height, times": 1.69,
+    "planes that hold it": 17,
+    "found": true
+   },
+   "small piece, whole": {
+    "likeliest": 79,
+    "likeness": 0.905,
+    "likeness of the plane cut from": 0.905,
+    "its height, times": 1.37,
+    "planes that hold it": 20,
+    "found": true
+   },
+   "whole square, rests": {
+    "likeliest": 80,
+    "likeness": 0.991,
+    "likeness of the plane cut from": 0.991,
+    "its height, times": 1.97,
+    "planes that hold it": 19,
+    "found": true
+   },
+   "whole square, whole": {
+    "likeliest": 80,
+    "likeness": 0.992,
+    "likeness of the plane cut from": 0.992,
+    "its height, times": 1.98,
+    "planes that hold it": 23,
+    "found": true
+   }
+  },
+  {
+   "case": 2,
+   "cut from": [169, 170],
+   "laid": "whole",
+   "small piece, rests": {
+    "likeliest": 170,
+    "likeness": 0.496,
+    "likeness of the plane cut from": 0.496,
+    "its height, times": 0.79,
+    "planes that hold it": 0,
+    "found": false
+   },
+   "small piece, whole": {
+    "likeliest": 170,
+    "likeness": 0.721,
+    "likeness of the plane cut from": 0.721,
+    "its height, times": 0.99,
+    "planes that hold it": 2,
+    "found": true
+   },
+   "whole square, rests": {
+    "likeliest": 170,
+    "likeness": 0.73,
+    "likeness of the plane cut from": 0.73,
+    "its height, times": 1.37,
+    "planes that hold it": 2,
+    "found": true
+   },
+   "whole square, whole": {
+    "likeliest": 170,
+    "likeness": 0.909,
+    "likeness of the plane cut from": 0.909,
+    "its height, times": 1.08,
+    "planes that hold it": 108,
+    "found": true
+   }
+  }
+ ],
+ "blur": [
+  {
+   "box": [4791, 4455, 8, 8],
+   "glint, px": 167.8,
+   "2": [[9.2, 11.0], [15.5, 7.7]],
+   "4": [[16.0, 12.0], [22.3, 11.6]],
+   "8": [[19.7, 18.2], [33.8, 17.5]],
+   "16": [[40.2, 51.4], [29.3, 9.8]],
+   "32": [[38.0, 26.6], [36.9, 18.9]]
+  },
+  {
+   "box": [4665, 4457, 8, 8],
+   "glint, px": 81.3,
+   "2": [[9.6, 12.0], [12.7, 10.0]],
+   "4": [[20.2, 15.6], [26.2, 20.0]],
+   "8": [[41.6, 18.6], [51.1, 20.9]],
+   "16": [[51.6, 26.7], [52.7, 8.9]],
+   "32": [[36.3, 22.2], [49.9, 24.8]]
+  },
+  {
+   "box": [4050, 5545, 21, 15],
+   "glint, px": 11.0,
+   "2": [[5.5, 6.9], [18.1, 8.8]],
+   "4": [[10.4, 7.8], [15.3, 12.5]],
+   "8": [[20.0, 11.4], [28.4, 12.1]],
+   "16": [[69.8, 59.7], [29.0, 16.8]],
+   "32": [[62.0, 51.0], [36.0, 27.5]]
+  },
+  {
+   "box": [3923, 5113, 20, 21],
+   "glint, px": 7.4,
+   "2": [[21.9, 8.7], [11.8, 11.4]],
+   "4": [[31.5, 10.8], [20.7, 12.8]],
+   "8": [[72.4, 18.7], [36.3, 13.5]],
+   "16": [[85.1, 71.9], [60.5, 17.0]],
+   "32": [[63.0, 53.9], [62.2, 29.1]]
+  },
+  {
+   "box": [4599, 4520, 21, 15],
+   "glint, px": 16.6,
+   "2": [[18.4, 20.9], [11.6, 13.3]],
+   "4": [[19.9, 19.8], [14.8, 14.3]],
+   "8": [[29.7, 18.8], [26.6, 14.9]],
+   "16": [[97.1, 32.8], [96.7, 53.2]],
+   "32": [[79.5, 75.6], [46.9, 48.8]]
+  },
+  {
+   "box": [5011, 4554, 15, 16],
+   "glint, px": 372.0,
+   "2": [[19.7, 45.4], [24.3, 21.8]],
+   "4": [[38.4, 59.4], [50.7, 34.2]],
+   "8": [[77.8, 52.2], [101.0, 52.5]],
+   "16": [[118.4, 34.5], [119.7, 31.4]],
+   "32": [[116.0, 16.5], [120.2, 15.5]]
+  },
+  {
+   "box": [5057, 5109, 20, 21],
+   "glint, px": 14.0,
+   "2": [[27.5, 23.5], [23.8, 25.5]],
+   "4": [[36.4, 21.6], [50.5, 36.1]],
+   "8": [[71.2, 27.7], [87.7, 100.2]],
+   "16": [[98.8, 23.6], [103.6, 31.8]],
+   "32": [[102.1, 15.5], [101.8, 14.6]]
+  },
+  {
+   "box": [4601, 4519, 8, 8],
+   "glint, px": 25.0,
+   "2": [[9.0, 9.1], [5.4, 5.6]],
+   "4": [[17.0, 25.2], [12.8, 12.3]],
+   "8": [[29.6, 14.2], [31.7, 21.1]],
+   "16": [[38.1, 15.0], [35.9, 11.3]],
+   "32": [[34.3, 27.5], [34.8, 23.6]]
+  },
+  {
+   "box": [4474, 5543, 15, 16],
+   "glint, px": 38.0,
+   "2": [[11.8, 5.8], [8.8, 5.9]],
+   "4": [[18.4, 7.2], [21.5, 12.5]],
+   "8": [[38.1, 13.2], [39.5, 39.1]],
+   "16": [[51.1, 30.6], [76.6, 25.4]],
+   "32": [[65.4, 22.6], [59.8, 24.1]]
+  },
+  {
+   "box": [4080, 4289, 20, 21],
+   "glint, px": 10.0,
+   "2": [[10.4, 8.4], [23.8, 15.8]],
+   "4": [[21.7, 19.4], [14.6, 15.2]],
+   "8": [[73.3, 24.6], [38.4, 22.1]],
+   "16": [[89.8, 75.7], [54.0, 32.9]],
+   "32": [[67.5, 55.8], [59.5, 30.6]]
+  },
+  {
+   "box": [3964, 4439, 20, 21],
+   "glint, px": 2.0,
+   "2": [[75.0, 69.7], [67.3, 61.2]],
+   "4": [[51.9, 55.6], [97.2, 69.8]],
+   "8": [[93.5, 54.7], [112.6, 47.0]],
+   "16": [[129.5, 57.5], [133.5, 42.5]],
+   "32": [[113.6, 44.6], [120.4, 44.1]]
+  },
+  {
+   "box": [4757, 4741, 15, 16],
+   "glint, px": 117.6,
+   "2": [[40.4, 44.5], [28.2, 25.3]],
+   "4": [[54.1, 54.4], [52.3, 43.7]],
+   "8": [[56.6, 69.3], [81.4, 42.1]],
+   "16": [[91.9, 63.2], [102.7, 23.7]],
+   "32": [[103.4, 16.8], [103.9, 13.6]]
+  },
+  {
+   "box": [4598, 4324, 15, 16],
+   "glint, px": 20.4,
+   "2": [[12.2, 4.8], [8.0, 4.9]],
+   "4": [[30.0, 10.7], [9.6, 6.1]],
+   "8": [[45.8, 19.9], [31.2, 8.1]],
+   "16": [[48.7, 27.1], [67.0, 38.2]],
+   "32": [[69.1, 46.8], [49.1, 44.1]]
+  },
+  {
+   "box": [4980, 4548, 21, 15],
+   "glint, px": 339.8,
+   "2": [[26.5, 19.9], [24.4, 20.5]],
+   "4": [[42.6, 32.0], [59.1, 31.9]],
+   "8": [[89.8, 33.9], [99.3, 32.8]],
+   "16": [[104.5, 26.7], [108.5, 21.1]],
+   "32": [[108.2, 13.6], [108.3, 13.2]]
+  },
+  {
+   "box": [3886, 4604, 20, 21],
+   "glint, px": 9.6,
+   "2": [[9.5, 5.2], [6.2, 4.1]],
+   "4": [[19.6, 7.4], [12.0, 6.1]],
+   "8": [[28.8, 12.0], [26.0, 10.4]],
+   "16": [[53.6, 17.9], [39.9, 10.3]],
+   "32": [[43.6, 74.4], [41.1, 13.4]]
+  },
+  {
+   "box": [4025, 4262, 20, 21],
+   "glint, px": 8.0,
+   "2": [[53.1, 52.4], [50.8, 36.3]],
+   "4": [[64.4, 58.4], [74.9, 50.9]],
+   "8": [[88.7, 53.9], [92.1, 32.1]],
+   "16": [[96.0, 58.0], [98.9, 48.5]],
+   "32": [[98.7, 65.6], [97.6, 36.2]]
+  },
+  {
+   "box": [3956, 4292, 21, 15],
+   "glint, px": 18.0,
+   "2": [[7.9, 22.3], [6.3, 5.2]],
+   "4": [[17.7, 10.8], [14.1, 7.7]],
+   "8": [[34.2, 16.8], [29.4, 16.1]],
+   "16": [[57.0, 48.1], [39.3, 6.9]],
+   "32": [[40.4, 39.8], [41.2, 19.4]]
+  },
+  {
+   "box": [4593, 5221, 20, 21],
+   "glint, px": 8.4,
+   "2": [[12.7, 9.6], [18.7, 18.4]],
+   "4": [[21.7, 15.0], [50.5, 20.5]],
+   "8": [[64.4, 32.3], [90.2, 42.6]],
+   "16": [[113.7, 46.9], [117.7, 56.0]],
+   "32": [[87.7, 63.6], [87.7, 51.9]]
+  },
+  {
+   "box": [4464, 4376, 15, 16],
+   "glint, px": 2.8,
+   "2": [[71.1, 67.1], [150.3, 102.8]],
+   "4": [[128.1, 79.4], [189.4, 109.6]],
+   "8": [[200.2, 89.7], [205.5, 95.5]],
+   "16": [[206.4, 93.3], [208.4, 86.4]],
+   "32": [[207.7, 87.1], [208.1, 82.3]]
+  },
+  {
+   "box": [4671, 4557, 8, 8],
+   "glint, px": 32.6,
+   "2": [[19.0, 20.6], [16.2, 16.4]],
+   "4": [[14.1, 19.0], [14.1, 17.4]],
+   "8": [[20.4, 15.1], [34.8, 44.7]],
+   "16": [[46.0, 45.3], [43.1, 25.9]],
+   "32": [[76.7, 67.7], [67.1, 68.3]]
+  },
+  {
+   "box": [3973, 4314, 20, 21],
+   "glint, px": 10.8,
+   "2": [[21.6, 18.5], [20.0, 19.2]],
+   "4": [[36.3, 35.2], [30.6, 27.7]],
+   "8": [[73.2, 56.0], [62.2, 44.5]],
+   "16": [[87.0, 54.7], [89.8, 44.0]],
+   "32": [[95.3, 68.5], [87.4, 61.6]]
+  },
+  {
+   "box": [4600, 4324, 20, 21],
+   "glint, px": 12.0,
+   "2": [[12.1, 7.8], [11.1, 14.3]],
+   "4": [[20.9, 13.2], [33.1, 20.1]],
+   "8": [[50.5, 41.4], [99.9, 27.8]],
+   "16": [[121.9, 52.7], [109.1, 64.8]],
+   "32": [[81.2, 62.1], [80.9, 56.0]]
+  },
+  {
+   "box": [1502, 2706, 42, 13],
+   "glint, px": 93.0,
+   "2": [[18.0, 16.0], [13.1, 16.6]],
+   "4": [[25.6, 13.8], [26.5, 15.7]],
+   "8": [[35.6, 9.9], [45.6, 14.6]],
+   "16": [[44.0, 20.4], [45.5, 14.7]],
+   "32": [[45.9, 15.5], [48.4, 14.3]]
+  },
+  {
+   "box": [1721, 1936, 42, 13],
+   "glint, px": 202.1,
+   "2": [[17.8, 19.0], [18.0, 16.7]],
+   "4": [[14.7, 15.2], [18.8, 13.7]],
+   "8": [[29.1, 14.8], [33.6, 16.5]],
+   "16": [[34.2, 13.6], [33.7, 15.3]],
+   "32": [[35.1, 14.2], [37.0, 20.0]]
+  }
+ ],
+ "2 planes off": {
+  "planes asked": 48,
+  "whole, middle": 17.9,
+  "rest, middle": 16.2,
+  "rest under 6 steps": 8,
+  "rest of 12 or more": 29
+ },
+ "4 planes off": {
+  "planes asked": 48,
+  "whole, middle": 22.0,
+  "rest, middle": 16.5,
+  "rest under 6 steps": 0,
+  "rest of 12 or more": 38
+ },
+ "8 planes off": {
+  "planes asked": 48,
+  "whole, middle": 45.7,
+  "rest, middle": 21.6,
+  "rest under 6 steps": 0,
+  "rest of 12 or more": 44
+ },
+ "16 planes off": {
+  "planes asked": 48,
+  "whole, middle": 80.8,
+  "rest, middle": 32.3,
+  "rest under 6 steps": 0,
+  "rest of 12 or more": 43
+ },
+ "32 planes off": {
+  "planes asked": 48,
+  "whole, middle": 67.3,
+  "rest, middle": 29.9,
+  "rest under 6 steps": 0,
+  "rest of 12 or more": 48
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "the finished file": [
+  9143,
+  6698,
+  3
+ ],
+ "the picture in it": [
+  9143,
+  6336,
+  3
+ ],
+ "px of the file beyond the photograph that are not black": 0,
+ "1 nothing changed": {
+  "px": 57930048,
+  "px that differ from the finished file": 0,
+  "and from its kept array": 0
+ },
+ "2 one px of the light changed by 1 in 100": {
+  "its light": [
+   0.009100000374019146,
+   0.027310000732541084,
+   0.012140000239014626
+  ],
+  "px that differ": 66,
+  "farthest, px": 31.3
+ },
+ "3 one mend left out in each window": [
+  {
+   "window": "one",
+   "mend at, merge": [
+    4500,
+    4712
+   ],
+   "px of its mask": 1761,
+   "nearest other mend, px": 135.4,
+   "of them differ": 1753,
+   "most in it, steps": 33.1,
+   "from 0 to 3 px outside": {
+    "px that differ": 462,
+    "by over 1 step": 0,
+    "most, steps": 0.37
+   },
+   "3 to 20": {
+    "px that differ": 2494,
+    "by over 1 step": 0,
+    "most, steps": 0.3
+   },
+   "20 to 48": {
+    "px that differ": 441,
+    "by over 1 step": 0,
+    "most, steps": 0.0
+   },
+   "beyond 48": {
+    "px that differ": 0,
+    "by over 1 step": 0,
+    "most, steps": 0.0
+   },
+   "farthest px that differs": 38.2,
+   "farthest by over 1 step": 0.0
+  },
+  {
+   "window": "two",
+   "mend at, merge": [
+    1767.0,
+    3143.0
+   ],
+   "px of its mask": 96,
+   "nearest other mend, px": 169.1,
+   "of them differ": 96,
+   "most in it, steps": 80.8,
+   "from 0 to 3 px outside": {
+    "px that differ": 122,
+    "by over 1 step": 4,
+    "most, steps": 1.4
+   },
+   "3 to 20": {
+    "px that differ": 1184,
+    "by over 1 step": 0,
+    "most, steps": 0.41
+   },
+   "20 to 48": {
+    "px that differ": 529,
+    "by over 1 step": 0,
+    "most, steps": 0.04
+   },
+   "beyond 48": {
+    "px that differ": 0,
+    "by over 1 step": 0,
+    "most, steps": 0.0
+   },
+   "farthest px that differs": 38.8,
+   "farthest by over 1 step": 1.0
+  },
+  {
+   "window": "three",
+   "mend at, merge": [
+    3992,
+    1976
+   ],
+   "px of its mask": 1222,
+   "nearest other mend, px": 183.2,
+   "of them differ": 1222,
+   "most in it, steps": 33.4,
+   "from 0 to 3 px outside": {
+    "px that differ": 397,
+    "by over 1 step": 0,
+    "most, steps": 0.37
+   },
+   "3 to 20": {
+    "px that differ": 2926,
+    "by over 1 step": 0,
+    "most, steps": 0.14
+   },
+   "20 to 48": {
+    "px that differ": 987,
+    "by over 1 step": 0,
+    "most, steps": 0.01
+   },
+   "beyond 48": {
+    "px that differ": 0,
+    "by over 1 step": 0,
+    "most, steps": 0.0
+   },
+   "farthest px that differs": 40.1,
+   "farthest by over 1 step": 0.0
+  }
+ ],
+ "px that differ over 200 px from all three": 0,
+ "read, sha256": {
+  "the kept run: alpha.npy": "17a150237fdbbb6127dbc0c98708b09f08d9bb9900c4289e4f01058f3a49bb7b",
+  "the kept run: body.npy": "4623e28ca5755af948ba3831f375b7444d4197a07bf7006a2de11e8b6a18bb40",
+  "the kept run: drawn.npy": "6147661d8088002e6abe0822a298d084452c6702ac59af962ff8b602a54f7cce",
+  "the kept run: picture.npy": "0a43d5ff7c52d8b5c4b8f60606e7c52b73dc08ec4d5f7d85b0ce666698a74615",
+  "the kept run: told.json": "37db6b26455483d189cd1bd624d5db35b5a6631458488ca56a4c7b1566f8ccc0",
+  "the kept run: up-clean.npy": "7865e6e79d2f7071d94f2d8abb1e5f84ff95aa12a4812b168e581b526ffc15ac",
+  "the kept run: wide-90.npy": "21266236684c0331329b4780641ee6700cdacc041de9064e7ba296a76269e326",
+  "light-one.npz": "b4b092f8ab9b99b7af7aab01eb52733122bb2eccf6c48dfb48c7a9db8dcdace4",
+  "mends-one-chosen.npz": "0ad94355edf450ba6d3b1d1c24d563d645d313bc9eb5976461f488e418a55273",
+  "mends-one-chosen.json": "6640186d5226580d8943159e95cba6868aef64ed3705b22fbe1de6c55c2c0048",
+  "light-two.npz": "64bfc5372f8b242c87d6c47e83f4c02f3b959808bd7353cfea10e7ceb751d239",
+  "mends-two-chosen.npz": "c7d59a0d8413fc3130f6878b757e5d0c2e49085c2859f7a7a3fbe7422bc89d65",
+  "mends-two-chosen.json": "4d778ac8ee9e669a87273cb222e7dacf2410f07c72d6106916de984db80fcf7b",
+  "light-three.npz": "b52ffc61821077fdddd7e42e910ca32e0e54841a7fd2ef1b8f39597bf032e290",
+  "mends-three-chosen.npz": "ad9ee33589b3b7a19776a3c2de13d8e971d8c03ed3a1f81905cd1bb85be85e58",
+  "mends-three-chosen.json": "52acf527fd746616580bd0446cccf20dac1f212b1a043fb4e94eed4c2bdd9567",
+  "carry.npz": "4ceceb501e1193c47fb76500fec3a796a73cd620d52c122dc0297212e576b793",
+  "the merge under the older final": "af04061c57eef00c04f34e426c1281b915c52a1043090828ee201107522c8496",
+  "the merge without the grid, made again": "388a0e7341b5ed587aab17115522c54933a954071bcb8187ebe40318cf186a5f",
+  "the answers": "0701e5f516a973cc3f1d1537acc3338b7a17261ebd723084e6abd0b9ce8939b6"
+ },
+ "held against, sha256": {
+  "the finished file": "dd0e1de181bdd5e40e65156f7274fd7865485ada8fcb9bf6478ab8925e2507ad",
+  "its kept array": "edd42aba82a248d766630a1ba3f777e2118a9860bb550e8ba1be3e4139029ced"
+ },
+ "one of the files that were read is the final or its array": false
+}

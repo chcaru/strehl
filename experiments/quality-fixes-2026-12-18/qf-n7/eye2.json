@@ -1,0 +1,139 @@
+{
+ "tests": {
+  "114 offered": {
+   "strip": 14,
+   "said": "B",
+   "eye": 143,
+   "plane offered": 114,
+   "offered called a glow": true,
+   "ok": true
+  },
+  "none": {
+   "strip": 4,
+   "said": "none",
+   "eye": null,
+   "plane offered": 97,
+   "offered called a glow": true,
+   "ok": true
+  }
+ },
+ "made": {
+  "0": {
+   "strip": 7,
+   "said": "G",
+   "eye": 107,
+   "plane offered": 107,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "1": {
+   "strip": 5,
+   "said": "H",
+   "eye": 116,
+   "plane offered": 112,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "2": {
+   "strip": 3,
+   "said": "E",
+   "eye": 63,
+   "plane offered": 63,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "3": {
+   "strip": 11,
+   "said": "G",
+   "eye": 109,
+   "plane offered": 109,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "4": {
+   "strip": 6,
+   "said": "F",
+   "eye": 127,
+   "plane offered": 127,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "5": {
+   "strip": 8,
+   "said": "A",
+   "eye": 120,
+   "plane offered": 116,
+   "offered called a glow": false,
+   "ok": true
+  }
+ },
+ "calm": {
+  "blocks 11": {
+   "strip": 10,
+   "said": "A",
+   "eye": 132,
+   "plane offered": 132,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "blocks 19": {
+   "strip": 9,
+   "said": "B",
+   "eye": 140,
+   "plane offered": 140,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "ribs 16": {
+   "strip": 13,
+   "said": "A",
+   "eye": 112,
+   "plane offered": 112,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "ribs 2": {
+   "strip": 16,
+   "said": "A",
+   "eye": 120,
+   "plane offered": 120,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "ribs 9": {
+   "strip": 1,
+   "said": "B",
+   "eye": 128,
+   "plane offered": 128,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "thread 2": {
+   "strip": 12,
+   "said": "F",
+   "eye": 118,
+   "plane offered": 114,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "thread 5": {
+   "strip": 15,
+   "said": "E",
+   "eye": 144,
+   "plane offered": 144,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "thread 6": {
+   "strip": 2,
+   "said": "H",
+   "eye": 142,
+   "plane offered": 142,
+   "offered called a glow": false,
+   "ok": true
+  }
+ },
+ "made to be replaced": [],
+ "calm wrong": 0,
+ "calm places stand": true
+}

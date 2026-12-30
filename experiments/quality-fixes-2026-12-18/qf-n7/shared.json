@@ -1,0 +1,398 @@
+{
+ "the count": {
+  "planted ones found, hand 1 and 2": [["line", "patch"], ["line", "patch"]],
+  "nothing-cards where both name the same spot": [],
+  "counts": true,
+  "the twelve": {
+   "squares": 12,
+   "with a thing that both name": 10,
+   "range of the share, 95 in 100": [0.52, 0.98],
+   "such things, each square": [1, 1, 2, 3, 2, 1, 0, 1, 0, 2, 3, 3],
+   "by kind": {
+    "line": 2,
+    "block": 1,
+    "the hands differ": 5,
+    "olive": 3,
+    "smooth": 5,
+    "stain": 1,
+    "else": 2
+   },
+   "plain to both": 4,
+   "squares with one that is plain to both": 3,
+   "of the same sense": 17,
+   "where the pair is sharp": 5,
+   "named, hand 1 and 2": [28, 24],
+   "by accident, things a square": 0.11
+  },
+  "the nothing-cards": {
+   "squares": 4,
+   "with a thing that both name": 0,
+   "range of the share, 95 in 100": [0.0, 0.6],
+   "such things, each square": [0, 0, 0, 0],
+   "by kind": {},
+   "plain to both": 0,
+   "squares with one that is plain to both": 0,
+   "of the same sense": 0,
+   "where the pair is sharp": 0,
+   "named, hand 1 and 2": [0, 2],
+   "by accident, things a square": 0.0
+  }
+ },
+ "the lot": {
+  "px to choose from": {
+   "one": 2073848,
+   "two": 2784315
+  },
+  "taken": 24,
+  "passed over": 3,
+  "within 20 px of a glint, taken": "15 of 24",
+  "the same, passed over": "3 of 3",
+  "passed over for no voice": 2,
+  "the first sixteen in window one": 7
+ },
+ "the squares, middle in file px": [
+  [
+   "two",
+   2828,
+   2663,
+   [132, 133]
+  ],
+  [
+   "two",
+   2673,
+   1709,
+   [92, 93]
+  ],
+  [
+   "one",
+   3888,
+   5054,
+   [146, 147]
+  ],
+  [
+   "one",
+   4442,
+   5367,
+   [125, 126]
+  ],
+  [
+   "two",
+   2199,
+   3045,
+   [124, 125]
+  ],
+  [
+   "two",
+   2298,
+   2374,
+   [112, 113]
+  ],
+  [
+   "two",
+   1359,
+   2757,
+   [71, 72]
+  ],
+  [
+   "two",
+   2405,
+   3117,
+   [130, 131]
+  ],
+  [
+   "one",
+   4780,
+   4559,
+   [109, 110]
+  ],
+  [
+   "two",
+   2640,
+   1850,
+   [100, 101]
+  ],
+  [
+   "two",
+   2092,
+   3547,
+   [122, 123]
+  ],
+  [
+   "one",
+   4415,
+   4219,
+   [130, 131]
+  ]
+ ],
+ "kinds named, by hand": {
+  "hand 1": {
+   "square": {
+    "olive": 9,
+    "line": 5,
+    "stain": 1,
+    "smooth": 7,
+    "block": 2,
+    "else": 4
+   },
+   "nothing": {
+    "olive": 0,
+    "line": 0,
+    "stain": 0,
+    "smooth": 0,
+    "block": 0,
+    "else": 0
+   },
+   "planted": {
+    "olive": 1,
+    "line": 1,
+    "stain": 1,
+    "smooth": 3,
+    "block": 0,
+    "else": 0
+   }
+  },
+  "hand 2": {
+   "square": {
+    "olive": 3,
+    "line": 4,
+    "stain": 1,
+    "smooth": 9,
+    "block": 3,
+    "else": 4
+   },
+   "nothing": {
+    "olive": 0,
+    "line": 0,
+    "stain": 0,
+    "smooth": 0,
+    "block": 0,
+    "else": 2
+   },
+   "planted": {
+    "olive": 1,
+    "line": 1,
+    "stain": 0,
+    "smooth": 3,
+    "block": 0,
+    "else": 0
+   }
+  }
+ },
+ "named on the nothing-cards": {
+  "hand 1": {},
+  "hand 2": {
+   "nothing 1": ["else, missing, only at 3 times: the small dark pit in the pale dome is gone", "else, missing, only at 3 times: the dark ring with a dot in the pale dome is weaker"]
+  }
+ },
+ "what both name": [
+  {
+   "square": 0,
+   "window": "two",
+   "file px": [2848, 2640],
+   "hand 1": "line, faint: a small orange bead, gone",
+   "hand 2": "line, faint: the small bright orange bead is gone",
+   "share sharp there, hand 1 and 2": [0.0, 0.0],
+   "px from a glint": 13,
+   "px from a fill, mend or disc": 171,
+   "px from the nearest of the five": ["streak", 822]
+  },
+  {
+   "square": 1,
+   "window": "two",
+   "file px": [2630, 1715],
+   "hand 1": "block, faint: a straight level edge that cuts through the ground and the bead, lighter below than above",
+   "hand 2": "block, faint: a straight level cut where the picture changes from one side to the other",
+   "share sharp there, hand 1 and 2": [1.0, 1.0],
+   "px from a glint": 42,
+   "px from a fill, mend or disc": 281,
+   "px from the nearest of the five": ["streak", 604]
+  },
+  {
+   "square": 2,
+   "window": "one",
+   "file px": [3879, 5102],
+   "hand 1": "olive, faint: a dim olive patch with rather hard edges",
+   "hand 2": "block, faint: an olive patch with straight hard edges at its left and top",
+   "share sharp there, hand 1 and 2": [0.0, 0.0],
+   "px from a glint": 29,
+   "px from a fill, mend or disc": 89,
+   "px from the nearest of the five": ["blocks", 303]
+  },
+  {
+   "square": 2,
+   "window": "one",
+   "file px": [3924, 5024],
+   "hand 1": "olive, faint: small olive-brown strokes in the notch",
+   "hand 2": "olive, only at 3 times: small brown-gold flecks at the edge of the yellow",
+   "share sharp there, hand 1 and 2": [0.14, 0.0],
+   "px from a glint": 3,
+   "px from a fill, mend or disc": 114,
+   "px from the nearest of the five": ["blocks", 225]
+  },
+  {
+   "square": 3,
+   "window": "one",
+   "file px": [4495, 5411],
+   "hand 1": "smooth, faint: smooth olive ground where the shots have orange-brown streaks",
+   "hand 2": "smooth, faint: smooth dark olive skin; the gold-brown streaks of both shots are lost",
+   "share sharp there, hand 1 and 2": [0.22, 0.22],
+   "px from a glint": 26,
+   "px from a fill, mend or disc": 204,
+   "px from the nearest of the five": ["blocks", 612]
+  },
+  {
+   "square": 3,
+   "window": "one",
+   "file px": [4492, 5422],
+   "hand 1": "stain, faint: a dark violet stain",
+   "hand 2": "stain, only at 3 times: a dark violet stain",
+   "share sharp there, hand 1 and 2": [0.0, 0.0],
+   "px from a glint": 24,
+   "px from a fill, mend or disc": 211,
+   "px from the nearest of the five": ["blocks", 623]
+  },
+  {
+   "square": 3,
+   "window": "one",
+   "file px": [4425, 5372],
+   "hand 1": "else, plain: a glaring pure green dot with dark pixels round it, where the shots have a dull yellow-green tip",
+   "hand 2": "else, faint: a black ragged rim round the bright green point",
+   "share sharp there, hand 1 and 2": [1.0, 1.0],
+   "px from a glint": 104,
+   "px from a fill, mend or disc": 132,
+   "px from the nearest of the five": ["blocks", 573]
+  },
+  {
+   "square": 4,
+   "window": "two",
+   "file px": [2230, 2998],
+   "hand 1": "olive, plain: slanting olive-yellow strokes",
+   "hand 2": "olive, plain: olive-gold slanting strokes on the red skin",
+   "share sharp there, hand 1 and 2": [0.03, 0.03],
+   "px from a glint": 27,
+   "px from a fill, mend or disc": 13,
+   "px from the nearest of the five": ["streak", 778]
+  },
+  {
+   "square": 4,
+   "window": "two",
+   "file px": [2209, 3070],
+   "hand 1": "smooth, plain: smooth olive-brown skin where the shots have red-brown skin with small yellow dots",
+   "hand 2": "smooth, plain: smooth olive-brown skin; the small yellow specks of both shots are gone",
+   "share sharp there, hand 1 and 2": [0.14, 0.14],
+   "px from a glint": 22,
+   "px from a fill, mend or disc": 8,
+   "px from the nearest of the five": ["streak", 850]
+  },
+  {
+   "square": 5,
+   "window": "two",
+   "file px": [2317, 2384],
+   "hand 1": "block, plain: the yellow patch is wider to the right: a smooth yellow-green slab with a straight upright right edge",
+   "hand 2": "smooth, plain: the yellow patch goes on to the right as a smooth yellow-olive band with no grain of its own; in both shots the patch ends earlier with a ragged edge",
+   "share sharp there, hand 1 and 2": [0.11, 0.11],
+   "px from a glint": 4,
+   "px from a fill, mend or disc": 0,
+   "px from the nearest of the five": ["streak", 292]
+  },
+  {
+   "square": 7,
+   "window": "two",
+   "file px": [2359, 3112],
+   "hand 1": "smooth, faint: smooth olive skin where the shots have small yellow and red-brown dots",
+   "hand 2": "smooth, faint: smooth olive skin where both shots are browner and speckled",
+   "share sharp there, hand 1 and 2": [0.0, 0.0],
+   "px from a glint": 22,
+   "px from a fill, mend or disc": 20,
+   "px from the nearest of the five": ["streak", 892]
+  },
+  {
+   "square": 9,
+   "window": "two",
+   "file px": [2653, 1850],
+   "hand 1": "olive, faint: short dark olive strokes lying level, one above the other",
+   "hand 2": "block, only at 3 times: short level dark stripes and steps with hard edges",
+   "share sharp there, hand 1 and 2": [0.28, 0.28],
+   "px from a glint": 9,
+   "px from a fill, mend or disc": 166,
+   "px from the nearest of the five": ["streak", 628]
+  },
+  {
+   "square": 9,
+   "window": "two",
+   "file px": [2597, 1870],
+   "hand 1": "else, faint: a dark brown smudge",
+   "hand 2": "else, faint: a dark reddish curved smudge",
+   "share sharp there, hand 1 and 2": [0.0, 0.0],
+   "px from a glint": 11,
+   "px from a fill, mend or disc": 120,
+   "px from the nearest of the five": ["streak", 572]
+  },
+  {
+   "square": 10,
+   "window": "two",
+   "file px": [2067, 3563],
+   "hand 1": "line, faint: a small orange-red bead, dulled almost to nothing",
+   "hand 2": "line, faint: the small bright orange-red bead is nearly gone, only a dull brown trace",
+   "share sharp there, hand 1 and 2": [0.44, 0.44],
+   "px from a glint": 11,
+   "px from a fill, mend or disc": 10,
+   "px from the nearest of the five": ["streak", 1343]
+  },
+  {
+   "square": 10,
+   "window": "two",
+   "file px": [2065, 3507],
+   "hand 1": "smooth, faint: smooth olive-brown skin where the shots have mottled red-brown",
+   "hand 2": "smooth, faint: smooth olive-brown skin where both shots are redder and speckled",
+   "share sharp there, hand 1 and 2": [0.0, 0.0],
+   "px from a glint": 27,
+   "px from a fill, mend or disc": 23,
+   "px from the nearest of the five": ["streak", 1287]
+  },
+  {
+   "square": 10,
+   "window": "two",
+   "file px": [2130, 3596],
+   "hand 1": "olive, faint: olive marks and an olive cast on the brown skin",
+   "hand 2": "else, only at 3 times: a pale angular hook-shaped mark in the round yellow spot, which is smooth in both shots",
+   "share sharp there, hand 1 and 2": [0.83, 0.5],
+   "px from a glint": 3,
+   "px from a fill, mend or disc": 9,
+   "px from the nearest of the five": ["streak", 1376]
+  },
+  {
+   "square": 11,
+   "window": "one",
+   "file px": [4410, 4221],
+   "hand 1": "olive, plain: a dark green ring of hard pixels round a small light dot",
+   "hand 2": "else, only at 3 times: a dark rim round the small green bead",
+   "share sharp there, hand 1 and 2": [1.0, 1.0],
+   "px from a glint": 53,
+   "px from a fill, mend or disc": 112,
+   "px from the nearest of the five": ["spot", 170]
+  },
+  {
+   "square": 11,
+   "window": "one",
+   "file px": [4463, 4194],
+   "hand 1": "olive, faint: a small olive fleck, like a cross",
+   "hand 2": "olive, faint: a few small olive flecks",
+   "share sharp there, hand 1 and 2": [1.0, 0.92],
+   "px from a glint": 34,
+   "px from a fill, mend or disc": 171,
+   "px from the nearest of the five": ["spot", 196]
+  },
+  {
+   "square": 11,
+   "window": "one",
+   "file px": [4396, 4188],
+   "hand 1": "smooth, plain: the small yellow beads are gone, smooth olive-brown skin in their place",
+   "hand 2": "smooth, plain: smooth olive-gold skin; the yellow and green specks of both shots are gone",
+   "share sharp there, hand 1 and 2": [0.0, 0.0],
+   "px from a glint": 22,
+   "px from a fill, mend or disc": 112,
+   "px from the nearest of the five": ["spot", 202]
+  }
+ ]
+}

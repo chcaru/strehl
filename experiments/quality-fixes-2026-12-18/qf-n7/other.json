@@ -1,0 +1,94 @@
+{
+ "slab": {
+  "bare to restored": {
+   "px of 3,600 that differ by over half a step": 3598,
+   "by over 10": 1449,
+   "most, steps after the look": 136.6
+  },
+  "restored to no grid": {
+   "px of 3,600 that differ by over half a step": 0,
+   "by over 10": 0,
+   "most, steps after the look": 0.0
+  },
+  "no grid to filled": {
+   "px of 3,600 that differ by over half a step": 0,
+   "by over 10": 0,
+   "most, steps after the look": 0.0
+  },
+  "filled to mends": {
+   "px of 3,600 that differ by over half a step": 1845,
+   "by over 10": 472,
+   "most, steps after the look": 57.4
+  },
+  "mends to file": {
+   "px of 3,600 that differ by over half a step": 0,
+   "by over 10": 0,
+   "most, steps after the look": 0.0
+  },
+  "px of the square that each of them touches, x0 y0 x1 y1": {
+   "no grid": null,
+   "filled": null,
+   "mends": [0, 4, 59, 59]
+  },
+  "the straight side": {
+   "near": {
+    "the most rows with a step over 12, columns 26 to 40, where the slab ends": 16,
+    "column": 30,
+    "the longest run of rows there": 9,
+    "columns 26 to 40": [7, 4, 7, 13, 16, 12, 15, 12, 9, 2, 3, 2, 0, 1, 0],
+    "mean step of rows 14 to 40 there": [-6.0, -0.7, -5.9, -6.8, -13.3, -5.2, -2.5, -0.0, 0.3, -3.7, -5.9, -3.7, -1.5, 0.4, -0.9]
+   },
+   "bare": {
+    "the most rows with a step over 12, columns 26 to 40, where the slab ends": 25,
+    "column": 33,
+    "the longest run of rows there": 10,
+    "columns 26 to 40": [0, 0, 3, 0, 15, 14, 8, 25, 10, 10, 2, 2, 0, 0, 0],
+    "mean step of rows 14 to 40 there": [-0.9, -3.3, -4.0, -5.2, -11.7, -8.7, -1.5, -2.4, 2.1, -4.6, -6.2, -4.4, -1.9, -1.4, -0.8]
+   },
+   "restored": {
+    "the most rows with a step over 12, columns 26 to 40, where the slab ends": 20,
+    "column": 33,
+    "the longest run of rows there": 9,
+    "columns 26 to 40": [4, 1, 10, 1, 9, 7, 17, 20, 8, 3, 11, 3, 2, 0, 0],
+    "mean step of rows 14 to 40 there": [-5.8, -3.3, -9.3, -5.5, -8.8, -6.0, -4.4, -0.8, 1.8, -4.9, -7.9, -4.2, -2.4, -1.1, -0.6]
+   },
+   "no grid": {
+    "the most rows with a step over 12, columns 26 to 40, where the slab ends": 20,
+    "column": 33,
+    "the longest run of rows there": 9,
+    "columns 26 to 40": [4, 1, 10, 1, 9, 7, 17, 20, 8, 3, 11, 3, 2, 0, 0],
+    "mean step of rows 14 to 40 there": [-5.8, -3.3, -9.3, -5.5, -8.8, -6.0, -4.4, -0.8, 1.8, -4.9, -7.9, -4.2, -2.4, -1.1, -0.6]
+   },
+   "filled": {
+    "the most rows with a step over 12, columns 26 to 40, where the slab ends": 20,
+    "column": 33,
+    "the longest run of rows there": 9,
+    "columns 26 to 40": [4, 1, 10, 1, 9, 7, 17, 20, 8, 3, 11, 3, 2, 0, 0],
+    "mean step of rows 14 to 40 there": [-5.8, -3.3, -9.3, -5.5, -8.8, -6.0, -4.4, -0.8, 1.8, -4.9, -7.9, -4.2, -2.4, -1.1, -0.6]
+   },
+   "mends": {
+    "the most rows with a step over 12, columns 26 to 40, where the slab ends": 27,
+    "column": 32,
+    "the longest run of rows there": 17,
+    "columns 26 to 40": [3, 1, 10, 2, 2, 1, 27, 9, 24, 2, 9, 3, 2, 0, 0],
+    "mean step of rows 14 to 40 there": [-5.3, -3.6, -9.2, -5.8, -7.8, -4.2, -8.4, 0.8, -2.9, -3.3, -8.5, -2.3, -2.7, 0.1, -0.9]
+   },
+   "file": {
+    "the most rows with a step over 12, columns 26 to 40, where the slab ends": 27,
+    "column": 32,
+    "the longest run of rows there": 17,
+    "columns 26 to 40": [3, 1, 10, 2, 2, 1, 27, 9, 24, 2, 9, 3, 2, 0, 0],
+    "mean step of rows 14 to 40 there": [-5.3, -3.6, -9.2, -5.8, -7.8, -4.2, -8.4, 0.8, -2.9, -3.3, -8.5, -2.3, -2.7, 0.1, -0.9]
+   }
+  }
+ },
+ "depths": {
+  "places": 600,
+  "both boxes agree within 5": 564,
+  "of these over 8 from the own pair": [[1, 2581, 1842, 83, 82, 92, 0.0], [13, 1993, 2150, 69, 68, 80, 0.0], [13, 2017, 2150, 66, 67, 80, 0.0], [13, 2041, 2150, 67, 67, 80, 0.83], [13, 1993, 2174, 69, 69, 80, 0.0], [13, 2017, 2174, 69, 69, 80, 0.83], [13, 1993, 2198, 69, 69, 80, 0.47], [13, 1993, 2222, 71, 69, 80, 1.0], [13, 1993, 2246, 71, 70, 80, 1.0], [13, 2089, 2246, 89, 89, 80, 0.0]],
+  "larger box over 8 from the own pair": 16,
+  "small box over 8 from it": 36,
+  "share sharp by the px map under .5": 180,
+  "of these both boxes name the own pair within 8": 154
+ }
+}

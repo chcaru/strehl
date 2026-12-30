@@ -1,0 +1,213 @@
+{
+ "addresses": [
+  {
+   "from": "made 0",
+   "window": "one",
+   "box": [4805, 4461, 21, 15],
+   "pair": [107, 108],
+   "glint, px": 177.2
+  },
+  {
+   "from": "made 1",
+   "window": "one",
+   "box": [4667, 4919, 15, 16],
+   "pair": [112, 113],
+   "glint, px": 79.8
+  },
+  {
+   "from": "made 2",
+   "window": "two",
+   "box": [1067, 3078, 42, 13],
+   "pair": [63, 64],
+   "glint, px": 258.1
+  },
+  {
+   "from": "made 4",
+   "window": "one",
+   "box": [4499, 5016, 21, 15],
+   "pair": [127, 128],
+   "glint, px": 96.0
+  },
+  {
+   "from": "made 5",
+   "window": "one",
+   "box": [4574, 5274, 15, 16],
+   "pair": [116, 117],
+   "glint, px": 14.8
+  },
+  {
+   "from": "near skin 0",
+   "window": "one",
+   "box": [4558, 4423, 21, 21],
+   "pair": [120, 121],
+   "glint, px": 10.6
+  },
+  {
+   "from": "near skin 2",
+   "window": "one",
+   "box": [4652, 4543, 21, 21],
+   "pair": [118, 119],
+   "glint, px": 11.0
+  },
+  {
+   "from": "near skin 3",
+   "window": "one",
+   "box": [4629, 5098, 21, 21],
+   "pair": [114, 115],
+   "glint, px": 6.0
+  },
+  {
+   "from": "near skin 8",
+   "window": "one",
+   "box": [4438, 4407, 21, 21],
+   "pair": [130, 131],
+   "glint, px": 11.4
+  },
+  {
+   "from": "seed 415, 0, 10",
+   "window": "one",
+   "box": [4091, 5527, 21, 21],
+   "pair": [140, 141],
+   "glint, px": 9.4
+  },
+  {
+   "from": "seed 415, 0, 11",
+   "window": "one",
+   "box": [5067, 5316, 21, 21],
+   "pair": [132, 133],
+   "glint, px": 15.0
+  },
+  {
+   "from": "seed 415, 0, 12",
+   "window": "one",
+   "box": [4039, 4293, 21, 21],
+   "pair": [140, 141],
+   "glint, px": 16.0
+  }
+ ],
+ "lots of seed 415": [
+  {
+   "px to choose from": [2440, 46784, 152302, 204767],
+   "in the lot": 150,
+   "seen": 12,
+   "taken": 3
+  },
+  {
+   "px to choose from": [2949, 67221, 194047, 252962],
+   "in the lot": 150,
+   "seen": 0,
+   "taken": 0
+  }
+ ],
+ "within 20 px of a glint": 8,
+ "line 2.5": [
+  {
+   "from": "calm blocks",
+   "window": "one",
+   "box": [4592, 4427, 21, 15],
+   "pair": [120, 121],
+   "the walk named": "restored",
+   "glint, px": 12.6,
+   "role": "empty"
+  },
+  {
+   "from": "calm thread",
+   "window": "one",
+   "box": [4110, 4332, 20, 21],
+   "pair": [140, 141],
+   "the walk named": "restored",
+   "glint, px": 12.0,
+   "role": "empty"
+  },
+  {
+   "from": "calm thread",
+   "window": "one",
+   "box": [3973, 4314, 20, 21],
+   "pair": [142, 143],
+   "the walk named": "restored",
+   "glint, px": 10.8,
+   "role": "empty"
+  },
+  {
+   "from": "calm ribs",
+   "window": "one",
+   "box": [4630, 5106, 15, 16],
+   "pair": [114, 115],
+   "the walk named": "bare",
+   "glint, px": 11.0,
+   "role": "empty"
+  },
+  {
+   "from": "calm ribs",
+   "window": "one",
+   "box": [4464, 4376, 15, 16],
+   "pair": [128, 129],
+   "the walk named": "bare",
+   "glint, px": 2.8,
+   "role": "empty"
+  },
+  {
+   "from": "calm thread",
+   "window": "one",
+   "box": [4593, 5221, 20, 21],
+   "pair": [116, 117],
+   "the walk named": "bare",
+   "glint, px": 8.4,
+   "role": "empty"
+  },
+  {
+   "from": "calm blocks",
+   "window": "one",
+   "box": [3971, 4452, 21, 15],
+   "pair": [144, 145],
+   "the walk named": "bare",
+   "glint, px": 12.0,
+   "role": "planted"
+  },
+  {
+   "from": "calm thread",
+   "window": "one",
+   "box": [4301, 4292, 20, 21],
+   "pair": [134, 135],
+   "the walk named": "bare",
+   "glint, px": 0.0,
+   "role": "planted"
+  },
+  {
+   "from": "calm ribs",
+   "window": "one",
+   "box": [4056, 5477, 15, 16],
+   "pair": [142, 143],
+   "the walk named": "bare",
+   "glint, px": 11.0,
+   "role": "planted"
+  },
+  {
+   "from": "calm ribs",
+   "window": "one",
+   "box": [4020, 4584, 15, 16],
+   "pair": [142, 143],
+   "the walk named": "bare",
+   "glint, px": 17.0,
+   "role": "planted"
+  },
+  {
+   "from": "calm streak",
+   "window": "two",
+   "box": [1659, 2579, 42, 13],
+   "pair": [77, 78],
+   "the walk named": "bare",
+   "glint, px": 45.3,
+   "role": "planted"
+  },
+  {
+   "from": "calm streak",
+   "window": "two",
+   "box": [1502, 2706, 42, 13],
+   "pair": [76, 77],
+   "the walk named": "bare",
+   "glint, px": 93.0,
+   "role": "planted"
+  }
+ ]
+}

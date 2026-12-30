@@ -1,0 +1,1295 @@
+{
+ "prove": {
+  "blocks": {
+   "px": 891,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 532.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 1892,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 255
+  },
+  "ribs": {
+   "px": 756,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 746.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 2636,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 255
+  },
+  "streak": {
+   "px": 1350,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 748.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 0,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 0
+  },
+  "spot": {
+   "px": 400,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 1060.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 1995,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 255
+  },
+  "thread": {
+   "px": 1056,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 912.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 0,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 255
+  },
+  "calm blocks": {
+   "px": 891,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 805.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 0,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 0
+  },
+  "calm ribs": {
+   "px": 756,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 1127.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 0,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 194
+  },
+  "calm streak": {
+   "px": 1350,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 1500.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 0,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 0
+  },
+  "calm spot": {
+   "px": 400,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 727.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 0,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 255
+  },
+  "calm thread": {
+   "px": 1056,
+   "px off the file": 0,
+   "most, parts of 65535": 0,
+   "nearest disc, px": 1278.0,
+   "px of the square that the rows before the look changed": 0,
+   "that the grid changed": 0,
+   "that a mend changed": 0,
+   "of the box, held by the finish": 0,
+   "outline in the square: least alpha": 255
+  }
+ },
+ "plants": [
+  {
+   "at, file": [4741, 4525],
+   "pair": [114, 115],
+   "nothing planted": {
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   "bare": {
+    "planted, steps": 28.3,
+    "px of T": 141,
+    "g": {
+     "near": 0.0,
+     "bare": 1.02,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare",
+    "right": true,
+    "two steps changed over": "bare",
+    "changed over with the step before": "restored"
+   },
+   "mends": {
+    "planted, steps": 28.3,
+    "px of T": 141,
+    "g": {
+     "near": 0.0,
+     "bare": -0.1,
+     "restored": -0.13,
+     "no grid": -0.13,
+     "filled": -0.13,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "mends",
+    "right": true,
+    "two steps changed over": "mends",
+    "changed over with the step before": "filled"
+   },
+   "discs": {
+    "planted, steps": 25.0,
+    "px of T": 138,
+    "g": {
+     "near": 0.0,
+     "bare": -0.11,
+     "restored": -0.14,
+     "no grid": -0.14,
+     "filled": -0.14,
+     "mends": -0.14,
+     "discs": 1.0
+    },
+    "named": "discs",
+    "right": true,
+    "two steps changed over": "mends",
+    "changed over with the step before": "mends"
+   }
+  },
+  {
+   "at, file": [4713, 4374],
+   "pair": [115, 116],
+   "nothing planted": {
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   "bare": {
+    "planted, steps": 28.3,
+    "px of T": 261,
+    "g": {
+     "near": 0.0,
+     "bare": 0.89,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare",
+    "right": true,
+    "two steps changed over": "bare",
+    "changed over with the step before": "restored"
+   },
+   "mends": {
+    "planted, steps": 28.3,
+    "px of T": 261,
+    "g": {
+     "near": 0.0,
+     "bare": 0.05,
+     "restored": 0.14,
+     "no grid": 0.14,
+     "filled": 0.14,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "mends",
+    "right": true,
+    "two steps changed over": "mends",
+    "changed over with the step before": "filled"
+   },
+   "discs": {
+    "planted, steps": 25.0,
+    "px of T": 258,
+    "g": {
+     "near": 0.0,
+     "bare": 0.04,
+     "restored": 0.12,
+     "no grid": 0.12,
+     "filled": 0.12,
+     "mends": 0.12,
+     "discs": 1.0
+    },
+    "named": "discs",
+    "right": true,
+    "two steps changed over": "mends",
+    "changed over with the step before": "mends"
+   }
+  },
+  {
+   "at, file": [4046, 4092],
+   "pair": [142, 143],
+   "nothing planted": {
+    "px of T": 108,
+    "g": {
+     "near": 0.0,
+     "bare": 0.46,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   "bare": {
+    "planted, steps": 31.0,
+    "px of T": 302,
+    "g": {
+     "near": 0.0,
+     "bare": 0.99,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare",
+    "right": true,
+    "two steps changed over": "bare",
+    "changed over with the step before": "restored"
+   },
+   "mends": {
+    "planted, steps": 31.0,
+    "px of T": 302,
+    "g": {
+     "near": 0.0,
+     "bare": 0.1,
+     "restored": 0.11,
+     "no grid": 0.11,
+     "filled": 0.11,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "mends",
+    "right": true,
+    "two steps changed over": "mends",
+    "changed over with the step before": "filled"
+   },
+   "discs": {
+    "planted, steps": 25.0,
+    "px of T": 296,
+    "g": {
+     "near": 0.0,
+     "bare": 0.12,
+     "restored": 0.14,
+     "no grid": 0.14,
+     "filled": 0.14,
+     "mends": 0.14,
+     "discs": 1.0
+    },
+    "named": "discs",
+    "right": true,
+    "two steps changed over": "mends",
+    "changed over with the step before": "mends"
+   }
+  }
+ ],
+ "bars of the plants": {
+  "named right, of 9": 9,
+  "nothing planted, a step named": 1,
+  "changed over, another step named": 3,
+  "changed over with the step before, another named": 9
+ },
+ "calm": {
+  "blocks": [
+   {
+    "at, file": [4669, 4932],
+    "pair": [116, 117],
+    "floor, px": [0, 63],
+    "px of T": 231,
+    "g": {
+     "near": 0.0,
+     "bare": 0.99,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4795, 4548],
+    "pair": [109, 110],
+    "floor, px": [358, 512],
+    "px of T": 165,
+    "g": {
+     "near": 0.0,
+     "bare": 1.05,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4636, 4246],
+    "pair": [120, 121],
+    "floor, px": [127, 365],
+    "px of T": 212,
+    "g": {
+     "near": 0.0,
+     "bare": 0.08,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4794, 4235],
+    "pair": [104, 105],
+    "floor, px": [67, 0],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4580, 5212],
+    "pair": [118, 119],
+    "floor, px": [115, 142],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [3933, 4406],
+    "pair": [146, 147],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [4094, 5364],
+    "pair": [142, 143],
+    "floor, px": [25, 203],
+    "px of T": 193,
+    "g": {
+     "near": 0.0,
+     "bare": 0.83,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [5108, 5123],
+    "pair": [132, 133],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [5094, 5002],
+    "pair": [130, 131],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [5024, 4367],
+    "pair": [115, 116],
+    "floor, px": [28, 447],
+    "px of T": 364,
+    "g": {
+     "near": 0.0,
+     "bare": 0.12,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4015, 4271],
+    "pair": [144, 145],
+    "floor, px": [0, 374],
+    "px of T": 152,
+    "g": {
+     "near": 0.0,
+     "bare": 0.51,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4000, 4111],
+    "pair": [142, 143],
+    "floor, px": [0, 69],
+    "px of T": 32,
+    "g": {
+     "near": 0.0,
+     "bare": 0.35,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4112, 4187],
+    "pair": [140, 141],
+    "floor, px": [14, 17],
+    "px of T": 79,
+    "g": {
+     "near": 0.0,
+     "bare": 1.21,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   }
+  ],
+  "ribs": [
+   {
+    "at, file": [4801, 4560],
+    "pair": [109, 110],
+    "floor, px": [244, 304],
+    "px of T": 31,
+    "g": {
+     "near": 0.0,
+     "bare": 1.87,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4727, 4733],
+    "pair": [112, 113],
+    "floor, px": [35, 17],
+    "px of T": 88,
+    "g": {
+     "near": 0.0,
+     "bare": 0.53,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4644, 4230],
+    "pair": [120, 121],
+    "floor, px": [133, 279],
+    "px of T": 144,
+    "g": {
+     "near": 0.0,
+     "bare": 0.23,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4674, 4925],
+    "pair": [114, 115],
+    "floor, px": [30, 0],
+    "px of T": 183,
+    "g": {
+     "near": 0.0,
+     "bare": 1.02,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4695, 4340],
+    "pair": [118, 119],
+    "floor, px": [0, 188],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4588, 5207],
+    "pair": [118, 119],
+    "floor, px": [64, 156],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4508, 4195],
+    "pair": [128, 129],
+    "floor, px": [212, 387],
+    "px of T": 217,
+    "g": {
+     "near": 0.0,
+     "bare": 1.06,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [5099, 4937],
+    "pair": [129, 130],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [4064, 4403],
+    "pair": [142, 143],
+    "floor, px": [165, 195],
+    "px of T": 199,
+    "g": {
+     "near": 0.0,
+     "bare": 0.89,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4100, 5296],
+    "pair": [142, 143],
+    "floor, px": [73, 191],
+    "px of T": 23,
+    "g": {
+     "near": 0.0,
+     "bare": 0.71,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4045, 4090],
+    "pair": [142, 143],
+    "floor, px": [0, 20],
+    "px of T": 153,
+    "g": {
+     "near": 0.0,
+     "bare": 0.72,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4986, 4276],
+    "pair": [112, 113],
+    "floor, px": [178, 139],
+    "px of T": 150,
+    "g": {
+     "near": 0.0,
+     "bare": 0.23,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4978, 4650],
+    "pair": [115, 116],
+    "floor, px": [0, 124],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4518, 5362],
+    "pair": [118, 119],
+    "floor, px": [0, 15],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   }
+  ],
+  "streak": [
+   {
+    "at, file": [1085, 2887],
+    "pair": [62, 63],
+    "floor, px": [0, 0],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [1546, 2525],
+    "pair": [76, 77],
+    "floor, px": [0, 29],
+    "px of T": 674,
+    "g": {
+     "near": 0.0,
+     "bare": 0.93,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [1414, 2634],
+    "pair": [73, 74],
+    "floor, px": [12, 19],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [1847, 2323],
+    "pair": [83, 84],
+    "floor, px": [0, 0],
+    "px of T": 723,
+    "g": {
+     "near": 0.0,
+     "bare": 0.94,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [1765, 1755],
+    "pair": [55, 56],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [639, 3667],
+    "pair": [86, 87],
+    "floor, px": [50, 53],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [483, 4009],
+    "pair": [91, 92],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [2040, 1666],
+    "pair": [52, 53],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [1596, 3924],
+    "pair": [96, 97],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [1703, 2398],
+    "pair": [77, 78],
+    "floor, px": [28, 14],
+    "px of T": 234,
+    "g": {
+     "near": 0.0,
+     "bare": 0.94,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   }
+  ],
+  "spot": [
+   {
+    "at, file": [4566, 4906],
+    "pair": [124, 125],
+    "floor, px": [70, 22],
+    "px of T": 44,
+    "g": {
+     "near": 0.0,
+     "bare": 0.06,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4558, 5148],
+    "pair": [121, 122],
+    "floor, px": [0, 0],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4885, 4255],
+    "pair": [107, 108],
+    "floor, px": [11, 35],
+    "px of T": 20,
+    "g": {
+     "near": 0.0,
+     "bare": 0.07,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4780, 4368],
+    "pair": [109, 110],
+    "floor, px": [24, 0],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4624, 5039],
+    "pair": [119, 120],
+    "floor, px": [0, 11],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4743, 4527],
+    "pair": [114, 115],
+    "floor, px": [0, 0],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   },
+   {
+    "at, file": [4645, 4338],
+    "pair": [120, 121],
+    "floor, px": [0, 52],
+    "px of T": 0,
+    "g": {
+     "near": null,
+     "bare": null,
+     "restored": null,
+     "no grid": null,
+     "filled": null,
+     "mends": null,
+     "discs": null
+    },
+    "named": null
+   }
+  ],
+  "thread": [
+   {
+    "at, file": [4642, 4231],
+    "pair": [120, 121],
+    "floor, px": [143, 343],
+    "px of T": 193,
+    "g": {
+     "near": 0.0,
+     "bare": 0.27,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4637, 5040],
+    "pair": [116, 117],
+    "floor, px": [25, 223],
+    "px of T": 509,
+    "g": {
+     "near": 0.0,
+     "bare": 1.37,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4677, 4912],
+    "pair": [114, 115],
+    "floor, px": [28, 0],
+    "px of T": 147,
+    "g": {
+     "near": 0.0,
+     "bare": 1.11,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4008, 4258],
+    "pair": [144, 145],
+    "floor, px": [311, 592],
+    "px of T": 240,
+    "g": {
+     "near": 0.0,
+     "bare": 1.03,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4017, 4133],
+    "pair": [142, 143],
+    "floor, px": [157, 328],
+    "px of T": 324,
+    "g": {
+     "near": 0.0,
+     "bare": 0.44,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [5046, 4430],
+    "pair": [116, 117],
+    "floor, px": [12, 219],
+    "px of T": 341,
+    "g": {
+     "near": 0.0,
+     "bare": 0.06,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [3930, 4423],
+    "pair": [145, 146],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [4345, 4111],
+    "pair": [134, 135],
+    "floor, px": [373, 598],
+    "px of T": 322,
+    "g": {
+     "near": 0.0,
+     "bare": 0.99,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [4154, 4151],
+    "pair": [140, 141],
+    "floor, px": [110, 397],
+    "px of T": 52,
+    "g": {
+     "near": 0.0,
+     "bare": 0.28,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "restored"
+   },
+   {
+    "at, file": [4078, 5299],
+    "pair": [142, 143],
+    "floor, px": [153, 350],
+    "px of T": 90,
+    "g": {
+     "near": 0.0,
+     "bare": 1.56,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [3967, 4932],
+    "pair": [146, 147],
+    "floor, px": [0, 0],
+    "px of T": 292,
+    "g": {
+     "near": 0.0,
+     "bare": 0.91,
+     "restored": 1.0,
+     "no grid": 1.0,
+     "filled": 1.0,
+     "mends": 1.0,
+     "discs": 1.0
+    },
+    "named": "bare"
+   },
+   {
+    "at, file": [5106, 5420],
+    "pair": [135, 136],
+    "not read": "the bare merge does not reach there"
+   },
+   {
+    "at, file": [5101, 4928],
+    "pair": [129, 130],
+    "not read": "the bare merge does not reach there"
+   }
+  ]
+ },
+ "with the mends left out": {
+  "blocks": {
+   "px of the box and 3 px round it": 567,
+   "differ": 0,
+   "by over 1 step": 0,
+   "the most, steps": 0.0,
+   "as laid, before the look": 0
+  },
+  "ribs": {
+   "px of the box and 3 px round it": 462,
+   "differ": 3,
+   "by over 1 step": 0,
+   "the most, steps": 0.0,
+   "as laid, before the look": 0
+  },
+  "streak": {
+   "px of the box and 3 px round it": 912,
+   "differ": 0,
+   "by over 1 step": 0,
+   "the most, steps": 0.0,
+   "as laid, before the look": 0
+  },
+  "spot": {
+   "px of the box and 3 px round it": 196,
+   "differ": 196,
+   "by over 1 step": 0,
+   "the most, steps": 0.04,
+   "as laid, before the look": 0
+  },
+  "thread": {
+   "px of the box and 3 px round it": 702,
+   "differ": 0,
+   "by over 1 step": 0,
+   "the most, steps": 0.0,
+   "as laid, before the look": 0
+  }
+ },
+ "line 2.6, the glint layer with the restoration": {
+  "blocks": {
+   "height, steps": 20.2,
+   "a quarter": 5.0,
+   "the most that a px moves, steps": 25.5,
+   "word": "not ruled out"
+  },
+  "ribs": {
+   "height, steps": 17.2,
+   "a quarter": 4.3,
+   "the most that a px moves, steps": 43.6,
+   "word": "not ruled out"
+  },
+  "streak": {
+   "height, steps": 35.2,
+   "a quarter": 8.8,
+   "the most that a px moves, steps": 7.2,
+   "word": "out"
+  },
+  "spot": {
+   "height, steps": 12.4,
+   "a quarter": 3.1,
+   "the most that a px moves, steps": 6.0,
+   "word": "not ruled out"
+  },
+  "thread": {
+   "height, steps": 61.0,
+   "a quarter": 15.2,
+   "the most that a px moves, steps": 116.1,
+   "word": "not ruled out"
+  }
+ },
+ "line 2.6 on both scales, the glint layer with the restoration": {
+  "blocks": {
+   "before the look": {
+    "height, steps": 20.2,
+    "a quarter": 5.0,
+    "the most that a px moves, steps": 73.3,
+    "part of the height": 3.63,
+    "under a quarter": false
+   },
+   "after the look": {
+    "height, steps": 42.1,
+    "a quarter": 10.5,
+    "the most that a px moves, steps": 23.0,
+    "part of the height": 0.55,
+    "under a quarter": false
+   },
+   "height of line 1.1, before the look": 20.2,
+   "px off the finished file": 0,
+   "word": "not ruled out"
+  },
+  "ribs": {
+   "before the look": {
+    "height, steps": 17.1,
+    "a quarter": 4.3,
+    "the most that a px moves, steps": 52.8,
+    "part of the height": 3.08,
+    "under a quarter": false
+   },
+   "after the look": {
+    "height, steps": 49.0,
+    "a quarter": 12.2,
+    "the most that a px moves, steps": 35.9,
+    "part of the height": 0.73,
+    "under a quarter": false
+   },
+   "height of line 1.1, before the look": 17.2,
+   "px off the finished file": 0,
+   "word": "not ruled out"
+  },
+  "streak": {
+   "before the look": {
+    "height, steps": 35.5,
+    "a quarter": 8.9,
+    "the most that a px moves, steps": 7.7,
+    "part of the height": 0.22,
+    "under a quarter": true
+   },
+   "after the look": {
+    "height, steps": 35.6,
+    "a quarter": 8.9,
+    "the most that a px moves, steps": 8.2,
+    "part of the height": 0.23,
+    "under a quarter": true
+   },
+   "height of line 1.1, before the look": 35.2,
+   "px off the finished file": 0,
+   "word": "out"
+  },
+  "spot": {
+   "before the look": {
+    "height, steps": 12.3,
+    "a quarter": 3.1,
+    "the most that a px moves, steps": 2.6,
+    "part of the height": 0.21,
+    "under a quarter": true
+   },
+   "after the look": {
+    "height, steps": 44.2,
+    "a quarter": 11.1,
+    "the most that a px moves, steps": 8.0,
+    "part of the height": 0.18,
+    "under a quarter": true
+   },
+   "height of line 1.1, before the look": 12.4,
+   "px off the finished file": 0,
+   "word": "out"
+  },
+  "thread": {
+   "before the look": {
+    "height, steps": 60.6,
+    "a quarter": 15.2,
+    "the most that a px moves, steps": 193.4,
+    "part of the height": 3.19,
+    "under a quarter": false
+   },
+   "after the look": {
+    "height, steps": 41.3,
+    "a quarter": 10.3,
+    "the most that a px moves, steps": 90.7,
+    "part of the height": 2.2,
+    "under a quarter": false
+   },
+   "height of line 1.1, before the look": 61.0,
+   "px off the finished file": 0,
+   "word": "not ruled out"
+  }
+ }
+}
