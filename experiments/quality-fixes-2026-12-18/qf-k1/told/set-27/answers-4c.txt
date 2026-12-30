@@ -1,0 +1,7 @@
+1 | the thing | 1x | smooth pink-magenta blot at about (104, 101), on the right lobe of the pale piece in the pit; the shots have grey, grainy detail there
+2 | the thing | 1x | dim, smooth, roundish teal-green patch at about (100, 95), right below the pit, soft edge, rather larger than 24 px (some 30 to 40); the shots are plain dark there
+3 | nothing | - | right of the green glint only its soft glow fading into dark, much as in the shots; no halo with an edge that I can make out
+4 | the thing | 3x | very faint dark-teal lift above and right of the bright piece, about x 60 to 135, y 75 to 130, with a roundish outer edge; the shots show only a small green glow at the glint
+Sure: card 1 very; card 2 sure; card 3 fairly (very dark, a step of a level or two could escape me); card 4 weakly, it is at the limit of what I can see, and at 1x I would not have named it.
+Off the middle, in the picture and not in the shots: card 2 a flat teal piece at about (45, 10); card 3 a dim green blot at about (8, 172); card 4 a faint grey-teal patch at about (175, 165).
+The cards themselves: same size, border and labels on all four; the picture is smoother and the shots grainier, as the READ-ME says; nothing else that tells where a picture comes from.

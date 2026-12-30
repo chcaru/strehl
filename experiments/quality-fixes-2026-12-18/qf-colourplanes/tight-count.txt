@@ -1,0 +1,24 @@
+reader 1, beetle, harmed, 8 pages: a off faint: 1 [33]; a off plain: 1 [11]; a on faint: 3 [1, 5, 16]; c off dimmer not seen: 1 [1]; c on dimmer not seen: 1 [33]; d off: 3 [1, 5, 16]; d on: 2 [11, 33]
+   a plain patch or tint on the side with the rule: 0 of 8, 2 asked
+reader 1, beetle, partner, 8 pages: a off faint: 1 [46]; c off lacks plain: 1 [44]; d on: 3 [41, 44, 46]
+   THE CONTROL: the right side named at 3 of 8, 6 asked: the look is too weak
+reader 1, scarab, harmed, 8 pages: a off faint: 4 [14, 15, 38, 43]; a off not seen: 1 [26]; a off plain: 1 [45]; c off dimmer faint: 1 [34]; d on: 6 [14, 15, 34, 38, 43, 45]
+   a plain patch or tint on the side with the rule: 0 of 8, 2 asked
+reader 1, scarab, partner, 8 pages: a off faint: 2 [10, 37]; a off plain: 1 [28]; d on: 3 [10, 28, 37]
+   THE CONTROL: the right side named at 3 of 8, 6 asked: the look is too weak
+reader 1, small lights of the scarab, harmed, 8 pages: a off faint: 2 [4, 8]; a off plain: 1 [23]; c on dimmer faint: 2 [4, 23]; c on dimmer not seen: 1 [12]; d on: 3 [8, 23, 36]
+   the rule side plainly lacks a light that both shots have: 0 of 8, 2 asked
+reader 1, small lights of the scarab, partner, 8 pages: a off plain: 2 [21, 32]; a on faint: 1 [2]; c off dimmer faint: 2 [21, 32]; c off dimmer plain: 1 [40]; c off lacks plain: 2 [2, 29]; d on: 5 [2, 21, 29, 32, 40]
+   THE CONTROL: the right side named at 5 of 8, 6 asked: the look is too weak
+reader 2, beetle, harmed, 8 pages: a off faint: 2 [11, 33]; a on faint: 4 [1, 5, 16, 24]; d off: 3 [1, 5, 24]; d on: 2 [11, 33]
+   a plain patch or tint on the side with the rule: 0 of 8, 2 asked
+reader 2, beetle, partner, 8 pages: a off faint: 2 [44, 46]; a off not seen: 1 [9]; a on faint: 1 [30]; c off lacks plain: 1 [44]; d on: 4 [9, 41, 44, 46]
+   THE CONTROL: the right side named at 4 of 8, 6 asked: the look is too weak
+reader 2, scarab, harmed, 8 pages: a off faint: 4 [14, 15, 38, 43]; a off plain: 1 [45]; c off dimmer faint: 1 [34]; d on: 6 [14, 15, 34, 38, 43, 45]
+   a plain patch or tint on the side with the rule: 0 of 8, 2 asked
+reader 2, scarab, partner, 8 pages: a off faint: 1 [37]; a off plain: 2 [10, 28]; d on: 3 [10, 28, 37]
+   THE CONTROL: the right side named at 3 of 8, 6 asked: the look is too weak
+reader 2, small lights of the scarab, harmed, 8 pages: a off faint: 2 [4, 8]; a off plain: 1 [23]; c on dimmer faint: 1 [4]; d on: 4 [4, 8, 12, 23]
+   the rule side plainly lacks a light that both shots have: 0 of 8, 2 asked
+reader 2, small lights of the scarab, partner, 8 pages: a off plain: 3 [21, 32, 40]; a on faint: 1 [29]; a on plain: 1 [2]; c off dimmer faint: 1 [21]; c off dimmer plain: 2 [32, 40]; c off lacks plain: 2 [2, 29]; d on: 5 [2, 21, 29, 32, 40]
+   THE CONTROL: the right side named at 5 of 8, 6 asked: the look is too weak

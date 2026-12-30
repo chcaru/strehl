@@ -1,0 +1,7 @@
+1 | the thing | 1x | smooth pink-magenta blot at about (101,101), some 12 by 18 px, on the top of the pale piece in the pit; the shots show pale grains there
+2 | the thing | 1x | dim blue-grey halo over and right of the two bright knobs, round outer edge from about (60,82) over (100,80) to (120,130); faint at 1x, clear at 3x; the shots have only a soft green glow without an edge
+3 | something else | 1x | dim smooth grey-blue haze without grain, about x 75 to 115, y 78 to 130, soft-edged, larger and greyer than a round teal piece of 24 px; the shots are dark with fine grain there; faint at 1x, clearer at 3x
+4 | nothing | - | right of the green glint only its own soft glow, as in the shots, then even dark; no halo with an edge (away from that spot, left of the glint in the hollow, the picture has a red-brown smear at about (60,112) and a flat green patch at about (57,128) that the shots do not have)
+Sure: card 1 very sure; card 2 sure; card 3 sure that a haze is there, less sure whether it is the thing the words mean (size and colour do not fit); card 4 fairly sure for the spot right of the glint, sure of the two patches left of it.
+Also seen on card 3, far from the middle: a flat teal patch with an edge at about (45,11), some 22 by 10 px, not in the shots; I did not count it as the thing.
+Cards themselves: all four have the same size, labels, borders and ticks; nothing on them tells where a picture comes from.

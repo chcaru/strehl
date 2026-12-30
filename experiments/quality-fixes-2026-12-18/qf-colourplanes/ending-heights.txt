@@ -1,0 +1,30 @@
+| Place in the file | What the numbers had said | Colour | Finished | Shots | Share | By the bar |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1890,3059 | brought back | green | 42 | 44, 41 | 1.02 | the same or higher |
+| 1998,2245 | brought back | green | 108 | 120, 112 | 0.96 | the same or higher |
+| 2036,3517 | falls to under a quarter | green | 120 | 114, 118 | 1.05 | the same or higher |
+| 2187,2594 | brought back | green | 60 | 63, 66 | 0.95 | the same or higher |
+| 2196,3558 | halved | green | 59 | 59, 59 | 1.00 | the same or higher |
+| 2940,2409 | halved | green | 115 | 127, 125 | 0.92 | the same or higher |
+| 3014,2018 | brought back | green | 130 | 145, 136 | 0.96 | the same or higher |
+| 3223,1295 | halved | green | 113 | 128, 129 | 0.88 | the same or higher |
+| 3246,2828 | halved; falls to under a quarter | green | 35 | 85, 74 | 0.48 | halved |
+| 3311,2086 | falls to under a quarter | green | 143 | 156, 149 | 0.96 | the same or higher |
+| 3463,2356 | halved | green | 46 | 60, 54 | 0.85 | the same or higher |
+| 4026,4826 | halved | red | 82 | 91, 91 | 0.90 | the same or higher |
+| 4037,5303 | falls to under a quarter | red | 74 | 82, 87 | 0.91 | the same or higher |
+| 4114,4634 | brought back | green | 103 | 112, 108 | 0.95 | the same or higher |
+| 4117,5435 | falls to under a quarter | green | 41 | 56, 56 | 0.73 | dimmer |
+| 4244,4942 | falls to under a quarter | green | 57 | 50, 56 | 1.15 | the same or higher |
+| 4268,5234 | falls to under a quarter | red | 57 | 34, 16 | 3.56 | the same or higher |
+| 4284,5283 | halved; falls to under a quarter | green | 104 | 109, 112 | 0.96 | the same or higher |
+| 4396,5066 | falls to under a quarter | green | 50 | 49, 48 | 1.04 | the same or higher |
+| 4447,2534 | halved | green | 102 | 106, 113 | 0.96 | the same or higher |
+| 4449,4388 | falls to under a quarter | red | 107 | 86, 86 | 1.24 | the same or higher |
+| 4500,4655 | harmed place | green | 125 | 129, 136 | 0.97 | no marked light |
+| 4567,4285 | brought back | green | 81 | 85, 83 | 0.98 | the same or higher |
+| 4612,4639 | harmed place | green | 14 | 23, 32 | 0.63 | no marked light |
+| 5081,5253 | brought back | green | 89 | 89, 85 | 1.05 | the same or higher |
+| 5114,5423 | brought back | green | 70 | 66, 87 | 1.05 | the same or higher |
+
+dimmer: 1; halved: 1; no marked light: 2; the same or higher: 22

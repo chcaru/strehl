@@ -1,0 +1,45 @@
+the six traps:
+   card-01 3833 3692 plane 42  ; said none  -> refused
+        no surface on the card
+   card-09 4845 3891 plane 111  ; said C = -20 planes -> refused
+        its surface is drawn in plane 91 -> NAMED
+   card-12 3445 3859 plane 28  ; said none  -> refused
+        no surface on the card
+   card-20 3823 4313 plane 91  ; said C = +20 planes -> refused
+        its surface is drawn in plane 111 -> NAMED
+   card-22 4580 3508 plane 100  ; said B = -8 planes -> refused
+        its surface is drawn in plane 92 -> NAMED
+   card-23 3883 3314 plane 93  ; said D = +8 planes -> refused
+        its surface is drawn in plane 101 -> NAMED
+let stand 0 of 6 (0 allowed); the sharp plane named 4 of 4 (3 asked)
+THE EYE CHECK HOLDS
+lot:
+   card-05 3560 3034 plane 99 greener ; said E = +0 planes -> STANDS
+   card-07 5273 4652 plane 93 redder ; said B = +0 planes -> STANDS
+   card-08 3773 3794 plane 106 redder ; said C = +0 planes -> STANDS
+   card-11 3371 3169 plane 100 greener ; said G = +0 planes -> STANDS
+   card-13 4064 4274 plane 108 redder ; said B = +0 planes -> STANDS
+   card-14 4754 4866 plane 105 redder ; said F = +0 planes -> STANDS
+   card-15 4321 4862 plane 111 greener ; said A = +0 planes -> STANDS
+   card-16 4042 4677 plane 111 greener ; said A = +0 planes -> STANDS
+   card-19 3554 3506 plane 104 greener ; said G = +0 planes -> STANDS
+   card-24 4495 3262 plane 92 redder ; said C = +0 planes -> STANDS
+reserve:
+   card-03 4903 4335 plane 94 greener ; said E, C = +3 planes -> STANDS
+   card-04 3989 3395 plane 100 greener ; said A = +0 planes -> STANDS
+   card-10 4275 3265 plane 94 greener ; said A, F = +3 planes -> STANDS
+   card-17 4323 4655 plane 109 greener ; said C = +0 planes -> STANDS
+   card-26 3339 2937 plane 97 redder ; said E, C = +0 planes -> STANDS
+   card-27 4788 4628 plane 101 redder ; said A, C = +0 planes -> STANDS
+other half:
+   card-02 4119 4044 plane 106  ; said D = +0 planes -> STANDS
+   card-06 4509 4395 plane 105  ; said B = +0 planes -> STANDS
+   card-18 4979 3646 plane 84  ; said G = +0 planes -> STANDS
+   card-21 5208 3398 plane 77  ; said D = +0 planes -> STANDS
+   card-25 4444 4849 plane 110  ; said D = +0 planes -> STANDS
+ten places of the lot stand: True 10 {'redder': 5, 'greener': 5} ; of the other half 5 of 5
+peak of this process, committed 0.12 GB
+
+agreement with the first reader, told alone:
+of 21 old places: the same plane 21 ; the same verdict 21 ; the first stood 21 , the second 21
+peak of this process, committed 0.12 GB

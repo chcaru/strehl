@@ -1,0 +1,17 @@
+[
+ {"name": "haze", "x": 5041, "y": 3535, "w": 30, "h": 40, "stepped": false, "by": "the lead's readers"},
+ {"name": "stump", "x": 4985, "y": 3635, "w": 45, "h": 60, "stepped": false, "by": "the lead's readers"},
+ {"name": "strip", "x": 4294, "y": 3641, "w": 30, "h": 16, "stepped": false, "by": "the lead's readers"},
+ {"name": "sliver", "x": 3914, "y": 3586, "w": 26, "h": 20, "stepped": false, "by": "the lead's readers"},
+ {"name": "(i)", "x": 4045, "y": 3560, "w": 60, "h": 60, "stepped": false, "by": "the lead's readers"},
+ {"name": "(ii)", "x": 4898, "y": 3593, "w": 40, "h": 80, "stepped": false, "by": "the lead's readers"},
+ {"name": "orange crumb, flat", "x": 4956, "y": 3558, "w": 30, "h": 28, "stepped": false, "by": "the author's eye, beside the shot"},
+ {"name": "pale pieces at the glint", "x": 4312, "y": 3228, "w": 18, "h": 26, "stepped": true, "by": "the lead's readers"},
+ {"name": "pale pieces at the glint", "x": 4335, "y": 3286, "w": 20, "h": 30, "stepped": true, "by": "the author's eye, beside the shot"},
+ {"name": "blue piece", "x": 4678, "y": 4249, "w": 26, "h": 32, "stepped": true, "by": "the lead's readers"},
+ {"name": "green pieces at the pit", "x": 4548, "y": 3045, "w": 24, "h": 12, "stepped": true, "by": "the lead's readers"},
+ {"name": "green pieces at the pit", "x": 4483, "y": 3057, "w": 24, "h": 12, "stepped": true, "by": "the lead's readers"},
+ {"name": "cuts and black px in the white", "x": 4341, "y": 4072, "w": 54, "h": 16, "stepped": true, "by": "the author's eye, beside the shot"},
+ {"name": "cuts and black px in the white", "x": 4293, "y": 4081, "w": 20, "h": 16, "stepped": true, "by": "the author's eye, beside the shot"},
+ {"name": "cuts and black px in the white", "x": 4272, "y": 4064, "w": 24, "h": 16, "stepped": true, "by": "the author's eye, beside the shot"}
+]

@@ -1,0 +1,22 @@
+beetle, merge: haze rule on; 25600 cells, 24513 of them inside the outline
+   faint green, 4 to 16: 1596 cells in place, 1590 under 100 steps; inside the outline 1588, of those under 100 steps 1582 of 1590
+      the chosen picture             18 cells,   0.07%: 12 under 100 steps by 0.33 L*, 6 above by the old limit; by L* at every light 16, 0.06%; loss in L*, median and 99th in 100: 0.073, 0.330
+      plain develop, +4.5           480 cells,   1.88%: 474 under 100 steps by 0.33 L*, 6 above by the old limit; by L* at every light 480, 1.88%; loss in L*, median and 99th in 100: 0.229, 0.676
+      plain, and 1.25 of relief     679 cells,   2.65%: 673 under 100 steps by 0.33 L*, 6 above by the old limit; by L* at every light 679, 2.65%; loss in L*, median and 99th in 100: 0.287, 0.845
+   strong green, 16 and more: 18973 cells in place, 13797 under 100 steps; inside the outline 18955, of those under 100 steps 13779 of 13797
+      the chosen picture           6142 cells,  23.99%: 1625 under 100 steps by 0.33 L*, 4517 above by the old limit; by L* at every light 2955, 11.54%; loss in L*, median and 99th in 100: 0.102, 1.926
+      plain develop, +4.5          7011 cells,  27.39%: 2494 under 100 steps by 0.33 L*, 4517 above by the old limit; by L* at every light 3994, 15.60%; loss in L*, median and 99th in 100: 0.133, 2.179
+      plain, and 1.25 of relief    7606 cells,  29.71%: 3089 under 100 steps by 0.33 L*, 4517 above by the old limit; by L* at every light 4990, 19.49%; loss in L*, median and 99th in 100: 0.166, 2.724
+
+beetle-older, merge: as the engine ships, no switch; 25600 cells, 24513 of them inside the outline
+   faint green, 4 to 16: 1596 cells in place, 1590 under 100 steps; inside the outline 1588, of those under 100 steps 1582 of 1590
+      the chosen picture             29 cells,   0.11%: 23 under 100 steps by 0.33 L*, 6 above by the old limit; by L* at every light 27, 0.11%; loss in L*, median and 99th in 100: 0.100, 0.368
+      plain develop, +4.5           813 cells,   3.18%: 807 under 100 steps by 0.33 L*, 6 above by the old limit; by L* at every light 813, 3.18%; loss in L*, median and 99th in 100: 0.337, 0.815
+      plain, and 1.25 of relief     984 cells,   3.84%: 978 under 100 steps by 0.33 L*, 6 above by the old limit; by L* at every light 984, 3.84%; loss in L*, median and 99th in 100: 0.421, 1.019
+   strong green, 16 and more: 18973 cells in place, 13797 under 100 steps; inside the outline 18955, of those under 100 steps 13779 of 13797
+      the chosen picture           9033 cells,  35.29%: 4466 under 100 steps by 0.33 L*, 4567 above by the old limit; by L* at every light 6558, 25.62%; loss in L*, median and 99th in 100: 0.176, 3.092
+      plain develop, +4.5         10489 cells,  40.97%: 5922 under 100 steps by 0.33 L*, 4567 above by the old limit; by L* at every light 8146, 31.82%; loss in L*, median and 99th in 100: 0.242, 3.319
+      plain, and 1.25 of relief   11084 cells,  43.30%: 6517 under 100 steps by 0.33 L*, 4567 above by the old limit; by L* at every light 9074, 35.45%; loss in L*, median and 99th in 100: 0.303, 4.148
+   a cell of 12 steps at t 6, 12, 16: chosen [0.065, 0.062, 0.112] plain [0.297, 0.286, 0.516]
+   a cell of 33 steps at t 6, 12, 16: chosen [0.131, 0.126, 0.228] plain [0.228, 0.22, 0.397]
+   a cell of 100 steps at t 6, 12, 16: chosen [0.166, 0.16, 0.288] plain [0.182, 0.175, 0.317]

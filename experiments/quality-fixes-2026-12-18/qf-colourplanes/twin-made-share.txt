@@ -1,0 +1,355 @@
+131 planes; green's noise at the four finest sizes [0.32   0.0191 0.0037 0.0009] and in the kept window [1.0752 0.0532 0.0108 0.0026]
+
+WITHOUT THE HAZE SWITCH
+ a. open ground
+   lit  today                                          worst over today: median 1.000, 99th of 100 1.000; chooses planes, by size, % 0.0 0.7 0.5 2.5 4.7 8.7 38.1 45.5
+   lit  strongest                                      worst over today: median 1.081, 99th of 100 2.065; chooses planes, by size, % 0.0 2.0 1.5 5.3 11.8 20.4 53.0 62.2
+          over 1.10: red, fine, 99th 1.12
+          over 1.10: red, coarse, 99th 2.06
+          over 1.10: blue, coarse, 99th 1.70
+          over 1.10: red less green, coarse, 99th 1.64
+          over 1.10: blue less green, coarse, 99th 1.40
+   lit  sum                                            worst over today: median 0.999, 99th of 100 1.011; chooses planes, by size, % 0.0 0.2 0.2 5.3 11.8 20.4 53.0 62.2
+   lit  MUST FAIL: strongest, red told half its noise  worst over today: median 1.200, 99th of 100 2.005; chooses planes, by size, % 1.3 4.3 3.4 5.3 11.8 20.4 53.0 62.2
+          over 1.10: red, fine, 99th 1.19
+          over 1.10: red, coarse, median 1.20
+          over 1.10: red, coarse, 99th 2.00
+          over 1.10: red less green, fine, 99th 1.15
+          over 1.10: red less green, coarse, median 1.14
+          over 1.10: red less green, coarse, 99th 1.66
+   dark today                                          worst over today: median 1.000, 99th of 100 1.000; chooses planes, by size, % 0.0 0.7 1.1 2.5 4.7 8.7 38.2 45.5
+   dark strongest                                      worst over today: median 1.094, 99th of 100 3.369; chooses planes, by size, % 0.2 2.0 3.4 5.3 11.8 20.4 53.1 62.2
+          over 1.10: red, fine, 99th 2.99
+          over 1.10: red, coarse, 99th 1.82
+          over 1.10: green, fine, 99th 1.62
+          over 1.10: blue, fine, 99th 3.37
+          over 1.10: blue, coarse, 99th 2.09
+          over 1.10: red less green, fine, 99th 2.60
+          over 1.10: red less green, coarse, 99th 1.68
+          over 1.10: blue less green, fine, 99th 3.08
+   dark sum                                            worst over today: median 1.089, 99th of 100 3.369; chooses planes, by size, % 0.2 2.0 3.4 5.3 11.8 20.4 53.1 62.2
+          over 1.10: red, fine, 99th 2.99
+          over 1.10: red, coarse, 99th 1.82
+          over 1.10: green, fine, 99th 1.62
+          over 1.10: blue, fine, 99th 3.37
+          over 1.10: blue, coarse, 99th 2.09
+          over 1.10: red less green, fine, 99th 2.60
+          over 1.10: red less green, coarse, 99th 1.64
+          over 1.10: blue less green, fine, 99th 3.08
+   dark MUST FAIL: strongest, red told half its noise  worst over today: median 1.504, 99th of 100 3.202; chooses planes, by size, % 1.9 2.0 3.4 5.3 11.8 20.4 53.1 62.2
+          over 1.10: red, fine, median 1.15
+          over 1.10: red, fine, 99th 2.53
+          over 1.10: red, coarse, median 1.50
+          over 1.10: red, coarse, 99th 1.83
+          over 1.10: green, fine, 99th 1.37
+          over 1.10: blue, fine, 99th 3.20
+          over 1.10: blue, coarse, 99th 2.01
+          over 1.10: red less green, fine, median 1.13
+   the input that must fail, lit ground: fails, as it must
+   the input that must fail, dark ground: fails, as it must
+ b. beside drawing, and what is kept, at 0.37 px a plane
+   kept of what is drawn, against the truth                                       today             strongest                   sum
+      red                                t    6                                   0.062                 0.223                 0.221
+      red                                t   12                                   0.060                 0.717                 0.714
+      red                                t   24                                   0.062                 1.027                 1.029
+      red                                t  100                                   0.062                 0.992                 0.993
+      green                              t    6                                   0.259                 0.259                 0.257
+      green                              t   12                                   0.698                 0.698                 0.695
+      green                              t   24                                   1.023                 1.023                 1.025
+      green                              t  100                                   0.993                 0.993                 0.994
+      blue                               t    6                                   0.062                 0.260                 0.259
+      blue                               t   12                                   0.062                 0.696                 0.694
+      blue                               t   24                                   0.060                 1.022                 1.022
+      blue                               t  100                                   0.061                 0.995                 0.996
+      green under bright red and blue    t    6                                   0.230                 0.375                 0.349
+      grey, red sharp before green       t   24                       0.763 1.021 0.970     0.859 0.918 0.914     0.892 0.984 0.981
+   strongest  ground beside red   t    6: worst over today's beside green: median 1.564, 99th 1.037
+   strongest  ground beside red   t   12: worst over today's beside green: median 1.723, 99th 1.319
+   strongest  ground beside red   t   24: worst over today's beside green: median 1.383, 99th 1.667
+   strongest  ground beside red   t  100: worst over today's beside green: median 1.951, 99th 1.382
+   strongest  ground beside blue  t    6: worst over today's beside green: median 1.871, 99th 1.077
+   strongest  ground beside blue  t   12: worst over today's beside green: median 1.793, 99th 0.991
+   strongest  ground beside blue  t   24: worst over today's beside green: median 1.492, 99th 1.218
+   strongest  ground beside blue  t  100: worst over today's beside green: median 1.757, 99th 1.397
+   strongest  ground beside green t    6: worst over today's there: median 1.826, 99th 1.575
+   strongest  ground beside green t   12: worst over today's there: median 1.943, 99th 1.446
+   strongest  ground beside green t   24: worst over today's there: median 1.610, 99th 1.609
+   strongest  ground beside green t  100: worst over today's there: median 1.852, 99th 1.575
+   sum        ground beside red   t    6: worst over today's beside green: median 0.957, 99th 0.748
+   sum        ground beside red   t   12: worst over today's beside green: median 0.952, 99th 0.755
+   sum        ground beside red   t   24: worst over today's beside green: median 0.909, 99th 0.862
+   sum        ground beside red   t  100: worst over today's beside green: median 0.981, 99th 0.903
+   sum        ground beside blue  t    6: worst over today's beside green: median 0.940, 99th 0.681
+   sum        ground beside blue  t   12: worst over today's beside green: median 0.952, 99th 0.839
+   sum        ground beside blue  t   24: worst over today's beside green: median 0.887, 99th 0.680
+   sum        ground beside blue  t  100: worst over today's beside green: median 0.908, 99th 0.810
+   sum        ground beside green t    6: worst over today's there: median 0.946, 99th 0.860
+   sum        ground beside green t   12: worst over today's there: median 0.935, 99th 0.893
+   sum        ground beside green t   24: worst over today's there: median 0.894, 99th 0.783
+   sum        ground beside green t  100: worst over today's there: median 0.863, 99th 0.902
+   strongest  line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.223
+   sum        line a NOT MET, line b met, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.221
+ b. beside drawing, and what is kept, at 0.43 px a plane
+   kept of what is drawn, against the truth                                       today             strongest                   sum
+      red                                t    6                                   0.053                 0.213                 0.210
+      red                                t   12                                   0.052                 0.663                 0.664
+      red                                t   24                                   0.053                 0.999                 1.000
+      red                                t  100                                   0.054                 0.980                 0.982
+      green                              t    6                                   0.249                 0.249                 0.247
+      green                              t   12                                   0.618                 0.618                 0.620
+      green                              t   24                                   0.979                 0.979                 0.980
+      green                              t  100                                   0.982                 0.982                 0.983
+      blue                               t    6                                   0.053                 0.249                 0.248
+      blue                               t   12                                   0.053                 0.618                 0.620
+      blue                               t   24                                   0.052                 0.977                 0.978
+      blue                               t  100                                   0.052                 0.985                 0.986
+      green under bright red and blue    t    6                                   0.219                 0.360                 0.330
+      grey, red sharp before green       t   24                       0.686 0.983 0.934     0.808 0.880 0.875     0.835 0.957 0.954
+   strongest  ground beside red   t    6: worst over today's beside green: median 1.363, 99th 1.220
+   strongest  ground beside red   t   12: worst over today's beside green: median 1.636, 99th 1.381
+   strongest  ground beside red   t   24: worst over today's beside green: median 1.424, 99th 1.292
+   strongest  ground beside red   t  100: worst over today's beside green: median 1.990, 99th 1.376
+   strongest  ground beside blue  t    6: worst over today's beside green: median 1.777, 99th 1.311
+   strongest  ground beside blue  t   12: worst over today's beside green: median 1.566, 99th 1.038
+   strongest  ground beside blue  t   24: worst over today's beside green: median 1.501, 99th 1.136
+   strongest  ground beside blue  t  100: worst over today's beside green: median 1.722, 99th 1.338
+   strongest  ground beside green t    6: worst over today's there: median 1.823, 99th 1.396
+   strongest  ground beside green t   12: worst over today's there: median 1.927, 99th 1.469
+   strongest  ground beside green t   24: worst over today's there: median 1.575, 99th 1.744
+   strongest  ground beside green t  100: worst over today's there: median 1.859, 99th 1.565
+   sum        ground beside red   t    6: worst over today's beside green: median 0.971, 99th 0.958
+   sum        ground beside red   t   12: worst over today's beside green: median 0.959, 99th 1.149
+   sum        ground beside red   t   24: worst over today's beside green: median 0.920, 99th 0.904
+   sum        ground beside red   t  100: worst over today's beside green: median 0.989, 99th 0.930
+   sum        ground beside blue  t    6: worst over today's beside green: median 0.954, 99th 0.923
+   sum        ground beside blue  t   12: worst over today's beside green: median 0.965, 99th 0.836
+   sum        ground beside blue  t   24: worst over today's beside green: median 0.912, 99th 0.638
+   sum        ground beside blue  t  100: worst over today's beside green: median 0.951, 99th 0.822
+   sum        ground beside green t    6: worst over today's there: median 0.957, 99th 0.848
+   sum        ground beside green t   12: worst over today's there: median 0.943, 99th 0.799
+   sum        ground beside green t   24: worst over today's there: median 0.907, 99th 0.768
+   sum        ground beside green t  100: worst over today's there: median 0.899, 99th 0.866
+   strongest  line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.213
+   sum        line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.210
+ b. beside drawing, and what is kept, at 0.86 px a plane
+   kept of what is drawn, against the truth                                       today             strongest                   sum
+      red                                t    6                                   0.026                 0.181                 0.176
+      red                                t   12                                   0.025                 0.593                 0.594
+      red                                t   24                                   0.027                 0.940                 0.940
+      red                                t  100                                   0.026                 0.988                 0.989
+      green                              t    6                                   0.212                 0.212                 0.205
+      green                              t   12                                   0.593                 0.593                 0.593
+      green                              t   24                                   0.917                 0.917                 0.919
+      green                              t  100                                   0.993                 0.993                 0.994
+      blue                               t    6                                   0.027                 0.221                 0.214
+      blue                               t   12                                   0.027                 0.559                 0.561
+      blue                               t   24                                   0.026                 0.926                 0.928
+      blue                               t  100                                   0.026                 0.997                 0.998
+      green under bright red and blue    t    6                                   0.194                 0.317                 0.269
+      grey, red sharp before green       t   24                       0.651 0.929 0.910     0.798 0.872 0.865     0.746 0.927 0.921
+   strongest  ground beside red   t    6: worst over today's beside green: median 1.205, 99th 1.216
+   strongest  ground beside red   t   12: worst over today's beside green: median 1.222, 99th 1.867
+   strongest  ground beside red   t   24: worst over today's beside green: median 1.442, 99th 1.057
+   strongest  ground beside red   t  100: worst over today's beside green: median 2.040, 99th 1.484
+   strongest  ground beside blue  t    6: worst over today's beside green: median 1.680, 99th 1.390
+   strongest  ground beside blue  t   12: worst over today's beside green: median 1.159, 99th 1.392
+   strongest  ground beside blue  t   24: worst over today's beside green: median 1.523, 99th 1.299
+   strongest  ground beside blue  t  100: worst over today's beside green: median 1.896, 99th 1.307
+   strongest  ground beside green t    6: worst over today's there: median 1.411, 99th 1.384
+   strongest  ground beside green t   12: worst over today's there: median 1.814, 99th 1.695
+   strongest  ground beside green t   24: worst over today's there: median 1.490, 99th 1.263
+   strongest  ground beside green t  100: worst over today's there: median 1.797, 99th 1.330
+   sum        ground beside red   t    6: worst over today's beside green: median 1.000, 99th 0.964
+   sum        ground beside red   t   12: worst over today's beside green: median 0.984, 99th 1.246
+   sum        ground beside red   t   24: worst over today's beside green: median 0.944, 99th 0.966
+   sum        ground beside red   t  100: worst over today's beside green: median 0.971, 99th 1.133
+   sum        ground beside blue  t    6: worst over today's beside green: median 0.985, 99th 1.040
+   sum        ground beside blue  t   12: worst over today's beside green: median 0.976, 99th 1.047
+   sum        ground beside blue  t   24: worst over today's beside green: median 0.935, 99th 0.773
+   sum        ground beside blue  t  100: worst over today's beside green: median 0.959, 99th 1.074
+   sum        ground beside green t    6: worst over today's there: median 0.985, 99th 0.911
+   sum        ground beside green t   12: worst over today's there: median 0.954, 99th 0.936
+   sum        ground beside green t   24: worst over today's there: median 0.945, 99th 0.737
+   sum        ground beside green t  100: worst over today's there: median 0.921, 99th 1.262
+   strongest  line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.181
+   sum        line a NOT MET, line b NOT MET, keeps enough NO, the hard tiles met; its worst at 6 and 12: 0.176
+
+WITH IT
+ a. open ground
+   lit  today                                          worst over today: median 1.000, 99th of 100 1.000; chooses planes, by size, % 0.0 0.7 0.5 2.5 4.7 8.7 38.1 45.5
+   lit  strongest                                      worst over today: median 1.081, 99th of 100 2.065; chooses planes, by size, % 0.0 2.0 1.5 5.3 11.8 20.4 53.0 62.2
+          over 1.10: red, fine, 99th 1.12
+          over 1.10: red, coarse, 99th 2.06
+          over 1.10: blue, coarse, 99th 1.70
+          over 1.10: red less green, coarse, 99th 1.64
+          over 1.10: blue less green, coarse, 99th 1.40
+   lit  sum                                            worst over today: median 0.999, 99th of 100 1.011; chooses planes, by size, % 0.0 0.2 0.2 5.3 11.8 20.4 53.0 62.2
+   lit  MUST FAIL: strongest, red told half its noise  worst over today: median 1.200, 99th of 100 2.005; chooses planes, by size, % 1.3 4.3 3.4 5.3 11.8 20.4 53.0 62.2
+          over 1.10: red, fine, 99th 1.19
+          over 1.10: red, coarse, median 1.20
+          over 1.10: red, coarse, 99th 2.00
+          over 1.10: red less green, fine, 99th 1.15
+          over 1.10: red less green, coarse, median 1.14
+          over 1.10: red less green, coarse, 99th 1.66
+   dark today                                          worst over today: median 1.000, 99th of 100 1.000; chooses planes, by size, % 0.0 0.7 1.1 2.5 4.7 8.7 38.2 45.5
+   dark strongest                                      worst over today: median 1.094, 99th of 100 3.369; chooses planes, by size, % 0.2 2.0 3.4 5.3 11.8 20.4 53.1 62.2
+          over 1.10: red, fine, 99th 2.99
+          over 1.10: red, coarse, 99th 1.82
+          over 1.10: green, fine, 99th 1.62
+          over 1.10: blue, fine, 99th 3.37
+          over 1.10: blue, coarse, 99th 2.09
+          over 1.10: red less green, fine, 99th 2.60
+          over 1.10: red less green, coarse, 99th 1.68
+          over 1.10: blue less green, fine, 99th 3.08
+   dark sum                                            worst over today: median 1.089, 99th of 100 3.369; chooses planes, by size, % 0.2 2.0 3.4 5.3 11.8 20.4 53.1 62.2
+          over 1.10: red, fine, 99th 2.99
+          over 1.10: red, coarse, 99th 1.82
+          over 1.10: green, fine, 99th 1.62
+          over 1.10: blue, fine, 99th 3.37
+          over 1.10: blue, coarse, 99th 2.09
+          over 1.10: red less green, fine, 99th 2.60
+          over 1.10: red less green, coarse, 99th 1.64
+          over 1.10: blue less green, fine, 99th 3.08
+   dark MUST FAIL: strongest, red told half its noise  worst over today: median 1.503, 99th of 100 3.202; chooses planes, by size, % 1.9 2.0 3.4 5.3 11.8 20.4 53.1 62.2
+          over 1.10: red, fine, median 1.15
+          over 1.10: red, fine, 99th 2.53
+          over 1.10: red, coarse, median 1.50
+          over 1.10: red, coarse, 99th 1.83
+          over 1.10: green, fine, 99th 1.37
+          over 1.10: blue, fine, 99th 3.20
+          over 1.10: blue, coarse, 99th 2.00
+          over 1.10: red less green, fine, median 1.13
+   the input that must fail, lit ground: fails, as it must
+   the input that must fail, dark ground: fails, as it must
+ b. beside drawing, and what is kept, at 0.37 px a plane
+   kept of what is drawn, against the truth                                       today             strongest                   sum
+      red                                t    6                                   0.062                 0.223                 0.221
+      red                                t   12                                   0.060                 0.717                 0.714
+      red                                t   24                                   0.062                 1.027                 1.029
+      red                                t  100                                   0.062                 0.992                 0.993
+      green                              t    6                                   0.259                 0.259                 0.257
+      green                              t   12                                   0.698                 0.698                 0.695
+      green                              t   24                                   1.023                 1.023                 1.025
+      green                              t  100                                   0.993                 0.993                 0.994
+      blue                               t    6                                   0.062                 0.260                 0.259
+      blue                               t   12                                   0.062                 0.696                 0.694
+      blue                               t   24                                   0.060                 1.022                 1.022
+      blue                               t  100                                   0.061                 0.995                 0.996
+      green under bright red and blue    t    6                                   0.230                 0.375                 0.349
+      grey, red sharp before green       t   24                       0.763 1.021 0.970     0.859 0.918 0.914     0.892 0.984 0.981
+   strongest  ground beside red   t    6: worst over today's beside green: median 1.564, 99th 1.037
+   strongest  ground beside red   t   12: worst over today's beside green: median 1.723, 99th 1.319
+   strongest  ground beside red   t   24: worst over today's beside green: median 1.384, 99th 1.667
+   strongest  ground beside red   t  100: worst over today's beside green: median 1.977, 99th 1.382
+   strongest  ground beside blue  t    6: worst over today's beside green: median 1.871, 99th 1.077
+   strongest  ground beside blue  t   12: worst over today's beside green: median 1.793, 99th 0.991
+   strongest  ground beside blue  t   24: worst over today's beside green: median 1.492, 99th 1.218
+   strongest  ground beside blue  t  100: worst over today's beside green: median 1.753, 99th 1.396
+   strongest  ground beside green t    6: worst over today's there: median 1.826, 99th 1.575
+   strongest  ground beside green t   12: worst over today's there: median 1.943, 99th 1.446
+   strongest  ground beside green t   24: worst over today's there: median 1.610, 99th 1.609
+   strongest  ground beside green t  100: worst over today's there: median 1.858, 99th 1.574
+   sum        ground beside red   t    6: worst over today's beside green: median 0.957, 99th 0.748
+   sum        ground beside red   t   12: worst over today's beside green: median 0.952, 99th 0.755
+   sum        ground beside red   t   24: worst over today's beside green: median 0.909, 99th 0.862
+   sum        ground beside red   t  100: worst over today's beside green: median 0.981, 99th 0.901
+   sum        ground beside blue  t    6: worst over today's beside green: median 0.940, 99th 0.681
+   sum        ground beside blue  t   12: worst over today's beside green: median 0.952, 99th 0.839
+   sum        ground beside blue  t   24: worst over today's beside green: median 0.887, 99th 0.680
+   sum        ground beside blue  t  100: worst over today's beside green: median 0.908, 99th 0.798
+   sum        ground beside green t    6: worst over today's there: median 0.946, 99th 0.860
+   sum        ground beside green t   12: worst over today's there: median 0.935, 99th 0.893
+   sum        ground beside green t   24: worst over today's there: median 0.894, 99th 0.783
+   sum        ground beside green t  100: worst over today's there: median 0.863, 99th 0.899
+   strongest  line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.223
+   sum        line a NOT MET, line b met, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.221
+ b. beside drawing, and what is kept, at 0.43 px a plane
+   kept of what is drawn, against the truth                                       today             strongest                   sum
+      red                                t    6                                   0.053                 0.213                 0.210
+      red                                t   12                                   0.052                 0.663                 0.664
+      red                                t   24                                   0.053                 0.999                 1.000
+      red                                t  100                                   0.054                 0.981                 0.982
+      green                              t    6                                   0.249                 0.249                 0.247
+      green                              t   12                                   0.618                 0.618                 0.620
+      green                              t   24                                   0.979                 0.979                 0.980
+      green                              t  100                                   0.982                 0.982                 0.983
+      blue                               t    6                                   0.053                 0.249                 0.248
+      blue                               t   12                                   0.053                 0.618                 0.620
+      blue                               t   24                                   0.052                 0.977                 0.978
+      blue                               t  100                                   0.052                 0.985                 0.986
+      green under bright red and blue    t    6                                   0.219                 0.360                 0.330
+      grey, red sharp before green       t   24                       0.686 0.983 0.934     0.808 0.880 0.875     0.835 0.957 0.954
+   strongest  ground beside red   t    6: worst over today's beside green: median 1.363, 99th 1.220
+   strongest  ground beside red   t   12: worst over today's beside green: median 1.636, 99th 1.381
+   strongest  ground beside red   t   24: worst over today's beside green: median 1.424, 99th 1.292
+   strongest  ground beside red   t  100: worst over today's beside green: median 1.991, 99th 1.376
+   strongest  ground beside blue  t    6: worst over today's beside green: median 1.777, 99th 1.311
+   strongest  ground beside blue  t   12: worst over today's beside green: median 1.566, 99th 1.038
+   strongest  ground beside blue  t   24: worst over today's beside green: median 1.501, 99th 1.136
+   strongest  ground beside blue  t  100: worst over today's beside green: median 1.718, 99th 1.338
+   strongest  ground beside green t    6: worst over today's there: median 1.823, 99th 1.396
+   strongest  ground beside green t   12: worst over today's there: median 1.927, 99th 1.469
+   strongest  ground beside green t   24: worst over today's there: median 1.575, 99th 1.744
+   strongest  ground beside green t  100: worst over today's there: median 1.866, 99th 1.560
+   sum        ground beside red   t    6: worst over today's beside green: median 0.971, 99th 0.958
+   sum        ground beside red   t   12: worst over today's beside green: median 0.959, 99th 1.149
+   sum        ground beside red   t   24: worst over today's beside green: median 0.920, 99th 0.904
+   sum        ground beside red   t  100: worst over today's beside green: median 0.989, 99th 0.924
+   sum        ground beside blue  t    6: worst over today's beside green: median 0.954, 99th 0.923
+   sum        ground beside blue  t   12: worst over today's beside green: median 0.965, 99th 0.836
+   sum        ground beside blue  t   24: worst over today's beside green: median 0.912, 99th 0.638
+   sum        ground beside blue  t  100: worst over today's beside green: median 0.951, 99th 0.808
+   sum        ground beside green t    6: worst over today's there: median 0.957, 99th 0.848
+   sum        ground beside green t   12: worst over today's there: median 0.943, 99th 0.799
+   sum        ground beside green t   24: worst over today's there: median 0.907, 99th 0.768
+   sum        ground beside green t  100: worst over today's there: median 0.899, 99th 0.865
+   strongest  line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.213
+   sum        line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.210
+ b. beside drawing, and what is kept, at 0.86 px a plane
+   kept of what is drawn, against the truth                                       today             strongest                   sum
+      red                                t    6                                   0.026                 0.181                 0.176
+      red                                t   12                                   0.025                 0.593                 0.594
+      red                                t   24                                   0.027                 0.940                 0.940
+      red                                t  100                                   0.026                 0.988                 0.989
+      green                              t    6                                   0.212                 0.212                 0.205
+      green                              t   12                                   0.593                 0.593                 0.593
+      green                              t   24                                   0.917                 0.917                 0.919
+      green                              t  100                                   0.993                 0.993                 0.994
+      blue                               t    6                                   0.027                 0.221                 0.214
+      blue                               t   12                                   0.027                 0.559                 0.561
+      blue                               t   24                                   0.026                 0.926                 0.928
+      blue                               t  100                                   0.026                 0.998                 0.999
+      green under bright red and blue    t    6                                   0.194                 0.317                 0.269
+      grey, red sharp before green       t   24                       0.651 0.929 0.910     0.798 0.872 0.865     0.746 0.927 0.921
+   strongest  ground beside red   t    6: worst over today's beside green: median 1.205, 99th 1.216
+   strongest  ground beside red   t   12: worst over today's beside green: median 1.222, 99th 1.867
+   strongest  ground beside red   t   24: worst over today's beside green: median 1.443, 99th 1.057
+   strongest  ground beside red   t  100: worst over today's beside green: median 2.049, 99th 1.484
+   strongest  ground beside blue  t    6: worst over today's beside green: median 1.680, 99th 1.390
+   strongest  ground beside blue  t   12: worst over today's beside green: median 1.159, 99th 1.392
+   strongest  ground beside blue  t   24: worst over today's beside green: median 1.523, 99th 1.299
+   strongest  ground beside blue  t  100: worst over today's beside green: median 1.888, 99th 1.307
+   strongest  ground beside green t    6: worst over today's there: median 1.411, 99th 1.384
+   strongest  ground beside green t   12: worst over today's there: median 1.814, 99th 1.695
+   strongest  ground beside green t   24: worst over today's there: median 1.490, 99th 1.263
+   strongest  ground beside green t  100: worst over today's there: median 1.797, 99th 1.321
+   sum        ground beside red   t    6: worst over today's beside green: median 1.000, 99th 0.964
+   sum        ground beside red   t   12: worst over today's beside green: median 0.984, 99th 1.246
+   sum        ground beside red   t   24: worst over today's beside green: median 0.944, 99th 0.965
+   sum        ground beside red   t  100: worst over today's beside green: median 0.971, 99th 1.193
+   sum        ground beside blue  t    6: worst over today's beside green: median 0.985, 99th 1.040
+   sum        ground beside blue  t   12: worst over today's beside green: median 0.976, 99th 1.047
+   sum        ground beside blue  t   24: worst over today's beside green: median 0.935, 99th 0.773
+   sum        ground beside blue  t  100: worst over today's beside green: median 0.959, 99th 1.079
+   sum        ground beside green t    6: worst over today's there: median 0.985, 99th 0.911
+   sum        ground beside green t   12: worst over today's there: median 0.954, 99th 0.936
+   sum        ground beside green t   24: worst over today's there: median 0.945, 99th 0.737
+   sum        ground beside green t  100: worst over today's there: median 0.921, 99th 1.260
+   strongest  line a NOT MET, line b NOT MET, keeps enough yes, the hard tiles NOT MET; its worst at 6 and 12: 0.181
+   sum        line a NOT MET, line b NOT MET, keeps enough NO, the hard tiles met; its worst at 6 and 12: 0.176
+
+its worst step at 6 and 12, by recipe and blur
+   strongest  [0.223, 0.213, 0.181, 0.223, 0.213, 0.181]; every line met everywhere: NO
+   sum        [0.221, 0.21, 0.176, 0.221, 0.21, 0.176]; every line met everywhere: NO
+THE RULE THAT GOES TO THE ANIMALS: none; the trial ends here
+exit 0

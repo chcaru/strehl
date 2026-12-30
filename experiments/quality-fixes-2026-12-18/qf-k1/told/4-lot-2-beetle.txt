@@ -1,0 +1,44 @@
+bench: another build filled this window: fold, finish and why want filled_by='de6b1b86df55', for a look only
+beetle : pieces 650 ; left out {'under 20 px': 5179, 'near the two spots': 7, 'a colour that does not lack': 2} ; falling px in them 285722
+   one depth 504 pieces, 142661 px, 49.9 in 100 of the falling px; by the brightest {'greener': 347, 'redder': 8, 'alike': 149} ; px of a piece, the middle and the most 41 13393
+   no one depth 140 pieces, 142904 px, 50.0 in 100 of the falling px; by the brightest {'greener': 109, 'redder': 3, 'alike': 28} ; px of a piece, the middle and the most 293 11287
+   two answers 6 pieces, 157 px, 0.1 in 100 of the falling px; by the brightest {'greener': 5, 'redder': 0, 'alike': 1} ; px of a piece, the middle and the most 24 39
+   in reserve, redder 2 ; greener 4 ; the lot has 10
+   of the other half 143061 falling px; five by lot, passed over for want of one depth in the disc 1
+   quiet places 10 ; passed over by the rule 2
+   discs of glints by the sign: found 2 of 2, looked at 28
+   {'x': 4754, 'y': 4866, 'px': 21, 'first': 105, 'sharpest': 105, 'within': 1.0, 'group': 'one depth', 'sort': 'redder', 'missing': [60.3, 549.2, 222.5], 'pair': [154.0, 1270.5, 486.0], 'greatest': [1515.0, 9553.0, 4632.0], 'q': 5643, 'role': 'lot', 'wrong': 78}
+   {'x': 3773, 'y': 3794, 'px': 22, 'first': 106, 'sharpest': 106, 'within': 1.0, 'group': 'one depth', 'sort': 'redder', 'missing': [9.7, 26.5, 13.5], 'pair': [14.8, 41.2, 20.2], 'greatest': [169.0, 364.0, 168.5], 'q': 2344, 'role': 'lot', 'wrong': 71}
+   {'x': 5273, 'y': 4652, 'px': 96, 'first': 93, 'sharpest': 94, 'within': 1.0, 'group': 'one depth', 'sort': 'redder', 'missing': [9.1, 24.0, 25.6], 'pair': [15.0, 51.5, 31.5], 'greatest': [124.5, 335.0, 260.5], 'q': 4717, 'role': 'lot', 'wrong': 113}
+   {'x': 4495, 'y': 3262, 'px': 37, 'first': 92, 'sharpest': 93, 'within': 1.0, 'group': 'one depth', 'sort': 'redder', 'missing': [13.1, 26.2, 8.7], 'pair': [20.5, 64.5, 24.0], 'greatest': [197.0, 446.0, 149.0], 'q': 855, 'role': 'lot', 'wrong': 71}
+   {'x': 4064, 'y': 4274, 'px': 64, 'first': 108, 'sharpest': 109, 'within': 1.0, 'group': 'one depth', 'sort': 'redder', 'missing': [13.2, 49.2, 24.8], 'pair': [25.0, 105.8, 55.8], 'greatest': [123.0, 386.0, 223.5], 'q': 3675, 'role': 'lot', 'wrong': 78}
+   {'x': 3560, 'y': 3034, 'px': 66, 'first': 99, 'sharpest': 100, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [41.3, 296.5, 101.3], 'pair': [13.5, 43.5, 19.0], 'greatest': [123.0, 815.0, 285.5], 'q': 371, 'role': 'lot', 'wrong': 78}
+   {'x': 3371, 'y': 3169, 'px': 35, 'first': 100, 'sharpest': 101, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [5.8, 18.1, 6.0], 'pair': [16.0, 33.5, 15.0], 'greatest': [98.0, 288.0, 89.0], 'q': 651, 'role': 'lot', 'wrong': 78}
+   {'x': 4321, 'y': 4862, 'px': 38, 'first': 111, 'sharpest': 111, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [2.0, 17.1, 6.1], 'pair': [13.5, 39.2, 22.5], 'greatest': [143.5, 761.5, 358.0], 'q': 5589, 'role': 'lot', 'wrong': 78}
+   {'x': 4042, 'y': 4677, 'px': 59, 'first': 111, 'sharpest': 112, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [7.1, 23.2, 10.5], 'pair': [16.0, 39.5, 19.0], 'greatest': [57.0, 195.0, 80.0], 'q': 4823, 'role': 'lot', 'wrong': 78}
+   {'x': 3554, 'y': 3506, 'px': 22, 'first': 104, 'sharpest': 105, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [10.7, 51.5, 19.9], 'pair': [15.5, 44.2, 19.2], 'greatest': [66.5, 292.0, 91.5], 'q': 1343, 'role': 'lot', 'wrong': 71}
+   {'x': 4788, 'y': 4628, 'px': 31, 'first': 101, 'sharpest': 102, 'within': 1.0, 'group': 'one depth', 'sort': 'redder', 'missing': [23.1, 50.7, 24.8], 'pair': [40.5, 134.5, 70.5], 'greatest': [200.0, 483.0, 226.0], 'q': 4645, 'role': 'reserve', 'wrong': 71}
+   {'x': 3339, 'y': 2937, 'px': 21, 'first': 97, 'sharpest': 98, 'within': 1.0, 'group': 'one depth', 'sort': 'redder', 'missing': [4.7, 18.7, 8.4], 'pair': [7.0, 32.5, 13.0], 'greatest': [73.0, 246.0, 84.0], 'q': 184, 'role': 'reserve', 'wrong': 71}
+   {'x': 4903, 'y': 4335, 'px': 42, 'first': 94, 'sharpest': 96, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [7.1, 27.6, 17.6], 'pair': [16.0, 37.8, 19.0], 'greatest': [110.0, 332.0, 172.5], 'q': 3827, 'role': 'reserve', 'wrong': 71}
+   {'x': 3989, 'y': 3395, 'px': 39, 'first': 100, 'sharpest': 101, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [13.4, 30.3, 13.5], 'pair': [16.5, 51.5, 22.5], 'greatest': [102.0, 476.0, 170.0], 'q': 1136, 'role': 'reserve', 'wrong': 71}
+   {'x': 4275, 'y': 3265, 'px': 39, 'first': 94, 'sharpest': 96, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [67.0, 574.0, 185.6], 'pair': [166.0, 871.0, 356.0], 'greatest': [997.0, 7091.0, 2268.0], 'q': 871, 'role': 'reserve', 'wrong': 71}
+   {'x': 4323, 'y': 4655, 'px': 29, 'first': 109, 'sharpest': 110, 'within': 1.0, 'group': 'one depth', 'sort': 'greener', 'missing': [2.3, 14.1, 7.0], 'pair': [11.0, 37.5, 20.0], 'greatest': [152.0, 680.0, 351.0], 'q': 4740, 'role': 'reserve', 'wrong': 71}
+   {'x': 4979, 'y': 3646, 'first': 84, 'sharpest': 84, 'within': 1.0, 'map': 83, 'role': 'other half', 'pair': [50.0, 138.0, 53.0], 'wrong': 106}
+   {'x': 4119, 'y': 4044, 'first': 106, 'sharpest': 106, 'within': 1.0, 'map': 105, 'role': 'other half', 'pair': [9.0, 30.0, 19.0], 'wrong': 78}
+   {'x': 4509, 'y': 4395, 'first': 105, 'sharpest': 105, 'within': 0.98, 'map': 104, 'role': 'other half', 'pair': [21.0, 65.5, 40.0], 'wrong': 78}
+   {'x': 4444, 'y': 4849, 'first': 110, 'sharpest': 110, 'within': 1.0, 'map': 109, 'role': 'other half', 'pair': [70.0, 341.5, 169.5], 'wrong': 78}
+   {'x': 5208, 'y': 3398, 'first': 77, 'sharpest': 77, 'within': 0.97, 'map': 76, 'role': 'other half', 'pair': [13.5, 47.5, 22.0], 'wrong': 97}
+   {'x': 4693, 'y': 4676, 'first': 104, 'sharpest': 105, 'within': 1.0, 'role': 'quiet', 'pair': [35.0, 117.5, 68.0]}
+   {'x': 3901, 'y': 3706, 'first': 104, 'sharpest': 105, 'within': 1.0, 'role': 'quiet', 'pair': [29.5, 116.5, 40.0]}
+   {'x': 4187, 'y': 3939, 'first': 102, 'sharpest': 103, 'within': 1.0, 'role': 'quiet', 'pair': [178.0, 381.5, 111.5]}
+   {'x': 3857, 'y': 3438, 'first': 102, 'sharpest': 102, 'within': 1.0, 'role': 'quiet', 'pair': [13.5, 50.5, 20.0]}
+   {'x': 3376, 'y': 3439, 'first': 103, 'sharpest': 104, 'within': 1.0, 'role': 'quiet', 'pair': [285.5, 586.5, 219.0]}
+   {'x': 5107, 'y': 3146, 'first': 71, 'sharpest': 72, 'within': 1.0, 'role': 'quiet', 'pair': [146.5, 310.0, 172.0]}
+   {'x': 4619, 'y': 3803, 'first': 94, 'sharpest': 94, 'within': 0.914, 'role': 'quiet', 'pair': [406.0, 1830.0, 570.5]}
+   {'x': 4870, 'y': 3005, 'first': 78, 'sharpest': 78, 'within': 1.0, 'role': 'quiet', 'pair': [118.0, 163.0, 73.0]}
+   {'x': 4336, 'y': 3923, 'first': 100, 'sharpest': 101, 'within': 1.0, 'role': 'quiet', 'pair': [476.0, 661.5, 176.5]}
+   {'x': 3368, 'y': 4716, 'first': 113, 'sharpest': 114, 'within': 1.0, 'role': 'quiet', 'pair': [173.5, 613.5, 196.0]}
+   {'x': 4898, 'y': 3593, 'first': 12, 'map': 86, 'light': [1705.0, 19.0], 'role': 'must be refused'}
+   {'x': 5247, 'y': 3063, 'first': 17, 'map': 64, 'light': [186.0, 6.0], 'role': 'must be refused'}
+   {'x': 4521, 'y': 2958, 'first': 56, 'map': 86, 'light': [250.0, 9.0], 'role': 'must be refused'}
+peak of this process, committed 0.47 GB

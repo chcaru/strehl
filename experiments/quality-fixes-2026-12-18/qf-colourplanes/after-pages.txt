@@ -1,0 +1,22 @@
+01 by lot          cells in place 430; by 10 points farther   3, nearer 164; by L* farther   3, nearer 105; the marked cell: off by 19% without and 23% with, 0.14 and 0.59 L*
+02 by lot          cells in place 500; by 10 points farther   0, nearer  27; by L* farther   0, nearer  15; the marked cell: off by 10% without and 11% with, 0.19 and 0.20 L*
+03 worst           cells in place 505; by 10 points farther  12, nearer 300; by L* farther  15, nearer 204; the marked cell: off by 9% without and 85% with, 0.34 and 3.02 L*
+04 worst           cells in place 440; by 10 points farther   6, nearer 304; by L* farther  14, nearer 197; the marked cell: off by 13% without and 127% with, 0.20 and 3.31 L*
+05 mended          cells in place 430; by 10 points farther   0, nearer 129; by L* farther   6, nearer 149; the marked cell: off by 13% without and 12% with, 1.57 and 1.46 L*
+06 one of the seen cells in place 352; by 10 points farther   8, nearer  78; by L* farther   9, nearer  44; the marked cell: off by 23% without and 132% with, 0.12 and 1.43 L*
+07 mended          cells in place 543; by 10 points farther   4, nearer 207; by L* farther   4, nearer 165; the marked cell: off by 19% without and 10% with, 2.98 and 1.55 L*
+08 worst           cells in place 540; by 10 points farther   4, nearer 318; by L* farther   7, nearer 338; the marked cell: off by 9% without and 35% with, 1.33 and 4.61 L*
+09 by lot          cells in place 513; by 10 points farther   0, nearer  64; by L* farther   0, nearer  54; the marked cell: off by 11% without and 11% with, 1.38 and 1.63 L*
+10 by lot          cells in place 507; by 10 points farther   4, nearer 160; by L* farther   6, nearer 168; the marked cell: off by 4% without and 17% with, 0.10 and 0.83 L*
+11 by lot          cells in place 406; by 10 points farther   9, nearer 126; by L* farther  30, nearer 174; the marked cell: off by 11% without and 17% with, 1.04 and 1.65 L*
+12 one of the seen cells in place 426; by 10 points farther   0, nearer 206; by L* farther  14, nearer 235; the marked cell: off by 11% without and 15% with, 0.13 and 1.81 L*
+13 by lot          cells in place 540; by 10 points farther   0, nearer 170; by L* farther   2, nearer 204; the marked cell: off by 12% without and 16% with, 0.11 and 1.36 L*
+14 worst           cells in place 537; by 10 points farther   6, nearer 345; by L* farther  12, nearer 369; the marked cell: off by 31% without and 66% with, 2.25 and 5.60 L*
+15 by lot          cells in place 540; by 10 points farther   0, nearer  49; by L* farther   2, nearer  38; the marked cell: off by 8% without and 10% with, 0.46 and 0.53 L*
+16 one of the seen cells in place 359; by 10 points farther   1, nearer 175; by L* farther  12, nearer 224; the marked cell: off by 12% without and 19% with, 0.11 and 2.25 L*
+17 by lot          cells in place 461; by 10 points farther   9, nearer 154; by L* farther   9, nearer 121; the marked cell: off by 25% without and 18% with, 1.03 and 0.76 L*
+18 one of the seen cells in place 486; by 10 points farther  11, nearer 267; by L* farther   9, nearer 215; the marked cell: off by 25% without and 54% with, 0.57 and 1.61 L*
+19 largest         cells in place 392; by 10 points farther  18, nearer  62; by L* farther  46, nearer 108; the marked cell: off by 15% without and 23% with, 1.49 and 2.41 L*
+20 mended          cells in place 530; by 10 points farther   0, nearer  46; by L* farther   0, nearer  91; the marked cell: off by 15% without and 11% with, 0.40 and 0.42 L*
+21 one of the seen cells in place 518; by 10 points farther   6, nearer 235; by L* farther   5, nearer 146; the marked cell: off by 17% without and 40% with, 0.19 and 1.51 L*
+22 mended          cells in place 494; by 10 points farther   2, nearer  64; by L* farther   2, nearer  44; the marked cell: off by 27% without and 7% with, 1.44 and 0.41 L*

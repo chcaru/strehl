@@ -1,0 +1,33 @@
+place 2, layer-off: lies -0.02,-0.01 px from the window, sure 0.99; light [0.9980000257492065, 1.0, 0.996999979019165] of the window's own
+place 2, layer-on: lies -0.06,-0.05 px from the window, sure 0.86; light [0.9990000128746033, 1.0, 0.9980000257492065] of the window's own
+place 1, layer-off: lies -0.06,0.03 px from the window, sure 0.98; light [1.0010000467300415, 1.0, 0.996999979019165] of the window's own
+place 1, layer-on: lies 0.31,-0.07 px from the window, sure 0.81; light [1.003999948501587, 1.0010000467300415, 0.9990000128746033] of the window's own
+place 3, layer-off: lies -0.06,-0.01 px from the window, sure 0.99; light [0.9929999709129333, 0.9990000128746033, 0.9879999756813049] of the window's own
+place 3, layer-on: lies 0.23,-0.01 px from the window, sure 0.71; light [0.9959999918937683, 1.0, 0.9919999837875366] of the window's own
+share of the lower shot: fold without the rule, fold with it, layer-off, layer-on
+   1890-3059: 0.10, 0.81, 0.10, 0.10   tight page 29, a light brought back
+   1998-2245: 0.37, 0.93, 0.46, 0.46   tight page 02, a light brought back
+   2036-3517: 0.56, 0.18, 0.68, 0.68   a light that falls from half to under a quarter
+   2187-2594: 0.24, 0.65, 0.24, 0.24   tight page 35, a light brought back
+   2196-3558: 0.32, 0.08, 0.37, 0.37   tight page 03, a light halved
+   2940-2409: 0.39, 0.22, 0.42, 0.41   tight page 36, a light halved
+   3014-2018: 0.27, 0.47, 0.24, 0.24   tight page 47, a light brought back
+   3223-1295: 0.30, 0.21, 0.36, 0.36   tight page 12, a light halved
+   3246-2828: 1.04, 0.35, 1.11, 1.11   tight page 23, a light halved; a light that falls from half to under a quarter
+   3311-2086: 0.85, 0.71, 1.03, 1.03   a light that falls from half to under a quarter
+   3463-2356: 0.52, 0.15, 0.59, 0.59   tight page 08, a light halved
+   4026-4826: 0.28, 0.14, 0.16, 0.16   tight page 25, a light halved
+   4037-5303: 1.18, 0.43, 1.19, 1.19   a light that falls from half to under a quarter
+   4114-4634: 0.22, 0.37, 0.24, 0.24   tight page 39, a light brought back
+   4117-5435: 0.85, 0.17, 0.89, 0.89   a light that falls from half to under a quarter
+   4244-4942: 0.93, 0.24, 1.05, 1.05   a light that falls from half to under a quarter
+   4268-5234: 0.96, 0.20, 1.74, 1.74   a light that falls from half to under a quarter
+   4284-5283: 0.73, 0.44, 0.83, 0.83   tight page 27, a light halved; a light that falls from half to under a quarter
+   4396-5066: 0.48, 0.22, 0.57, 0.57   a light that falls from half to under a quarter
+   4447-2534: 0.73, 0.36, 0.81, 0.81   tight page 04, a light halved
+   4449-4388: 0.51, 0.24, 1.01, 1.01   a light that falls from half to under a quarter
+   4567-4285: 0.45, 1.04, 0.54, 0.54   tight page 40, a light brought back
+   5081-5253: 0.41, 1.03, 0.50, 0.50   tight page 21, a light brought back
+   5114-5423: 0.31, 0.76, 0.31, 0.31   tight page 32, a light brought back
+middle: fold without the rule 0.46, fold with it 0.35, layer-off 0.55, layer-on 0.55; under half: fold without the rule 13, fold with it 17, layer-off 11, layer-on 11 of 24
+THE LINE: of 11 lights under half with "layer-off", 0 stand at .8 or more with "layer-on": it is something else

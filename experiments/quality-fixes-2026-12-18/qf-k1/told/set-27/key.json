@@ -1,0 +1,208 @@
+{
+ "cards": [
+  {
+   "hand": 1,
+   "card": 1,
+   "row": 1,
+   "source": "arm 3",
+   "at": [
+    5274,
+    3954
+   ]
+  },
+  {
+   "hand": 1,
+   "card": 2,
+   "row": 6,
+   "source": "second",
+   "at": [
+    3618,
+    3520
+   ]
+  },
+  {
+   "hand": 1,
+   "card": 3,
+   "row": 3,
+   "source": "chosen",
+   "at": [
+    4539,
+    3147
+   ]
+  },
+  {
+   "hand": 1,
+   "card": 4,
+   "row": 5,
+   "source": "arm 1",
+   "at": [
+    3644,
+    3802
+   ]
+  },
+  {
+   "hand": 2,
+   "card": 1,
+   "row": 5,
+   "source": "chosen",
+   "at": [
+    3644,
+    3802
+   ]
+  },
+  {
+   "hand": 2,
+   "card": 2,
+   "row": 6,
+   "source": "arm 3",
+   "at": [
+    3618,
+    3520
+   ]
+  },
+  {
+   "hand": 2,
+   "card": 3,
+   "row": 1,
+   "source": "arm 1",
+   "at": [
+    5274,
+    3954
+   ]
+  },
+  {
+   "hand": 2,
+   "card": 4,
+   "row": 3,
+   "source": "second",
+   "at": [
+    4539,
+    3147
+   ]
+  },
+  {
+   "hand": 3,
+   "card": 1,
+   "row": 6,
+   "source": "arm 1",
+   "at": [
+    3618,
+    3520
+   ]
+  },
+  {
+   "hand": 3,
+   "card": 2,
+   "row": 3,
+   "source": "arm 3",
+   "at": [
+    4539,
+    3147
+   ]
+  },
+  {
+   "hand": 3,
+   "card": 3,
+   "row": 5,
+   "source": "second",
+   "at": [
+    3644,
+    3802
+   ]
+  },
+  {
+   "hand": 3,
+   "card": 4,
+   "row": 1,
+   "source": "chosen",
+   "at": [
+    5274,
+    3954
+   ]
+  },
+  {
+   "hand": 4,
+   "card": 1,
+   "row": 1,
+   "source": "second",
+   "at": [
+    5274,
+    3954
+   ]
+  },
+  {
+   "hand": 4,
+   "card": 2,
+   "row": 3,
+   "source": "arm 1",
+   "at": [
+    4539,
+    3147
+   ]
+  },
+  {
+   "hand": 4,
+   "card": 3,
+   "row": 5,
+   "source": "arm 3",
+   "at": [
+    3644,
+    3802
+   ]
+  },
+  {
+   "hand": 4,
+   "card": 4,
+   "row": 6,
+   "source": "chosen",
+   "at": [
+    3618,
+    3520
+   ]
+  }
+ ],
+ "the chosen file has instead": {
+  "1": "a flat greenish patch",
+  "3": "a much larger smooth blue-grey patch",
+  "5": "a wide even veil without that edge",
+  "6": "an even veil without an edge"
+ },
+ "sha-256": {
+  "hand-1/1-1x.png": "b9619a60b9216ef9fe9b6da1a4f1926e61e97a0d38e3695ff383e63868f8c49e",
+  "hand-1/1-3x.png": "b1688dfb341185cf95fee1eeb3626c289997bb6e0b17caa50b5358340fe4d49a",
+  "hand-1/2-1x.png": "ad8091d4710e8d7577ad534f3b9834cd6eeedb9a8b039c87b5f68ef43900fd56",
+  "hand-1/2-3x.png": "9000897d0d59e49e628bab6d4a5a0314c5117e8b6ca4fe015a235615c48509d8",
+  "hand-1/3-1x.png": "b4b5e9a4db67e4cf733b997fd8f860160ebe4154d7a1ac487986994e6ba08e09",
+  "hand-1/3-3x.png": "4d986047910fe640ed47dcd4d762b348e6dc9422b7ef1f8b5ff3205cbf7bc1ae",
+  "hand-1/4-1x.png": "8bf6a75490531bb5fc5eb7a3eae123dffbeb581e413297cc5c2844b7882e4e53",
+  "hand-1/4-3x.png": "3a0fe7341dc3324a9f300b41b7029ba3ab57cfef7aa8a2aa78547e2bbeb2c896",
+  "hand-1/READ-ME.md": "47ab7066620e91b26ee91ca81a772d30f2d382e2469f0c16a402117f2647b268",
+  "hand-2/1-1x.png": "07b310a479c65e1370033a0f61308b2dbe92df3901ff7266ba6707f1abec1c4e",
+  "hand-2/1-3x.png": "73db9afc5cf7529a19f72661a525122c1d89ae7895fe0dce971550e25a938ec1",
+  "hand-2/2-1x.png": "3a55c03a04a3b75adb86157c2bdb68dd93e8f06e3ed3cfe618e65ed3894b8701",
+  "hand-2/2-3x.png": "59c559f2ce15548f3026682a1c2112e7704642ba81a9463d0230584c8e6a7569",
+  "hand-2/3-1x.png": "7d91e2606c23e051710c0dde33473db812cf3d049097dd346395ee5bce052a7e",
+  "hand-2/3-3x.png": "ab5cae6be94a0bbe661e57b5f1ed63e3ea236b909becc7bc333ff66f69a4985d",
+  "hand-2/4-1x.png": "46fc267b7d5d4fc88d398111102dd80decab2f5b0f7660626ba088c0f97059b6",
+  "hand-2/4-3x.png": "7c6712bb4ff488b08124c34d7a392a81418e2177119c6e082323301e7e52913b",
+  "hand-2/READ-ME.md": "e047011c15a99b8eb17de8706f8d83564b440436343a158f6f9cbd4d585b6e10",
+  "hand-3/1-1x.png": "ee3e222c12b188deec7631a8b3ba0b38aa288ef2e9ea2929f1918479df781b5f",
+  "hand-3/1-3x.png": "81b88a2a52e0182f72da95e5ebabb1652b99cc8a5aea729ccc58fe3b689e51c4",
+  "hand-3/2-1x.png": "57c1d8078101a06e39d53113dc0970597fbd956380184fd7794ba19a4735b4a3",
+  "hand-3/2-3x.png": "c1c04931a8299b982c2355ffcfdcedb8b2d51e9f7d98dca8241f39145abf4aaf",
+  "hand-3/3-1x.png": "8398012b4459b6fd298df5ed06811ee7afc85d6eb7b1a468049d6d36020765ce",
+  "hand-3/3-3x.png": "61de14bc4a3f2333c23d18e21004cad36a3f88f9f15c284f2f8b48ee117e300c",
+  "hand-3/4-1x.png": "7c07fb4a6de653be27b8f638db32d0727dfa6a282b112928fba26874581a4ee2",
+  "hand-3/4-3x.png": "fee1fd8219cbfb9334e8ab195ba351541b3692419c0ee8ecceb9d3ee7b602688",
+  "hand-3/READ-ME.md": "7996bcd8a70f0f6a08735342852a1fab638dbe7d6a562d446c0023d16a909b72",
+  "hand-4/1-1x.png": "e3c4822fb38b93b494166899f9286641464143e4b4f9fc5a3bb2621c93e0a26c",
+  "hand-4/1-3x.png": "72fd174ff6001f4c4a6bec8a8cf0ddec8de78ea369a73ed1f9f1545f42cd933f",
+  "hand-4/2-1x.png": "19adf2ee6c5db58dd1303911fb21b63f68e173aaf4dea2b3b3a6281780d50048",
+  "hand-4/2-3x.png": "6e450cf826922c186ede874e1267987f2adfa5ad397abcb95156f4d7a8476eb2",
+  "hand-4/3-1x.png": "7f9046252e6b29609cb2a2da07d3847d776ba1fcf73dd900cba7d0acada68643",
+  "hand-4/3-3x.png": "78ceede18a8bfb1ce9313ad44bf602c3d8b5ac39c3e4381ad7d707bc9b92b882",
+  "hand-4/4-1x.png": "2d998ec1f035cd72870e6af90344fa747eb8cddf8d35c73ea730bc67e4a42b44",
+  "hand-4/4-3x.png": "0c7fea3e3842b7cbdae54c89845300797ea0033a3147b521ec1278dfa9c033cb",
+  "hand-4/READ-ME.md": "5030fb94c8a0b426a83667f57e101fb76bb30f96a795171f7671d3cefe173ff7"
+ }
+}

@@ -1,0 +1,124 @@
+01 | A | 34, 45 | 3x | faint teal patch beside the hair, not in the shots
+01 | B | 52, 141 | 3x | faint flat teal patch, and the red dot below it is gone
+01 | B | 33, 44 | 3x | faint teal patch beside the hair
+02 | A | 118, 55 | 1x | teal-green streak, not in the shots
+02 | A | 142, 72 | 3x | crossed streak fainter and darker than in the shots
+02 | B | 118, 55 | 1x | teal-green streak, not in the shots
+02 | B | 135, 48 | 3x | very faint flat teal patch
+03 | A | 118, 26 | 3x | faint green cloud on the dark ground
+03 | B | 67, 148 | 1x | the orange piece is red, red smear above it
+03 | B | 93, 60 | 1x | smooth green patch on dark ground
+03 | B | 120, 27 | 1x | flat grey-blue patch on dark ground
+04 | A | 40, 160 | 3x | faint green smear on dark ground
+04 | B | 86, 13 | 1x | flat green patch over the pinkish piece
+04 | B | 38, 166 | 3x | smooth green patch on dark ground
+05 | A | 152, 27 | 1x | teal patch, not in the shots
+05 | A | 162, 170 | 3x | small green patch on the dark
+05 | B | 165, 102 | 3x | upper edge of the body flat green-grey, then reddish; blue rim cut
+05 | B | 120, 55 | 3x | flat grey-blue patches on dark ground
+05 | B | 85, 40 | 3x | the same, flat grey-blue
+06 | A | 70, 149 | 3x | teal patch along the hair, not in the shots
+06 | B | 69, 148 | 3x | the same teal patch, a little smaller
+07 | A | 128, 152 | 3x | faint green smear on dark ground
+07 | A | 25, 177 | 3x | faint green-teal spot on dark ground
+07 | B | 173, 8 | 1x | flat green patch over the pinkish piece
+07 | B | 124, 158 | 1x | smooth green patch on dark ground
+07 | B | 25, 177 | 3x | faint green-teal spot
+08 | A | 130, 14 | 1x | flat green disc-like patch over grains
+08 | A | 79, 18 | 3x | red spot on the orange piece
+08 | A | 45, 105 | 3x | smooth grey-green dark area, violet hair lost
+08 | B | nothing
+09 | A | 140, 15 | 3x | faint teal patch on dark ground
+09 | A | 196, 96 | 3x | faint purple patch at the edge
+09 | B | 30, 90 | 1x | smooth grey-green fog, hairs and grains gone
+09 | B | 160, 185 | 1x | blue grains darker and smoothed to teal
+09 | B | 38, 26 | 3x | rim magenta, too red
+10 | A | nothing
+10 | B | nothing
+11 | A | 82, 76 | 3x | faint green cloud on dark ground
+11 | B | 83, 75 | 1x | smooth grey-blue cloud on dark ground
+11 | B | 56, 112 | 3x | the same, fainter
+12 | A | 48, 180 | 1x | red-magenta smear on the edge of the body, flat green blob under it
+12 | A | 120, 150 | 1x | large flat grey-blue patch on dark ground
+12 | A | 167, 97 | 3x | flat teal patch, end of the hair cut off
+12 | B | 166, 118 | 3x | band of fine teal grains darker, almost gone
+13 | A | nothing
+13 | B | nothing
+14 | A | nothing
+14 | B | nothing
+15 | A | 94, 114 | 3x | very faint small green patch
+15 | A | 38, 122 | 3x | very faint green streak on dark ground
+15 | B | 41, 119 | 3x | very faint green patch on dark ground
+16 | A | 82, 104 | 1x | pale piece is dark grey with red and orange
+16 | A | 76, 128 | 1x | smooth dark blue haze, grains gone
+16 | A | 43, 78 | 3x | flat blue patch
+16 | B | nothing
+17 | A | 30, 175 | 1x | orange piece turned grey-green with bright red spots
+17 | A | 150, 120 | 1x | smooth grey-blue fog, hairs and grains gone
+17 | A | 20, 97 | 1x | flat teal patch on dark ground
+17 | B | nothing
+18 | A | 183, 70 | 1x | orange edge turned red
+18 | A | 186, 97 | 3x | cyan piece turned dull grey and darker
+18 | A | 145, 35 | 1x | smooth grey-blue clouds on black ground (another at 118, 60)
+18 | B | 55, 191 | 3x | dull green flat patch below the green grains
+19 | A | 183, 62 | 3x | bright grains smeared to flat teal
+19 | A | 185, 25 | 3x | glow and pale grain gone, darker than the shots
+19 | A | 135, 45 | 3x | smooth grey-green fog, hairs gone
+19 | B | 158, 38 | 3x | hairs gone, smooth dark grey patch
+19 | B | 138, 56 | 3x | small dull red mark where the shots have a grey tuft
+20 | A | 37, 161 | 3x | rim violet instead of blue
+20 | A | 25, 162 | 3x | flat grey-teal patch over the grains beside it
+20 | A | 55, 95 | 3x | dark ground smooth and greenish, faint grains gone
+20 | B | nothing
+21 | A | 135, 71 | 1x | flat green-grey patch over the top of the orange ring
+21 | A | 120, 22 | 1x | flat grey-green patches over the grains
+21 | A | 28, 40 | 3x | flat lighter green patch
+21 | B | 134, 67 | 3x | small green patch at the top of the orange ring
+22 | A | 107, 109 | 1x | small flat teal patch above the glow
+22 | A | 134, 163 | 3x | flat dull teal patch, darker than the grains of the shots
+22 | B | 106, 110 | 1x | flat bright green patch above the glow
+22 | B | 128, 168 | 1x | flat dull teal patch over the pale tip and grains
+22 | B | 70, 72 | 3x | flat teal patch over the grains
+23 | A | nothing
+23 | B | 95, 108 | 3x | smooth dark teal haze, faint grains gone
+24 | A | nothing
+24 | B | nothing
+25 | A | 69, 73 | 1x | dull green patch on dark ground
+25 | B | 70, 66 | 1x | large dull green patch on dark ground
+25 | B | 124, 12 | 1x | red band beside the green glow
+25 | B | 122, 27 | 1x | flat green blob on dark ground
+26 | A | 130, 104 | 3x | smooth dark teal patch, pale grains gone
+26 | A | 91, 103 | 1x | the same: round tuft of grains turned smooth dark teal
+26 | A | 76, 57 | 3x | flat dull blue-grey patch beside the brown piece
+26 | B | nothing
+27 | A | nothing
+27 | B | 119, 110 | 1x | lighter flat teal-green patch
+27 | B | 38, 172 | 3x | faint flat teal-grey patch on black ground
+27 | B | 187, 118 | 3x | grains smeared to flat teal at the right edge
+28 | A | 181, 122 | 3x | dark hollow smoother, darker and slate grey
+28 | B | 187, 177 | 3x | flat grey-teal patch in the dark hollow
+28 | B | 181, 122 | 3x | dark hollow smooth and slate grey, coloured grains gone
+29 | A | nothing
+29 | B | nothing
+30 | A | 183, 62 | 1x | orange piece turned red, dark red smear above it
+30 | A | 183, 37 | 3x | flat teal patch where the shots are violet
+30 | B | 115, 83 | 1x | round dark spot, much darker than the shots
+31 | A | 35, 23 | 1x | orange spot turned red
+31 | A | 70, 55 | 3x | green patch on dark ground
+31 | A | 140, 170 | 1x | blue hair reddish and thin, grains beside it smoothed to green
+31 | B | 38, 17 | 3x | orange spot turned red
+31 | B | 32, 170 | 3x | faint grey-blue cloud on black ground
+31 | B | 82, 168 | 3x | faint grey-green cloud on black ground
+32 | A | 122, 84 | 1x | flat olive-green patch over the pinkish piece
+32 | A | 78, 118 | 1x | flat dull green patch
+32 | A | 165, 55 | 3x | smooth dark green area, hair and grains gone
+32 | B | 125, 83 | 1x | magenta spot on the piece
+33 | A | nothing
+33 | B | 136, 52 | 1x | red glow over the orange piece and the pale grains, spilling over the edge
+34 | A | 175, 38 | 1x | grains gone, smooth dark green haze above the glow
+34 | A | 146, 163 | 3x | flat green patch over the grains
+34 | A | 188, 103 | 3x | flat green patches at the top of the brown piece
+34 | B | 190, 98 | 3x | small green patch at the top of the brown piece
+Sureness: high for the 1x lines, fair for most 3x lines, low for the very faint ones; many named places are of another colour or lighter and flat, not darker. I looked at each card in both files, and once more at the 3x files of 10, 13, 14, 24 and 29.
+Hardest: 01, 15, 19, 28 and the dark grounds of 09, 11, 12, 20 and 31.
+About the cards: some squares overlap (01 with 06, 04 with 07, 03 with 30, 08 with 18), so one card can hint at the other; the round dark spot in 30 B has so clean an edge that it looks put in; no label, border or order that I noticed gives an answer away.

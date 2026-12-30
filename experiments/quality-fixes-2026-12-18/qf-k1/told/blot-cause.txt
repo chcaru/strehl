@@ -1,0 +1,31 @@
+the mask is of (2080, 2080)
+
+row 1 5274,3954: the piece has 130 px; in it, by red, green, blue: at the least [0.01, 0.8, 0.01] at the greatest [0.0, 0.0, 0.0] ; no colour at an end 0.2 ; the tint is there 0.98
+   in the ring: at the least [0.17, 0.23, 0.18] at the greatest [0.0, 0.0, 0.0]
+   B: holds True ; in the ring False ; at discs by lot 1 of 10 -> BORNE OUT
+   B2: holds True ; in the ring False ; at discs by lot 0 of 10 ; in arm 1 True -> fails
+   B3: holds False ; in the ring False ; at discs by lot 0 of 10 -> fails
+   D: holds False ; in the ring False ; at discs by lot 0 of 10 -> fails
+   A: holds, share of the edge px, of the lit px near (False, 0.0, 0.21) ; the mask moved [(False, 0.33, 0.24), (False, 0.0, 0.19), (False, 0.03, 0.17), (False, 0.45, 0.25)] -> fails ; the mask in the piece at 10, 50, 90 in 100 [0.98, 1.0, 1.0]
+   light in the piece, DN, red green blue: arm 1 [65.099, 151.0, 48.0] arm 2 [131.5, 152.0, 91.400] the pair [233.800, 442.799, 162.0] the least [44.0, 151.0, 47.0] the greatest [521.5, 2340.0, 561.5] ; hue: arm 1 0.95 arm 2 0.38 the pair 0.78 the least 1.17
+   the first of the sharp pair {82: 130}
+   the least of red is held by plane {1: 26, 3: 23, 2: 21, 0: 19, 4: 13, 6: 10}
+   the least of green is held by plane {0: 53, 1: 34, 2: 23, 3: 13, 4: 4, 83: 2}
+   the least of blue is held by plane {0: 38, 2: 26, 1: 21, 3: 15, 4: 7, 5: 6}
+   arm 1 less the pair by size (px 2, 4, 8 .. and all that is broader), red green blue [[-19.299, -28.600, -12.800], [-46.400, -51.700, -25.600], [-26.700, 66.300, -4.599], [-42.799, -120.300, -41.900], [-31.299, -131.0, -35.900], [-10.100, -44.299, -11.699], [-2.299, -8.5, -1.100], [-3.400, -16.799, -5.900]]
+   arm 2 less the pair by size (px 2, 4, 8 .. and all that is broader), red green blue [[-18.899, -47.299, -14.5], [-38.799, -97.400, -28.299], [-33.5, -88.300, -27.700], [-17.399, -53.400, -16.799], [-7.0, -28.899, -7.400], [-1.799, -8.199, -1.799], [-0.0, 0.699, 0.699], [-1.399, -7.199, -2.400]]
+
+the second spot 3981,3614: the piece has 21 px; in it, by red, green, blue: at the least [0.0, 0.81, 0.0] at the greatest [0.0, 0.0, 0.0] ; no colour at an end 0.19 ; the tint is there 1.0
+   in the ring: at the least [0.0, 0.22, 0.12] at the greatest [0.0, 0.0, 0.0]
+   B: holds True ; in the ring False ; at discs by lot 2 of 10 -> BORNE OUT
+   B2: holds True ; in the ring False ; at discs by lot 1 of 10 ; in arm 1 True -> fails
+   B3: holds False ; in the ring False ; at discs by lot 0 of 10 -> fails
+   D: holds False ; in the ring False ; at discs by lot 0 of 10 -> fails
+   A: holds, share of the edge px, of the lit px near (False, 0.43, 0.33) ; the mask moved [(False, 0.1, 0.27), (False, 0.0, 0.31), (False, 0.29, 0.35), (False, 0.0, 0.37)] -> fails ; the mask in the piece at 10, 50, 90 in 100 [0.86, 0.95, 0.99]
+   light in the piece, DN, red green blue: arm 1 [176.0, 240.0, 82.0] arm 2 [234.0, 242.0, 128.0] the pair [490.5, 1002.5, 395.5] the least [52.0, 240.0, 81.0] the greatest [998.0, 5150.0, 1193.0] ; hue: arm 1 0.61 arm 2 0.47 the pair 0.89 the least 1.27
+   the first of the sharp pair {102: 21}
+   the least of red is held by plane {1: 4, 2: 4, 3: 4, 0: 3, 6: 3, 5: 2}
+   the least of green is held by plane {0: 12, 1: 4, 2: 4, 3: 1}
+   the least of blue is held by plane {2: 6, 0: 5, 1: 5, 3: 3, 4: 1, 6: 1}
+   arm 1 less the pair by size (px 2, 4, 8 .. and all that is broader), red green blue [[-109.199, -312.600, -112.5], [-68.800, -164.899, -72.300], [-57.5, -139.899, -60.599], [-38.700, -124.099, -42.0], [-19.899, -78.199, -21.5], [-9.0, -36.099, -11.100], [-1.899, -5.599, -2.0], [-5.900, -32.299, -10.899]]
+   arm 2 less the pair by size (px 2, 4, 8 .. and all that is broader), red green blue [[-98.900, -321.600, -99.099], [-62.799, -186.600, -67.099], [-53.0, -164.899, -61.299], [-29.5, -106.900, -35.599], [-12.0, -47.299, -13.5], [-4.199, -16.299, -4.900], [-0.800, -2.700, -0.899], [-2.700, -15.699, -4.900]]

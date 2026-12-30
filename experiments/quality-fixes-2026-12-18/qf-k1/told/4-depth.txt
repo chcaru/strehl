@@ -1,0 +1,31 @@
+map (2080, 2080) int32 least and most 53 114 different values 62
+neighbours along a row that differ 0.0161 by over 1 0.0 by over 3 0.0 the most 1
+the bench sharpest against the map: within 3 planes 0.949 within 8 0.962 told 0.968
+lot 4754 4866 map 105 bench sharpest, 10 50 90 [105, 105, 106] told 1.0 over the grain 1721.1
+lot 4520 3271 map 91 bench sharpest, 10 50 90 [85, 92, 92] told 1.0 over the grain 215.8
+lot 3773 3794 map 106 bench sharpest, 10 50 90 [106, 106, 106] told 1.0 over the grain 1698.5
+lot 5273 4652 map 93 bench sharpest, 10 50 90 [94, 94, 94] told 1.0 over the grain 1617.0
+lot 5134 4138 map 88 bench sharpest, 10 50 90 [89, 90, 91] told 1.0 over the grain 3293.9
+lot 3560 3034 map 99 bench sharpest, 10 50 90 [100, 100, 100] told 1.0 over the grain 65.5
+lot 5155 3087 map 70 bench sharpest, 10 50 90 [58, 67, 70] told 1.0 over the grain 262.5
+lot 3371 3169 map 100 bench sharpest, 10 50 90 [101, 101, 101] told 1.0 over the grain 133.0
+lot 3543 3407 map 103 bench sharpest, 10 50 90 [98, 102, 105] told 1.0 over the grain 1530.6
+lot 4321 4862 map 111 bench sharpest, 10 50 90 [111, 111, 111] told 1.0 over the grain 775.2
+reserve 4064 4274 map 108 bench sharpest, 10 50 90 [109, 109, 109] told 1.0 over the grain 571.4
+reserve 4788 4628 map 101 bench sharpest, 10 50 90 [102, 102, 103] told 1.0 over the grain 2341.3
+reserve 3339 2937 map 97 bench sharpest, 10 50 90 [92, 98, 101] told 0.77 over the grain 505.5
+reserve 4042 4677 map 111 bench sharpest, 10 50 90 [112, 112, 112] told 1.0 over the grain 227.5
+reserve 4294 3967 map 102 bench sharpest, 10 50 90 [93, 102, 103] told 1.0 over the grain 105.5
+reserve 5275 3253 map 70 bench sharpest, 10 50 90 [56, 61, 72] told 1.0 over the grain 77.0
+quiet 4474 4672 map 108 bench sharpest, 10 50 90 [108, 109, 109] told 0.39 over the grain 2472.0
+quiet 4562 4525 map 106 bench sharpest, 10 50 90 [106, 106, 107] told 0.21 over the grain 7930.4
+quiet 4133 4123 map 106 bench sharpest, 10 50 90 [106, 106, 110] told 1.0 over the grain 12672.7
+quiet 4889 3005 map 77 bench sharpest, 10 50 90 [77, 77, 77] told 1.0 over the grain 706.8
+quiet 4666 4533 map 103 bench sharpest, 10 50 90 [104, 104, 104] told 1.0 over the grain 700.4
+quiet 3742 4078 map 108 bench sharpest, 10 50 90 [108, 108, 108] told 1.0 over the grain 1494.2
+quiet 4975 2837 map 71 bench sharpest, 10 50 90 [71, 72, 72] told 1.0 over the grain 866.3
+quiet 3500 3796 map 106 bench sharpest, 10 50 90 [107, 108, 108] told 1.0 over the grain 804.4
+quiet 3866 3101 map 98 bench sharpest, 10 50 90 [98, 98, 99] told 1.0 over the grain 42.3
+quiet 3887 2963 map 96 bench sharpest, 10 50 90 [97, 97, 97] told 1.0 over the grain 181.1
+map pieces with one depth by it 659 of 659 ; of the px 1.0 ; the largest ten [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+bench pieces with one depth by it 549 of 659 ; of the px 0.499 ; the largest ten [0.71, 0.95, 0.95, 0.74, 0.95, 0.9, 0.82, 0.74, 0.86, 0.91]

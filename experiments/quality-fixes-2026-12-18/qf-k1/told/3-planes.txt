@@ -1,0 +1,1 @@
+ROW 1 and the cut: arm 1 against the whole render's own merge within 40 px: DN at 50, 99, 100 in 100 [0.0007, 0.0039, 0.0043] as asked

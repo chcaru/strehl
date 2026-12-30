@@ -1,0 +1,49 @@
+hidden tests: 4
+   gone, faint: 2: 1977-1883 (colour: cannot tell), 1730-2409 (colour: cannot tell)
+   gone, plain: 2: 3031-1312 (colour: cannot tell), 4610-4962 (colour: no)
+   THE LIMIT: dimmer or gone at 4 of 4, 3 asked: met
+all places: 26
+   gone, plain: 1: 3246-2828 (colour: no)
+   nothing in the square: 1: 2196-3558
+   there, faint: 5: 4117-5435 (colour: cannot tell), 5081-5253, 3223-1295, 1890-3059, 3463-2356
+   there, plain: 19: 4396-5066, 4447-2534, 4284-5283, 4114-4634, 2187-2594, 4612-4639, 3311-2086, 2940-2409, 3014-2018, 4268-5234, 2036-3517, 4567-4285, 4026-4826, 1998-2245, 4500-4655 (colour: no), 4244-4942, 4037-5303, 5114-5423, 4449-4388
+of these, "light halved": 8
+   gone, plain: 1: 3246-2828 (colour: no)
+   nothing in the square: 1: 2196-3558
+   there, faint: 2: 3223-1295, 3463-2356
+   there, plain: 4: 4447-2534, 4284-5283, 2940-2409, 4026-4826
+of these, "falls from half": 10
+   gone, plain: 1: 3246-2828 (colour: no)
+   there, faint: 1: 4117-5435 (colour: cannot tell)
+   there, plain: 8: 4396-5066, 4284-5283, 3311-2086, 4268-5234, 2036-3517, 4244-4942, 4037-5303, 4449-4388
+of these, "brought back": 8
+   there, faint: 2: 5081-5253, 1890-3059
+   there, plain: 6: 4114-4634, 2187-2594, 3014-2018, 4567-4285, 1998-2245, 5114-5423
+of these, "harmed place": 2
+   there, plain: 2: 4612-4639, 4500-4655 (colour: no)
+   4396-5066: a light that falls from half to under a quarter; height 174 in the shot, 96 without the rule, 42 with it
+   3246-2828: tight page 23, a light halved; a light that falls from half to under a quarter; height 263 in the shot, 234 without the rule, 38 with it
+   4447-2534: tight page 04, a light halved; height 408 in the shot, 290 without the rule, 127 with it
+   4284-5283: tight page 27, a light halved; a light that falls from half to under a quarter; height 248 in the shot, 125 without the rule, 26 with it
+   4114-4634: tight page 39, a light brought back; height 281 in the shot, 42 without the rule, 101 with it
+   2187-2594: tight page 35, a light brought back; height 188 in the shot, 33 without the rule, 120 with it
+   4612-4639: tight page 45, a harmed place
+   3311-2086: a light that falls from half to under a quarter; height 153 in the shot, 107 without the rule, 22 with it
+   2196-3558: tight page 03, a light halved; height 189 in the shot, 56 without the rule, 13 with it
+   2940-2409: tight page 36, a light halved; height 562 in the shot, 225 without the rule, 104 with it
+   3014-2018: tight page 47, a light brought back; height 271 in the shot, 6 without the rule, 72 with it
+   4268-5234: a light that falls from half to under a quarter; height 108 in the shot, 73 without the rule, 17 with it
+   2036-3517: a light that falls from half to under a quarter; height 491 in the shot, 274 without the rule, 79 with it
+   4567-4285: tight page 40, a light brought back; height 233 in the shot, 113 without the rule, 238 with it
+   4026-4826: tight page 25, a light halved; height 254 in the shot, 73 without the rule, 29 with it
+   1998-2245: tight page 02, a light brought back; height 261 in the shot, 99 without the rule, 240 with it
+   4117-5435: a light that falls from half to under a quarter; height 164 in the shot, 108 without the rule, 16 with it
+   5081-5253: tight page 21, a light brought back; height 474 in the shot, 179 without the rule, 452 with it
+   4500-4655: tight page 43, a harmed place
+   3223-1295: tight page 12, a light halved; height 276 in the shot, 82 without the rule, 36 with it
+   4244-4942: a light that falls from half to under a quarter; height 240 in the shot, 204 without the rule, 42 with it
+   4037-5303: a light that falls from half to under a quarter; height 180 in the shot, 135 without the rule, 45 with it
+   1890-3059: tight page 29, a light brought back; height 85 in the shot, 11 without the rule, 70 with it
+   3463-2356: tight page 08, a light halved; height 105 in the shot, 45 without the rule, 12 with it
+   5114-5423: tight page 32, a light brought back; height 488 in the shot, 95 without the rule, 337 with it
+   4449-4388: a light that falls from half to under a quarter; height 193 in the shot, 100 without the rule, 44 with it

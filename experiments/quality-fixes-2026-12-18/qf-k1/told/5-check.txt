@@ -1,0 +1,12 @@
+cut: 34 cards for each of two readers; the key, sha-256 b96af1a7f42d4cbd41b33bfb9e0c97441b73f24b5a70e2b8e3003dde7eb5dc20
+squares that are what the key says 544 of 544 ; sizes and parts of the files {((1262, 1262, 3), b'IDAT', b'IEND', b'IHDR'), ((462, 462, 3), b'IDAT', b'IEND', b'IHDR')}
+hand-1 69 files; newer is A on 16
+hand-2 69 files; newer is A on 20
+the sides differ between the two on 16 of 34 places
+made answers, right : IT SHOWS ; must be IT SHOWS
+made answers, none : void: a fresh person ; must be void
+made answers, moved by 60 px : void: a fresh person ; must be void
+made answers, the other column : void: a fresh person ; must be void
+made answers, five of the empty ones too : CLOSED for the picture ; must be CLOSED
+made answers, four of the lot : CLOSED for the picture ; must be CLOSED
+ALL AS THE LINES SAY

@@ -1,0 +1,9 @@
+3 places; the largest: 1064 cells, a box of 400 x 1552 px at 240,928 of the window, 1776,2504 of the picture; cells over 2 in 100 outside it 48
+   strong cells in it 957: kept, all together, the window 0.839, today 0.896; better by .1 today, worse: (438, 0)
+   broad light from the sharp shot at 50, 90 in 100: the window [14.1, 24.3], today [7.3, 20.0] in 100; brighter today in 903 of 989
+   sharp planes in it at 0, 10, 50, 90, 100: [33, 67, 72, 77, 80]; in all of the window [0, 57, 80, 107, 149]
+   2-the-patch: the window's merge, plane 72, today's fold; 0.50 of native size
+   3-square-1: at 1816,2896 of the picture, plane 67 in the middle; the marked cell: light 93 in the shot, 81 in the window's merge, 82 today; kept 0.24 and 0.31
+   3-square-2: at 1880,3216 of the picture, plane 71 in the middle; the marked cell: light 177 in the shot, 154 in the window's merge, 168 today; kept 0.58 and 0.97
+   3-square-3: at 1816,3936 of the picture, plane 61 in the middle; the marked cell: light 74 in the shot, 72 in the window's merge, 70 today; kept 0.84 and 0.84
+   3-square-4: at 2136,2848 of the picture, plane 77 in the middle; the marked cell: light 78 in the shot, 71 in the window's merge, 74 today; kept 0.88 and 0.99

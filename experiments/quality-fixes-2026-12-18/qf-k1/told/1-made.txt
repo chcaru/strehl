@@ -1,0 +1,17 @@
+EVEN: .7 of the variance, whole DN
+   a plain mean: outside (0, -2.5649, 0, -2.5267), at the least [0.0, 0.0, 0.0] RIGHT
+   filled with the least: outside (0, 0.0, 0, -6.0) RIGHT
+   591 values laid 3 DN under: (591, 3.0, 0, -2.5267) RIGHT
+   written by the lower clamp on just those RIGHT
+   the share, .7 was put in: [0.712, 0.711, 0.712] RIGHT
+   found, DN [4.39, 4.35, 5.04] ; foretold over it [1.02, 1.03, 1.01] a quarter of the variance [0.47, 0.48, 0.45] four times [2.12, 2.15, 2.13]
+   foretold over found RIGHT
+   which planes hold the least: (['many', 'many', 'many'], [(44, 0.03, '44 to 53', 0.11, 128), (11, 0.02, '38 to 47', 0.12, 124), (129, 0.02, '11 to 20', 0.11, 119)]) RIGHT
+UNEQUAL: half the planes .4, half 1
+   the two kinds: [0.418, 0.418, 0.418] [1.026, 1.013, 1.031] RIGHT
+   found, DN [4.77, 4.71, 5.49] ; foretold over it [1.02, 1.03, 1.02] a quarter of the variance [0.47, 0.48, 0.47] four times [2.12, 2.15, 2.14]
+   foretold over found RIGHT
+   which planes hold the least: (['many', 'many', 'many'], [(72, 0.03, '68 to 77', 0.12, 88), (40, 0.05, '40 to 49', 0.13, 83), (32, 0.03, '11 to 20', 0.16, 81)]) RIGHT
+ONE PLANE 5 DN DARKER, the 41st
+   which planes hold the least: (['a dark plane', 'a dark plane', 'a dark plane'], [(40, 0.48, '39 to 48', 0.52, 101), (40, 0.59, '31 to 40', 0.62, 87), (40, 0.42, '39 to 48', 0.46, 112)]) RIGHT
+ALL RIGHT

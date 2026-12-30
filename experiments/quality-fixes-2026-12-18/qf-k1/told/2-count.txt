@@ -1,0 +1,74 @@
+fold M against the kept arm 2: values that differ 0
+MY ARITHMETIC, 6 to 12: the engine's mask over the one from the range alone, most 0.0 ; cells over by .02 0 of 1032256
+MY ARITHMETIC, 8 to 16: the engine's mask over the one from the range alone, most 0.4965 ; cells over by .02 198191 of 1032256
+mask under .1 over the part 0.716 over .5 0.196 | of the px with drawing 0.706 0.206
+
+(ii) 4898,3593 (stays dark)
+   with drawing: left 1059 px, mask under .1 on 0.014 over .9 on 0.328 ; turned half round 1.0 moved 0.0 | lifted 298 px, over .5 on 1.0
+   of the left px with a mask under .1, the range alone keeps out 0.0
+   all px: left 1547 px, mask under .1 on 0.114 over .9 on 0.238 ; turned half round 1.0 moved 0.0 | lifted 308 px, over .5 on 1.0
+   in the middle, the mask 0.185 from the range alone 1.0 | the sum under the least, DN [17.7, 198.2, 70.5] spreads [9.1, 68.8, 31.1]
+   the sum before the clamp lacks, DN [20.3, 196.3, 69.7] ; of it in 2 to 16 px [0.15, 0.25, 0.25] and over [0.85, 0.75, 0.75] | green by size, from 2 px on [8.7, 20.9, 31.4, -11.3, -94.9, 35.9, 109.7, 95.9]
+   arm 1 lacks, DN [2.7, 3.1, 3.4] ; of it in 2 to 16 px [-1.94, -4.02, -1.25] and over [2.94, 5.02, 2.25] | green by size, from 2 px on [-0.1, -0.0, -4.6, -7.7, -17.7, -24.5, 26.1, 31.7]
+   arm 2 lacks, DN [2.7, 3.1, 3.4] ; of it in 2 to 16 px [0.52, 0.25, 0.49] and over [0.48, 0.75, 0.51] | green by size, from 2 px on [-0.1, 0.3, 0.4, 0.2, -6.6, -23.6, 13.9, 18.6]
+
+lost 3639,4559 (stays dark)
+   with drawing: left 601 px, mask under .1 on 0.98 over .9 on 0.0 ; turned half round 0.973 moved 0.281 | lifted 0 px, over .5 on None
+   of the left px with a mask under .1, the range alone keeps out 0.584
+   all px: left 1751 px, mask under .1 on 0.969 over .9 on 0.0 ; turned half round 0.985 moved 0.307 | lifted 0 px, over .5 on None
+   in the middle, the mask 0.0 from the range alone 0.093 | the sum under the least, DN [1.4, 13.3, 2.2] spreads [0.8, 4.9, 1.3]
+   the sum before the clamp lacks, DN [4.4, 15.6, 4.7] ; of it in 2 to 16 px [0.52, 0.43, 0.44] and over [0.48, 0.57, 0.56] | green by size, from 2 px on [0.3, 1.2, 2.2, 3.0, 2.2, 1.5, -13.4, 18.6]
+   arm 1 lacks, DN [3.0, 3.5, 2.5] ; of it in 2 to 16 px [0.48, 0.11, 0.35] and over [0.52, 0.89, 0.65] | green by size, from 2 px on [-0.0, 0.2, 0.4, -0.3, 0.1, -0.1, -12.5, 15.6]
+   arm 2 lacks, DN [3.0, 3.5, 2.5] ; of it in 2 to 16 px [0.49, 0.12, 0.36] and over [0.51, 0.88, 0.64] | green by size, from 2 px on [0.0, 0.2, 0.4, -0.2, 0.1, 0.5, -4.9, 7.4]
+
+lot 3430,3051 3430,3051 (stays dark)
+   with drawing: left 521 px, mask under .1 on 0.908 over .9 on 0.0 ; turned half round 1.0 moved 0.05 | lifted 0 px, over .5 on None
+   of the left px with a mask under .1, the range alone keeps out 0.061
+   all px: left 1355 px, mask under .1 on 0.905 over .9 on 0.0 ; turned half round 1.0 moved 0.041 | lifted 0 px, over .5 on None
+   in the middle, the mask 0.0 from the range alone 0.326 | the sum under the least, DN [-4.7, -0.6, -1.8] spreads [-2.9, -0.3, -1.1]
+   the sum before the clamp lacks, DN [-1.1, 3.0, 1.8] ; of it in 2 to 16 px [4.14, -4.9, -0.8] and over [-3.14, 5.9, 1.8] | green by size, from 2 px on [-0.3, -1.7, -5.3, -7.5, -11.8, -19.7, 10.0, 39.3]
+   arm 1 lacks, DN [-1.1, 1.5, 1.8] ; of it in 2 to 16 px [1.7, 0.52, 0.36] and over [-0.7, 0.48, 0.64] | green by size, from 2 px on [0.5, 0.6, -0.4, 0.1, -6.5, -11.1, 1.5, 16.8]
+   arm 2 lacks, DN [-1.1, 1.5, 1.8] ; of it in 2 to 16 px [1.65, 0.59, 0.41] and over [-0.65, 0.41, 0.59] | green by size, from 2 px on [0.5, 0.6, -0.4, 0.1, -3.9, -7.7, 1.3, 10.9]
+
+haze 5041,3535 (comes back)
+   with drawing: left 1037 px, mask under .1 on 0.001 over .9 on 0.83 ; turned half round 1.0 moved 0.188 | lifted 243 px, over .5 on 1.0
+   all px: left 1037 px, mask under .1 on 0.001 over .9 on 0.83 ; turned half round 1.0 moved 0.188 | lifted 243 px, over .5 on 1.0
+   in the middle, the mask 1.0 from the range alone 1.0 | the sum under the least, DN [124.0, 990.6, 296.4] spreads [21.1, 69.6, 31.9]
+   the sum before the clamp lacks, DN [184.9, 1408.5, 430.0] ; of it in 2 to 16 px [0.12, 0.06, -0.03] and over [0.88, 0.94, 1.03] | green by size, from 2 px on [66.5, -35.9, -287.7, 341.9, 548.7, 457.4, 206.2, 111.5]
+   arm 1 lacks, DN [79.6, 605.9, 187.7] ; of it in 2 to 16 px [-0.17, -0.3, -0.4] and over [1.17, 1.3, 1.4] | green by size, from 2 px on [17.0, -136.7, -369.0, 309.8, 489.6, 201.6, 57.0, 36.8]
+   arm 2 lacks, DN [67.4, 545.2, 164.8] ; of it in 2 to 16 px [-0.05, -0.11, -0.21] and over [1.05, 1.11, 1.21] | green by size, from 2 px on [-4.1, -159.9, -263.0, 365.3, 389.0, 154.0, 41.2, 22.7]
+
+strip 4294,3641 (comes back)
+   with drawing: left 842 px, mask under .1 on 0.0 over .9 on 0.81 ; turned half round 0.327 moved 0.0 | lifted 380 px, over .5 on 1.0
+   all px: left 842 px, mask under .1 on 0.0 over .9 on 0.81 ; turned half round 0.327 moved 0.0 | lifted 380 px, over .5 on 1.0
+   in the middle, the mask 1.0 from the range alone 1.0 | the sum under the least, DN [48.4, 375.4, 105.7] spreads [8.3, 30.9, 13.9]
+   the sum before the clamp lacks, DN [91.8, 474.8, 167.4] ; of it in 2 to 16 px [0.42, 0.31, 0.39] and over [0.58, 0.69, 0.61] | green by size, from 2 px on [39.4, 108.6, 135.2, -138.1, 88.2, 108.3, 37.4, 95.7]
+   arm 1 lacks, DN [43.1, 119.4, 66.4] ; of it in 2 to 16 px [0.2, -0.62, 0.07] and over [0.8, 1.62, 0.93] | green by size, from 2 px on [6.4, 34.0, 52.1, -166.0, 40.5, 77.0, 23.4, 52.0]
+   arm 2 lacks, DN [13.3, 47.2, 21.5] ; of it in 2 to 16 px [-0.36, -1.4, -0.63] and over [1.36, 2.4, 1.63] | green by size, from 2 px on [0.6, 13.4, 50.1, -130.1, 16.2, 50.6, 14.5, 31.8]
+
+sliver 3914,3586 (comes back)
+   with drawing: left 313 px, mask under .1 on 0.0 over .9 on 0.588 ; turned half round 1.0 moved 0.0 | lifted 634 px, over .5 on 1.0
+   all px: left 313 px, mask under .1 on 0.0 over .9 on 0.588 ; turned half round 1.0 moved 0.0 | lifted 634 px, over .5 on 1.0
+   in the middle, the mask 1.0 from the range alone 1.0 | the sum under the least, DN [-20.9, 270.5, 85.0] spreads [-4.5, 28.5, 15.2]
+   the sum before the clamp lacks, DN [55.4, 376.7, 155.8] ; of it in 2 to 16 px [0.3, 0.27, 0.36] and over [0.7, 0.73, 0.64] | green by size, from 2 px on [13.2, 27.3, 19.4, 41.5, 82.9, 106.6, 18.2, 67.6]
+   arm 1 lacks, DN [44.3, 106.1, 74.3] ; of it in 2 to 16 px [0.36, -0.51, 0.19] and over [0.64, 1.51, 0.81] | green by size, from 2 px on [-13.9, -34.6, -50.8, 45.3, 74.2, 50.7, 1.4, 33.8]
+   arm 2 lacks, DN [13.9, 49.2, 32.7] ; of it in 2 to 16 px [0.33, -0.26, 0.32] and over [0.67, 1.26, 0.68] | green by size, from 2 px on [-9.1, -1.1, -6.1, 3.5, 24.2, 21.9, -2.5, 18.4]
+
+(i) 4045,3560 (comes back)
+   with drawing: left 1206 px, mask under .1 on 0.041 over .9 on 0.411 ; turned half round 0.522 moved 0.0 | lifted 509 px, over .5 on 0.953
+   all px: left 1206 px, mask under .1 on 0.041 over .9 on 0.411 ; turned half round 0.522 moved 0.0 | lifted 509 px, over .5 on 0.953
+   in the middle, the mask 0.895 from the range alone 1.0 | the sum under the least, DN [11.1, 85.6, 18.8] spreads [5.0, 18.4, 6.7]
+   the sum before the clamp lacks, DN [16.5, 105.5, 24.6] ; of it in 2 to 16 px [0.05, 0.08, 0.05] and over [0.95, 0.92, 0.95] | green by size, from 2 px on [0.3, -1.7, -1.3, 10.9, 12.8, 11.1, -8.1, 81.6]
+   arm 1 lacks, DN [5.4, 18.3, 5.8] ; of it in 2 to 16 px [0.28, 0.16, 0.08] and over [0.72, 0.84, 0.92] | green by size, from 2 px on [1.3, 2.7, 2.4, -3.5, -13.6, -3.5, -9.6, 42.0]
+   arm 2 lacks, DN [2.3, 12.4, 3.0] ; of it in 2 to 16 px [0.32, 0.4, 0.31] and over [0.68, 0.6, 0.69] | green by size, from 2 px on [1.0, 2.1, 2.4, -0.5, -6.0, -3.0, -8.2, 24.6]
+
+lot 4801,3186 4801,3186 (comes back)
+   with drawing: left 939 px, mask under .1 on 0.587 over .9 on 0.013 ; turned half round 1.0 moved 0.119 | lifted 307 px, over .5 on 0.98
+   all px: left 1132 px, mask under .1 on 0.646 over .9 on 0.011 ; turned half round 1.0 moved 0.099 | lifted 317 px, over .5 on 0.981
+   in the middle, the mask 0.077 from the range alone 0.318 | the sum under the least, DN [2.3, 11.4, 3.3] spreads [1.2, 4.5, 1.9]
+   the sum before the clamp lacks, DN [5.0, 13.6, 5.4] ; of it in 2 to 16 px [-0.12, -0.13, -0.13] and over [1.12, 1.13, 1.13] | green by size, from 2 px on [0.3, 0.6, 0.3, -3.0, -10.7, 3.3, -7.1, 30.0]
+   arm 1 lacks, DN [2.9, 2.9, 2.3] ; of it in 2 to 16 px [-0.13, -1.64, -0.47] and over [1.13, 2.64, 1.47] | green by size, from 2 px on [-0.0, -0.2, -0.3, -4.2, -11.8, 2.9, 1.9, 14.6]
+   arm 2 lacks, DN [2.7, 2.8, 2.3] ; of it in 2 to 16 px [0.29, -0.73, 0.06] and over [0.71, 1.73, 0.94] | green by size, from 2 px on [0.1, 0.3, 0.5, -2.9, -7.7, 4.2, 0.6, 7.9]
+
+LINE 1: {'(ii)': False, 'lost': True, 'lot 3430,3051': True} CANNOT TELL, these pass turned or moved: ['(ii)', 'lost', 'lot 3430,3051'] 
+LINE 2, kept out by the range alone: {'(ii)': 0.0, 'lost': 0.584, 'lot 3430,3051': 0.061}

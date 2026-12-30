@@ -1,0 +1,84 @@
+beetle, merge: haze rule on; 25600 cells
+   green at 4 to 8: 732 cells, kept 0.434, median 0.444; under .2: 167, between: 508, over .8: 57
+      by tenths from under 0 to over 1: [69, 45, 53, 63, 98, 87, 84, 106, 70, 41, 10, 6]
+      in place         534 cells, kept 0.526, median 0.537; light 12; lose 0.33 in 100 or more: 522
+      stray             98 cells, kept 0.038, median 0.002; light 104; lose 0.33 in 100 or more: 98
+      no neighbour     100 cells, kept 0.341, median 0.333; light 12; lose 0.33 in 100 or more: 98
+      by lot, of 732: in place 483, stray 149
+   green at 8 to 16: 1255 cells, kept 0.618, median 0.691; under .2: 136, between: 729, over .8: 390
+      by tenths from under 0 to over 1: [59, 44, 33, 46, 81, 87, 134, 163, 218, 251, 131, 8]
+      in place        1062 cells, kept 0.681, median 0.722; light 15; lose 0.33 in 100 or more: 1028
+      stray            106 cells, kept 0.053, median 0.006; light 127; lose 0.33 in 100 or more: 104
+      no neighbour      87 cells, kept 0.561, median 0.595; light 12; lose 0.33 in 100 or more: 82
+      by lot, of 1255: in place 890, stray 278
+   THE TWO NUMBERS: kept in place at 4 to 8: 0.526; cells in place under 16 that lose 0.33 in 100 or more: 1550, 6.05% of the cells (1544 of them on light under 100)
+   the lead goes on: neither limit is reached
+   beside it, no limit: strong green, 16 and more, that loses as much: 16054 cells, 62.71%
+
+beetle-older, merge: as the engine ships, no switch; 25600 cells
+   green at 4 to 8: 732 cells, kept 0.368, median 0.352; under .2: 206, between: 493, over .8: 33
+      by tenths from under 0 to over 1: [72, 54, 80, 109, 100, 93, 64, 84, 43, 20, 10, 3]
+      in place         534 cells, kept 0.445, median 0.422; light 12; lose 0.33 in 100 or more: 525
+      stray             98 cells, kept 0.027, median -0.012; light 104; lose 0.33 in 100 or more: 98
+      no neighbour     100 cells, kept 0.293, median 0.227; light 12; lose 0.33 in 100 or more: 99
+      by lot, of 732: in place 483, stray 149
+   green at 8 to 16: 1255 cells, kept 0.486, median 0.491; under .2: 255, between: 779, over .8: 221
+      by tenths from under 0 to over 1: [56, 67, 132, 140, 116, 129, 119, 125, 150, 145, 72, 4]
+      in place        1062 cells, kept 0.536, median 0.530; light 15; lose 0.33 in 100 or more: 1042
+      stray            106 cells, kept 0.063, median 0.006; light 127; lose 0.33 in 100 or more: 105
+      no neighbour      87 cells, kept 0.409, median 0.336; light 12; lose 0.33 in 100 or more: 83
+      by lot, of 1255: in place 890, stray 278
+   THE TWO NUMBERS: kept in place at 4 to 8: 0.445; cells in place under 16 that lose 0.33 in 100 or more: 1567, 6.12% of the cells (1561 of them on light under 100)
+   the lead goes on: neither limit is reached
+   beside it, no limit: strong green, 16 and more, that loses as much: 17410 cells, 68.01%
+
+scarab-1, merge: haze rule on; 28362 cells
+   green at 4 to 8: 195 cells, kept 0.460, median 0.551; under .2: 66, between: 87, over .8: 42
+      by tenths from under 0 to over 1: [32, 23, 11, 8, 9, 10, 12, 22, 26, 24, 18, 0]
+      in place         117 cells, kept 0.654, median 0.693; light 30; lose 0.33 in 100 or more: 106
+      stray             44 cells, kept 0.042, median 0.011; light 29; lose 0.33 in 100 or more: 44
+      no neighbour      34 cells, kept 0.311, median 0.128; light 25; lose 0.33 in 100 or more: 32
+      by lot, of 195: in place 108, stray 53
+   green at 8 to 16: 270 cells, kept 0.565, median 0.723; under .2: 60, between: 109, over .8: 101
+      by tenths from under 0 to over 1: [28, 24, 8, 13, 14, 12, 17, 16, 37, 50, 48, 3]
+      in place         193 cells, kept 0.713, median 0.784; light 37; lose 0.33 in 100 or more: 165
+      stray             57 cells, kept 0.043, median 0.023; light 43; lose 0.33 in 100 or more: 57
+      no neighbour      20 cells, kept 0.578, median 0.768; light 23; lose 0.33 in 100 or more: 15
+      by lot, of 270: in place 193, stray 57
+   THE TWO NUMBERS: kept in place at 4 to 8: 0.654; cells in place under 16 that lose 0.33 in 100 or more: 271, 0.96% of the cells (265 of them on light under 100)
+   THE LEAD ENDS here: 0.96% of the cells lose what an eye sees, under 1 in 100
+   beside it, no limit: strong green, 16 and more, that loses as much: 9081 cells, 32.02%
+
+scarab-2, merge: as the engine ships, no switch; 28392 cells
+   green at 4 to 8: 198 cells, kept 0.247, median 0.108; under .2: 112, between: 71, over .8: 15
+      by tenths from under 0 to over 1: [51, 47, 14, 11, 18, 11, 9, 10, 12, 11, 4, 0]
+      in place          78 cells, kept 0.502, median 0.513; light 21; lose 0.33 in 100 or more: 77
+      stray             71 cells, kept 0.059, median 0.033; light 28; lose 0.33 in 100 or more: 71
+      no neighbour      49 cells, kept 0.077, median 0.014; light 45; lose 0.33 in 100 or more: 49
+      by lot, of 198: in place 101, stray 48
+   green at 8 to 16: 276 cells, kept 0.374, median 0.344; under .2: 105, between: 123, over .8: 48
+      by tenths from under 0 to over 1: [63, 35, 7, 27, 14, 15, 10, 27, 30, 26, 19, 3]
+      in place         172 cells, kept 0.539, median 0.639; light 37; lose 0.33 in 100 or more: 160
+      stray             71 cells, kept 0.053, median 0.008; light 43; lose 0.33 in 100 or more: 71
+      no neighbour      33 cells, kept 0.156, median -0.004; light 73; lose 0.33 in 100 or more: 33
+      by lot, of 276: in place 174, stray 69
+   THE TWO NUMBERS: kept in place at 4 to 8: 0.502; cells in place under 16 that lose 0.33 in 100 or more: 237, 0.83% of the cells (230 of them on light under 100)
+   THE LEAD ENDS here: 0.83% of the cells lose what an eye sees, under 1 in 100
+   beside it, no limit: strong green, 16 and more, that loses as much: 7435 cells, 26.19%
+
+scarab-3, merge: as the engine ships, no switch; 13530 cells
+   green at 4 to 8: 195 cells, kept 0.238, median 0.155; under .2: 112, between: 70, over .8: 13
+      by tenths from under 0 to over 1: [35, 48, 29, 21, 20, 9, 6, 6, 8, 11, 2, 0]
+      in place          58 cells, kept 0.388, median 0.354; light 52; lose 0.33 in 100 or more: 57
+      stray             30 cells, kept 0.042, median 0.017; light 41; lose 0.33 in 100 or more: 30
+      no neighbour     107 cells, kept 0.207, median 0.144; light 56; lose 0.33 in 100 or more: 107
+      by lot, of 195: in place 54, stray 34
+   green at 8 to 16: 218 cells, kept 0.282, median 0.172; under .2: 116, between: 70, over .8: 32
+      by tenths from under 0 to over 1: [34, 57, 25, 27, 11, 8, 10, 6, 8, 21, 11, 0]
+      in place         121 cells, kept 0.413, median 0.301; light 61; lose 0.33 in 100 or more: 110
+      stray             48 cells, kept -0.009, median 0.008; light 66; lose 0.33 in 100 or more: 48
+      no neighbour      49 cells, kept 0.243, median 0.078; light 67; lose 0.33 in 100 or more: 47
+      by lot, of 218: in place 115, stray 54
+   THE TWO NUMBERS: kept in place at 4 to 8: 0.388; cells in place under 16 that lose 0.33 in 100 or more: 167, 1.23% of the cells (147 of them on light under 100)
+   the lead goes on: neither limit is reached
+   beside it, no limit: strong green, 16 and more, that loses as much: 6187 cells, 45.73%

@@ -1,0 +1,56 @@
+MUST FAIL
+   without the rule, a tenth of a shot's noise energy added: line 2 reads 3.56, it fails, as it must
+   with the rule, blurred by 1.2 px: line 3, (12906, 1731, 9301): it fails, as it must
+
+1. A SECOND SHOT
+   12906 cells; the gain by the sharp shot 0.0615, by the other shot 0.0619: 1.01 of it
+
+2. GRAIN
+   near drawing, dark: 288 cells
+      fine   red, green, blue: at the median [0.87, 1.14, 0.77], at the 99th [0.99, 0.94, 0.9]; each cell's own, beside it: [1.0, 1.0, 0.98], [1.7, 3.72, 2.03]
+      coarse red, green, blue: at the median [1.06, 1.22, 1.22], at the 99th [0.92, 0.9, 0.96]; each cell's own, beside it: [1.01, 1.03, 1.02], [8.24, 5.08, 8.25]
+   near drawing, lit: 2 cells, judges nothing
+      fine   red, green, blue: at the median [2.97, 4.0, 3.76], at the 99th [3.11, 4.32, 3.48]; each cell's own, beside it: [2.94, 4.0, 3.83], [3.11, 4.32, 4.17]
+      coarse red, green, blue: at the median [0.22, 0.67, 0.56], at the 99th [0.29, 0.68, 0.54]; each cell's own, beside it: [0.24, 0.71, 0.61], [0.38, 0.92, 0.81]
+   away, dark: 108 cells
+      fine   red, green, blue: at the median [1.0, 0.98, 1.0], at the 99th [1.01, 0.98, 1.0]; each cell's own, beside it: [1.0, 0.99, 1.0], [1.03, 1.02, 1.02]
+      coarse red, green, blue: at the median [1.04, 1.01, 0.99], at the 99th [0.97, 0.98, 1.0]; each cell's own, beside it: [1.01, 0.99, 0.99], [1.52, 1.16, 1.16]
+   away, lit: 0 cells, judges nothing
+
+3. WHAT GETS WORSE
+   t 8 to 16: 629 cells, better 273 (43.40%), worse 5 (0.79%)
+   t 16 and more: 12906 cells, better 4041 (31.31%), worse 14 (0.11%)
+   kept over 1.1, 16 and more: 1 without the rule, 0 with it
+
+4. FAINT TEXTURE BESIDE A STRONG GLINT
+   94 cells (of 2280 in place beside such light), better 1, worse 2
+
+5. SMALL LIGHTS
+   red: 11884 points, halved 0, brought back 382
+   green: 23380 points, halved 2, brought back 3019
+   blue: 16061 points, halved 1, brought back 1348
+   all: 51325 points, 50268 of them in a merge at a quarter or more; halved 3 (0.006%), brought back 4749
+
+6. BROAD LIGHT
+   13832 cells in place; off by 10 in 100 or more without the rule [6109, 6630, 6945], with it [2553, 2915, 3268]; only with it [127, 160, 125], only without it [3683, 3875, 3802]
+   any colour: only with it 298 (2.154%), only without it 4854
+
+THE SIX
+   1. a second shot: .7 or more: 1.007: holds
+   2. grain: 1.21 at most: 1.2215: MISSED
+   3. worse: 1 in 100 at most, and a quarter of the better: [0.0011, 0.0035]: holds
+   4. faint texture beside a glint: 1 in 100 at most, and no more than better: [94, 1, 2]: no verdict
+   5. small lights halved: 1 in 1,000 at most, and fewer than brought back: [3, 51325, 4749]: holds
+   6. broad light off by the rule alone: 1 in 1,000 at most: [298, 13832]: MISSED
+BESIDE IT, asked after the six were read, to say what the two misses are. It changes no word above
+   6: the 298 cells, the colour that is most off: from the sharp shot by, in 100, at 10, 50, 90 of 100 cells: without the rule [1.3, 6.6, 9.6], with it [10.3, 12.9, 29.1]; brighter than the shot with it 184, darker 114
+      by over 15 in 100 with it 113, over 25 39; light in steps [7.0, 19.0, 59.0]; it moved by under 2 in 100 of the light in 43
+      they lie in 162 places
+      all 13832 cells in place, off by 5% or more in a colour: 9197 without the rule, 5813 with it; only with it 144
+      all 13832 cells in place, off by 10% or more in a colour: 7325 without the rule, 3536 with it; only with it 107
+      all 13832 cells in place, off by 20% or more in a colour: 5181 without the rule, 1793 with it; only with it 67
+      all 13832 cells in place, off by 50% or more in a colour: 981 without the rule, 379 with it; only with it 23
+   2: coarse band, near drawing, dark, 288 cells, at the median: [1.05, 1.22, 1.22]; drawn again by lot 2,000 times, 5 and 95 of 100: [0.94, 1.09, 1.05], [1.21, 1.34, 1.38] (cells taken as independent: too narrow)
+      best t of any colour -9 to 1: 36 cells, [0.94, 0.98, 1.15]
+      best t of any colour 1 to 2: 65 cells, [1.01, 1.42, 1.47]
+      best t of any colour 2 to 4: 187 cells, [1.05, 1.12, 1.23]

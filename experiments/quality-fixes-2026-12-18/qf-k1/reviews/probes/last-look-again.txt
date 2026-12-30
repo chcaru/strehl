@@ -1,0 +1,96 @@
+NOT AN ANSWER, reader 1: Sureness: high for the 1x lines, fair for most 3x lines, low for the very faint ones; many named places are of another colour or lighter and flat, not darker. I looked at each card in both files, and once more at the 3x files of 10, 13, 14, 24 and 29.
+NOT AN ANSWER, reader 1: Hardest: 01, 15, 19, 28 and the dark grounds of 09, 11, 12, 20 and 31.
+NOT AN ANSWER, reader 1: About the cards: some squares overlap (01 with 06, 04 with 07, 03 with 30, 08 with 18), so one card can hint at the other; the round dark spot in 30 B has so clean an edge that it looks put in; no label, border or order that I noticed gives an answer away.
+NOT AN ANSWER, reader 2: Sure of nearly all 1x lines; the 3x lines are less sure, least of all 07 A, 16 B, 30 A and B, 31 A, 12 B (178, 34), and many blotches are lighter or of another colour, not darker.
+NOT AN ANSWER, reader 2: Hardest: the dark ones 08, 10, 20, 30 and 33, and the bright busy 31.
+NOT AN ANSWER, reader 2: Some cards show the same place shifted, so one helps with the other: 01 and 22 (the marked picture is A in one and B in the other), 04 and 32, 02 and 23, perhaps 12 and 21; no label, border or order gave anything away. The yellow rod in both shots of 33 is missing from both pictures; I took it for a loose fibre and did not name it.
+reader 1 named 103 {('newer', '1x'): 6, ('newer', '3x'): 23, ('chosen', '1x'): 36, ('chosen', '3x'): 38}
+   newer full size lot 0 of 20, empty 0 of 10, checks 2 of 4 | by chance [0.36, 0.0, 0.12] | []
+   newer 3 times too lot 1 of 20, empty 0 of 10, checks 3 of 4 | by chance [0.91, 0.21, 0.21] | [(3948, 4627)]
+   chosen full size lot 1 of 20, empty 0 of 10, checks 2 of 4 | by chance [1.33, 0.12, 0.21] | [(3671, 3786)]
+   chosen 3 times too lot 4 of 20, empty 0 of 10, checks 2 of 4 | by chance [2.09, 0.61, 0.39] | [(3671, 3786), (3777, 3002), (4898, 3724), (3948, 4627)]
+reader 2 named 104 {('newer', '1x'): 8, ('newer', '3x'): 24, ('chosen', '1x'): 44, ('chosen', '3x'): 28}
+   newer full size lot 0 of 20, empty 0 of 10, checks 3 of 4 | by chance [0.27, 0.0, 0.21] | []
+   newer 3 times too lot 2 of 20, empty 0 of 10, checks 4 of 4 | by chance [1.15, 0.18, 0.24] | [(5177, 3556), (3948, 4627)]
+   chosen full size lot 1 of 20, empty 0 of 10, checks 2 of 4 | by chance [1.55, 0.45, 0.21] | [(3671, 3786)]
+   chosen 3 times too lot 2 of 20, empty 0 of 10, checks 2 of 4 | by chance [1.94, 0.7, 0.36] | [(3671, 3786), (4898, 3724)]
+nothing named in the newer picture: cards {'1': 13, '2': 12} in the chosen {'1': 5, '2': 5}
+
+newer things 33 ; by both readers 23 ; by both at full size 5
+   5075,4414 both 1x | 1: teal-green streak, not in the shots // 1: very faint flat teal patch // 2: flat teal streak on the dark, not in the shots | 
+   3994,2877 both 1x | 1: teal patch, not in the shots // 2: flat pale teal patch | 
+   3548,3876 both 1x | 1: dull green patch on dark ground // 2: dull teal-green blotch | 
+   4454,3735 both 1x | 1: round dark spot, much darker than the shots // 2: round dark disc | must be caught all light 4454,3735
+   5278,3956 both 1x | 1: magenta spot on the piece // 2: pink-magenta patch, shots pale and speckled | must be caught named before 5274,3954
+   4235,4503 3x | 1: faint teal patch beside the hair, not in the shots // 1: teal patch along the hair, not in the shots // 2: flat teal patch beside the twig | 
+   4575,3592 one at 1x | 1: faint green cloud on the dark ground // 2: dull green blotch | 
+   4545,3955 3x | 1: faint green smear on dark ground // 1: faint green smear on dark ground // 2: faint green blotch on the dark | 
+   4004,3020 3x | 1: small green patch on the dark // 2: dull green patch | 
+   4440,3980 3x | 1: faint green-teal spot on dark ground // 2: faint teal blotch | 
+   5222,3458 3x | 1: faint teal patch on dark ground // 2: flat teal patch | 
+   4539,3146 one at 1x | 1: faint green cloud on dark ground // 2: faint teal-green blotch | must be caught named before 4539,3147
+   3724,3758 3x | 1: band of fine teal grains darker, almost gone // 2: teal scales missing, darker | 
+   3928,4616 3x | 1: very faint green patch on dark ground // 2: very faint green mark | lot  3948,4627
+   4798,3688 3x | 1: dull green flat patch below the green grains // 2: flat dark green, shots brown-black | 
+   3590,3055 3x | 1: hairs gone, smooth dark grey patch // 2: fibre gone, grey veil | 
+   3571,3073 3x | 1: small dull red mark where the shots have a grey tuft // 2: reddish mark, shots grey-green | lot  3577,3093
+   4009,3300 3x | 1: small green patch at the top of the orange ring // 2: top of the lump teal, shots grey-brown | 
+   4313,3224 one at 1x | 1: small flat teal patch above the glow // 2: small flat teal patch | 
+   4340,3279 3x | 1: flat dull teal patch, darker than the grains of the shots // 2: flat dull teal, scales lost | 
+   3754,3520 one at 1x | 1: faint grey-blue cloud on black ground // 2: grey-blue pale blotch | 
+   3804,3518 3x | 1: faint grey-green cloud on black ground // 2: second pale blotch | 
+   4252,3644 3x | 1: small green patch at the top of the brown piece // 2: dark green over the dome's top, shots brown | 
+
+chosen things 74 ; by both readers 52 ; by both at full size 27
+   5070,4416 both 1x | 1: teal-green streak, not in the shots // 2: flat teal streak on the dark, not in the shots | 
+   4523,3708 both 1x | 1: the orange piece is red, red smear above it // 1: orange piece turned red, dark red smear above it // 2: lump salmon-red with grey-green, orange in the shots | 
+   4550,3625 both 1x | 1: smooth green patch on dark ground // 2: dull green blotch | 
+   4576,3592 both 1x | 1: flat grey-blue patch on dark ground // 2: grey-blue blotch | 
+   4589,3809 both 1x | 1: flat green patch over the pinkish piece // 1: flat green patch over the pinkish piece // 2: flat teal patch; shots are brown-grey there | 
+   4541,3960 both 1x | 1: smooth green patch on dark ground // 1: smooth green patch on dark ground // 2: flat green blotch on the dark | 
+   4981,3626 both 1x | 1: flat green disc-like patch over grains // 2: flat teal patch, shots have speckled blue-teal scales | 
+   5106,3542 both 1x | 1: smooth grey-green fog, hairs and grains gone // 2: hairs and scales gone, flat dark green-grey | 
+   4540,3146 both 1x | 1: smooth grey-blue cloud on dark ground // 2: grey blotch | must be caught named before 4539,3147
+   3603,3821 both 1x | 1: red-magenta smear on the edge of the body, flat green blob under it // 1: red band beside the green glow // 1: flat green blob on dark ground | 
+   3676,3788 both 1x | 1: large flat grey-blue patch on dark ground // 2: grey-teal field over the dark | lot  3671,3786
+   4550,4554 both 1x | 1: pale piece is dark grey with red and orange // 2: small lump red-orange and dark grey, pale tan in the shots | 
+   4958,3558 both 1x | 1: orange piece turned grey-green with bright red spots // 2: grey-green over the orange lump, with red bits | 
+   4948,3480 both 1x | 1: flat teal patch on dark ground // 2: flat teal patch | 
+   4926,3566 both 1x | 1: orange edge turned red // 2: red patch in the orange | 
+   4888,3532 both 1x | 1: smooth grey-blue clouds on black ground (another at 118, 60) // 2: grey-blue blobs on the black, another at 118, 60 | lot  4874,3549
+   4010,3304 both 1x | 1: flat green-grey patch over the top of the orange ring // 2: flat green patch over the lump | 
+   3992,3257 both 1x | 1: flat grey-green patches over the grains // 2: flat teal between the scales, scales lost | 
+   3900,3272 both 1x | 1: flat lighter green patch // 1: lighter flat teal-green patch // 2: flat teal patch | 
+   4312,3226 both 1x | 1: flat bright green patch above the glow // 2: flat bright teal patch | 
+   4333,3286 both 1x | 1: flat dull teal patch over the pale tip and grains // 2: flat teal area, scales lost and duller | 
+   3550,3870 both 1x | 1: large dull green patch on dark ground // 2: large green blotch on the dark | 
+   3862,3516 both 1x | 1: blue hair reddish and thin, grains beside it smoothed to green // 2: twig and scales lost, darker and reddish | 
+   5276,3957 both 1x | 1: flat olive-green patch over the pinkish piece // 2: flat green-brown patch, shots pale and speckled | must be caught named before 5274,3954
+   5231,3991 both 1x | 1: flat dull green patch // 2: flat green patch | 
+   4904,3222 both 1x | 1: red glow over the orange piece and the pale grains, spilling over the edge // 2: red glow over the lump, scales lost | 
+   4234,3588 both 1x | 1: grains gone, smooth dark green haze above the glow // 2: flat dark green-teal, scales and glow lost | 
+   4254,4602 3x | 1: faint flat teal patch, and the red dot below it is gone // 2: teal-grey patch on the dark, not in the shots | 
+   4233,4503 3x | 1: faint teal patch beside the hair // 1: the same teal patch, a little smaller // 2: flat teal patch beside the twig | 
+   5091,4432 3x | 1: crossed streak fainter and darker than in the shots // 2: fibre red and dimmer, shots grey-violet | 
+   4012,2951 3x | 1: upper edge of the body flat green-grey, then reddish; blue rim cut // 2: flat green on the dome rim, shots blue-lilac // 2: dome edge reddish | 
+   3962,2905 one at 1x | 1: flat grey-blue patches on dark ground // 2: slate-grey blotch, another at 82, 38 | 
+   4441,3980 3x | 1: faint green-teal spot // 2: faint teal blotch | 
+   4897,3721 3x | 1: smooth grey-green dark area, violet hair lost // 2: flat greenish dark area, shots violet-dark with specks | lot  4898,3724
+   4513,3182 3x | 1: the same, fainter // 2: second, fainter grey blotch | 
+   3981,4611 3x | 1: very faint small green patch // 2: tiny dull green patch | 
+   4538,4576 one at 1x | 1: smooth dark blue haze, grains gone // 2: flat dark blue, texture gone | 
+   4511,4532 one at 1x | 1: flat blue patch // 2: flat blue patch | lot  4518,4509
+   4928,3594 one at 1x | 1: cyan piece turned dull grey and darker // 2: dull grey-brown, shots have bright blue-teal scales | 
+   3616,3078 3x | 1: bright grains smeared to flat teal // 2: flat teal, scales gone | 
+   3574,3060 one at 1x | 1: smooth grey-green fog, hairs gone // 2: grey-teal veil, fibre gone | 
+   3752,3068 one at 1x | 1: rim violet instead of blue // 1: flat grey-teal patch over the grains beside it // 2: purple patch, shots blue and tan | 
+   4277,3188 one at 1x | 1: flat teal patch over the grains // 2: flat teal patch over scales | 
+   4229,4784 3x | 1: smooth dark teal haze, faint grains gone // 2: smooth teal haze, specks lost | 
+   4347,4204 one at 1x | 1: smooth dark teal patch, pale grains gone // 2: scales gone, flat dark teal with red specks | 
+   4294,4156 one at 1x | 1: flat dull blue-grey patch beside the brown piece // 2: flat slate patch, scales gone | 
+   3819,3330 3x | 1: faint flat teal-grey patch on black ground // 2: teal-grey veil on the dark | 
+   4533,4834 3x | 1: flat grey-teal patch in the dark hollow // 2: flat slate-teal patch in the dark hole | 
+   3792,3404 one at 1x | 1: green patch on dark ground // 2: teal patch where the shots are dark | 
+   5320,3934 3x | 1: smooth dark green area, hair and grains gone // 2: top of the hair lost, a purple remnant | 
+   4205,3710 3x | 1: flat green patch over the grains // 2: flat teal patch | 
+   4249,3647 3x | 1: flat green patches at the top of the brown piece // 2: dark green over the dome's top, shots brown | 

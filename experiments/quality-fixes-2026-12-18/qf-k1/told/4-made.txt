@@ -1,0 +1,12 @@
+bench: Without your functions the replay of this window is within 0.0005 DN of the engine at 99 % of the values, and 0.00 DN off at most.
+THE MADE STACK (200, 200) planes 16
+bar 1, its own line: the light within (0.00048828125, 0.00390625) the sum within (0.000732421875, 0.00390625) DN (99 in 100, the most)
+bar 2, its folds against the kept ones: values that differ, light and sum [0, 0] of 120000
+bar 3, the sum in the discs of 25 px, the most and the middle of green, DN {'pit': (0.0039, 0.0001)}
+as it is, must pass [True, True, True]
+bar 1, its own line: the light within (0.00048828125, 0.00390625) the sum within (0.000732421875, 0.00390625) DN (99 in 100, the most)
+bar 2, its folds against the kept ones: values that differ, light and sum [0, 87] of 120000
+bar 3, the sum in the discs of 25 px, the most and the middle of green, DN {'pit': (0.2001, 0.0001)}
+.2 DN laid on the kept sum in the pit, must fail bars 2 and 3 [True, False, False]
+without the haze rule: off the kept sum {'pit': (380.306640625, 53.16670227050781)} (told: the made stack need not hold a haze)
+peak of this process, committed 2.35 GB

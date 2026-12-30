@@ -1,0 +1,13 @@
+MUST BE MISSED
+   light times 1.002: missed; a tenth of a shot's noise: 0.956 to 1.776, missed; a blur of 1.2 px: 49196 and 8 of 87129, missed
+   the fold: kept at a t of 4 and more, 62 cells: 0.3892 and 0.3888, apart -0.0004
+   the fold: kept at a t of 8 and more, 699 cells: 0.5722 and 0.5787, apart +0.0065
+   the fold: kept at a t of 16 and more, 24903 cells: 0.8901 and 0.8913, apart +0.0012
+   the fold: broad light apart, any colour, at 50, 90, 99 of 100 cells: [0.001, 0.263, 9.636] in 100; px that differ 49.23%, by 177 steps at most
+THE CHANGED CHECK
+   kept to .001 in every bin: MISSED
+   broad light in place at the 99th, 1 in 100: 9.988: MISSED
+   line 2 between the two, .95 to 1.05: 0.9958 to 1.0183: holds
+   line 5 between the two, 1 in 10,000: halved 0, brought back 106, of 87129: MISSED
+   the same fold twice, .1 in 100 at the 99th of all cells: 0.0000: holds
+CHANGED: STOP: it stays out for good

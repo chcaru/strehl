@@ -1,0 +1,6 @@
+the measure, asked of the clean window's own merge again, parts from the saved count by 0 at most
+   older window             strong green 12906 cells, lose 0.33 L* or more: 36.95%; green kept at 4 to 8, 8 to 16, 16 and more: [0.418, 0.504, 0.872]
+   fold without the rule    strong green 12906 cells, lose 0.33 L* or more: 36.94%; green kept at 4 to 8, 8 to 16, 16 and more: [0.419, 0.505, 0.873]
+   fold with the rule       strong green 12906 cells, lose 0.33 L* or more: 16.09%; green kept at 4 to 8, 8 to 16, 16 and more: [0.501, 0.662, 0.934]
+   clean window             strong green 12906 cells, lose 0.33 L* or more: 16.10%; green kept at 4 to 8, 8 to 16, 16 and more: [0.502, 0.663, 0.934]
+A, between the windows: 20.85%; B, the rule alone: 20.86%, 1.00 of A: THE RULE IS THE CAUSE

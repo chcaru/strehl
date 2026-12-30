@@ -1,0 +1,24 @@
+Written by the root before the key of `pages-1229t` was opened by anybody but its maker, and before any count.
+
+The two reads of the 48 tight pages are VALID as reads: each has a line for every page (48 and 48). First 16 hex of the SHA-256:
+  shown-1 63f5f93009af06ce   answers-1 6d78709ca991cb3d
+  shown-2 a607716793c8b74f   answers-2 b53fee91ae443075
+The pages' list `pages.sha256` hashes to 92a747c0096b..., as their maker gave it.
+
+Limits, all to be told with the result:
+1. Two readers, each seeing every page. No error is worked out from the number of pages; each group is told by itself.
+2. Each reader wrote down beforehand what its session had been shown; nothing in it named these places, a loss or a
+   right answer; those notes are kept outside the record. No reader knew which side is which.
+3. A departure from the order, told by both readers: they opened pages in groups (up to six; about four), so the
+   first two files of a page often came together with the shots of EARLIER pages. Each says it fixed its answers
+   a, b and c for a page before it opened that page's own shots and did not change them.
+4. The readers took question c differently where both sides have the light alike: reader 1 gave no "plain" there,
+   reader 2 did (26 "plain" in c, of which 21 are "both have it alike"). Only answers that name a side count for
+   "lacks" or "dimmer".
+5. Both answered b ("only lighter or darker as a whole") with "neither" on every page.
+6. The pages lack the glint layer and the restoration of the finished pictures (their maker's word), so small
+   lights stand lower on both sides alike than in a chosen picture: for a chosen picture the pages are a pointer.
+7. Their maker changed one check of the pages' finish after the beetle had missed it and before any page was drawn.
+
+The count follows in `count.txt`, by the root by hand from the key, by the limits that were committed in
+`tight.py` before any place was drawn.

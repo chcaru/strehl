@@ -1,0 +1,40 @@
+a, e. kept of the tile's own colour, and the scene's own truth
+   met     a: merge, card          red     0.201, truth  0.200, median cell  0.200, 49 cells
+   met     a: merge, card          green   1.002, truth  1.000, median cell  1.002, 49 cells
+   met     a: merge, card          blue    0.199, truth  0.198, median cell  0.199, 49 cells
+   met     e: average of all       red     0.201, truth  0.201, median cell  0.200, 49 cells
+   met     e: average of all       green   0.203, truth  0.203, median cell  0.201, 49 cells
+   met     e: average of all       blue    0.199, truth  0.198, median cell  0.196, 49 cells
+   met     e: its sharp plane      red     1.010, truth  1.001, median cell  1.009, 49 cells
+   met     e: its sharp plane      green   1.005, truth  1.002, median cell  1.005, 49 cells
+   met     e: its sharp plane      blue    1.008, truth  0.998, median cell  1.008, 49 cells
+   met     e: that blurred 1.2 px  red     0.535, truth  0.532, median cell  0.531, 49 cells
+   met     e: that blurred 1.2 px  green   0.534, truth  0.534, median cell  0.536, 49 cells
+   met     e: that blurred 1.2 px  blue    0.534, truth  0.530, median cell  0.529, 49 cells
+   met     b: red tile: 49 cells of red and 0 of blue named alone, of 49; t in its colour 56.2
+   met     b: green tile: 0 cells of red and 0 of blue named alone, of 49; t in its colour 105.8
+   met     b: blue tile: 0 cells of red and 49 of blue named alone, of 49; t in its colour 70.1
+a, at the strengths of the scene that chooses
+   met     a: red    t    6: kept  0.171, truth  0.171, 36 of 36 cells asked
+   met     a: red    t   12: kept  0.172, truth  0.171, 36 of 36 cells asked
+   met     a: red    t   24: kept  0.175, truth  0.174, 36 of 36 cells asked
+   met     a: red    t  100: kept  0.176, truth  0.176, 36 of 36 cells asked
+   met     a: green  t    6: kept  0.472, truth  0.450, 34 of 36 cells asked
+   met     a: green  t   12: kept  0.903, truth  0.881, 36 of 36 cells asked
+   met     a: green  t   24: kept  1.023, truth  1.002, 36 of 36 cells asked
+   met     a: green  t  100: kept  0.992, truth  0.984, 36 of 36 cells asked
+   met     a: blue   t    6: kept  0.176, truth  0.174, 33 of 36 cells asked
+   met     a: blue   t   12: kept  0.172, truth  0.172, 36 of 36 cells asked
+   met     a: blue   t   24: kept  0.169, truth  0.166, 36 of 36 cells asked
+   met     a: blue   t  100: kept  0.170, truth  0.170, 36 of 36 cells asked
+f. the same detail in green at a part of its strength: t of green, the kinds, kept of red and of blue. No line hangs on it
+      0: t of green   0.19   red 0.202 of 147 cells, kinds [147, 0, 0, 0]   blue 0.203 of 147 cells, kinds [147, 0, 0, 0]
+   0.05: t of green   0.34   red 0.212 of 147 cells, kinds [147, 0, 0, 0]   blue 0.216 of 147 cells, kinds [147, 0, 0, 0]
+    0.1: t of green   1.10   red 0.375 of 147 cells, kinds [48, 0, 99, 0]   blue 0.389 of 147 cells, kinds [56, 0, 91, 0]
+    0.2: t of green   4.12   red 0.937 of 147 cells, kinds [0, 0, 65, 82]   blue 0.930 of 147 cells, kinds [0, 0, 71, 76]
+   0.35: t of green  12.54   red 1.003 of 147 cells, kinds [0, 0, 0, 147]   blue 1.001 of 147 cells, kinds [0, 0, 0, 147]
+    0.5: t of green  25.08   red 1.006 of 147 cells, kinds [0, 0, 0, 147]   blue 1.004 of 147 cells, kinds [0, 0, 0, 147]
+      1: t of green  99.91   red 1.006 of 147 cells, kinds [0, 0, 0, 147]   blue 1.004 of 147 cells, kinds [0, 0, 0, 147]
+
+a: met; e: met; b: met
+exit 0

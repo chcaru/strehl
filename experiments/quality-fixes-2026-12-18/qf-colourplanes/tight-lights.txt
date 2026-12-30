@@ -1,0 +1,77 @@
+lost: 32 points, 24 lights
+back: 110 points, 73 lights
+   lost: of 182 shots the point stands in, at 0, 10, 50, 90, 100 of 100 lights: [2.0, 3.0, 7.0, 13.0, 14.0]; at half its height or more in [6.0, 8.0, 17.0, 40.0, 47.0]; in over half of all shots 0 lights
+      [2120, 769] blue, 2 points: height 80 in the shot, 26.3 without the rule, 10.4 with it; stands in 5, half its height in 12
+      [2132, 770] green, 1 points: height 75 in the shot, 20.9 without the rule, 4.9 with it; stands in 2, half its height in 6
+      [2118, 789] blue, 1 points: height 378 in the shot, 134.9 without the rule, 12.5 with it; stands in 4, half its height in 8
+      [2149, 825] blue, 1 points: height 51 in the shot, 18.1 without the rule, 8.7 with it; stands in 9, half its height in 28
+      [619, 932] green, 1 points: height 276 in the shot, 82.5 without the rule, 36.2 with it; stands in 12, half its height in 14
+      [475, 1183] green, 1 points: height 179 in the shot, 46.2 without the rule, 21.3 with it; stands in 3, half its height in 17
+      [1200, 1235] red, 1 points: height 193 in the shot, 55.2 without the rule, 16.2 with it; stands in 10, half its height in 13
+      [424, 1653] green, 1 points: height 332 in the shot, 96.0 without the rule, 42.3 with it; stands in 13, half its height in 19
+      [447, 1721] red, 1 points: height 113 in the shot, 34.8 without the rule, 12.2 with it; stands in 8, half its height in 17
+      [707, 1723] green, 1 points: height 153 in the shot, 107.1 without the rule, 22.0 with it; stands in 14, half its height in 47
+      [859, 1993] green, 1 points: height 105 in the shot, 45.3 without the rule, 12.2 with it; stands in 4, half its height in 9
+      [816, 2001] green, 3 points: height 183 in the shot, 53.4 without the rule, 13.6 with it; stands in 7, half its height in 29
+      [1242, 2035] green, 1 points: height 247 in the shot, 88.1 without the rule, 28.1 with it; stands in 3, half its height in 30
+      [336, 2046] green, 1 points: height 562 in the shot, 224.9 without the rule, 103.6 with it; stands in 7, half its height in 15
+      [1843, 2171] green, 5 points: height 408 in the shot, 289.5 without the rule, 127.4 with it; stands in 11, half its height in 17
+      [707, 2185] blue, 1 points: height 73 in the shot, 59.4 without the rule, 27.2 with it; stands in 8, half its height in 10
+      [1540, 2188] green, 1 points: height 258 in the shot, 190.6 without the rule, 86.3 with it; stands in 7, half its height in 23
+      [821, 2219] green, 1 points: height 164 in the shot, 59.6 without the rule, 23.4 with it; stands in 2, half its height in 44
+      [1570, 2263] green, 2 points: height 379 in the shot, 101.1 without the rule, 26.4 with it; stands in 13, half its height in 10
+      [642, 2465] green, 1 points: height 263 in the shot, 234.4 without the rule, 38.5 with it; stands in 5, half its height in 44
+      [654, 2469] red, 1 points: height 502 in the shot, 316.6 without the rule, 157.7 with it; stands in 13, half its height in 19
+      [1279, 2482] green, 1 points: height 263 in the shot, 77.5 without the rule, 38.0 with it; stands in 7, half its height in 18
+      [660, 2529] green, 1 points: height 577 in the shot, 144.6 without the rule, 57.2 with it; stands in 11, half its height in 8
+      [1793, 2530] green, 1 points: height 110 in the shot, 42.4 without the rule, 11.5 with it; stands in 6, half its height in 30
+   back: of 182 shots the point stands in, at 0, 10, 50, 90, 100 of 100 lights: [3.0, 4.0, 7.0, 10.0, 13.0]; at half its height or more in [6.0, 7.0, 9.0, 17.0, 35.0]; in over half of all shots 0 lights
+lost: 13 points, 11 lights
+back: 134 points, 99 lights
+   lost: of 182 shots the point stands in, at 0, 10, 50, 90, 100 of 100 lights: [2.0, 3.0, 5.0, 8.0, 11.0]; at half its height or more in [6.0, 7.0, 17.0, 23.0, 27.0]; in over half of all shots 0 lights
+      [2071, 838] green, 1 points: height 195 in the shot, 95.3 without the rule, 16.5 with it; stands in 5, half its height in 23
+      [2429, 918] green, 1 points: height 273 in the shot, 110.2 without the rule, 51.5 with it; stands in 8, half its height in 6
+      [1921, 1233] green, 1 points: height 253 in the shot, 66.1 without the rule, 20.6 with it; stands in 8, half its height in 27
+      [2173, 1236] green, 1 points: height 144 in the shot, 147.3 without the rule, 66.7 with it; stands in 4, half its height in 17
+      [1752, 1240] green, 1 points: height 195 in the shot, 61.3 without the rule, 28.0 with it; stands in 3, half its height in 23
+      [2115, 1537] green, 1 points: height 488 in the shot, 178.5 without the rule, 45.7 with it; stands in 7, half its height in 13
+      [1674, 1618] red, 2 points: height 96 in the shot, 44.3 without the rule, 12.4 with it; stands in 6, half its height in 10
+      [1673, 1632] red, 2 points: height 87 in the shot, 35.3 without the rule, 5.4 with it; stands in 4, half its height in 17
+      [1736, 2034] green, 1 points: height 491 in the shot, 273.5 without the rule, 78.8 with it; stands in 11, half its height in 7
+      [1866, 2065] green, 1 points: height 111 in the shot, 36.0 without the rule, 17.5 with it; stands in 2, half its height in 12
+      [1896, 2075] green, 1 points: height 189 in the shot, 56.3 without the rule, 13.2 with it; stands in 5, half its height in 17
+   back: of 182 shots the point stands in, at 0, 10, 50, 90, 100 of 100 lights: [2.0, 3.0, 5.0, 9.0, 13.0]; at half its height or more in [5.0, 6.0, 8.0, 16.0, 37.0]; in over half of all shots 0 lights
+lost: 36 points, 30 lights
+back: 207 points, 126 lights
+   lost: of 182 shots the point stands in, at 0, 10, 50, 90, 100 of 100 lights: [2.0, 4.0, 6.0, 10.0, 12.0]; at half its height or more in [9.0, 10.0, 17.0, 27.0, 40.0]; in over half of all shots 0 lights
+      [511, 285] green, 1 points: height 272 in the shot, 106.8 without the rule, 38.0 with it; stands in 8, half its height in 15
+      [714, 395] green, 2 points: height 767 in the shot, 224.3 without the rule, 51.5 with it; stands in 5, half its height in 13
+      [373, 421] green, 1 points: height 466 in the shot, 151.6 without the rule, 41.8 with it; stands in 6, half its height in 19
+      [615, 425] green, 1 points: height 354 in the shot, 106.2 without the rule, 22.2 with it; stands in 10, half its height in 13
+      [803, 449] green, 1 points: height 169 in the shot, 55.0 without the rule, 10.5 with it; stands in 7, half its height in 23
+      [745, 585] green, 2 points: height 459 in the shot, 208.5 without the rule, 58.8 with it; stands in 12, half its height in 9
+      [318, 632] green, 1 points: height 195 in the shot, 52.3 without the rule, 10.5 with it; stands in 5, half its height in 27
+      [821, 653] red, 1 points: height 193 in the shot, 100.3 without the rule, 44.1 with it; stands in 11, half its height in 10
+      [904, 654] red, 1 points: height 190 in the shot, 55.0 without the rule, 27.0 with it; stands in 5, half its height in 22
+      [865, 656] green, 2 points: height 351 in the shot, 149.7 without the rule, 22.3 with it; stands in 7, half its height in 15
+      [766, 704] green, 1 points: height 103 in the shot, 69.0 without the rule, 31.9 with it; stands in 3, half its height in 40
+      [716, 791] green, 1 points: height 769 in the shot, 201.2 without the rule, 78.0 with it; stands in 6, half its height in 13
+      [470, 866] green, 1 points: height 167 in the shot, 56.9 without the rule, 21.3 with it; stands in 5, half its height in 16
+      [803, 1074] green, 1 points: height 368 in the shot, 140.3 without the rule, 6.7 with it; stands in 5, half its height in 21
+      [831, 1077] green, 1 points: height 122 in the shot, 40.5 without the rule, 14.1 with it; stands in 2, half its height in 24
+      [398, 1091] red, 1 points: height 254 in the shot, 73.2 without the rule, 28.7 with it; stands in 3, half its height in 10
+      [827, 1100] green, 1 points: height 225 in the shot, 92.7 without the rule, 31.2 with it; stands in 4, half its height in 15
+      [781, 1180] green, 1 points: height 870 in the shot, 226.8 without the rule, 105.2 with it; stands in 6, half its height in 12
+      [616, 1207] green, 1 points: height 240 in the shot, 203.5 without the rule, 42.2 with it; stands in 5, half its height in 24
+      [710, 1318] green, 2 points: height 262 in the shot, 102.0 without the rule, 47.7 with it; stands in 8, half its height in 26
+      [753, 1318] green, 1 points: height 168 in the shot, 54.5 without the rule, 17.5 with it; stands in 7, half its height in 18
+      [768, 1331] green, 1 points: height 174 in the shot, 95.8 without the rule, 42.0 with it; stands in 7, half its height in 27
+      [640, 1499] red, 1 points: height 108 in the shot, 73.2 without the rule, 17.3 with it; stands in 10, half its height in 33
+      [656, 1548] green, 2 points: height 248 in the shot, 124.7 without the rule, 26.2 with it; stands in 9, half its height in 11
+      [409, 1568] red, 1 points: height 180 in the shot, 135.1 without the rule, 44.6 with it; stands in 5, half its height in 20
+      [411, 1580] green, 2 points: height 344 in the shot, 157.4 without the rule, 18.6 with it; stands in 10, half its height in 16
+      [300, 1635] green, 1 points: height 207 in the shot, 73.2 without the rule, 24.7 with it; stands in 6, half its height in 28
+      [404, 1662] red, 1 points: height 101 in the shot, 36.8 without the rule, 13.3 with it; stands in 4, half its height in 24
+      [489, 1700] green, 1 points: height 164 in the shot, 107.7 without the rule, 15.6 with it; stands in 5, half its height in 11
+      [500, 1721] green, 1 points: height 357 in the shot, 107.3 without the rule, 1.1 with it; stands in 12, half its height in 10
+   back: of 182 shots the point stands in, at 0, 10, 50, 90, 100 of 100 lights: [2.0, 3.0, 6.0, 13.0, 17.0]; at half its height or more in [5.0, 8.0, 10.0, 18.0, 38.0]; in over half of all shots 0 lights

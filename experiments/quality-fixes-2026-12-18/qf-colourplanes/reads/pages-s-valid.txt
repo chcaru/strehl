@@ -1,0 +1,23 @@
+Written by the root after the read of `pages-1229s` (15 pages) and before its key was opened by anybody but its maker.
+The key is not opened by me.
+
+The read is VALID as a read: `shown.txt` was written before any picture was opened; all 15 pages have a line.
+First 16 hex of the SHA-256: shown 67dd5efe4984941a, answers bfad455bfc10e671.
+
+The answers, which need no key:
+A (is anything sharp in the middle shot at the middle): `no` on all fifteen.
+B (the light at the middle): real 0; blurred from another depth 7 (left shots: 06, 11, 13; right shots: 07, 09,
+  10, 12); still shrinking 7, all towards the right (01, 02, 04, 05, 08, 14, 15); cannot tell 1 (03, too dark).
+C (the two merges at the middle): alike on all but 04 (left brighter, a smooth grey patch).
+D (does a merge show the bright thing as in its sharpest shot): both on all but 03 and 04 (neither).
+
+Limits, to be told with it:
+1. One reader; the fifteen are the places that failed their maker's number test, of 62.
+2. The reader's own caveat: on nearly every page the exact middle lies on the RIM of a blurred disc, so B and
+   D are answered for that disc and the glint it becomes, usually just beside the middle. Read strictly at the
+   exact middle point, both merges are dark on most pages and D would be `neither` there.
+3. Several pages overlap (01 and 06; 07 and 10; 12 and 14; 04 and 11), and two are places of the first four
+   already read by another reader: not fifteen separate places.
+4. Least sure: 03, 04, and 12 against 14 (whether the last shot is already sharp).
+5. The question names the patterns beforehand. Each reader wrote down beforehand what its session had been shown;
+   nothing in it named these places, a loss or a right answer; those notes are kept outside the record.

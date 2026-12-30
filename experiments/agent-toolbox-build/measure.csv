@@ -54,3 +54,6 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-29,tb-review-retouch-split (review of the retouch calls),review,,,,experiments/agent-toolbox-build/retouch/reviews/review-retouch.md
 2026-12-29,tb-review-wholejobs5 (review of round six),review,,,,experiments/agent-toolbox-build/whole-jobs-2/reviews/review-6.md
 2026-12-29,tb-wholejobs5 (round six),toolbox build,,,,experiments/agent-toolbox-build/whole-jobs-2/README.md
+2026-12-29,qf-strayplanes,picture work,2305,20,0.65,experiments/quality-fixes-2026-12-18/qf-strayplanes/README.md
+2026-12-29,qf-colourplanes,picture work,4540,8,4.6,experiments/quality-fixes-2026-12-18/qf-colourplanes/README.md
+2026-12-29,qf-k1,picture work,3457,16,,experiments/quality-fixes-2026-12-18/qf-k1/README.md

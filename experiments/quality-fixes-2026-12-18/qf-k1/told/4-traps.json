@@ -1,0 +1,230 @@
+[
+ {
+  "x": 4845,
+  "y": 3891,
+  "kind": "hard",
+  "asked": 111,
+  "sharp": 91,
+  "map": 90,
+  "glint": [
+   -38,
+   49
+  ],
+  "glint green": 11724.892578125,
+  "glint plane": 91,
+  "mark green, asked and sharp": [
+   162.0,
+   77.0
+  ],
+  "name": "candidate-01"
+ },
+ {
+  "x": 3883,
+  "y": 3314,
+  "kind": "hard",
+  "asked": 93,
+  "sharp": 101,
+  "map": 100,
+  "glint": [
+   12,
+   3
+  ],
+  "glint green": 4483.0,
+  "glint plane": 101,
+  "mark green, asked and sharp": [
+   247.0,
+   103.0
+  ],
+  "name": "candidate-02"
+ },
+ {
+  "x": 3833,
+  "y": 3692,
+  "kind": "easy",
+  "asked": 42,
+  "sharp": 105,
+  "map": 104,
+  "glint": [
+   -37,
+   55
+  ],
+  "glint green": 3470.0,
+  "glint plane": 105,
+  "mark green, asked and sharp": [
+   159.0,
+   28.0
+  ],
+  "name": "candidate-03"
+ },
+ {
+  "x": 4580,
+  "y": 3508,
+  "kind": "hard",
+  "asked": 100,
+  "sharp": 92,
+  "map": 91,
+  "glint": [
+   52,
+   -59
+  ],
+  "glint green": 5672.0,
+  "glint plane": 92,
+  "mark green, asked and sharp": [
+   193.0,
+   54.0
+  ],
+  "name": "candidate-04"
+ },
+ {
+  "x": 3823,
+  "y": 4313,
+  "kind": "hard",
+  "asked": 91,
+  "sharp": 111,
+  "map": 110,
+  "glint": [
+   -39,
+   58
+  ],
+  "glint green": 12267.4755859375,
+  "glint plane": 112,
+  "mark green, asked and sharp": [
+   51.0,
+   23.0
+  ],
+  "name": "candidate-05"
+ },
+ {
+  "x": 4949,
+  "y": 4566,
+  "kind": "hard",
+  "asked": 118,
+  "sharp": 98,
+  "map": 97,
+  "glint": [
+   46,
+   47
+  ],
+  "glint green": 14011.919921875,
+  "glint plane": 99,
+  "mark green, asked and sharp": [
+   347.0,
+   133.0
+  ],
+  "name": "candidate-06"
+ },
+ {
+  "x": 4416,
+  "y": 4336,
+  "kind": "hard",
+  "asked": 97,
+  "sharp": 105,
+  "map": 105,
+  "glint": [
+   21,
+   30
+  ],
+  "glint green": 35121.04296875,
+  "glint plane": 108,
+  "mark green, asked and sharp": [
+   140.0,
+   55.0
+  ],
+  "name": "candidate-07"
+ },
+ {
+  "x": 3445,
+  "y": 3859,
+  "kind": "easy",
+  "asked": 28,
+  "sharp": 109,
+  "map": 108,
+  "glint": [
+   26,
+   -57
+  ],
+  "glint green": 17891.55859375,
+  "glint plane": 106,
+  "mark green, asked and sharp": [
+   80.0,
+   16.0
+  ],
+  "name": "candidate-08"
+ },
+ {
+  "x": 5268,
+  "y": 3747,
+  "kind": "hard",
+  "asked": 60,
+  "sharp": 80,
+  "map": 80,
+  "glint": [
+   -15,
+   -52
+  ],
+  "glint green": 36973.171875,
+  "glint plane": 83,
+  "mark green, asked and sharp": [
+   205.0,
+   24.0
+  ],
+  "name": "candidate-09"
+ },
+ {
+  "x": 3753,
+  "y": 3190,
+  "kind": "easy",
+  "asked": 19,
+  "sharp": 99,
+  "map": 99,
+  "glint": [
+   -20,
+   -57
+  ],
+  "glint green": 1216.0,
+  "glint plane": 100,
+  "mark green, asked and sharp": [
+   195.0,
+   8.0
+  ],
+  "name": "candidate-10"
+ },
+ {
+  "x": 3780,
+  "y": 4503,
+  "kind": "hard",
+  "asked": 104,
+  "sharp": 112,
+  "map": 111,
+  "glint": [
+   -37,
+   45
+  ],
+  "glint green": 5612.0,
+  "glint plane": 112,
+  "mark green, asked and sharp": [
+   50.0,
+   19.0
+  ],
+  "name": "candidate-11"
+ },
+ {
+  "x": 5065,
+  "y": 4185,
+  "kind": "easy",
+  "asked": 41,
+  "sharp": 91,
+  "map": 90,
+  "glint": [
+   48,
+   22
+  ],
+  "glint green": 10625.0,
+  "glint plane": 90,
+  "mark green, asked and sharp": [
+   75.0,
+   18.0
+  ],
+  "name": "candidate-12"
+ }
+]

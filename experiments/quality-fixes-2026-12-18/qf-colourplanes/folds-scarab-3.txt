@@ -1,0 +1,128 @@
+6b, TOLD AND JUDGING NOTHING
+   all cells in place: 3825; farther by 10 points or more 15 (0.39%), nearer 246 (6.43%)
+   without those whose two shots part by 5 in 100: 3761; farther by 10 points or more 15 (0.40%), nearer 246 (6.54%)
+
+MUST FAIL
+   without the rule, a tenth of a shot's noise energy added: line 2 reads 3.66, it fails, as it must
+   with the rule, blurred by 1.2 px: line 3, (3773, 135, 2563): it fails, as it must
+
+1. A SECOND SHOT
+   3773 cells; the gain by the sharp shot 0.0146, by the other shot 0.0149: 1.02 of it
+
+2. GRAIN
+   near drawing, dark: 313 cells
+      fine   red, green, blue: at the median [1.0, 1.0, 0.85], at the 99th [0.95, 1.0, 0.94]; each cell's own, beside it: [1.0, 1.0, 0.99], [1.3, 1.28, 1.53]
+      coarse red, green, blue: at the median [1.1, 1.07, 1.01], at the 99th [1.03, 0.99, 1.02]; each cell's own, beside it: [1.0, 1.0, 1.0], [3.86, 6.19, 3.2]
+   near drawing, lit: 0 cells, judges nothing
+   away, dark: 574 cells
+      fine   red, green, blue: at the median [1.0, 1.0, 0.95], at the 99th [1.0, 1.0, 0.98]; each cell's own, beside it: [1.0, 1.0, 0.98], [1.26, 1.18, 1.16]
+      coarse red, green, blue: at the median [0.99, 1.0, 1.13], at the 99th [0.99, 0.99, 0.93]; each cell's own, beside it: [1.0, 1.0, 1.04], [1.21, 1.25, 2.48]
+   away, lit: 0 cells, judges nothing
+
+3. WHAT GETS WORSE
+   t 8 to 16: 37 cells, better 3 (8.11%), worse 0 (0.00%)
+   t 16 and more: 3773 cells, better 409 (10.84%), worse 96 (2.54%)
+   kept over 1.1, 16 and more: 0 without the rule, 0 with it
+
+4. FAINT TEXTURE BESIDE A STRONG GLINT
+   88 cells (of 1539 in place beside such light), better 8, worse 5
+
+5. SMALL LIGHTS
+   red: 2957 points, halved 9, brought back 59
+   green: 5144 points, halved 27, brought back 145
+   blue: 4089 points, halved 0, brought back 3
+   all: 12190 points, 10779 of them in a merge at a quarter or more; halved 36 (0.295%), brought back 207
+
+6. BROAD LIGHT
+   3825 cells in place; off by 10 in 100 or more without the rule [1507, 1593, 1502], with it [1307, 1381, 1247]; only with it [91, 93, 57], only without it [291, 305, 312]
+   any colour: only with it 162 (4.235%), only without it 510
+
+THE SIX
+   1. a second shot: .7 or more: 1.0198: holds
+   2. grain: 1.21 at most: 1.1337: holds
+   3. worse: 1 in 100 at most, and a quarter of the better: [0.0254, 0.2347]: MISSED
+   4. faint texture beside a glint: 1 in 100 at most, and no more than better: [88, 8, 5]: no verdict
+   5. small lights halved: 1 in 1,000 at most, and fewer than brought back: [36, 12190, 207]: MISSED
+   6. broad light off by the rule alone: 1 in 1,000 at most: [162, 3825]: MISSED
+
+BESIDE IT, to say what lines 2 and 6 are made of. For the beetle it was asked after the six were read. It changes no word above
+   6: the 162 cells, the colour that is most off: from the sharp shot by, in 100, at 10, 50, 90 of 100 cells: without the rule [2.7, 7.8, 9.7], with it [10.3, 12.2, 17.8]; brighter than the shot with it 3, darker 159
+      by over 15 in 100 with it 37, over 25 2; light in steps [28.0, 145.0, 284.0]; it moved by under 2 in 100 of the light in 25
+      they lie in 104 places
+      all 3825 cells in place, off by 5% or more in a colour: 2386 without the rule, 2198 with it; only with it 92
+      all 3825 cells in place, off by 10% or more in a colour: 1766 without the rule, 1492 with it; only with it 66
+      all 3825 cells in place, off by 20% or more in a colour: 1170 without the rule, 926 with it; only with it 24
+      all 3825 cells in place, off by 50% or more in a colour: 602 without the rule, 575 with it; only with it 8
+   2: coarse band, near drawing, dark, 313 cells, at the median: [1.100, 1.070, 1.011]; drawn again by lot 2,000 times, 5 and 95 of 100: [0.990, 0.959, 0.899], [1.169, 1.299, 1.100] (cells taken as independent: too narrow)
+      best t of any colour -9 to 1: 133 cells, [0.990, 1.090, 0.939]
+      best t of any colour 1 to 2: 105 cells, [1.169, 1.529, 1.070]
+      best t of any colour 2 to 4: 75 cells, [1.0, 1.019, 0.970]
+   line 6 at a step of depth: 3584 cells, off with the rule alone 144 (4.02%), off without it alone 487 (13.59%)
+   line 6 away from one: 241 cells, off with the rule alone 18 (7.47%), off without it alone 23 (9.54%)
+
+THE VERDICT, this place: harms. Of 3773 green cells in place of t 16 and more, better by .1 409 (10.84%), worse 96 (2.54%); missed of 2, 3, 5 and 6: 3. worse: 1 in 100 at most, and a quarter of the better; 5. small lights halved: 1 in 1,000 at most, and fewer than brought back; 6. broad light off by the rule alone: 1 in 1,000 at most
+
+============================================================
+THE SECOND COUNT, without the cells whose sharp shot may be a blurred glint
+   out: 799 of 3825 cells in place, 795 of 3773 of t 16 and more
+MUST FAIL
+   without the rule, a tenth of a shot's noise energy added: line 2 reads 3.66, it fails, as it must
+   with the rule, blurred by 1.2 px: line 3, (2978, 96, 2464): it fails, as it must
+
+1. A SECOND SHOT
+   2978 cells; the gain by the sharp shot 0.0191, by the other shot 0.0192: 1.01 of it
+
+2. GRAIN
+   near drawing, dark: 313 cells
+      fine   red, green, blue: at the median [1.0, 1.0, 0.85], at the 99th [0.95, 1.0, 0.94]; each cell's own, beside it: [1.0, 1.0, 0.99], [1.3, 1.28, 1.53]
+      coarse red, green, blue: at the median [1.1, 1.07, 1.01], at the 99th [1.03, 0.99, 1.02]; each cell's own, beside it: [1.0, 1.0, 1.0], [3.86, 6.19, 3.2]
+   near drawing, lit: 0 cells, judges nothing
+   away, dark: 574 cells
+      fine   red, green, blue: at the median [1.0, 1.0, 0.95], at the 99th [1.0, 1.0, 0.98]; each cell's own, beside it: [1.0, 1.0, 0.98], [1.26, 1.18, 1.16]
+      coarse red, green, blue: at the median [0.99, 1.0, 1.13], at the 99th [0.99, 0.99, 0.93]; each cell's own, beside it: [1.0, 1.0, 1.04], [1.21, 1.25, 2.48]
+   away, lit: 0 cells, judges nothing
+
+3. WHAT GETS WORSE
+   t 8 to 16: 34 cells, better 3 (8.82%), worse 0 (0.00%)
+   t 16 and more: 2978 cells, better 370 (12.42%), worse 41 (1.38%)
+   kept over 1.1, 16 and more: 0 without the rule, 0 with it
+
+4. FAINT TEXTURE BESIDE A STRONG GLINT
+   2 cells (of 916 in place beside such light), better 2, worse 0
+
+5. SMALL LIGHTS
+   red: 2866 points, halved 9, brought back 54
+   green: 5004 points, halved 27, brought back 131
+   blue: 3939 points, halved 0, brought back 3
+   all: 11809 points, 10529 of them in a merge at a quarter or more; halved 36 (0.305%), brought back 188
+
+6. BROAD LIGHT
+   3026 cells in place; off by 10 in 100 or more without the rule [742, 826, 748], with it [555, 625, 508]; only with it [89, 87, 53], only without it [276, 288, 293]
+   any colour: only with it 153 (5.056%), only without it 481
+
+THE SIX
+   1. a second shot: .7 or more: 1.0064: holds
+   2. grain: 1.21 at most: 1.1337: holds
+   3. worse: 1 in 100 at most, and a quarter of the better: [0.0138, 0.1108]: MISSED
+   4. faint texture beside a glint: 1 in 100 at most, and no more than better: [2, 2, 0]: no verdict
+   5. small lights halved: 1 in 1,000 at most, and fewer than brought back: [36, 11809, 188]: MISSED
+   6. broad light off by the rule alone: 1 in 1,000 at most: [153, 3026]: MISSED
+
+BESIDE IT, to say what lines 2 and 6 are made of. For the beetle it was asked after the six were read. It changes no word above
+   6: the 153 cells, the colour that is most off: from the sharp shot by, in 100, at 10, 50, 90 of 100 cells: without the rule [2.7, 7.9, 9.7], with it [10.3, 12.2, 17.7]; brighter than the shot with it 3, darker 150
+      by over 15 in 100 with it 34, over 25 1; light in steps [28.0, 145.0, 283.0]; it moved by under 2 in 100 of the light in 22
+      they lie in 99 places
+      all 3026 cells in place, off by 5% or more in a colour: 1600 without the rule, 1426 with it; only with it 90
+      all 3026 cells in place, off by 10% or more in a colour: 993 without the rule, 735 with it; only with it 64
+      all 3026 cells in place, off by 20% or more in a colour: 426 without the rule, 200 with it; only with it 22
+      all 3026 cells in place, off by 50% or more in a colour: 26 without the rule, 5 with it; only with it 0
+   2: coarse band, near drawing, dark, 313 cells, at the median: [1.100, 1.070, 1.011]; drawn again by lot 2,000 times, 5 and 95 of 100: [0.990, 0.959, 0.899], [1.169, 1.299, 1.100] (cells taken as independent: too narrow)
+      best t of any colour -9 to 1: 133 cells, [0.990, 1.090, 0.939]
+      best t of any colour 1 to 2: 105 cells, [1.169, 1.529, 1.070]
+      best t of any colour 2 to 4: 75 cells, [1.0, 1.019, 0.970]
+   line 6 at a step of depth: 2787 cells, off with the rule alone 135 (4.84%), off without it alone 458 (16.43%)
+   line 6 away from one: 239 cells, off with the rule alone 18 (7.53%), off without it alone 23 (9.62%)
+
+THE VERDICT, this place, second count: harms. Of 2978 green cells in place of t 16 and more, better by .1 370 (12.42%), worse 41 (1.38%); missed of 2, 3, 5 and 6: 3. worse: 1 in 100 at most, and a quarter of the better; 5. small lights halved: 1 in 1,000 at most, and fewer than brought back; 6. broad light off by the rule alone: 1 in 1,000 at most
+
+BOTH COUNTS: harms; harms: harms

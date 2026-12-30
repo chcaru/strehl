@@ -1,0 +1,25 @@
+kept px in the window 905469
+01 most    nearest 400 px or more; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+02 most    nearest  73 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+03 most    nearest 153 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+04 most    nearest 181 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+05 by lot  nearest 137 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+06 by lot  nearest   0 px; inside the page 6049, within 18 px 8851, within 36 px 13113; cells of the outline 0
+07 by lot  nearest  25 px; inside the page 0, within 18 px 0, within 36 px 425; cells of the outline 0
+08 most    nearest   0 px; inside the page 18012, within 18 px 24090, within 36 px 29849; cells of the outline 0
+09 most    nearest  41 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+10 by lot  nearest   0 px; inside the page 2684, within 18 px 4269, within 36 px 6816; cells of the outline 0
+11 most    nearest 153 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+12 most    nearest   0 px; inside the page 12098, within 18 px 16392, within 36 px 20744; cells of the outline 0
+13 by lot  nearest 169 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+14 most    nearest   0 px; inside the page 9210, within 18 px 13143, within 36 px 16467; cells of the outline 0
+15 by lot  nearest 265 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+16 by lot  nearest 400 px or more; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+17 most    nearest   0 px; inside the page 7777, within 18 px 11796, within 36 px 16850; cells of the outline 0
+18 by lot  nearest   0 px; inside the page 3611, within 18 px 4429, within 36 px 7121; cells of the outline 0
+19 most    nearest 400 px or more; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+20 by lot  nearest 260 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+21 by lot  nearest   0 px; inside the page 5445, within 18 px 7996, within 36 px 11873; cells of the outline 129
+22 by lot  nearest 194 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+23 by lot  nearest  89 px; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0
+24 most    nearest 400 px or more; inside the page 0, within 18 px 0, within 36 px 0; cells of the outline 0

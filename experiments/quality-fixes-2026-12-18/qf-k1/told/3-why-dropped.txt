@@ -1,0 +1,16 @@
+plain field round 1 {'edge': (292, 1), 'pink': (0, 0), 'greenish': (0, 0)} steepest over light 0.038
+plain field round -1 {'edge': (308, 1), 'pink': (0, 0), 'greenish': (0, 0)} steepest over light 0.044
+plain field ring 1 {'edge': (292, 2), 'pink': (0, 0), 'greenish': (0, 0)} steepest over light 0.039
+plain field pink -1 {'edge': (256, 1), 'pink': (276, 1), 'greenish': (0, 0)} steepest over light 0.044
+plain field greenish 1 {'edge': (224, 1), 'pink': (0, 0), 'greenish': (256, 1)} steepest over light 0.039
+merge, ten planes slope the shots allow, over the light, at 10 50 90 in 100, whole part [0.104 0.271 0.681]
+   row 1 light 233.7 allowed [0.225 0.508 1.083] the picture's own [0.115 0.438 0.891] most over the allowed 0.157
+   row 3 light 28.5 allowed [0.052 0.114 0.311] the picture's own [0.062 0.134 0.401] most over the allowed 0.128
+   row 5 light 39.4 allowed [0.103 0.397 1.027] the picture's own [0.047 0.231 1.16 ] most over the allowed -0.017
+   row 6 light 42.3 allowed [0.104 0.313 0.946] the picture's own [0.047 0.191 1.365] most over the allowed 0.01
+finished, two shots slope the shots allow, over the light, at 10 50 90 in 100, whole part [0.048 0.131 0.308]
+   row 1 light 83.3 allowed [0.094 0.187 0.298] the picture's own [0.084 0.192 0.291] most over the allowed 0.037
+   row 3 light 19.6 allowed [0.037 0.077 0.161] the picture's own [0.044 0.097 0.223] most over the allowed 0.07
+   row 5 light 25.1 allowed [0.053 0.114 0.23 ] the picture's own [0.034 0.156 0.262] most over the allowed 0.036
+   row 6 light 22.7 allowed [0.062 0.126 0.268] the picture's own [0.037 0.18  0.277] most over the allowed 0.029
+hue the shots leave free, finished [0.004 0.035 0.116] merge [0.072 0.133 0.245]

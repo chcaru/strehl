@@ -1,0 +1,48 @@
+scarab-1, lit, 3658 cells
+   without the rule, over the shot  green [-46.71, -4.91, -1.05], red [-41.87, -4.11, -0.5], blue [-36.12, -4.46, -0.7] in 100
+   with it, over the shot           green [-45.28, -5.18, -1.7], red [-41.65, -4.44, -1.12], blue [-33.18, -3.75, -0.15] in 100
+   with it, over without            green [-2.76, -0.05, 3.45], red [-2.85, -0.06, 3.1], blue [-0.98, 0.61, 6.11] in 100
+scarab-1, dark, 3251 cells
+   without the rule, over the shot  green [-13.08, -3.56, -0.67], red [-14.07, -2.41, 0.26], blue [-11.17, -1.47, 1.61] in 100
+   with it, over the shot           green [-10.57, -3.5, -0.74], red [-11.37, -2.34, 0.28], blue [-8.44, -1.11, 2.14] in 100
+   with it, over without            green [-0.6, -0.06, 2.36], red [-0.73, -0.01, 2.55], blue [-0.56, 0.19, 3.01] in 100
+scarab-1, all, 6909 cells
+   without the rule, over the shot  green [-22.11, -4.17, -0.79], red [-22.89, -3.26, 0.01], blue [-21.83, -2.99, 0.86] in 100
+   with it, over the shot           green [-19.95, -4.28, -1.1], red [-20.05, -3.37, -0.26], blue [-17.88, -2.42, 1.32] in 100
+   with it, over without            green [-1.35, -0.06, 2.89], red [-1.57, -0.03, 2.92], blue [-0.67, 0.43, 4.95] in 100
+scarab-2, lit, 3146 cells
+   without the rule, over the shot  green [-59.54, -4.43, 0.09], red [-52.7, -3.85, 0.65], blue [-50.69, -4.67, -0.52] in 100
+   with it, over the shot           green [-58.1, -4.62, -0.82], red [-51.83, -3.89, -0.32], blue [-48.53, -3.55, -0.01] in 100
+   with it, over without            green [-3.52, 0.0, 4.46], red [-3.33, 0.0, 4.07], blue [-0.91, 0.88, 6.24] in 100
+scarab-2, dark, 1743 cells
+   without the rule, over the shot  green [-17.61, -4.96, 0.83], red [-17.49, -3.44, 2.3], blue [-24.74, -4.06, 1.38] in 100
+   with it, over the shot           green [-13.05, -4.32, 0.81], red [-12.54, -2.75, 2.18], blue [-15.56, -2.93, 2.03] in 100
+   with it, over without            green [-0.76, -0.04, 7.41], red [-0.88, -0.06, 6.71], blue [-0.75, 0.4, 11.94] in 100
+scarab-2, all, 4889 cells
+   without the rule, over the shot  green [-40.54, -4.62, 0.42], red [-36.14, -3.7, 1.27], blue [-38.21, -4.48, 0.28] in 100
+   with it, over the shot           green [-38.96, -4.51, -0.4], red [-34.75, -3.54, 0.41], blue [-32.63, -3.39, 0.73] in 100
+   with it, over without            green [-1.85, -0.02, 5.56], red [-2.0, -0.02, 4.86], blue [-0.8, 0.77, 7.76] in 100
+scarab-3, lit, 3264 cells
+   without the rule, over the shot  green [-76.7, -6.2, 0.22], red [-69.71, -5.3, 0.57], blue [-61.24, -6.12, -0.15] in 100
+   with it, over the shot           green [-75.41, -5.77, -0.61], red [-69.1, -5.16, -0.09], blue [-58.88, -4.49, 0.07] in 100
+   with it, over without            green [-4.07, -0.04, 9.66], red [-3.57, -0.06, 8.16], blue [-2.32, 0.55, 9.12] in 100
+scarab-3, dark, 561 cells
+   without the rule, over the shot  green [-28.31, -6.69, 0.48], red [-26.42, -5.99, 1.33], blue [-21.68, -3.6, 3.63] in 100
+   with it, over the shot           green [-17.36, -5.71, -0.14], red [-18.39, -4.66, 0.72], blue [-16.86, -2.81, 2.02] in 100
+   with it, over without            green [-1.3, -0.03, 13.27], red [-1.54, -0.07, 13.24], blue [-4.93, 0.68, 5.98] in 100
+scarab-3, all, 3825 cells
+   without the rule, over the shot  green [-72.64, -6.45, 0.26], red [-66.3, -5.45, 0.65], blue [-56.63, -5.38, 0.18] in 100
+   with it, over the shot           green [-70.7, -5.75, -0.54], red [-65.02, -5.12, -0.0], blue [-54.79, -4.16, 0.25] in 100
+   with it, over without            green [-3.6, -0.04, 9.96], red [-3.2, -0.06, 8.42], blue [-2.67, 0.57, 8.68] in 100
+all together, lit, 10068 cells
+   without the rule, over the shot  green [-62.19, -5.0, -0.15], red [-56.06, -4.3, 0.34], blue [-50.17, -4.83, -0.49] in 100
+   with it, over the shot           green [-60.98, -5.14, -1.02], red [-54.72, -4.41, -0.49], blue [-47.99, -3.85, -0.03] in 100
+   with it, over without            green [-3.46, -0.03, 5.98], red [-3.24, -0.04, 4.86], blue [-1.31, 0.68, 7.17] in 100
+all together, dark, 5555 cells
+   without the rule, over the shot  green [-16.09, -4.08, -0.3], red [-16.84, -2.8, 0.81], blue [-17.28, -2.32, 1.62] in 100
+   with it, over the shot           green [-12.14, -3.82, -0.36], red [-12.7, -2.59, 0.76], blue [-11.84, -1.77, 2.12] in 100
+   with it, over without            green [-0.72, -0.05, 4.6], red [-0.9, -0.03, 4.47], blue [-0.72, 0.28, 6.18] in 100
+all together, all, 15623 cells
+   without the rule, over the shot  green [-41.06, -4.6, -0.22], red [-37.88, -3.68, 0.49], blue [-35.62, -3.84, 0.57] in 100
+   with it, over the shot           green [-38.69, -4.59, -0.76], red [-35.34, -3.67, -0.04], blue [-30.89, -3.03, 0.93] in 100
+   with it, over without            green [-1.97, -0.04, 5.48], red [-2.11, -0.03, 4.68], blue [-0.98, 0.54, 6.86] in 100

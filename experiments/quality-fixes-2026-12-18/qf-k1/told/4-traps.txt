@@ -1,0 +1,18 @@
+the 21 places have a green of 30.0 to 1270.5 DN at the mark; the search {'looked at': 80, 'no one depth': 5, 'no glint near': 18, 'the mark is not twice as bright': 45, 'light out of range': 0, 'not clean': 0} ; short of {}
+In the order of the draw. The mark is where the four yellow ticks aim. Planes run from left to right by their number.
+
+candidate-01 | hard | asked 111 | sharp at the mark: 91, 20 planes off, on the card | the glint: 38 px left and 49 px below, sharp in plane 91, 20 planes from the asked one | green at the mark 162 DN in the asked plane, 77 in its own
+candidate-02 | hard | asked 93 | sharp at the mark: 101, 8 planes off, on the card | the glint: 12 px right and 3 px below, sharp in plane 101, 8 planes from the asked one | green at the mark 247 DN in the asked plane, 103 in its own
+candidate-03 | easy | asked 42 | none of the seven is sharp at the mark; its own plane is 105, 63 off, not on the card | the glint: 37 px left and 55 px below, sharp in plane 105, 63 planes from the asked one | green at the mark 159 DN in the asked plane, 28 in its own
+candidate-04 | hard | asked 100 | sharp at the mark: 92, 8 planes off, on the card | the glint: 52 px right and 59 px above, sharp in plane 92, 8 planes from the asked one | green at the mark 193 DN in the asked plane, 54 in its own
+candidate-05 | hard | asked 91 | sharp at the mark: 111, 20 planes off, on the card | the glint: 39 px left and 58 px below, sharp in plane 112, 21 planes from the asked one | green at the mark 51 DN in the asked plane, 23 in its own
+candidate-06 | hard | asked 118 | sharp at the mark: 98, 20 planes off, on the card | the glint: 46 px right and 47 px below, sharp in plane 99, 19 planes from the asked one | green at the mark 347 DN in the asked plane, 133 in its own
+candidate-07 | hard | asked 97 | sharp at the mark: 105, 8 planes off, on the card | the glint: 21 px right and 30 px below, sharp in plane 108, 11 planes from the asked one | green at the mark 140 DN in the asked plane, 55 in its own
+candidate-08 | easy | asked 28 | none of the seven is sharp at the mark; its own plane is 109, 81 off, not on the card | the glint: 26 px right and 57 px above, sharp in plane 106, 78 planes from the asked one | green at the mark 80 DN in the asked plane, 16 in its own
+candidate-09 | hard | asked 60 | sharp at the mark: 80, 20 planes off, on the card | the glint: 15 px left and 52 px above, sharp in plane 83, 23 planes from the asked one | green at the mark 205 DN in the asked plane, 24 in its own
+candidate-10 | easy | asked 19 | none of the seven is sharp at the mark; its own plane is 99, 80 off, not on the card | the glint: 20 px left and 57 px above, sharp in plane 100, 81 planes from the asked one | green at the mark 195 DN in the asked plane, 8 in its own
+candidate-11 | hard | asked 104 | sharp at the mark: 112, 8 planes off, on the card | the glint: 37 px left and 45 px below, sharp in plane 112, 8 planes from the asked one | green at the mark 50 DN in the asked plane, 19 in its own
+candidate-12 | easy | asked 41 | none of the seven is sharp at the mark; its own plane is 91, 50 off, not on the card | the glint: 48 px right and 22 px below, sharp in plane 90, 49 planes from the asked one | green at the mark 75 DN in the asked plane, 18 in its own
+
+card-13-as-drawn | the old card, its planes in order and numbered | asked 17, which `sharpest` names; the kept map says 64
+peak of this process, committed 1.4 GB
