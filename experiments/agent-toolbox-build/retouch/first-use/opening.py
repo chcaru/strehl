@@ -1,0 +1,74 @@
+"""One fill of a finish taken out again: the merge's own light in its px, and nothing held there, in a copy of the run that `through` keeps. `lay` of the bench frees all fills or none, so this is written by hand."""
+import json
+import os
+import shutil
+import sys
+
+import cv2
+import numpy as np
+
+
+def kept_run(lane, to):
+    """What the rows before the last had given, kept by another lane under its store, copied so that nothing there is touched."""
+    for one in (lane / 'through').iterdir():
+        there = to / 'through' / one.name
+        if not there.is_dir():
+            there.mkdir(parents=True)
+            for f in one.iterdir():
+                shutil.copyfile(f, there / f.name)
+            if not (there / 'held.npy').is_file():                              # which px the finish holds: under its older name, and by the rule of the day on which the final was made
+                shutil.copyfile(there / 'drawn.npy', there / 'held.npy')
+
+
+def opened(t, merge, at, folder, r=110):
+    """(The run without the fill at `at`, the fill's px as a mask of the whole upright merge.) `merge`: the light of the merge, upright."""
+    T = sys.modules['bench.through']
+    folder.mkdir()
+    for f in t._folder.iterdir():
+        (shutil.copyfile if f.name in (T.HELD, t._told['light']) else os.link)(f, folder / f.name)
+    light, held = (np.load(folder / n, mmap_mode='r+') for n in (t._told['light'], T.HELD))
+    c = np.s_[at[1] - r:at[1] + r, at[0] - r:at[0] + r]
+    off = np.asarray(held[c]) & T._laid_there(merge[c], light[c])
+    n, which, box, _ = cv2.connectedComponentsWithStats(off.astype(np.uint8), connectivity=8)
+    near = [np.hypot(*(np.argwhere(which == k) - r).T).min() for k in range(1, n)]
+    k = 1 + int(np.argmin(near))
+    whole = np.zeros(held.shape, bool)
+    whole[c] = which == k
+    print(f'the fill at {at}: {box[k, 4]} px, {box[k, 2]} x {box[k, 3]}, x from {box[k, 0] + at[0] - r}, y from {box[k, 1] + at[1] - r}; other held px in the square: {off.sum() - box[k, 4]}', flush=True)
+    light[c] = np.where(whole[c][..., None], merge[c], light[c])
+    held[c] &= ~whole[c]
+    light.flush(), held.flush()
+    return T.Through(t.finish, t.S, folder), whole
+
+
+def differs(a, b):
+    out = np.zeros(a.shape[:2], bool)
+    for i in range(0, len(a), 512):
+        out[i:i + 512] = (np.asarray(a[i:i + 512]) != b[i:i + 512]).any(-1)
+    return out
+
+
+def line_0(control, others, to):
+    """The control against each of `others`, {name: picture}: px that differ. It ends the program where one does."""
+    told = {k: int(differs(control, v).sum()) for k, v in others.items()} | {'of': control.shape[0] * control.shape[1]}
+    print('LINE 0:', told, flush=True)
+    if any(told[k] for k in others):
+        (to / 'told.json').write_text(json.dumps({'line 0': told}, indent=1), 'utf-8')
+        sys.exit('the control does not give the final: nothing more is made')
+    return told
+
+
+def place_and_reach(new, old, H, grow):
+    """F, the px where the opened picture and the final differ, against the fill H: is H all in it, and does it end in A, H grown by `grow`?"""
+    F = differs(new, old)
+    i, j = np.nonzero(F)
+    far = cv2.distanceTransform(np.uint8(~H), cv2.DIST_L2, 5)
+    by, same = np.abs(new[i, j].astype(int) - old[i, j]).max(-1) / 257, np.uint8(H & ~F)
+    most = int(cv2.connectedComponentsWithStats(same, connectivity=8)[2][1:, 4].max(initial=0))
+    past = by[far[i, j] > grow]
+    told = dict(H=int(H.sum()), F=len(i), F_over_one_step=int((by > 1).sum()), H_equal_in_both=int(same.sum()), most_of_these_that_touch=most, farthest_from_H=round(float(far[i, j].max()), 1),
+                outside_A=len(past), outside_A_over_one_step=int((past > 1).sum()), most_steps_outside_A=round(float(past.max(initial=0)), 3))
+    told |= dict(place_holds=bool(100 * same.sum() <= H.sum() and most < 9), reach_holds=not (past > 1).any())
+    told['reach_holds'] = bool(told['reach_holds'])
+    print('F against H and A:', told, flush=True)
+    return told
