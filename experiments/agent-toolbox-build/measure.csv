@@ -62,3 +62,7 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-30,tb-shelf-run (shelf cards that run: offered; run; signed by a reader),toolbox build,,,,experiments/agent-toolbox-build/shelf-run/README.md
 2026-12-30,tb-review-shelf-run2 (review of the shelf cards that run),review,,,,experiments/agent-toolbox-build/shelf-run/reviews/review-shelf-run.md
 2026-12-30,qf-n7,picture work,3024,4,0.53,experiments/quality-fixes-2026-12-18/qf-n7/README.md
+2026-12-30,tb-retouch2 (the retouch calls' second round: a soft rim keeps its light; marks carried; lent light brings its marks),toolbox build,,,,experiments/agent-toolbox-build/retouch/README.md
+2026-12-30,tb-review-retouch-split (review of the retouch calls' second round),review,,,,experiments/agent-toolbox-build/retouch/reviews/lines-b-read.md
+2026-12-30,tb-arrays (a stack from arrays that a program wrote),toolbox build,1056,34,,experiments/agent-toolbox-build/arrays/README.md
+2026-12-30,tb-review-arrays (review of the stack from arrays),review,555,12,,experiments/agent-toolbox-build/arrays/reviews/review-arrays.md

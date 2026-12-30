@@ -1,0 +1,37 @@
+The commit 62054bb93: stale.py and second.py lent
+
+THE RECORD OF AN OLDER RETOUCH (marks: toned, lent) beside a file of other bytes, then a crumb covered on it
+  the record of the older retouch: marks ['NOT CLEARED']; owed ['what was done to its light: the record beside it is of other pixels']; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in c-']; the record names this file
+  no hash in it: marks ['NOT CLEARED']; owed ['what was done to its light: the record beside it is of other pixels']; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in c-']; the record names this file
+  an empty hash: marks ['NOT CLEARED']; owed ['what was done to its light: the record beside it is of other pixels']; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in c-']; the record names this file
+  the hash in a table alone: marks ['NOT CLEARED']; owed ['what was done to its light: the record beside it is of other pixels']; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in c-']; the record names this file
+  the hash of the same px in other bytes: marks ['NOT CLEARED']; owed ['what was done to its light: the record beside it is of other pixels']; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in c-']; the record names this file
+  its own hash: marks ['drawn', 'NOT TIMED']; owed []; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in c-']; the record names this file
+  its own, in capitals: marks ['drawn', 'NOT TIMED']; owed []; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in c-']; the record names this file
+THE FIRST PICTURE IS WRITTEN ANEW UNDER ITS OLD NAME, its record left; then a further step on the older retouch, and on the picture
+  before: marks ['drawn', 'NOT TIMED']; owed []; unknown ['whether what was retouched counts as a mark: 349 px drawn, named in ag']; the record names this file
+  the chain: FileNotFoundError: the first picture of again-1.tif, again.tif, is not where it lay, or was changed. Without it no step can be done again. Put it back, or take a copy of
+  the picture: marks ['NOT CLEARED']; owed ['what was done to its light: the record beside it is of other pixels']; unknown ['whether what was retouched counts as a mark: 229 px drawn, named in ag']; the record names this file
+A NAME THAT HAS A RECORD LEFT FROM AN OLDER RETOUCH
+  FileExistsError: left.tif.made.toml is there already. Name a new file
+ORDINARY LENT LIGHT: what is told of ground
+  named 1 px wider than the limb: ['240 px of the lent light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly']
+  named 4 px wider than the limb: ['303 px of the lent light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly']
+  named 9 px wider than the limb: ['580 px of the lent light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly']
+
+second.py lent
+no record of its own 
+  lent once: {'marks': ['toned', 'a merge handed in', 'NOT CLEARED'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1'], 'not_in_hdr': [], 'unknown': ['what was done to its light: no record lies beside it', 'whether what was retouched counts as a mark: 11563 px drawn, 80 px ground, named in r20.retouch.json']}
+  the copy: {'marks': ['toned', 'a merge handed in', 'NOT CLEARED'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1'], 'not_in_hdr': [], 'unknown': ['what was done to its light: no record lies beside it']}
+  a crumb covered on the copy: {'marks': ['toned', 'a merge handed in', 'NOT CLEARED'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1'], 'not_in_hdr': [], 'unknown': ['what was done to its light: no record lies beside it', 'whether what was retouched counts as a mark: 349 px drawn, named in crumb20.retouch.json']}
+  the copy, with light lent by the second file: {'marks': ['toned', 'a merge handed in', 'NOT CLEARED', 'mixed'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1', 'the light lent by lender2.tif: look at 2'], 'not_in_hdr': [], 'unknown': ['what was done to its light: no record lies beside it', 'whether what was retouched counts as a mark: 200 px drawn, 7 px ground, named in twice20.retouch.json']}
+  no copy, two lenders in a chain: {'marks': ['toned', 'a merge handed in', 'NOT CLEARED', 'mixed'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1', 'the light lent by lender2.tif: look at 2'], 'not_in_hdr': [], 'unknown': ['what was done to its light: no record lies beside it', 'whether what was retouched counts as a mark: 15575 px drawn, 121 px ground, named in both20.retouch.json']}
+a record of its own 
+  lent once: {'marks': ['drawn', 'toned', 'a merge handed in', 'NOT CLEARED'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1'], 'not_in_hdr': [], 'unknown': ['whether what was retouched counts as a mark: 11563 px drawn, 80 px ground, named in r19.retouch.json']}
+  the copy: {'marks': ['drawn', 'toned', 'a merge handed in', 'NOT CLEARED'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1'], 'not_in_hdr': [], 'unknown': []}
+  a crumb covered on the copy: {'marks': ['drawn', 'toned', 'a merge handed in', 'NOT CLEARED'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1'], 'not_in_hdr': [], 'unknown': ['whether what was retouched counts as a mark: 349 px drawn, named in crumb19.retouch.json']}
+  the copy, with light lent by the second file: {'marks': ['drawn', 'toned', 'a merge handed in', 'NOT CLEARED', 'mixed'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1', 'the light lent by lender2.tif: look at 2'], 'not_in_hdr': [], 'unknown': ['whether what was retouched counts as a mark: 200 px drawn, 7 px ground, named in twice19.retouch.json']}
+  no copy, two lenders in a chain: {'marks': ['drawn', 'toned', 'a merge handed in', 'NOT CLEARED', 'mixed'], 'layers': [], 'owed': ['the light lent by lender1.tif: look at 1', 'the light lent by lender2.tif: look at 2'], 'not_in_hdr': [], 'unknown': ['whether what was retouched counts as a mark: 15575 px drawn, 121 px ground, named in both19.retouch.json']}
+LIGHT AS DARK AS THE GROUND, over skin
+  given: black px of the light in the mask 501; there the old picture 1, black 0; said ['a spot is named about 13 px wider than it is, so where it lies on another part a chip of that part turns with it. 2 px are enough to be seen: name it to its own edge', '697 px of the given light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly', 'where it lay no skin near by fits, so smooth light without any detail stands there: look, and cover it']
+  other: black px of the light in the mask 501; there the old picture 1, black 0; said ['a spot is named about 13 px wider than it is, so where it lies on another part a chip of that part turns with it. 2 px are enough to be seen: name it to its own edge', '697 px of the lent light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly', 'where it lay no skin near by fits, so smooth light without any detail stands there: look, and cover it']

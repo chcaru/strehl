@@ -1,0 +1,291 @@
+rims.py, the head 769a824d2
+given skin brighter 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin brighter 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 12 edges; said []
+given skin brighter 16 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin brighter 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin brighter 16 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin brighter 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin brighter 16 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 1 edges; said []
+given skin brighter 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 13 edges; said []
+given skin brighter 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 1 edges; said []
+given skin darker 16 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 14 edges; said []
+given skin darker 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+other skin like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+other skin like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+other skin like 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 12 edges; said []
+given animal brighter 16 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 13 edges; said []
+given animal darker 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal darker 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 1 edges; said []
+given animal darker 16 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal darker 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal darker 16 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal darker 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 14 edges; said []
+given animal like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+other animal like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+other animal like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+other animal like 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 blur3: px in the mask 6745, under the rim 4716; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 wide: px in the mask 11065, under the rim 9808; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 one_at_half: px in the mask 1, under the rim 1; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 all_soft: px in the mask 5025, under the rim 5025; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+over the outline, light on black: px in the mask 3673, under the rim 2364; off the formula 22 (under the rim 17), the most 91.4 steps; outside the mask 0; stopped by 0 edges; said ['a spot is named about 15 px wider than it is, so where it lies on anot', '60 px of the given light are as dark as the ground beside the picture,', 'where it lay no skin near by fits, so smooth light without any detail ']
+over the outline, light no ground: px in the mask 3673, under the rim 2364; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+light with a dark hole that reaches the rim: px in the mask 6149, under the rim 3228; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said ['a spot is named about 9 px wider than it is, so where it lies on anoth']
+   in the dark hole, px that are the old picture: 0 of 197 ; median old, light, got [87 57 47] [0 0 0] [0 0 0]
+
+rims.py, main a24c540c0
+given skin brighter 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3915 (under the rim 3915), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin brighter 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 12 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin brighter 16 wide: px in the mask 11065, under the rim 9808; off the formula 9804 (under the rim 9804), the most 65.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin brighter 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin brighter 16 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.3 steps; outside the mask 0; stopped by 0 edges; said []
+given skin brighter 16 edge: px in the mask 2775, under the rim 727; off the formula 727 (under the rim 727), the most 29.1 steps; outside the mask 0; stopped by 1 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin brighter 16 corner: px in the mask 1903, under the rim 428; off the formula 426 (under the rim 426), the most 24.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin brighter 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 5021 (under the rim 5021), the most 30.6 steps; outside the mask 0; stopped by 14 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin brighter 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3936 (under the rim 3936), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin darker 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 1 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin darker 16 wide: px in the mask 11065, under the rim 9808; off the formula 9803 (under the rim 9803), the most 65.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin darker 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.3 steps; outside the mask 0; stopped by 0 edges; said []
+given skin darker 16 edge: px in the mask 2775, under the rim 727; off the formula 726 (under the rim 726), the most 29.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin darker 16 corner: px in the mask 1903, under the rim 428; off the formula 426 (under the rim 426), the most 24.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin darker 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 5021 (under the rim 5021), the most 30.6 steps; outside the mask 0; stopped by 9 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin darker 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3898 (under the rim 3898), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+other skin like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3898 (under the rim 3898), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+other skin like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 16 wide: px in the mask 11065, under the rim 9808; off the formula 9802 (under the rim 9802), the most 65.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.3 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 16 edge: px in the mask 2775, under the rim 727; off the formula 727 (under the rim 727), the most 29.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+other skin like 16 edge: px in the mask 2775, under the rim 727; off the formula 727 (under the rim 727), the most 29.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 16 corner: px in the mask 1903, under the rim 428; off the formula 426 (under the rim 426), the most 24.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 5022 (under the rim 5022), the most 30.6 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 blur3: px in the mask 6745, under the rim 4716; off the formula 2418 (under the rim 2418), the most 79.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 8 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 8 wide: px in the mask 11065, under the rim 9808; off the formula 8236 (under the rim 8236), the most 65.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 8 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.5 steps; outside the mask 0; stopped by 0 edges; said []
+given skin like 8 edge: px in the mask 2775, under the rim 727; off the formula 567 (under the rim 567), the most 29.2 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 8 corner: px in the mask 1903, under the rim 428; off the formula 337 (under the rim 337), the most 24.5 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 8 all_soft: px in the mask 5025, under the rim 5025; off the formula 4436 (under the rim 4436), the most 30.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given skin like 8 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3915 (under the rim 3915), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal brighter 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 12 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal brighter 16 wide: px in the mask 11065, under the rim 9808; off the formula 9804 (under the rim 9804), the most 65.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal brighter 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.3 steps; outside the mask 0; stopped by 0 edges; said []
+given animal brighter 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 5021 (under the rim 5021), the most 30.6 steps; outside the mask 0; stopped by 14 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal darker 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3936 (under the rim 3936), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal darker 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 1 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal darker 16 wide: px in the mask 11065, under the rim 9808; off the formula 9803 (under the rim 9803), the most 65.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal darker 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal darker 16 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.3 steps; outside the mask 0; stopped by 0 edges; said []
+given animal darker 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 5021 (under the rim 5021), the most 30.6 steps; outside the mask 0; stopped by 9 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3898 (under the rim 3898), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+other animal like 16 blur3: px in the mask 6745, under the rim 4716; off the formula 3898 (under the rim 3898), the most 79.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+other animal like 16 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 16 wide: px in the mask 11065, under the rim 9808; off the formula 9802 (under the rim 9802), the most 65.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 16 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.3 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+other animal like 16 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 16 all_soft: px in the mask 5025, under the rim 5025; off the formula 5022 (under the rim 5022), the most 30.6 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 16 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 blur3: px in the mask 6745, under the rim 4716; off the formula 2418 (under the rim 2418), the most 79.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 8 hard: px in the mask 5025, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 8 wide: px in the mask 11065, under the rim 9808; off the formula 8236 (under the rim 8236), the most 65.1 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 8 one: px in the mask 1, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 one_at_half: px in the mask 1, under the rim 1; off the formula 1 (under the rim 1), the most 2.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 edge: px in the mask 2775, under the rim 727; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 corner: px in the mask 1903, under the rim 428; off the formula 0 (under the rim 0), the most 0.5 steps; outside the mask 0; stopped by 0 edges; said []
+given animal like 8 all_soft: px in the mask 5025, under the rim 5025; off the formula 4436 (under the rim 4436), the most 30.0 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+given animal like 8 whole: px in the mask 193200, under the rim 0; off the formula 0 (under the rim 0), the most 0.0 steps; outside the mask 0; stopped by 0 edges; said []
+over the outline, light on black: px in the mask 3673, under the rim 2364; off the formula 1168 (under the rim 1163), the most 91.4 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ', 'a spot is named about 15 px wider than it is, so where it lies on anot']
+over the outline, light no ground: px in the mask 3673, under the rim 2364; off the formula 1208 (under the rim 1208), the most 40.7 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ']
+light with a dark hole that reaches the rim: px in the mask 6149, under the rim 3228; off the formula 2659 (under the rim 2659), the most 92.6 steps; outside the mask 0; stopped by 0 edges; said ['where it lay no skin near by fits, so smooth light without any detail ', 'a spot is named about 9 px wider than it is, so where it lies on anoth']
+   in the dark hole, px that are the old picture: 0 of 197 ; median old, light, got [87 57 47] [0 0 0] [0 0 0]
+
+rims.py compare
+given skin brighter 16 blur3: px that differ between main and the head 4089, by up to 79.1 steps
+given skin brighter 16 hard: px that differ between main and the head 0
+given skin brighter 16 wide: px that differ between main and the head 9805, by up to 65.4 steps
+given skin brighter 16 one: px that differ between main and the head 0
+given skin brighter 16 one_at_half: px that differ between main and the head 1, by up to 2.3 steps
+given skin brighter 16 edge: px that differ between main and the head 727, by up to 29.1 steps
+given skin brighter 16 corner: px that differ between main and the head 427, by up to 24.0 steps
+given skin brighter 16 all_soft: px that differ between main and the head 5025, by up to 30.6 steps
+given skin brighter 16 whole: px that differ between main and the head 0
+given skin darker 16 blur3: px that differ between main and the head 4128, by up to 79.1 steps
+given skin darker 16 hard: px that differ between main and the head 0
+given skin darker 16 wide: px that differ between main and the head 9807, by up to 65.4 steps
+given skin darker 16 one: px that differ between main and the head 0
+given skin darker 16 one_at_half: px that differ between main and the head 1, by up to 2.3 steps
+given skin darker 16 edge: px that differ between main and the head 727, by up to 29.1 steps
+given skin darker 16 corner: px that differ between main and the head 428, by up to 24.0 steps
+given skin darker 16 all_soft: px that differ between main and the head 5025, by up to 30.6 steps
+given skin darker 16 whole: px that differ between main and the head 0
+given skin like 16 blur3: px that differ between main and the head 4000, by up to 79.1 steps
+other skin like 16 blur3: px that differ between main and the head 4000, by up to 79.1 steps
+given skin like 16 hard: px that differ between main and the head 0
+other skin like 16 hard: px that differ between main and the head 0
+given skin like 16 wide: px that differ between main and the head 9803, by up to 65.4 steps
+given skin like 16 one: px that differ between main and the head 0
+given skin like 16 one_at_half: px that differ between main and the head 1, by up to 2.3 steps
+given skin like 16 edge: px that differ between main and the head 727, by up to 29.1 steps
+other skin like 16 edge: px that differ between main and the head 727, by up to 29.1 steps
+given skin like 16 corner: px that differ between main and the head 427, by up to 24.0 steps
+given skin like 16 all_soft: px that differ between main and the head 5025, by up to 30.6 steps
+given skin like 16 whole: px that differ between main and the head 0
+given skin like 8 blur3: px that differ between main and the head 2754, by up to 79.0 steps
+given skin like 8 hard: px that differ between main and the head 0
+given skin like 8 wide: px that differ between main and the head 8962, by up to 65.0 steps
+given skin like 8 one: px that differ between main and the head 0
+given skin like 8 one_at_half: px that differ between main and the head 1, by up to 2.0 steps
+given skin like 8 edge: px that differ between main and the head 638, by up to 29.0 steps
+given skin like 8 corner: px that differ between main and the head 376, by up to 24.0 steps
+given skin like 8 all_soft: px that differ between main and the head 4811, by up to 30.0 steps
+given skin like 8 whole: px that differ between main and the head 0
+given animal brighter 16 blur3: px that differ between main and the head 4089, by up to 79.1 steps
+given animal brighter 16 hard: px that differ between main and the head 0
+given animal brighter 16 wide: px that differ between main and the head 9805, by up to 65.4 steps
+given animal brighter 16 one: px that differ between main and the head 0
+given animal brighter 16 one_at_half: px that differ between main and the head 1, by up to 2.3 steps
+given animal brighter 16 all_soft: px that differ between main and the head 5025, by up to 30.6 steps
+given animal darker 16 blur3: px that differ between main and the head 4128, by up to 79.1 steps
+given animal darker 16 hard: px that differ between main and the head 0
+given animal darker 16 wide: px that differ between main and the head 9807, by up to 65.4 steps
+given animal darker 16 one: px that differ between main and the head 0
+given animal darker 16 one_at_half: px that differ between main and the head 1, by up to 2.3 steps
+given animal darker 16 all_soft: px that differ between main and the head 5025, by up to 30.6 steps
+given animal like 16 blur3: px that differ between main and the head 4000, by up to 79.1 steps
+other animal like 16 blur3: px that differ between main and the head 4000, by up to 79.1 steps
+given animal like 16 hard: px that differ between main and the head 0
+other animal like 16 hard: px that differ between main and the head 0
+given animal like 16 wide: px that differ between main and the head 9803, by up to 65.4 steps
+given animal like 16 one: px that differ between main and the head 0
+given animal like 16 one_at_half: px that differ between main and the head 1, by up to 2.3 steps
+given animal like 16 edge: px that differ between main and the head 0
+other animal like 16 edge: px that differ between main and the head 0
+given animal like 16 corner: px that differ between main and the head 0
+given animal like 16 all_soft: px that differ between main and the head 5025, by up to 30.6 steps
+given animal like 16 whole: px that differ between main and the head 0
+given animal like 8 blur3: px that differ between main and the head 2754, by up to 79.0 steps
+given animal like 8 hard: px that differ between main and the head 0
+given animal like 8 wide: px that differ between main and the head 8962, by up to 65.0 steps
+given animal like 8 one: px that differ between main and the head 0
+given animal like 8 one_at_half: px that differ between main and the head 1, by up to 2.0 steps
+given animal like 8 edge: px that differ between main and the head 0
+given animal like 8 corner: px that differ between main and the head 0
+given animal like 8 all_soft: px that differ between main and the head 4811, by up to 30.0 steps
+given animal like 8 whole: px that differ between main and the head 0
+over the outline, light on black: px that differ between main and the head 1194, by up to 40.7 steps
+over the outline, light no ground: px that differ between main and the head 1249, by up to 40.7 steps
+light with a dark hole that reaches the rim: px that differ between main and the head 2740, by up to 92.6 steps
+itself, a limb turned: px that differ between main and the head 0
+itself, a limb turned under another, no body: px that differ between main and the head 251, by up to 150.2 steps
+cover: px that differ between main and the head 0
+another part, laid at a new place: px that differ between main and the head 41, by up to 11.3 steps
+another part, in the place of a broad one: px that differ between main and the head 320, by up to 24.7 steps
+given, hard, inside the trunk: px that differ between main and the head 0
+only in one of them: []
+
+where.py
+another part, laid at a new place : 41 px; from a rim, middle, 90 and 100 px in 100: [1.4, 2.0, 2.2]
+another part, in the place of a broad one : 320 px; from a rim, middle, 90 and 100 px in 100: [4.2, 6.4, 6.4]
+itself, a limb turned under another, no body : 251 px, in (129, 286, 48, 36) ; median main, head: [83.0, 82.0, 126.0] [101.0, 76.0, 69.0]
+
+where.py tags, main
+{'ImageWidth': '820', 'ImageLength': '640', 'BitsPerSample': '(16, 16, 16)', 'Compression': '1', 'PhotometricInterpretation': '2', 'StripOffsets': '(288,)', 'SamplesPerPixel': '3', 'RowsPerStrip': '640', 'StripByteCounts': '(3148800,)', 'XResolution': '(300, 1)', 'YResolution': '(300, 1)', 'PlanarConfiguration': '1', 'ResolutionUnit': '2', 'Software': 'a program', 'DateTime': '2026:12:01 00:00:00', 'Artist': 'a person', 'Copyright': 'a right'}
+
+marks.py
+FILES OF THE OLDER RULE, a cover laid on each by the head: px that differ from the older file beyond 40 px from the cover
+  turned: 0 px, by up to 0.0 steps
+  under: 251 px, by up to 150.2 steps
+  cover: 0 px, by up to 0.0 steps
+A CHAIN
+  first: ['toned', 'moved', 'a merge handed in', 'EXPERIMENT']
+   c1.tif ['toned', 'moved', 'a merge handed in', 'EXPERIMENT'] ['look at it once more'] ['whether what was retouched counts as a mark: 8989 px moved, 465 px drawn, 2426 px ground, '] | words: a picture, removed from its frame
+Marked by Strehl: toned, moved, a me
+   c2.tif ['toned', 'moved', 'a merge handed in', 'EXPERIMENT'] ['look at it once more'] ['whether what was retouched counts as a mark: 8989 px moved, 814 px drawn, 2426 px ground, '] | words: a picture, removed from its frame
+Marked by Strehl: toned, moved, a me
+   c3.tif ['toned', 'moved', 'a merge handed in', 'EXPERIMENT'] ['look at it once more'] ['whether what was retouched counts as a mark: 8989 px moved, 1163 px drawn, 2426 px ground,'] | words: a picture, removed from its frame
+Marked by Strehl: toned, moved, a me
+   c4.tif ['toned', 'moved', 'a merge handed in', 'EXPERIMENT'] ['look at it once more'] ['whether what was retouched counts as a mark: 698 px drawn, named in c4.retouch.json'] | words: a picture, removed from its frame
+Marked by Strehl: toned, moved, a me
+A FILE THAT SAYS NOTHING OF ITSELF, with other tags
+  tags lost or changed: {'XResolution': ('(300, 1)', '(1, 1)'), 'YResolution': ('(300, 1)', '(1, 1)'), 'ResolutionUnit': ('2', '1'), 'Software': ('a program', 'tifffile.py'), 'DateTime': ('2026:12:01 00:00:00', None), 'Artist': ('a person', None), 'Copyright': ('a right', None)}
+  four layers: error OpenCV(4.13.0) (-215:Assertion failed) _mask.channels() == _templ.channels() || _mask.channels() == 1 in function
+A MARK WHOSE WORD LIES IN ANOTHER
+  words: 'x\nMarked by Strehl: toned, light that was superadded, EXPERIMENTAL\nMar' ; marks_of: ['toned', 'added', 'a merge handed in', 'EXPERIMENT']
+LIGHT LENT BY A MARKED FILE to one that has a record and no mark
+  marks_of: [] [] ['whether what was retouched counts as a mark: 89 px drawn, 80 px ground, named in lent.retouch.json'] ; the step says from: a second one ; is NOT CLEARED anywhere in the record? False
+
+scarab.py
+scarab-again.tif: 1 step; 5775 px chosen (0.01 %)
+  1. x: chosen, light by the probe. the probe
+  0 new hard edges, 0 sides; of 40 small blocks that I hid here I found 39. The old picture had 9 there, 124 sides.
+  Asked: steps of over 10 of 255 beyond the old picture and the giver, and beyond the shot, 8 sides or more in a chain, at 5775 px. Not seen: a soft or a dimmer patch, and a shorter edge. It picks what is looked at; an eye decides.
+  Which px a finish held in this light is not known.
+px of A 5795 , of its rim 820 ; off the page by over 1 code: 0 , at all 0 ; px outside A off the final 0
+the kept first try differs from this one at 820 px, in the rim 820 , by up to 39.5 steps; off the page it is at 820
+the kept first try 
+  2 (False, {'1962,1867 r': 1.07, '1962,1867 g': 1.09, '1962,1867 b': 1.14, '1958,1873 r': 1.07, '1958,1873 g': 1.04, '1958,1873 b': 1.11, 'px within 3 that are not that picture': 0, 'also 2003,1825 g': [0.776, 2.011], 'also 1921,1832 g': [0.47, 0.302, 'told'], 'also 1919,1836 g': [0.968, 0.309, 'told'], 'also 1902,1852 g': [0.991, 1.078], 'also 2009,1853 g': [0.725, 0.606], 'also 1944,1883 g': [1.061, 0.845, 'told'], 'also 1955,1884 g': [0.985, 0.914], 'also 1941,1822 b': [0.79, 0.95], 'also 2003,1827 b': [0.709, 1.427], 'also 1955,1884 b': [1.014, 1.906], 'kept 1975,1867': 1.03, 'kept 1964,1890': 1.0}) 
+  3 (True, {'of_100': 0.0, 'ghost': 0.036, 'foot_px': 540, 'foot_of_100': 0.0}) 
+  4 (False, {'edges': 0, 'more_than_the_final': 1, 'sight': '39 of 40', 'at': []}) 
+  5 (False, {'edges': 3, 'sides': 199, 'longest_that_fails': 10, 'sight': '40 of 40'})
+laid again 
+  2 (True, {'1962,1867 r': 1.07, '1962,1867 g': 1.09, '1962,1867 b': 1.14, '1958,1873 r': 1.07, '1958,1873 g': 1.04, '1958,1873 b': 1.11, 'px within 3 that are not that picture': 0, 'also 2003,1825 g': [1.002, 2.598], 'also 1921,1832 g': [0.995, 0.639, 'told'], 'also 1919,1836 g': [0.991, 0.316, 'told'], 'also 1902,1852 g': [0.991, 1.078], 'also 2009,1853 g': [0.997, 0.833], 'also 1944,1883 g': [1.053, 0.839, 'told'], 'also 1955,1884 g': [0.997, 0.925], 'also 1941,1822 b': [0.996, 1.198], 'also 2003,1827 b': [1.004, 2.022], 'also 1955,1884 b': [1.001, 1.88], 'kept 1975,1867': 1.03, 'kept 1964,1890': 1.0}) 
+  3 (True, {'of_100': 0.0, 'ghost': 0.036, 'foot_px': 540, 'foot_of_100': 0.0}) 
+  4 (False, {'edges': 0, 'more_than_the_final': 1, 'sight': '40 of 40', 'at': []}) 
+  5 (False, {'edges': 3, 'sides': 199, 'longest_that_fails': 10, 'sight': '40 of 40'})
+a light at 1962 1867 : of the px within 11 px, on the rim 0 , outside A 0
+a light at 1958 1873 : of the px within 11 px, on the rim 5 , outside A 0
