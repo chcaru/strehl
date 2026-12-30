@@ -425,3 +425,16 @@ patch 2, 72.2 off 43212bd40cf17a35; hard patch 3, 22.1 off, turned e770edf22bac5
 off 5b0ce0f207921e0e; clean 1, turned 99ab0db8019a9759; clean 2 3f8b5dba9759681d; clean 3
 169a0491b5462948; clean 4 b398d027fa9fd9ec; clean 5 c46e84c7b2b33232; coin f1e266b1aef00e5c; ring,
 turned e40347f054baa558; leftover ee61c033a7ab0a72
+
+### What the four steps gave
+
+MEASURED, with the programs of the table above, at 925a0155e, before W.
+
+| Step | |
+| --- | --- |
+| 1. Words, masks, plants, programs | committed at 925a0155e |
+| 2. The must-fails | above; and line 12: one px of the light changed by 1 in 100, in A and outside it, is named each time |
+| 3. E = 1 in all of A (`open-scarab.py SCRATCH look all`) | **the final, 0 px off** of 57,930,048; W edd42aba82a248d7 |
+| 3. E = 0 in all of A (`look none`) | **O, 0 px off** of 57,930,048; W df0d0c6d078cacca. So no mend of the finish touches this place |
+| Line 12 on the light of both controls | 0 px outside A, 0 px off in A. Met |
+| 4. | **all of it holds: W may be made** |
