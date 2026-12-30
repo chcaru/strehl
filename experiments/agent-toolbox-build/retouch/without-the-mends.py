@@ -36,6 +36,8 @@ M = [
  ('they are drawn and marked so', "np.where(new, MARKS.index('drawn'), MARKS.index(step['mark']))", "MARKS.index(step['mark'])", ['test_px_that_an_upper_part_hides_do_not_travel']),
  ('light of both at the edge', "disc(2)) > 0 ", "disc(0)) > 0 ", ['test_px_that_an_upper_part_hides_do_not_travel']),
  ('turned twice', "    place = whole if others else lies", "    place = lies", ['test_a_leg_that_was_turned_goes_on_from_there']),
+ ('gate, no list to paste', "Look at each place. One that may stay goes into accept= by its x and y, and the record keeps it", "accept={[(e.x, e.y) for e in made]}", ['test_the_refusal_gives_no_list_to_paste']),
+ ('gate, cut ends first', "(f'Skin was cut and ends in the open at {say(cut)}. ' if cut else '')\n", "f'At {say(some)}. '\n", ['test_the_refusal_gives_no_list_to_paste']),
  ('gate', "        raise no\n", "", ['test_a_made_edge_is_accepted_or_nothing_is_written']),
  ('gate, every made edge', "    made, places = _made_edges(found) or []", "    made, places = ends or []", ['test_a_made_edge_that_is_no_cut_end_stops_the_call_too']),
  ('gate, a wrong place', "    if wrong := [p for p in places if not any(at(e, p) for e in made)]:", "    if wrong := []:", ['test_a_made_edge_is_accepted_or_nothing_is_written']),

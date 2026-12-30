@@ -448,9 +448,10 @@ def _accepted(found, ends, accept):
         raise ValueError(f'accept= names ({wrong[0][0]:g}, {wrong[0][1]:g}), and no edge that this step made lies there: ' + (f'they lie at {say(made)}' if made else 'none is named') + '. Nothing was written')
     if some := [e for e in made if not any(at(e, p) for p in places)]:
         cut = [e for e in some if e in (ends or [])]
-        no = MadeEdge(f'this step would make {len(some)} hard edge{"s" * (len(some) != 1)}, at {say(some)}. ' + (f'Skin was cut and ends in the open at {say(cut)}. ' if cut else '')
-                      + 'Nothing was written. Name the part to its own edge, cut it where the animal has one, lay it under what lies on it, or turn it less. '
-                      f'To look: except bench.retouch.MadeEdge as no: no.edges.save(file). To have it all the same, and the record says so: accept={[(e.x, e.y) for e in made]}')
+        rest = [e for e in some if e not in cut]
+        no = MadeEdge(f'this step would make {len(some)} hard edge{"s" * (len(some) != 1)}. ' + (f'Skin was cut and ends in the open at {say(cut)}. ' if cut else '')
+                      + (f'{"Others lie" if cut else "To be seen"} at {say(rest)}. ' if rest else '') + 'Nothing was written. Name the part to its own edge, cut it where the animal has one, lay it under what lies on it, or turn it less. '
+                      f'To look: except bench.retouch.MadeEdge as no: no.edges.save(file). Look at each place. One that may stay goes into accept= by its x and y, and the record keeps it')
         no.edges, no.made, no.cut_ends = found, some, cut
         raise no
     return [[e.x, e.y, e.sides] for e in made]
