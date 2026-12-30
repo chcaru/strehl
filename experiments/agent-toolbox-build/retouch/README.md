@@ -434,8 +434,32 @@ Findings for whoever begins there, and not rules:
 - The calm light, on which three lines stand, is spoilt by the glints round the place.
 - The small blue lights touch what stays covered.
 
+### What was written by hand, and the call that it asks for
+
+Lines are those that are not empty, of the programs in `first-use/`. Nothing of this is built.
+
+| Written by hand | Lines | What the call should be, and what it should give |
+| --- | --- | --- |
+| One fill taken back out of a finish, with the merge's own light in its place. `lay` frees all fills or none | `opening.py`, `opened` and `kept_run`; `open-beetle.py`, `open-scarab.py`: 256 with the next row | `through(...).without((x, y))`: the picture made again without the fill at that place, the px that it had filled, and a proof that all else is the same |
+| Light mixed before the look, and the last row run over it (`look`, the maker of W) | in the same 256 | `t.lay(light, where=mask, at='kept light')`: the picture, and how far the look carried the change |
+| A place of a finished file beside its sharp shots, all through one finish | in the same 256 | `through(...).beside((x, y), shots=2)`: the cuts, in one frame, with the shift to the px of the file |
+| Light laid by `retouch` that turns nothing: a mask and two joints that mean nothing | `tries.py`, 39 | `retouch(file, mask, by=given(...))`: a bare mask takes given light |
+| Which px are the merge's own and which were drawn: a step carries one mark | in `tries.py` | `given(..., mark=)` takes a map, and knows the word *merge* |
+| A hand's fill that keeps out of a mask: `retouch` cannot be told where not to take skin from, nor be given a source | not written, the tries were struck | `retouch(..., keep_out=mask, source=(dx, dy))` |
+| Are the small lights still there? Heights at every light that two shots share | `checks.py`, about 45 of 440 | `lights_kept(old, new, planes=...)`: each light with its height in the four pictures |
+| Cards for a reader who does not know the question, with plants | `cards.py`, 114 | a deck of `blind` with `shots=`, `plants=` and a second question |
+
+**The two numbers.** 907 lines by hand (295 for the pictures, 612 for the checks and the cards) against 7 calls of the
+bench: `stack`, `through`, its `lay`, `window`, `field`, `retouch` and `new_edges`. And 1 hour and 45 minutes from the
+start of the lane to the first result that repeats, the beetle's control with 0 px off. In that time lie the
+other half of the lane and the wait for the reader. (MEASURED, by the times of the files; the work alone was not
+timed.)
+
 ## Open
 
+- **Light from elsewhere under a soft rim.** `given` and `other` lay it over smooth skin and not over the picture that was
+  there: up to 26.5 steps off on made skin. `test_under_a_soft_rim_the_old_picture_stays` is red on it, and
+  stands as an expected failure until the mend.
 - The bones over 15 degrees (R11), and all that stands under *What no test asks*.
 - A part of no body that lies under another one: only `under=` can say so, and nobody asks for it.
 - Light that is handed in from another file keeps its own colour profile, and the answer does not say so.
