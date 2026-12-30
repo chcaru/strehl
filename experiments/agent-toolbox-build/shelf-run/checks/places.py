@@ -143,14 +143,13 @@ def main(tree, starts, out, *tools):
             row = {'ending': 'could not', 'said': said}
         else:
             against = None
-            if r.get('against') == 'blurred':
+            if r.get('against') == 'blurred' and r['tool'] != 'referee':          # its control is referee.py: a file of a run is in other colours
                 np.save(out / f'{name}-blurred.npy', cv2.GaussianBlur(np.load(folder / 'before.npy'), (0, 0), 2))
-                if r['tool'] == 'referee':
-                    against, said = go(name + '-second', r, starts[r['start']], ['light=' + str(out / f'{name}-blurred.npy')])
-                else:
-                    against, said = go(name + '-second', r, str(out / f'{name}-blurred.npy'))
+                against, said = go(name + '-second', r, str(out / f'{name}-blurred.npy'))
             ending = json.loads((folder / 'record.json').read_text('utf-8'))['ending']
-            if r.get('against') and against is None:
+            if r['tool'] == 'referee':
+                good, words, wrong = None, 'its control is checks/referee.py', []
+            elif r.get('against') and against is None:
                 good, words, wrong = False, 'the second asking could not: ' + said, []
             else:
                 good, words, wrong = held(r, folder, against)

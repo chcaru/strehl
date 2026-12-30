@@ -1131,7 +1131,8 @@ class Signed(unittest.TestCase):
         self.assertIn('split', said(S.shelf, 'halos beside contrast, details without colour fringes')[1])
 
     def test_a_tool_that_spoiled_a_picture_is_not_offered(self):
-        for name in ('ground', 'lay', 'even-planes', 'lantern', 'peel-glow', 'mend'):
+        SPOILERS = ('ground', 'lay', 'even-planes', 'lantern', 'peel-glow', 'mend', 'roll-off', 'dust-list')
+        for name in SPOILERS:
             with self.subTest(name=name):
                 e = S.cards()[name]
                 e.ours or S.sign(name, 'a test')
@@ -1139,10 +1140,33 @@ class Signed(unittest.TestCase):
                 self.assertIn(name, [e.name for e in got], 'it is not even named, so nobody learns of the harm')
                 self.assertNotIn(f"use('{name}') loads it", out)
                 self.assertIn('NOT OFFERED: as it stands it spoiled', out)
-        self.assertEqual({n for n, e in S.cards().items() if e.spoiled}, {'ground', 'lay', 'even-planes', 'lantern', 'peel-glow', 'mend'})
-        card = S.ROOT / 'shelf/ground/card.toml'                          # its text mended: the row is of another text, and it may be offered again
-        card.write_text(re.sub('text = "[0-9a-f]{16}"', 'text = "0000000000000000"', card.read_text('utf-8')), 'utf-8')
-        self.assertFalse(S.cards()['ground'].spoiled)
+        self.assertEqual({n for n, e in S.cards().items() if e.spoiled}, set(SPOILERS))
+        for name in ('glint-ring', 'legend', 'like-these', 'focus-chosen'):              # these are offered, with the harm in the same line
+            e = S.cards()[name]
+            e.ours or S.sign(name, 'a test')
+            self.assertTrue([r for r in e.rows if r.get('harmed') and r.get('text')], name)
+
+    def test_only_a_kept_picture_of_the_present_text_lifts_the_mark(self):
+        ask, card, file = 'make the background black', S.ROOT / 'shelf/ground/card.toml', S.ROOT / 'shelf/ground/ground.py'
+        S.cards()['ground'].ours or S.sign('ground', 'a test')
+        offered = lambda: "use('ground') loads it" in said(S.shelf, ask)[1]
+        self.assertFalse(offered())
+        file.write_text(file.read_text('utf-8') + '\n# a remark\n', 'utf-8')                   # another text, and a new signature
+        S.write()
+        S.sign('ground', 'a test')
+        self.assertTrue(S.cards()['ground'].ours)
+        self.assertFalse(offered(), 'a remark and a signature lifted it')
+        self.assertIn('an earlier text of it spoiled', S.cards()['ground'].spoiled)
+        was, now = card.read_text('utf-8'), S.cards()['ground'].card['from']['hash']
+        row = '\n[[ran]]\nsubject = "weevil"\nmark = "new1"\nresult = "carried"\n'
+        for more in ('', f'text = "{now}"\n', 'what = "a window of 800 x 800 px, one place"\n',
+                     f'what = "a window of 800 x 800 px, one place"\ntext = "{"0" * 16}"\n'):
+            card.write_text(was + row + more, 'utf-8')
+            self.assertFalse(offered(), f'a typed row lifted it: {more!r}')
+        card.write_text(was + row + f'what = "a window of 800 x 800 px, one place"\ntext = "{now}"\n', 'utf-8')
+        self.assertTrue(offered(), 'a kept picture of this text did not lift it')
+        card.write_text(card.read_text('utf-8') + row.replace('carried', 'taken out') + f'text = "{now}"\n', 'utf-8')
+        self.assertFalse(offered(), 'it spoiled one later, and the older row still lifts it')
 
     def test_what_is_offered_tells_its_harm_in_the_same_line(self):
         for name, ask in (('split', S.cards()['split'].card['answers']), ('haze', S.cards()['haze'].card['answers'])):

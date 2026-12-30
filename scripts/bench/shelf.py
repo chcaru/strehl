@@ -423,12 +423,17 @@ class Entry:
 
     @property
     def spoiled(self):
-        """Why the shelf does not offer it, or '': by the very text that would run it spoiled a picture, and nobody has kept one of it."""
-        by = [r for r in self.rows if r.get('text') and r['text'] == self.card.get('from', {}).get('hash')]
-        bad = [r for r in by if r.get('result') == 'taken out']
-        if self.kind != 'tool' or not bad or any(r.get('result') in ('carried', 'changed') for r in by):
+        """Why the shelf does not offer it, or '': a text of it spoiled a picture. Another text does not lift that, nor who signed it: only a
+        later row of the present text does, one that was kept and that names what it ran on (`what`, or the recipe that it came out of)."""
+        now, rows = self.card.get('from', {}).get('hash'), self.rows
+        bad = [k for k, r in enumerate(rows) if r.get('text') and r.get('result') == 'taken out']
+        if self.kind != 'tool' or not bad or any(r.get('text') == now and r.get('result') in ('carried', 'changed') and (r.get('what') or r.get('recipe'))
+                                                 for r in rows[bad[-1] + 1:]):
             return ''
-        return f"{bad[-1].get('subject', 'one subject')}: {claim(bad[-1].get('harmed') or bad[-1].get('why') or 'it was taken out', self.by(bad[-1]))}"
+        r = rows[bad[-1]]
+        return (('as it stands it spoiled ' if r['text'] == now else 'an earlier text of it spoiled ') + r.get('subject', 'one subject') + ': '
+                + claim(r.get('harmed') or r.get('why') or 'it was taken out', self.by(r))
+                + ('' if r['text'] == now else '. No picture is known that was kept with this text'))
 
     @property
     def why_not(self):
@@ -1019,7 +1024,7 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
     elif here and here[0].why_not:
         print(f"None of these is offered. {here[0].name} is {here[0].why_not}")
     elif here and here[0].ours and here[0].spoiled:
-        print(f"None of these is offered. {here[0].name} runs, and as it stands it spoiled the one picture it was judged on: {here[0].spoiled}")
+        print(f"None of these is offered. {here[0].name} runs, and {here[0].spoiled}")
     elif here:
         print(f"None of these runs here. use('{here[0].name}').text is its code: write its idea for your picture, and put that")
     for text in _left_out():
@@ -1050,7 +1055,7 @@ def _notes(e):
     if e.kind == 'tool' and not e.loose:
         yield 'CANNOT RUN HERE: ' + (claim(e.card['cannot'], e.author) if e.card.get('cannot') else 'its card does not say why')
     if e.spoiled:
-        yield 'NOT OFFERED: as it stands it spoiled ' + e.spoiled
+        yield 'NOT OFFERED: ' + e.spoiled
     if e.loose and not e.ours:
         yield 'DOES NOT RUN YET: ' + _unread(e)
     if e.kind == 'tool' and e.card.get('calls'):
