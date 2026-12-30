@@ -1247,5 +1247,56 @@ REGION = {'id': 'there', 'name': 'there', 'note': '', 'feather': .2, 'enabled': 
           'shape': {'kind': 'ellipse', 'center': [.5, .5], 'radius': [.1, .1]}}
 
 
+class WithoutSettings(Of):
+    """A photograph that names no settings file: its history lies in the bench's own folder and says at which place it was begun."""
+
+    STEPS = [('deeper', {'exposure': -.3}), ('relief', {'relief': .8}), ('contrast', {'contrast': 20.0})]
+
+    @contextlib.contextmanager
+    def plain(self, without=None):
+        """(S, its store): the steps recorded one by one, and one of them really taken back."""
+        from bench import stack
+        from bench.history import record, undo
+        store = self.store()
+        store.mkdir()
+        with pages.at(store):
+            S, _ = quiet(stack, 'made', author=pages.AGENT)
+            for name, settings in self.STEPS:
+                quiet(record, S, settings, name=name)
+            if without:
+                quiet(undo, S, step=without, why='a test')
+            yield S, store
+
+    def test_a_step_is_switched_off_as_undo_takes_it_back(self):
+        with self.plain() as (S, store):
+            self.assertIsNone(S.settings_file, 'this photograph is to have no settings file')
+            c = self.page(S)
+            a = {None: quiet(c.picture)[0]}
+            before = (S.folder / 'photograph.strehl-history.jsonl').read_bytes()
+            for name, _ in self.STEPS:
+                c = self.page(S, name=f'without {name}')
+                quiet(c.pane, name, None)
+                a[name] = quiet(c.picture)[0]
+            self.assertEqual((S.folder / 'photograph.strehl-history.jsonl').read_bytes(), before)
+        for name in a:
+            with self.subTest(off=name), self.plain(name) as (_, store):
+                R = exported(store, name='made')
+                self.assertEqual(int(differ(a[name], R).sum()), 0)
+                if name:
+                    self.assertGreater(int(differ(a[None], R).sum()), 0)
+
+    def test_a_history_that_was_carried_to_another_place_is_still_refused(self):
+        with self.plain() as (S, store):
+            lines = (S.folder / 'photograph.strehl-history.jsonl').read_bytes()
+        from bench import stack
+        other = self.store()
+        other.mkdir()
+        with pages.at(other):
+            S, _ = quiet(stack, 'made', author=pages.AGENT)
+            (S.folder / 'photograph.strehl-history.jsonl').write_bytes(lines)
+            with self.assertRaisesRegex(ValueError, 'begun in another place'):
+                S.steps()
+
+
 if __name__ == '__main__':
     unittest.main()

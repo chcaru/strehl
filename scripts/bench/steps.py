@@ -5,6 +5,7 @@ folder, as far as the line that is asked for; what is to be left out besides is 
 signed as `undo` signs; and what then stands is developed. The photograph's own files are only read. So a step of the person's is
 seen, for a history can be read up to any line, and no agent switches it off, not in a copy either.
 """
+import hashlib
 import json
 import pathlib
 import shutil
@@ -132,7 +133,34 @@ def _lines(S, upto):
             continue
         if upto is None or n <= upto:
             out.append(text)
-    return b'\n'.join(out) + b'\n'
+    return b'\n'.join(_of_no_place(out)) + b'\n'
+
+
+def _of_no_place(lines):
+    """The same lines for a copy that is only asked. The history of a photograph without a settings file says at which place it was begun, and
+    refuses to be undone anywhere else, in a copy too. There the place is left out, and each line's check and the next line's `prev` are made
+    anew. The history itself was asked before: one that lies in a wrong place is refused as it was. Spoilt lines stay, for the program to say so."""
+    checked = lambda body: hashlib.sha256(body).hexdigest()[:16].encode()
+    out, now = [], {}
+    for text in lines:
+        line = json.loads(text)
+        body, mark, check = text.rpartition(b',"check":"')
+        placed = isinstance(line.get('whose'), dict) and line['whose'].get('place')
+        if not placed and line.get('prev') not in now:
+            out.append(text)
+            continue
+        if not mark or check != checked(body) + b'"}':
+            return lines
+        if placed:
+            del line['whose']['place']
+        line['prev'] = now.get(line.get('prev'), line.get('prev'))
+        old = line.pop('check')
+        body = json.dumps({k: v for k, v in line.items() if v is not None}, ensure_ascii=False, separators=(',', ':')).encode()[:-1]
+        new = checked(body)
+        if not line.get('stood'):                   # a line that was cut for good is named by the check that it had
+            now[old] = new.decode()
+        out.append(body + b',"check":"' + new + b'"}')
+    return out
 
 
 def settings(S, upto=None, without=()):
