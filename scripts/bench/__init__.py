@@ -870,7 +870,7 @@ class Folded:
 
 
 @call
-def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, rule=None, fields=None, placebo=None, minutes=None,
+def fold(w, recipe=None, *, planes=None, inside=None, into=None, finished=None, without=None, rule=None, fields=None, placebo=None, minutes=None,
          on='card', camera=None, filled_by=None, leave_out=None):
     """Merges an opened place again: other switches, a part left out, or a rule of yours in it.
 
@@ -895,6 +895,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
             into the whole one. (x, y, r): r pixels to each side, 4 to 200. No plane is typed: it finds the few that hold the drawing. With a plane,
             (x, y, r, 140), that is the sharp one. lost(w, at='grid') finds places: found.only(0, 3) gives those that you looked at. A mask is 0 to 1 over the window's place. With planes= those are taken.
         into (a merge, or light over the place): with inside=, what the places are laid into, in the place of today's whole merge.
+        finished (a finished picture): with inside=, the picture that was finished from that merge: what through gave, or a finished file or array as large as the photograph. One that was cut wants the address of its first px too, (file, (x, y)). Then what is given back is judged by its steps.
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
             averaged. 'haze': blurred light of other planes veils no dark skin (if the recipe has it on).
@@ -965,9 +966,17 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         px, where the two merges differ least. So take r some 12 px larger than what is torn. Where two depths stand in one place, what is drawn more strongly wins and the other
         is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask.
         What the merge held of another depth and the mend took is given back, where no planes were named: drawing in squares of 16 px, and small lights one by one, at their own size, each
-        colour by itself. .laid is 0 there. The print says what was given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in
+        colour by itself. .laid is 0 there. A small light is given back only where its own shot holds it: where the mend made the light itself, 3 x 3 px of it, darker by a fifth than it was, and than
+        that shot, in steps of the finished picture; or where it is a speck of one to three px across, two planes in a row hold it, and under half of its height is left. It is not given back where only what
+        lies round it got brighter, where the old merge had it much brighter than the shot, and where one plane alone has it, as a hit on the sensor. finished= gives the steps. Without it they
+        are taken as .87 of the root of light, from the finishes of two beetles: that gives back too much over 120 steps, and too little under 60. The print says which of the two it was, what was
+        given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in
         steps of the root of the light, and the plane that has it sharp. Read that line: a light in doubt may be a speck. With planes= nothing is given back, and .dimmed and .taken say
-        what fell. How it finds them was set on one beetle, where 36 of 42 that it gave back were things by the author's eye.
+        what fell.
+        Only px inside the places move; past them the merge stands to the bit. But every place of a list is worked out anew at each run, and px of a place that you did not touch can move: the places
+        share their merges, so one more place may shift the planes of another by one, .near says which; finished=, given or left out, changes what comes back; and so does the bench. The bench before
+        this rule gave back every light that a plane shows and that lost a fifth of its height over what lies round it, also where only that got brighter. To add a place and keep the others as they
+        are, fold it alone into the mended merge: fold(w, inside=(x, y, r), into=a).
         A place of lost(w, at='grid') may end up to 16 px past its r, where the thing in it ends; one that you typed ends inside r. .near[k].cut names the sides at which something
         goes on past the edge, as 'left 21 %' of the light there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
         step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. A merge of few planes
@@ -1010,7 +1019,9 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
             raise ValueError('inside= lays a merge of a few planes into the whole one, and rule=, fields=, placebo= and leave_out= speak of one merge: '
                              'fold with the rule first, and give that as into=')
         from .near import folded
-        return folded(w, recipe, inside, planes, into, dict(without=without, on=on, camera=camera, filled_by=filled_by))
+        return folded(w, recipe, inside, planes, into, dict(without=without, on=on, camera=camera, filled_by=filled_by), finished=_finished(w, finished))
+    if finished is not None:
+        raise ValueError('finished= tells by which steps a mend gives light back: it goes with inside=(x, y, r)')
     if into is not None:
         raise ValueError('into= is the merge that places are laid into: say which, inside=(x, y, r)')
     asked = w.recipe if recipe is None else recipe
@@ -1073,8 +1084,10 @@ def _same_place(w, a):
     """Refuse light that remembers another window, for two places opened at one size have one shape."""
     its, mine = getattr(a, '_place_of', None), _whose(w)            # as it was then: a window may be turned later
     if its and mine and (its[:3] != mine[:3] or its[3] not in (mine[3], tuple(w._rect))):
+        x, y, wide, high = _upright(its[3], its[1], its[2])
+        h, across = w.shape
         raise ValueError('this light is of another window, ' + ('at another place' if its[:3] == mine[:3] else 'of other shots or turned otherwise')
-                         + f'. The one here begins at {w.where(0, 0)}: fold that place of it')
+                         + f': it begins at {(int(x), int(y))} and is {int(wide)} x {int(high)} px. The one here begins at {w.where(0, 0)} and is {across} x {h}: fold that place of it')
 
 
 def _no_path(value):
@@ -1096,6 +1109,22 @@ def _other(w, recipe, named=False):
     """In words, the switches of a recipe that differ from those the window was filled under; `named`: of those it names."""
     now = w.recipe if recipe is None else recipe
     return ''.join(f', {k}={_no_path(now.get(k, "as the engine has it"))}' for k in sorted({*now} if named else {*now, *w.recipe}) if now.get(k) != w.recipe.get(k))
+
+
+def _finished(w, what):
+    """A finished picture as `fallen` reads one, that covers the place of a window; None for none."""
+    if what is None:
+        return None
+    from .fallen import _Picture
+    a = _Picture(*what[:1], w, what[1]) if isinstance(what, tuple) else _Picture(what, w, None)       # an array with the address of its first px
+    (x, y), (h, wide), (x0, y0) = w.where(0, 0), w.shape, a.corner
+    size, its = tuple(w._size[::-1] if w.turn % 2 else w._size), a.a.shape[1::-1]
+    if not a.light and not isinstance(what, tuple) and not hasattr(what, 'codes') and its != size:       # a finish cuts its file round the animal
+        raise ValueError(f'finished= is {its[0]} x {its[1]} px and the photograph {size[0]} x {size[1]}: it was cut, and nobody knows where it begins. Give the address of its first px too, '
+                         'finished=(the file, (x, y)), or what through gave, which knows its own')
+    if a.light or x < x0 or y < y0 or x + wide > x0 + its[0] or y + h > y0 + its[1]:
+        raise ValueError(f'finished= is a finished picture that covers the place of this window, {wide} x {h} px from {(x, y)} on: what through gave, or a whole finished file')
+    return a
 
 
 def _chosen_planes(w, planes):

@@ -33,6 +33,7 @@ CARD, KEPT, MOST, SPARE, DISK, LEFT = 'finish.toml', 'chosen/things.json', 2.5, 
 LIBRARIES = ('opencv-python', 'numpy', 'scipy', 'tifffile', 'pillow')
 MARKS = ('chosen', 'toned', 'cut to black', 'mixed', 'moved', 'parted', 'added', 'drawn', 'given back')
 KINDS = ('rule', 'hand', 'drawn')
+BELONGS, SHOWN = 'tone_of', 'the merge'    # a row whose tone answers what the merge showed at a px, and not the place: under a mend, which shows something else, it is not held
 OTHER = 'another merge'                                 # only = this: a row that mends what a newer merge got wrong, and is left out on the chosen one
 NEAR = 12                                               # px: a thing of another merge is the chosen one if it lies so near
 FAR_OFF, REACH = 34, 8                                  # px from the corner of a kept piece to its fill, ROUND + FAR of rows.py; and REACH there
@@ -77,7 +78,7 @@ class Finish:
         for f in sorted(self.folder.glob('*.py')) + [self.folder / CARD]:
             body = f.read_text('utf-8').replace('\r\n', '\n')
             if f.name == CARD:                          # the notes on merges come and go, and change no pixel
-                body = json.dumps(self.card.get('row', []), sort_keys=True)
+                body = json.dumps([{k: v for k, v in r.items() if k != BELONGS} for r in self.card.get('row', [])], sort_keys=True)       # nor does what a mend may do to a row's tone
             h.update(f'{f.name}\n{len(body)}\n{body}'.encode())
         for name in self.own:
             h.update(f'{name}\n{_sha(self.folder / name)}'.encode())
@@ -164,6 +165,8 @@ def wrong_rows(f):
             say("does not say whether it changes the light: changes = 'light' or 'nothing'")
         if r.get('changes') == 'light' and r.get('mark') not in MARKS:
             say(f'CHANGES THE LIGHT AND HAS NO MARK. One of: {", ".join(MARKS)}')
+        if BELONGS in r and (r[BELONGS] != SHOWN or r.get('mark') != 'toned' or 'rule' not in r.get('kind', []) or 'drawn' in r.get('kind', [])):
+            say(f'says {BELONGS} = {r[BELONGS]!r}: only a rule that tones may say it, and only {SHOWN!r}; no row that draws. Say it where the rule answers what the merge showed at a px, and not where a hand chose the place: nobody can check that')
         if 'drawn' in r.get('kind', []) and r.get('mark') != 'drawn':
             say('draws and is not marked drawn')
         for read in r.get('reads', []):
