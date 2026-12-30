@@ -693,9 +693,9 @@ MEASURED, by the commands of `lines-4.py` unless named; the beetle rests on the 
 | 4a | **FAILED** | the reader's ten, asked once: first at 3, among three at 6; the bar 5 and 7. Main 1 and 4. At none lower than main |
 | 4b, 4d | PASS | the ten older questions, the held one, and the five that `sharpest` must not take |
 | 4c | PASS | None lost; 158 of 169, .935, as main |
-| 5a, 5b | PASS | all nineteen of the reader's removals are red; one was asked by `removals-4.py`, for its line reads differently now. So are 50 more: each refusal and each clause of this round |
+| 5a, 5b | PASS | all nineteen of the reader's removals are red; one was asked by `removals-4.py`, for its line reads differently now. So are the 66 of that file: each refusal and each clause of this round |
 | 5c | PASS, at the second try | 118 tests green three times. In another order one of them failed: it took a file for a picture of the photograph that was opened last, and other tests open others. The test opens its own now, and the order is green |
-| 6, the sets | not all run yet | those that ran are sound, see the tests of this round |
+| 6, the sets | PASS with main's programs; in part without | see the tests of this round: what ran is sound, and what did not run on the final code is named |
 | 6b | PASS | the pages of `fallen` and `fold` hold the figures of 1a, 1b, 1h and the rule for giving back |
 | 7, the telling and the pages | PASS | they hold the merge. Each by tests that were red first. At 4324,3228 the telling had its 869 px to speak of; with the cure nothing is held there, and it is silent |
 | 7a | **FAILED** | no call of this branch names an edge. By the words of the line the place has 3 new ones and 9 that were there: 254 sides in the turned-down candidate, 99 in the chosen picture |
@@ -871,22 +871,44 @@ nine turns on the graphics card.
 
 ### The tests of this round
 
-`test-bench-near.py` has 129 tests; main has 73. Each new rule was seen red on the code before it. With
-the merge of main and the five mends, MEASURED:
+`test-bench-near.py` has 129 tests; main had 73. Each new rule was seen red on the code before it.
+MEASURED. With main's programs every set was run on b7d7dcfcf, which is the code of the merge. Without a
+program only `test-bench-near` was run on that code. The others were run on 4bb6baf94, before the second
+form of the second mend, and are NOT RUN on b7d7dcfcf: the full runs over main after the merge ask them.
 
-| Set | Tests, without a program | With main's programs |
+| Set | Without a program | With main's programs, on b7d7dcfcf |
 | --- | --- | --- |
-| `test-bench-near` | 129, all sound | NOT RUN YET |
-| `test-help` | 97, all sound, 69 skipped | NOT RUN YET |
-| `test-bench-guards` | 64, all sound | |
-| `test-asked` | 31, all sound, 1 skipped | |
-| `test-bench-whole` | 127, all sound | NOT RUN YET |
-| `test-bench-judge` | 61, all sound, 2 skipped | NOT RUN YET |
-| `test-shelf` | 66, all sound | |
-| `test-bench-remake` | 40, all sound | |
-| `test-history` | NOT RUN YET | NOT RUN YET |
+| `test-bench-near` | 129, all sound, on b7d7dcfcf | 129, all sound |
+| `test-help` | 97, all sound, 69 skipped | 97, all sound |
+| `test-bench-judge` | 61, all sound, 2 skipped | 61, all sound |
+| `test-bench-whole` | 127, all sound | 127, all sound |
+| `test-bench-remake` | 40, all sound | needs none |
+| `test-asked` | 31, all sound, 1 skipped | needs none |
+| `test-bench-guards` | 64, all sound | needs none |
+| `test-shelf` | 66, all sound | needs none |
+| `test-bench-m1` | not run | 43, all sound |
+| `test-bench-p1` | not run | 70, all sound |
+| `test-bench-arms` | not run | 78, all sound |
+| `test-bench-compose` | not run | 67, all sound |
+| `test-bench-finish` | not run | 15, all sound, 1 skipped |
+| `test-bench-gaps` | not run | 75, all sound |
+| `test-bench-replay` | not run | 18, all sound |
+| `test-bench-rule` | not run | 9, all sound |
+| `test-bench-withstack` | not run | 101, all sound |
+| `test-history` | not run | 77, all sound, 1 skipped |
 
-`python scripts/asked.py taken` against main: "None lost", 158 of 169 before and after.
+Not run in this round after the merge of main, in either way: `test-bench`, `test-bench-env`,
+`test-bench-lost`, `test-bench-given`, `test-bench-masters`, `test-bench-measure`, `test-bench-outline`,
+`test-bench-stripes`, `test-studies` and `test-history-file`. The sets with programs were run one file
+at a time and not through `with-a-program.py`.
+
+The removals on the final code, MEASURED: 66 of 66 in `removals-4.py` are red. Of the reader's nineteen
+18 are red, and the nineteenth is among the 66, for its line reads differently now.
+
+`test-bench-near` in another order was green with 118 tests; with the 129 that is not run again.
+
+`python scripts/asked.py taken`: "None lost", 158 of 169 before and after, on 4bb6baf94 against main
+89b62193d. On b7d7dcfcf it is not run.
 
 ### What is weak
 
@@ -934,6 +956,15 @@ three`, stood 21 minutes after the lines were first committed.
 
 ### For the next round
 
+- **A fault that a call names must be answered by name.** `lay` names the mends that cut a toned patch,
+  and the ones where the finish held px, and nobody has to answer. The picture lane asks for a refusal:
+  a cut patch that nobody has answered is not laid.
+- **Four tests that the reader of the round found missing.** He took each clause out and no test turned
+  red. The code is right in the first by his measurement, and in the others by reading.
+  - A fill that is laid after the tone, over px that the tone changed, stays held.
+  - `finished=` takes what `through` gave, though it is smaller than the photograph.
+  - `finished=` asks the size of a photograph that was turned.
+  - A finished picture in which nothing is laid holds nothing.
 - **The judge of new edges is not built here.** The lane `tb-retouch` has it, as one call, `new_edges`,
   on its own branch. It is blind to held px without the freed shot. So it needs from here the freed
   shot of every plane of a mend, as one call; the picture lane made that by hand, in about 70 lines.
