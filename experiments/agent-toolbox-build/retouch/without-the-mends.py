@@ -4,6 +4,7 @@
 It writes nothing into the copy: the mended text is run in memory. It never runs on a checkout by mistake: name the copy."""
 import contextlib
 import importlib.util
+import inspect
 import io
 import os
 import pathlib
@@ -73,19 +74,24 @@ M = [
  ('light=place', "if step['light'] == 'place':", "if False:", ['test_light_place_brings_the_part_to_the_light_that_stands_there']),
  ('light from elsewhere over the old picture', "    if step['by'] != 'itself':  ", "    if False:  ", ['test_every_px_is_the_mix_that_the_mask_says', 'test_a_small_light_under_the_rim_keeps_its_height', 'test_the_call_says_nothing_that_nobody_expected']),
  ('what is replaced goes', "keep = np.clip(2 * (show + 1 / 64) / np.maximum(left, 1 / 64) - 1, 0, 1)", "keep = np.ones_like(show)", ['test_a_slim_part_leaves_nothing_of_the_broad_one_that_it_replaces']),
- ('given ground is told', "        if step['by'] == 'given':\n", "        if False:\n", ['test_given_light_that_is_ground_is_told']),
+ ('given ground is told', "        if step['by'] != 'itself':\n            step['told']", "        if False:\n            step['told']", ['test_given_light_that_is_ground_is_told']),
+ ('lent ground is told', "        if step['by'] != 'itself':\n            step['told']", "        if step['by'] == 'given':\n            step['told']", ['test_lent_light_that_is_ground_is_told_too']),
  ('the older rule', " and not (note.get('rule') == 'arcs 1' and all(", " and not (False and all(", ['test_the_older_rule_is_taken_where_it_drew_the_same']),
  ('the older rule, lent light', "all(s['kind'] == 'cover' or s['by'] == 'itself' and (s.get('others') or not s.get('under')) for s in note['steps'])", "True", ['test_the_older_rule_is_taken_where_it_drew_the_same']),
  ('marks, the record', "            _say_record(base['path'], part, was, lent)\n", "", ['test_a_marked_picture_keeps_each_of_its_marks', 'test_a_record_of_other_pixels_is_not_made_true']),
  ('marks, the file\'s words', "            _say_words(base['path'], part, [*was, *(m for one in lent for m in one['marks'])], tiff)\n", "", ['test_a_marked_picture_keeps_each_of_its_marks', 'test_a_png_keeps_what_it_says_of_its_colours']),
- ('marks, a record that does not fit', "    elif was.unknown:\n", "    elif False:\n", ['test_a_record_of_other_pixels_is_not_made_true']),
+ ('marks, a record that does not fit', "    elif old.is_file():\n", "    elif False:\n", ['test_a_record_of_other_pixels_is_not_made_true']),
+ ('marks, a record of other pixels', "return said if str(said.get('picture_sha256', '')).lower() == closed.sha(picture) else None", "return said", ['test_a_record_of_other_pixels_is_not_made_true']),
+ ('marks, a line of what nobody knows', "    if said is not None:\n        top", "    if said is not None and not was.unknown:\n        top", ['test_a_copy_with_its_record_keeps_what_was_lent_to_it', 'test_each_reader_of_a_record_says_what_was_lent']),
+ ('marks, lent twice, one line', '["picture", "picture_sha256", *more]', '["picture", "picture_sha256"]', ['test_a_copy_with_its_record_keeps_what_was_lent_to_it']),
+ ('marks, lent twice, both', "        more = {k: said.get(k, []) + v for k, v in more.items()}\n", "", ['test_a_copy_with_its_record_keeps_what_was_lent_to_it']),
  ('marks, a table of its own', "maxsplit=1, flags=re.M)", "maxsplit=0, flags=0) if False else (old.read_text('utf-8-sig'), '', '')", ['test_a_marked_picture_keeps_each_of_its_marks']),
  ('marks, a word in a sentence', "return [m for m in marks if m not in said]", "return [m for m in marks if m not in words]", ['test_a_marked_picture_keeps_each_of_its_marks']),
  ('marks, a record is there', ", out.with_name(out.name + '.made.toml')):", "):", ['test_a_record_that_lies_there_already_is_not_written_over']),
  ('the older rule, under= of no body', "s['by'] == 'itself' and (s.get('others') or not s.get('under'))", "s['by'] == 'itself'", ['test_an_older_file_that_would_come_out_otherwise_is_refused']),
  ('a place for words', "                _place_for_words(part, words.encode())\n", "                tifffile.imwrite(part, tifffile.imread(part), photometric='rgb', description=words.encode(), metadata=None)\n", ['test_a_file_without_words_keeps_all_else_that_it_says']),
  ('marks of lent light', "lent = [ask['lent'] for ask in asked if ask.get('lent')]", "lent = []", ['test_light_that_another_file_lends_brings_its_marks']),
- ('nobody knows the first one', "        text = f'unknown = {json.dumps(was.unknown)}\\n'\n", "        text = ''\n", ['test_light_that_another_file_lends_brings_its_marks']),
+ ('nobody knows the first one', "unknown=[] if old.is_file() else was.unknown)", "unknown=[])", ['test_light_that_another_file_lends_brings_its_marks']),
  ('a pattern is measured', "bool(said['kind'] == 'skin' and band.std() > PATTERN)", "False", ['test_a_pattern_is_seen_without_being_told']),
  ('a ground of its own', "if (mid == 0).all() and not v[bare].any():", "if True:", ['test_a_ground_that_is_not_black_is_laid_again_with_its_own_grain']),
  *[(name, a, b, ['test_words_that_mean_nothing_are_refused']) for name, a, b in (
@@ -109,3 +115,16 @@ for name, a, b, tests in M:
     assert good.count(a) == 1, (name, good.count(a))
     ok, why0 = run(good, tests); bad, why = run(good.replace(a, b), tests)
     print(f'{name}: with it {"green" if ok.wasSuccessful() else "RED " + str(why0)}; without {"GREEN, asks nothing" if bad.wasSuccessful() else f"red, {len(bad.failures)+len(bad.errors)} of {len(tests)}: {why}"}', flush=True)
+# the lines of two other modules that read the record beside a file: one function at a time, run anew in its module
+TEXTS = {name: inspect.getsource(getattr(of, name)) for of, name in ((T.DV, 'marks_of'), (T.history, '_record_beside'))}
+for of, name, a, b in ((T.DV, 'marks_of', " + _told_beside(p.path, 'lent')", ''), (T.DV, 'marks_of', " + _told_beside(p.path, 'handed')", ''),
+                       (T.history, '_record_beside', " + said.get('lent', [])", ''), (T.history, '_record_beside', " + said.get('lent_owed', [])", ''), (T.history, '_record_beside', "unknown=said.get('unknown', [])", 'unknown=[]')):
+    text = TEXTS[name]
+    assert text.count(a) == 1, (name, a, text.count(a))
+    answers = []
+    for its in (text, text.replace(a, b)):
+        exec(its, of.__dict__)
+        answers.append(run(good, ['test_each_reader_of_a_record_says_what_was_lent']))
+    exec(text, of.__dict__)
+    (ok, why0), (bad, why) = answers
+    print(f'{of.__name__}.{name},{a}: with it {"green" if ok.wasSuccessful() else "RED " + str(why0)}; without {"GREEN, asks nothing" if bad.wasSuccessful() else f"red: {why}"}', flush=True)

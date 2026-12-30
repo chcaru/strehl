@@ -450,6 +450,10 @@ MEASURED, on made skin with small lights, `scripts/test-bench-retouch.py SoftRim
 - `twin`, by light of its own and with `light='place'`, under each of the three masks: 0 px of 2,997, 3,457 and 2,821 are off by over 1 code, the
   most .53 (MEASURED by the author, the test of the other side).
 - **And not only rims:** a part of no body that is turned with `under=`, 251 px in his case. That is the wedge which the second round mended.
+- **And files that nobody retouched, in one word:** a finished file of a mix of two renders has a line `unknown` in its record. Main's
+  `history.marks_of` passed over it, and now it says it, on a sheet too. That is truer. Of the nine kinds of record the reviewer asked,
+  this is the only one that answers otherwise.
+- `other` and `twin` tell how many px of the lent light are as dark as the ground and were not laid over skin, as `given` does. The px are the same.
 - The same bytes as main's: hard masks of `given` and `other`, a limb turned without `under=`, a cover.
 
 **Files of the older rule.** One is taken on if each of its steps covered a fault, or moved a part without an upper part that `under=` alone
@@ -492,6 +496,13 @@ to the byte, and a mark that stood in the record alone is added there, after *Ma
   not decided here.
 - **Light that another file lends** by `other` brings the marks and the debts of that file along, in the file's words, in the record and in the
   step, each debt with the name of the file. Taken out with the step, they go. On main they were lost, and nobody was told.
+- **A mended file that is copied under another name with its record** is a bare picture for the next step. What was lent to it stays said
+  once, joined with what a second lender brings. The form before this one put such a record into `marks`, where only
+  capitals count, and lost words such as *toned*; or it wrote the line `lent` twice, and then the record did not read. The same fold
+  cost a mix of two renders its *mixed*. Only a record that does not read, or is of other pixels, is folded now. (MEASURED, both
+  cases red before; found by the reviewer)
+- Two places read such a record: `history.marks_of`, and `develop.marks_of` for the captions. One test holds each piece of both,
+  and each goes red when its piece is taken out ([without-the-mends.py](without-the-mends.py), its last lines).
 - A TIFF that has no description gets that one tag more, at its end. Its right, its maker, its date, its program and its resolution stay to
   the byte. The first form of this mend had written such a file afresh and lost all five; the reviewer found it.
 - A PNG lost its colour profile and all that it said of itself. Those pieces go along now.

@@ -5,8 +5,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
 import zlib
@@ -22,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench                                            # noqa: E402
 from bench import history, new_edges, retouch                    # noqa: E402
 
-ED, JO, RT = (sys.modules['bench.' + n] for n in ('edges', 'joints', 'retouch'))
+ED, JO, RT, DV = (sys.modules['bench.' + n] for n in ('edges', 'joints', 'retouch', 'develop'))
 
 
 def skin(h=600, w=700, seed=3, size=1.6):
@@ -1283,6 +1285,26 @@ class SoftRims(unittest.TestCase):
         r = sure(file, spot, by=retouch.given(light, 'the test', at=(0, 0)), out=self.to / 'dark.tif', why='the test')
         self.assertIn('px of the given light are as dark as the ground', ' '.join(r.steps[-1]['told']))
 
+    def test_lent_light_that_is_ground_is_told_too(self):
+        """The same of light that a part of another file lends, or the other side: with the same number of px, whether skin near by fits or not."""
+        x = np.arange(400)
+        spot = lambda f, name, at: bench.field(f, name, np.float32(np.hypot(*(np.mgrid[:400, :400] - np.array([200, at])[:, None, None])) <= 20), joints=[(at, 200), (at + (10 if at < 200 else -10), 200)])      # noqa: E731
+        light = self.old.copy()
+        light[:, 280:] = 0                                                      # from the middle of the right spot on
+        SoftRims.n += 1
+        file, far = self.to / f'half{self.n}.tif', self.to / f'half{self.n}-far.tif'
+        tifffile.imwrite(file, light, photometric='rgb')
+        tifffile.imwrite(far, light[:, np.minimum(400 - x, 399)], photometric='rgb')
+        said = []
+        for by in (retouch.given(light[:, np.minimum(400 - x, 399)], 'the test', at=(0, 0)), retouch.other(far, spot(far, 'far spot', 120), animal='a second one'), retouch.twin(spot(file, 'right spot', 280))):
+            SoftRims.n += 1
+            told = ' '.join(sure(file, spot(file, 'left spot', 120), by=by, out=self.to / f'{self.n}.tif', why='the test', sharp=file).steps[-1]['told'])
+            with self.subTest(by=by.kind):
+                self.assertRegex(told, r'\d+ px of the (given|lent) light are as dark as the ground')
+                said.append(int(re.search(r'(\d+) px of the (given|lent) light', told)[1]))
+        self.assertEqual(len(set(said)), 1, said)
+        self.assertGreater(said[0], 500)
+
     def test_the_older_rule_is_taken_where_it_drew_the_same(self):
         """A step that moved a part or covered a fault is the same by both rules. One that laid light from elsewhere is not, and its picture would come out as another."""
         r, _ = self.lay('given', self.rims['hard'])
@@ -1428,6 +1450,36 @@ class CarriedMarks(unittest.TestCase):
                         self.assertIn(f'light lent by {lender.name}: toned, NOT CLEARED', repr(r))
                     back = two.without(1, out=self.out(end))
                     self.assertEqual(set(ask(Path(back.file))), set(own))
+
+    def test_a_copy_with_its_record_keeps_what_was_lent_to_it(self):
+        """A mended file that is copied under another name with its record is a bare picture. What was lent to it stays said, and a second lender adds its own."""
+        ask, y, x = history.marks_of, *np.mgrid[:560, :720]
+        spot = lambda f: bench.field(f, 'a spot', np.float32(np.hypot(x - 360, y - 260) <= 9), joints=[(360, 260), (365, 260)])      # noqa: E731
+        head = 'picture = "NAME"\npicture_sha256 = "SHA"\n'
+        lenders = [self.first('.tiff', words=f'lender {word}', record=f'{head}layers = ["{word}"]\nmarks = ["NOT CLEARED"]\nowed = ["{owes}"]\n') for word, owes in (('toned', 'look at the claws'), ('cut to black', 'look at the eye'))]
+        lend = lambda file, lender: sure(file, spot(file), by=retouch.other(lender, spot(lender), animal='a second one'), out=self.out('.tiff'), why='x', sharp=file)      # noqa: E731
+        for record, own in (('', set()), (f'{head}layers = ["drawn"]\nmarks = ["NOT TIMED"]\nowed = ["look at the feet"]\n\n[[switch]]\nname = "STREHL_SOMETHING"\nunknown = "of the table"\n', {'drawn', 'NOT TIMED'})):
+            one = Path(lend(self.first('.tiff', record=record), lenders[0]).file)
+            copy = self.out('.tiff')
+            for end in ('', '.made.toml'):
+                shutil.copy(str(one) + end, str(copy) + end)
+            for name, r, lent in (('a crumb', retouch(copy, (360, 330, 5), out=self.out('.tiff'), why='x'), {'toned'}), ('a second lender', lend(copy, lenders[1]), {'toned', 'cut to black'}), ('the same once more', lend(copy, lenders[0]), {'toned'})):
+                with self.subTest(own=own, then=name):
+                    said, note = ask(Path(r.file)), Path(r.file + '.made.toml').read_text('utf-8')
+                    self.assertEqual(set(said), {*own, *lent, 'NOT CLEARED'})
+                    self.assertEqual(sorted(said.owed), sorted([f'the light lent by {f.name}: look at the {w}' for f, w, m in zip(lenders, ('claws', 'eye'), ('toned', 'cut to black')) if m in lent] + ['look at the feet'] * bool(own)))
+                    self.assertEqual(any('no record' in w for w in said.unknown), not own)
+                    self.assertEqual(set(DV.marks_of(DV.Finished(r.file))), set(said))
+                    self.assertEqual(tomllib.loads(note).get('switch', [{}])[0].get('unknown'), 'of the table' if own else None)
+
+    def test_each_reader_of_a_record_says_what_was_lent(self):
+        """Two places read the record beside a file: the history's `marks_of`, and `develop.marks_of` for the captions. Both name the lender's marks; the first names its debts, and what nobody knows, too."""
+        file = self.first('.tiff', record='picture = "NAME"\npicture_sha256 = "SHA"\nlayers = ["drawn"]\nhanded = ["not timed"]\nmarks = ["NOT TIMED"]\nowed = ["look at the feet"]\nlent = ["toned", "NOT CLEARED"]\nlent_owed = ["look at the claws"]\nunknown = ["how it was lit"]\n')
+        said = history.marks_of(file)
+        self.assertEqual((set(said), said.owed, said.unknown), ({'drawn', 'not timed', 'NOT TIMED', 'toned', 'NOT CLEARED'}, ['look at the feet', 'look at the claws'], ['how it was lit']))
+        self.assertEqual(set(DV.marks_of(DV.Finished(file))), set(said))
+        new = history.marks_of(Path(retouch(file, (360, 260, 7), out=self.out('.tiff'), why='a crumb').file))      # a line of what nobody knows, as a mix of two renders has it, does not cost the words of a layer
+        self.assertEqual((set(new), new.owed, new.unknown[:1]), (set(said), said.owed, said.unknown))
 
     def test_a_png_keeps_what_it_says_of_its_colours(self):
         r = retouch(self.first('.png'), (360, 260, 7), out=self.out('.png'), why='a crumb')

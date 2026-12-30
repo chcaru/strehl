@@ -5,6 +5,7 @@ import os
 import pathlib
 import re
 import struct
+import tomllib
 from typing import NamedTuple
 import zlib
 
@@ -391,8 +392,8 @@ def _do(a, step, ground):
     if (lets < 1).any():
         step['lets'] = lets, (x, y)
         show = show * lets
-        if step['by'] == 'given':
-            step['told'].append(f'{int((lets < 1).sum())} px of the given light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly')
+        if step['by'] != 'itself':
+            step['told'].append(f'{int((lets < 1).sum())} px of the {"given" if step["by"] == "given" else "lent"} light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly')
     if step['by'] != 'itself':                                                  # light from elsewhere comes over the old picture by its mask. Only what is taken away and not laid again is filled
         keep = np.clip(2 * (show + 1 / 64) / np.maximum(left, 1 / 64) - 1, 0, 1)      # all of the old px stays under a rim as soft as the part's own, and none where the new part lies under half of what the old one did
         if (keep[left > 0] >= 1).all():
@@ -1245,22 +1246,32 @@ def _chunks(raw):
 
 
 def _say_record(first, part, was, lent):
-    """The record beside the first picture goes along, line for line, and names the new file and its pixels. One that is not of the first picture's pixels, or cannot be read, is not made to fit: then the new record says that nobody knows. `lent`: what the files say of themselves that lent light to it."""
+    """The record beside the first picture goes along, line for line, and names the new file and its pixels. One that is not of the first picture's pixels, or cannot be read, is not made to fit: then the new record says that nobody knows.
+    `lent`: what the files say of themselves that lent light to it. A picture that was lent light before, and was copied with its record, has such lines already: they are joined."""
     old, new = (p.with_name(p.name + '.made.toml') for p in (first, part))
     lent = [one for one in lent if one['marks'] or one['owed']]
     if not old.is_file() and not lent:
         return
-    its = {'picture': json.dumps(part.name), 'picture_sha256': f'"{closed.sha(part)}"'}
-    if lent:
-        its |= dict(lent=json.dumps(list(dict.fromkeys(m for one in lent for m in one['marks']))), lent_owed=json.dumps([f'the light lent by {one["file"]}: {w}' for one in lent for w in one['owed']]))
-    if not old.is_file():
-        text = f'unknown = {json.dumps(was.unknown)}\n'
-    elif was.unknown:
-        text = ''.join(f'{k} = {json.dumps(v)}\n' for k, v in dict(marks=list(was), owed=[*was.owed, *was.unknown]).items())
-    else:
+    more = dict(lent=[m for one in lent for m in one['marks']], lent_owed=[f'the light lent by {one["file"]}: {w}' for one in lent for w in one['owed']], unknown=[] if old.is_file() else was.unknown)
+    more = {k: v for k, v in more.items() if v}
+    said, text = _reads(old, first), ''
+    if said is not None:
         top, table, rest = re.split(r'(^\[|\Z)', old.read_text('utf-8-sig'), maxsplit=1, flags=re.M)     # a table may have a picture of its own
-        text = re.sub(r'^picture(_sha256)? *=.*\n?', '', top, flags=re.M) + table + rest
+        text = re.sub(rf'^({"|".join(["picture", "picture_sha256", *more])}) *=.*\n?', '', top, flags=re.M) + table + rest
+        more = {k: said.get(k, []) + v for k, v in more.items()}
+    elif old.is_file():
+        text = ''.join(f'{k} = {json.dumps(v)}\n' for k, v in dict(marks=list(was), owed=[*was.owed, *was.unknown]).items())
+    its = {'picture': json.dumps(part.name), 'picture_sha256': f'"{closed.sha(part)}"'} | {k: json.dumps(list(dict.fromkeys(v))) for k, v in more.items()}
     new.write_text(''.join(f'{k} = {v}\n' for k, v in its.items()) + text, 'utf-8')        # in front: what Strehl wrote may end in a table
+
+
+def _reads(note, picture):
+    """A record's lines, if it can be read and is of this picture's pixels; else None."""
+    try:
+        said = tomllib.loads(note.read_text('utf-8-sig'))
+    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
+        return None
+    return said if str(said.get('picture_sha256', '')).lower() == closed.sha(picture) else None
 
 
 def _seen_from(path, folder):
