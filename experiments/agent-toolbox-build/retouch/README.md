@@ -12,7 +12,9 @@ page.
 round stays on `impl/tb-retouch`, and the pass lines of the outline in lines.md speak of it, not of what
 is here. Its own tests ran here (MEASURED, `python scripts/test-bench-retouch.py`): 59, of which 58 hold
 and one is expected to fail. That one asks R11 at 25 degrees, see below. The counts on real pictures and
-the bend were made on the older branch, and nothing that they rest on has changed since.
+the bend were made on the older branch, and nothing that they rest on has changed since. The light sets of the bench ran at 0c7489e25 without a
+program, and none failed: help 97 (69 skipped), env 18, asked 31 (1 skipped), outline 28, near 73, bench
+27; `asked.py taken` says "None lost." The run with main's programs is still owed here.
 
 ## The even bend: the reference of R1 at the joints
 
