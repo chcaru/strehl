@@ -43,6 +43,7 @@ RECORD = HERE.parent / 'experiments' / 'agent-toolbox-build' / 'apart'
 _spec = importlib.util.spec_from_file_location('apart_pages', RECORD / 'pages.py')
 pages = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pages)
+pages.without_an_engine()
 PROGRAM = os.environ.get('BENCH_PROGRAM')
 HISTORY = os.environ.get('BENCH_HISTORY') or str(Path(PROGRAM or 'none').with_name('strehl-history.exe'))
 LIVE = bool(PROGRAM) and Path(HISTORY).is_file()
@@ -770,7 +771,7 @@ PAPER = {'page': (100, 80)}
 
 
 class Pile(unittest.TestCase):
-    """Lines G, H and I: pages without a step, so they need no program. Each test has a store of its own: a page keeps the view that it had."""
+    """Lines G, H and I: pages without a step. Where no program is named, what needs the photograph's dots is skipped. Each test has a store of its own: a page keeps the view that it had."""
 
     many = 0
 

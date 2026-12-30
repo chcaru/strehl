@@ -51,6 +51,22 @@ def opened(author=AGENT):
     return stack('made with settings', author=author)
 
 
+def without_an_engine():
+    """For the tests, where BENCH_PROGRAM names no strehl: whatever asks for a photograph's dots ends its test there, in plain words. Where
+    a pane of it lies is read off the developed picture too. The other tests, and the other parts of a test, run."""
+    if os.environ.get('BENCH_PROGRAM'):
+        return
+    import unittest
+    import bench                                                                # noqa: F401
+
+    def none(*given, **named):
+        raise unittest.SkipTest(NO_ENGINE)
+    sys.modules['bench.develop']._program = none
+
+
+NO_ENGINE = 'NOT RUN: BENCH_PROGRAM names no strehl'
+
+
 def copied(store, to):
     """The photograph's folder alone, in another store: no picture that somebody made of it goes along."""
     shutil.copytree(pathlib.Path(store) / 'made-with-settings', pathlib.Path(to) / 'made-with-settings')

@@ -142,6 +142,19 @@ Author-run, on the final code but for what is said, with the two programs of mai
 The first screen has 43 lines here and on main, by the same command. The 45 of earlier counts were taken with
 other settings of the shell. Against main it only gains the names `panes` and `steps`.
 
+**Without a program both new sets broke, and nobody saw it before main's gate did.** With no engine named, `apart` ended
+with 12 errors, `panes` with 85 errors and 8 failures. Why the light runs did not show it: the launcher of this lane named
+the two programs in every run of the two new sets, and only `compose` and `history` were ever run without; the reviewer
+named them too. Now whatever asks for a photograph's dots is skipped, in the words that the other sets use. All twelve of `apart` need the engine in truth: the
+place of a pane is read off the developed picture. Four tests of `panes` do not, and lay a page without a photograph where
+no program is named. Author-run, MEASURED, on the mended files:
+
+| Set | Without a program | With main's two programs |
+| --- | --- | --- |
+| `test-bench-apart.py` | 62 tests, OK; 58 of them skip, `unittest` counts 61 with their parts | 62 tests, OK, none skipped |
+| `test-bench-panes.py` | 37 tests, OK; 30 of them skip all or a part, `unittest` counts 93 | 37 tests, OK, none skipped |
+| `test-help.py`, `test-asked.py`, `test-bench.py` | 97 tests (70 skipped), 31 (1 skipped), 27: OK | As above |
+
 ## On a real photograph
 
 Lines A and B, author-run, with a script of this lane that wants the kept files of this PC. Five steps by an agent,
