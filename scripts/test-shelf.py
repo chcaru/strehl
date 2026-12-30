@@ -22,6 +22,7 @@ import threading
 import tomllib
 import types
 import unittest
+from unittest import mock
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
@@ -546,6 +547,28 @@ class Shelf(unittest.TestCase):
         self.assertIn('haze', sheet.could_not)
         self.assertTrue(Path(sheet.file).is_file())
         self.assertIn('picks none', text)
+
+    def test_a_line_that_no_kept_window_takes_is_told_in_plain_words(self):
+        class W:
+            recipe = {'A': '1'}
+
+        W.__name__ = 'Window'
+        says = {'STREHL_GLINT_LAYER_RING': 'It acts after the merge: add --finish.', 'STREHL_SITE_HITS': 'It is unknown here, or acts before the merge (placing)'}
+
+        def fold(w, recipe=None):
+            for key, words in says.items():
+                if key in (recipe or {}):
+                    raise RuntimeError(f'window ended with 1; log.txt says: Error: --set {key}: a kept window cannot be folded under it. {words}')
+            return type('F', (), {'light': np.full((60, 60, 3), .1, np.float32)})()
+
+        for name in ('glint-ring', 'strikes', 'lantern'):
+            S.cards()[name].ours or S.sign(name, 'a test')
+        with mock.patch.object(S, '_fold', fold):
+            sheet, _ = said(S.shelf, W())
+        self.assertIn('acts after the merge', sheet.could_not['glint-ring'])
+        self.assertIn('while the shots are read', sheet.could_not['strikes'])
+        self.assertEqual(sheet.could_not['lantern'], 'takes a window: call it')
+        self.assertNotIn('log.txt', str({k: sheet.could_not[k] for k in ('glint-ring', 'strikes')}))
 
     def test_a_try_tells_what_a_tool_takes_and_no_sentence_of_python(self):
         for name in ('even-planes', 'compare-parts'):

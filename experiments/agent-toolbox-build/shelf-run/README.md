@@ -108,6 +108,20 @@ table; the enlargement of `detail` lay over the edge, and then the check looked 
 was handed a cut second picture. The last was a fault of the command and is mended. A row on each card
 tells what came of it: *tried* or *taken out*, never *carried*.
 
+**Where the fault lies, by this lane's own judgement** (ARGUED, no second reader yet):
+
+| Card | The fault | Why |
+| --- | --- | --- |
+| mend | the program | it lays light that is even, and the wing round the blot is not |
+| outline | the program | it takes a rim of ground along with fine legs |
+| things-tree | the program | it has no least size, so a speck counts as a thing |
+| peel-glow | the window on the beetle, the program on the scarab | the first has no black ground to clean, and the tool does not refuse it |
+| pure | the question | the number asked for less white, and the tool is for colour |
+| ground | the program | it takes the ground for one even light, and floods up to a hard edge |
+| lay | the program | what it leaves at the old place is not held against the ground |
+| even-planes | the idea | beside glints that blur widely, the light it evens out is the glare itself |
+| lantern | the idea | the blur of deep planes lights near parts too |
+
 **`mend` was first told wrong.** In a picture read small it showed no rim, and its row said *tried*. In native px the rim is plain, and worse than the
 blot. The step at the rim, 1.00 to 1.22 on ten made skins, did not see it: the made skin is even, and the wing is not. Its card now says *taken
 out*, and names `lay` of the bench with its soft rim.
@@ -128,6 +142,13 @@ MEASURED after it, with all signed in a copy: none of the six is offered for any
 
 By `checks/offers.py`, asked with the words of its own harm a card is offered three times (`haze`, `outline`, `split`), and four times on main
 (`haze`, `pure`, `soft-floor`, `split`). That harm stands in the same line each time.
+
+### All tools at once
+
+MEASURED: `shelf(picture)` of 800 px tried two tools on main in 1 s, and with all signed seven in 11 s. `shelf(window)` tried `haze` alone on both,
+in 13 and 14 s. No tool took over 30 s, and each that was not tried is named. It now says what a tool
+takes, or when its line acts, where it gave a sentence of Python. **It does try the tools that spoiled a picture**, since one looks at the sheet. Whether a
+tool wrote a file of its own was not counted.
 
 ### mend, and a change after its two forms
 

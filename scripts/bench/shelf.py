@@ -1784,13 +1784,13 @@ def _try(what, at, size):
     slow = []
     for name, e in sorted({**cards(), **_mine()}.items()):
         began = time.monotonic()
-        asks, fits = e.card.get('needs', {}).get('places'), 'recipe line' if window else 'python'
+        asks, fits, takes = e.card.get('needs', {}).get('places'), 'recipe line' if window else 'python', e.card.get('takes', '')
         if e.kind != 'tool' or not e.loose or e.form != fits or asks or e.why_not:
             s.could_not[name] = ('not loose' if not e.loose else e.why_not if e.why_not else f"asks for a place: {', '.join(asks)}" if asks else
                                  'advice: read it' if e.form == 'advice' else
+                                 f'takes {takes}: call it' if window and takes.startswith('a window') else
                                  f"a {e.form}: it needs a {'picture' if window else 'window'}")
             continue
-        takes = e.card.get('takes', '')
         if not window and takes.startswith('a window'):
             s.could_not[name] = f'takes {takes}'
             continue
@@ -1800,7 +1800,10 @@ def _try(what, at, size):
             got = got.get('light') if isinstance(got, dict) else got
         except Exception as wrong:                     # one tool that fails must not hide the others
             more = isinstance(wrong, TypeError) and 'required positional' in str(wrong)
-            s.could_not[name] = f'takes {takes}' if more and takes else f'ended with {type(wrong).__name__}: {wrong}'
+            s.could_not[name] = (f'takes {takes}' if more and takes else
+                                 f"acts after the merge: use('{name}').on(the window's folder, a new folder)" if 'It acts after the merge' in str(wrong) else
+                                 'acts while the shots are read, before a window is kept' if 'acts before the merge' in str(wrong) else
+                                 f'ended with {type(wrong).__name__}: {wrong}')
             continue
         finally:
             slow += [name] * (time.monotonic() - began > 30)
