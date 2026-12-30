@@ -225,9 +225,9 @@ nonsense off. The reader did: all 11 lanes remain (DERIVED).
 | What | Lines |
 | --- | --- |
 | `taken.py`, `help.py`, the text in `asked.py` | 155 |
-| tests | 132 |
-| checks of this record | about 700 |
+| tests | 138 |
+| checks of this record | 693 |
 | ways of asking | 21 |
 
 Bench calls used: 2, a question asked and `taken`. The first result that a reviewer could repeat, the
-drift table, needs one command and about a minute.
+drift table, needs one command and 43 s.
