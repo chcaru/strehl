@@ -27,8 +27,9 @@ hang on the number of planes, the noise's share at each size, the placement and 
 At the finest sizes, up to four, they are measured on made noise; at the coarser ones they are reckoned
 as the engine reckons its own.
 
-**That it is no camera's** stands in the list that the folder's fingerprint covers, and is said by every
-print, merge, finish and record. The list names no shots, so a list from which the words were taken is
+**That it is no camera's** stands in the list that the folder's fingerprint covers, and is said by the
+prints, merges, finishes and records that were walked for line 7. Where it is lost stands under "What it
+does not do". The list names no shots, so a list from which the words were taken is
 refused or named all the same. Its master says it in its name and in its own description. Two limits:
 somebody who also writes false names of shots into the list is not stopped, and a picture without its
 record, from which another program took the description, says it no more.
@@ -264,6 +265,19 @@ Others were changed for the call itself: `__init__.py` (+16, -7), `lost.py` (+6,
   takes one today. The check is `closed.py`'s, and belongs to another lane.
 - **The arrays go through unharmed**, but planes that were sampled before they came are no measure of
   what a merge that gathers from the shots would hold.
+- **The mark does not go everywhere: OPEN.** Found by the reviewer with `reviews/probes-arrays/new_roads.py`,
+  on the tree with main `a24c540c0` in it. It holds in a `.psd` page of the stack and in one of its steps, in
+  the file and in what `panes` prints, and in an offer. It is lost:
+  - in the picture and the record that `retouch` writes;
+  - in the `record.json` of a tool that is run from its card. It says "a kept window" or "a picture";
+  - in the `.psd` of a camera's page that holds the finished file of the stack in a pane, and in what `panes`
+    prints of that. The page's own print has it;
+  - in the print of a page of steps;
+  - in `version.json`, and on the page over all studies.
+
+  `put(S)` stops until somebody names a kind of animal, and a row has no field for the mark. None of these
+  bars, by the reviewer: the `.psd` and the tool's record drop a camera's "drawn" or "mixed" too. They
+  become one row of the plan, together with the marks of `retouch`: whoever writes a record asks `marks_of`.
 
 ## Proposed: a window's finish without the colour smoothing
 
@@ -432,14 +446,16 @@ main the right third stands .000015 over the fourth; with this call it stood .00
 the same new lines as nonsense words do not do that, in five tries of five, and neither do one, two or
 four calls of nonsense. So it was the words of this call and not the number of calls. "I shot one plane
 twice, take the noise from the two" is out: it asks for a noise and not for a stack. The right third now
-stands .000005 over the fourth, so the next lane may tip it again. It has a price. Of the ten questions
-of [questions.txt](questions.txt) "how do I give my own planes and their noise" finds the call among the
-first three no more, and of the ten sealed ones "how do I tell Strehl the noise of my own images" finds
+stands .000005 over the fourth. That is a tie, so the next lane is not to blame if it tips. It has a
+price. Of the ten questions of [questions.txt](questions.txt) "how do I give my own planes and their
+noise" finds the call among the first three no more: it gets `noise_in`, `window` and `sharpest` now, though
+the call is its true answer. And of the ten sealed ones "how do I tell Strehl the noise of my own images" finds
 it second and not first. "use my own aligned frames instead of a capture folder" finds it first now, and
 not second.
 
-**A new road, walked:** a page written as layers, a `.psd` of `compose`. The file says that it is no
-camera's picture, and so do `panes` and every print of it.
+**A new road, walked:** a page of the stack written as layers, a `.psd` of `compose`. The file says that it
+is no camera's picture, and so does what `panes` prints of it. Other new roads lose the mark: they stand
+under "What it does not do".
 
 MEASURED, by the author, with the programs built from `9deea64dc`. On `3faaef0a3`, the merge itself:
 this lane's set 51, `apart` 62, `panes` 37, the shelf 96, `compose` 67, `gaps` 75, `finish` 15, the
