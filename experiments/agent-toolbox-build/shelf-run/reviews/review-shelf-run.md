@@ -220,3 +220,27 @@ together, which has no conflict, or on that head with the five signatures laid i
   taken`: none lost. `test-shelf.py`: 96 tests, well. The first screen has 45 lines.
 - `--signed` heeds no merge commit. The rows of `read.txt` have to come in by the commit that made them,
   98bb75a3c, and not by path in a merge: else they read as nobody's.
+
+## The figure of the search on the joined tree, 09b390530
+
+**Accepted at .935 (158 of 169), as a told miss.** Main had .946 (158 of 167), and the page pulled apart
+.940 (158 of 168). MEASURED with `probes/cliff.py`: 158 are right in all three, and so are 517 first
+names. The shelf lane alone keeps main's 158 of 167.
+
+The 169th is "is there room round the animal", of the build set, whose right call is `peek`. Its first
+name is `crumbs`, wrong, on every tree. No call of the shelf takes it. What moved is the voice:
+
+| Tree | `crumbs` | Voiced as |
+| --- | --- | --- |
+| main | .47213 | a doubt |
+| main and the shelf lane alone | .47371 | a doubt |
+| main and the page pulled apart | .49937 | a doubt |
+| that, and 1 call of nonsense | .50224 | sure |
+| that, and the shelf lane's 16 lines as nonsense | .49995 | a doubt, by .00005 |
+| that, and the shelf lane | .50096 | sure |
+
+It is the same cliff at .5, and the other lane brought the question to its edge. One call of words that
+nobody asks for tips it further than this whole lane does. The lane's new lines as nonsense do not tip
+it by themselves. The rest is that `put` no longer says "for the next animal", and so the word *animal*
+weighs a little otherwise. No one line of the lane, left out, makes it a doubt again. That is no loss to
+mend.
