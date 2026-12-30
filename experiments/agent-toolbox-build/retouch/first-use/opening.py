@@ -72,3 +72,11 @@ def place_and_reach(new, old, H, grow):
     told['reach_holds'] = bool(told['reach_holds'])
     print('F against H and A:', told, flush=True)
     return told
+
+
+def place(file, box, **whole):
+    """What the checks read, cut from the whole pictures to one box [x, y, width, height] of the finished file: final, open, one and two, the sharp shots, 16 bits; hole; busy, px that a fill, a mend or a disc had changed."""
+    x, y, w, h = box
+    cut = {k: np.array(v[y:y + h, x:x + w]) for k, v in whole.items()}
+    assert all(v.shape[:2] == (h, w) for v in cut.values()), {k: v.shape for k, v in cut.items()}
+    np.savez(file, box=box, **cut)

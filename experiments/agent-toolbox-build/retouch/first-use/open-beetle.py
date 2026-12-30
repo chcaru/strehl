@@ -3,7 +3,7 @@
     python -B open-beetle.py SCRATCH
 
 `through` of the bench over the run that qf-mends2 kept: the last row of the finish alone. Line 0 first, against the final's TIFF. If a px differs, it ends there.
-Written: control.npy, open.npy, hole.npy, told.json, as open-scarab.py writes them."""
+Written: control.npy, open.npy, hole.npy, place.npz, told.json, as open-scarab.py writes them."""
 import json
 import os
 import pathlib
@@ -15,6 +15,7 @@ import numpy as np
 HERE, TO = pathlib.Path(__file__).resolve().parent, pathlib.Path(sys.argv[1]).resolve()
 LANE, FINAL = pathlib.Path('G:/strehl-work/qf-mends2/store'), pathlib.Path('G:/strehl-work/finals-2026-12-26/sternocera-b-deep.tiff')
 NAME, MASTER, FIBRE = 'black-jewel-beetle-b-deep', 'G:/strehl-work/qf-pitcard/whole/beetle-unset/master.tiff', (4490, 3240)
+BOX = 3890, 2816, 1200, 1030
 (TO / 'store').mkdir(parents=True, exist_ok=True)
 os.environ.update(BENCH_STORE=str(TO / 'store'), BENCH_HOME=str(TO / 'store'))
 sys.path[:0] = [str(HERE), str(HERE.parents[3] / 'scripts')]
@@ -39,3 +40,8 @@ H = which == np.bincount(which[y - 20:y + 20, x - 20:x + 20][which[y - 20:y + 20
 np.save(TO / 'hole.npy', H)
 told['F'] = opening.place_and_reach(new, control, H, 7)                          # the soft edge of that row: 1 px and a blur of 1.5
 (TO / 'told.json').write_text(json.dumps(told, indent=1), 'utf-8')
+shots = {}
+for name in ('one', 'two'):                                                      # each place its own sharpest plane, through the same finish with nothing held, by the lane qf-mends2
+    shots[name] = np.zeros_like(control)
+    shots[name][2816:4896, 3328:5408] = np.load(LANE.parent / f'edges-whole-2/rim-shot-{name}.npy', mmap_mode='r')
+opening.place(TO / 'place.npz', BOX, final=control, open=new, hole=H, busy=np.load(t._folder / 'held.npy', mmap_mode='r'), **shots)

@@ -60,6 +60,28 @@ its lower left. There the shots also show a small blue light at 4513,3260, besid
 
 The same is asked of the beetle, with its own A of 7 px: without its line 0 it has no O.
 
+### What line 0 gave
+
+MEASURED, `first-use/open-scarab.py` and `first-use/open-beetle.py`, one job each, from the kept files.
+
+| | Green scarab | Black jewel beetle |
+| --- | --- | --- |
+| The control against the final | **0 px off**, of 57,930,048, against the kept array and against the TIFF | **0 px off**, of 60,217,344, against the TIFF |
+| H | 4,971 px | 1,715 px |
+| Place: px of H that are equal in both | 0. **Met** | 0. Met |
+| Reach: px outside A that are over one step off | **85, up to 5.1 steps, up to 10 px from H. Missed** | 137, up to 15.4 steps, up to 21 px from H. Missed |
+| px outside A off by one step or less | 7,450 | 1,239 |
+| In the ring of 2 px at the rim of A, 50, 90 and 99 px of 100 are off by up to | .25, .67 and 4.7 steps | .15, 2.3 and 12 steps |
+
+The fill did not reach further than its footprint: its light in the kept run ends inside A. What reaches is the
+last row, the look, which reads some px round each px: with the bright crumb or fibre back, their
+surroundings come out a little darker or lighter (DERIVED: outside the held px both runs read the same light).
+The scarab's 85 px lie in two spots at the crumb's rim, near 1896,1862 and 1949,1811, all darker in O.
+
+One file of the scarab's was gone, the merge under both-5. `scarab-discs.py both-5 merge` made it again into
+the lane's scratch: 109 px beside the older merge, all at one speck. Line 0 stands on it. The kept run held its
+px by the older rule and under the older name, `drawn.npy`; today's `through` would hold others.
+
 ## Lines for each candidate, by number
 
 1. **Outside.** Outside A **0 px** differ from the final, in all three colours of 16 bits, counted from the
