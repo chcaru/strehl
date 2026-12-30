@@ -787,6 +787,10 @@ write out the final file
 darken the ground until it is black
 
 [field]
+name the parts of the animal and which belongs to which
+what goes along when the thigh moves
+what does the shin measure from joint to joint
+which spots of the animal belong to no part
 give me the numbers behind the picture
 how deep is each point
 depth of the surface as an array
@@ -3037,6 +3041,16 @@ read what was asked, to find gaps in the tools
 which words do people use when they look for something here
 
 [retouch]
+bend the leg at the knee
+turn the antenna back to where it belongs
+one leg hides under the body, lay it where the other one is
+copy the left foot to the right side, mirrored
+take the claw from another specimen
+take one step of the mending out again and leave the rest
+which part of the picture was drawn and which was photographed
+where did this piece of leg lie before it was moved
+one leg should pass under the other
+move the whole leg and take its foot along
 remove the dust
 clean up the wing
 a fibre lies across the back
@@ -4123,6 +4137,20 @@ is every repaired spot truer now
 a verdict for each repaired spot
 which of my repairs should I take back
 rate the repairs one by one with a control
+
+[new_edges]
+blocks where I patched the skin
+a square shows where the repair was laid
+hard rim round my repair
+straight border of the pasted piece
+did pasting leave a visible seam line
+the retouched area looks blocky now
+staircase pattern that was not in the earlier file
+new sharp steps between neighbouring pixels
+count the hard borders that my change added
+does the laid piece end in a cut line
+find jagged corners made by the repair
+held pixels that were copied along with the leg
 
 [windows]
 which kept windows are there of this animal

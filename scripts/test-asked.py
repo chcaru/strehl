@@ -237,7 +237,7 @@ def test_one():
                         bench.help(question)
                     self.assertEqual(T.held.missing(names, out.getvalue()), [], out.getvalue())
         known = [q for some in T.kept(ROOT).values() for q, _ in some] + [q for q, *_ in rows]
-        self.assertEqual(T.held.strays(ROOT, known, sys.modules['bench.help'].CALLS | sys.modules['bench.help'].HISTORY | {'retouch': 0, 'film': 0}), [])
+        self.assertEqual(T.held.strays(ROOT, known, sys.modules['bench.help'].CALLS | sys.modules['bench.help'].HISTORY | {'film': 0}), [])
 
     def test_what_an_answer_must_hold(self):
         text = 'Nearest to "x":\n\n  cover (a call): It.\n  lost (a call): It.\n\n  star-chart is near'
