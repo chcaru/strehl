@@ -380,6 +380,35 @@ closed to it. Nothing came of that. Texts are edited without Python since.
 The page is [pass-lines-b.md](pass-lines-b.md), its programs stand in `first-use/`. The final of each animal was
 made again from its kept files, 0 px off, and once more without the one fill that is asked about.
 
+### The green scarab, crumb 5: the first try
+
+The four steps before W held ([the page](pass-lines-b.md), its end). W with E of 2 px, 4a4faca31db04116, meets
+line 12: 0 px outside A, no px in A over 6 parts in 100 million off. S1 is 5fbc2564a3f4f28c. **S1 misses lines 2, 4
+and 5, and it stays missed.** No card was made. MEASURED, `first-use/checks.py ask`:
+
+| Line | S1 |
+| --- | --- |
+| 1, outside A | 0 px. Met |
+| 2, the two lights | 1.09 and 1.04 of the lower shot in green, 1.07 to 1.14 in the other colours, and W's own px within 3 px. Both are back |
+| 2, the ten others | **missed at four:** 2003,1825 at .78 of O, 2009,1853 at .73, 1941,1822 at .79, 2003,1827 at .71; .9 was asked. 2009,1853 stands at .61 of the lower shot too. Of the three that are only told, 1921,1832 is at .47 of O |
+| 3 | 0 in 100 of K, 0 in 100 of P, ghost .036. Met |
+| 4 | no edge without a giver, its own blocks 39 of 40. **Against the shot one edge more than the final has: missed.** 1955,1832, 16 sides, where the final has one of 15 |
+| 5 | **a chain of 10 sides, 8 were asked: missed.** Near 1911,1862, at the crumb's lower left end; a second group near 1980,1833 |
+| 7, beside K and P | 0 things. Met |
+| 11 | the most .71 steps, none of the ring over 1. Met |
+| Told: 7 in K, 9, 10 | 18 things, the largest 218 px; 12.9; .44 |
+
+**Two causes, and they are apart** (MEASURED, `first-use/where-it-missed.py`):
+
+- *Line 2 fell by a fault of the call.* The page asks for `final + R * (W - final)`. In the 4,975 px where R is 1
+  the picture is that, to the last bit. In all 820 px of the rim, where R is a quarter to three quarters, it is not:
+  up to 39 steps off, 54 px over 10. `retouch` takes the place of a part for bare, fills it with smooth skin, and
+  lays the given light over that by the mask. So under a soft rim the old picture is not kept: smooth light stands
+  there. All four lights that miss lie on the rim. W holds each of them at O's height. The call told it in one
+  line, "no skin near by fits, so smooth light without any detail stands there". Its edge gate saw nothing.
+- *Lines 4 and 5 fell where the call did as asked.* All their sides lie where R is 1, on the soft edge of E, where
+  the merge's light meets the old fill. A picture made by the formula has the same px there (DERIVED).
+
 ### The black jewel beetle, stroke 3: the first entry of its next round
 
 It has no candidate in the first round, by the word of the reader (`reviews/lines-b-read.md`, at cf04a8a11). Every
