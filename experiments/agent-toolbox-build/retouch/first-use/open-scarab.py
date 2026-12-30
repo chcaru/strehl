@@ -2,6 +2,7 @@
 
     python -B open-scarab.py SCRATCH merge     once, before: the merge under the final, whose file is gone, made again by the program that made it
     python -B open-scarab.py SCRATCH
+    python -B open-scarab.py SCRATCH look 2|4   W, for the tries: the merge's light in A outside E, before the look; E is K grown by 2 or by 4 px. Not before the lines have the reader's word
 
 It runs `lay` of qf-mends2/scarab-discs.py, the program that made the final, as it stands there. Only its folders are others, so that it writes into SCRATCH and nowhere else, and it is stopped from writing its own result.
 Line 0 first: the unchanged run against the kept array and against the TIFF. If a px differs, it ends there. Then once more with the merge's own light in crumb 5, which `lay` of the bench cannot do: it frees all fills or none.
@@ -72,12 +73,7 @@ def laid(picture):
     return kept.pop('new')
 
 
-control = laid(t)
-np.save(TO / 'control.npy', control)
-told = {'line 0': opening.line_0(control, {'array': np.load(both.OUT / 'finished-both-5.npy', mmap_mode='r'), 'tiff': both.of_the_file(FINAL, control.shape)}, TO)}
 merge = np.rot90(both.tifffile.memmap(both.MIX / 'master.tiff', mode='r'), 1)
-opened, whole = opening.opened(t, merge, CRUMB, TO / 'opened')
-
 # `lay` proves its way against the older picture first. Near the crumb that picture is given what the opened run gives, or the proof could not hold; every px elsewhere is still proved.
 first, load, (x, y) = {}, np.load, (CRUMB[0], CRUMB[1] - 181)
 
@@ -93,17 +89,29 @@ class Lazy:
         return out
 
 
-def run(parts, **more):
-    codes, k = opened.run(parts, **more)
-    first.setdefault('codes', codes)
-    return codes, k
+def laid_over(opened):
+    """What `lay` makes over another kept light."""
+    first.clear()
+
+    def run(parts, **more):
+        codes, k = opened.run(parts, **more)
+        first.setdefault('codes', codes)
+        return codes, k
+    both.np.load = lambda name, *a, **k: Lazy(load(name, *a, **k)) if str(name).endswith('finished-both-3.npy') else load(name, *a, **k)
+    try:
+        return laid(types.SimpleNamespace(run=run))
+    finally:
+        both.np.load = load
 
 
-both.np.load = lambda name, *a, **k: Lazy(load(name, *a, **k)) if str(name).endswith('finished-both-3.npy') else load(name, *a, **k)
-try:
-    new = laid(types.SimpleNamespace(run=run))
-finally:
-    both.np.load = load
+if word[:1] == ['look']:
+    opening.look(laid_over, 'scarab', t, merge, (BOX[0], BOX[1] + 181), TO, int(word[1]))
+    sys.exit()
+control = laid(t)
+np.save(TO / 'control.npy', control)
+told = {'line 0': opening.line_0(control, {'array': np.load(both.OUT / 'finished-both-5.npy', mmap_mode='r'), 'tiff': both.of_the_file(FINAL, control.shape)}, TO)}
+opened, whole = opening.opened(t, merge, CRUMB, TO / 'opened')
+new = laid_over(opened)
 np.save(TO / 'open.npy', new)
 H = whole[181:181 + len(new)]                                                   # in the frame of the finished picture
 np.save(TO / 'hole.npy', H)

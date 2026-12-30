@@ -1,4 +1,5 @@
 """One fill of a finish taken out again: the merge's own light in its px, and nothing held there, in a copy of the run that `through` keeps. `lay` of the bench frees all fills or none, so this is written by hand."""
+import hashlib
 import json
 import os
 import shutil
@@ -80,3 +81,24 @@ def place(file, box, **whole):
     cut = {k: np.array(v[y:y + h, x:x + w]) for k, v in whole.items()}
     assert all(v.shape[:2] == (h, w) for v in cut.values()), {k: v.shape for k, v in cut.items()}
     np.savez(file, box=box, **cut)
+
+
+def look(run, animal, t, merge, corner, to, px):
+    """W: the last row once more over the kept light, with the merge's in A outside E and the old fill's under E, mixed as light. `corner`: where the cut of place.npz begins in the upright merge. What is held stays held, so that no mend is laid over it."""
+    import checks
+    T, folder, out = sys.modules['bench.through'], to / f'mixed-{px}', to / f'W-{px}.npy'
+    assert not out.exists(), 'W is made once'
+    p = checks.Place(animal, to / 'place.npz')
+    E = p.edge(px)[..., None] if px else np.ones((*p.H.shape, 1), np.float32)      # 0: nothing is laid, and W must be the final itself
+    folder.mkdir()
+    for f in t._folder.iterdir():
+        (shutil.copyfile if f.name == t._told['light'] else os.link)(f, folder / f.name)
+    light, was = np.load(folder / t._told['light'], mmap_mode='r+'), np.load(t._folder / t._told['light'], mmap_mode='r')
+    (x, y), (h, w) = corner, p.H.shape
+    c = np.s_[y:y + h, x:x + w]
+    light[c] = np.where(p.A[..., None], np.where(E > 0, merge[c] * (1 - E) + was[c] * E, merge[c]), was[c])
+    light.flush()
+    near = p.round(3) if p.lights and animal == 'scarab' else np.zeros_like(p.A)
+    print('the light, outside A px off:', int((light[c] != was[c]).any(-1)[~p.A].sum()), '; within 3 px of the lights px that are not the merge\'s:', int((light[c] != merge[c]).any(-1)[near].sum()), flush=True)
+    np.save(out, run(T.Through(t.finish, t.S, folder)))
+    print(out.name, hashlib.sha256(out.read_bytes()).hexdigest(), flush=True)

@@ -30,7 +30,12 @@ its lower left. There the shots also show a small blue light at 4513,3260, besid
   crumb or the fibre in it. If the beetle's control misses, there is no O for the beetle, and this page says so.
 - **E**, what stays covered: K grown by 2 px, less 4 px round the middle of each of the two lights, with a soft
   edge, a blur of 1.5 px, that is led to 0 within 3 px of a light's middle. On the wide form it is K grown by
-  4 px, with the same edge. Outside E and in A stands O, at full weight: O and the final are one where F ends.
+  4 px, with the same edge.
+- **T**, the hair, on the beetle: drawn by hand on O, a line of 4 px, its px inside A. E is made from K and T
+  together, in the same way as from K alone. K does not change. The px of T are *drawn*, and are told as such: a pale
+  hair at the fibre's end was left out by choice, and it may be the animal's. The readers are not told of it. If
+  one names it as missing, that is told and ends nothing. If one names an edge, a cut or a line where it stops,
+  that ends the candidate as any other.
 - **H**, the hole. Scarab: the px whose light, as the last row of the finish reads it, is not the merge's.
   Beetle: the piece of `chosen/filled.png` at that place.
 - **A**, where a candidate may differ from the final. Scarab: H grown by 3 px. Beetle: H grown by 7 px,
@@ -60,6 +65,15 @@ its lower left. There the shots also show a small blue light at 4513,3260, besid
 
 The same is asked of the beetle, with its own A of 7 px: without its line 0 it has no O.
 
+**The clause of the reach was missed on both, and it is replaced by its reader** (the last section of
+`lines-b-read.md`, at 0c4cd6811). It had asked how far the look carries the crumb, which no candidate has.
+
+> **Reach, in place of the old clause.** L is every px whose light, as the last row reads it, differs between the
+> control and O, in any colour, by any amount. **0 px of L lie outside A.** For the beetle L is counted from the
+> kept run and not from the typed hole. If one px of L lies outside A, no candidate is made and it comes to the
+> reader. The old clause stands on the page as missed: 85 and 137 px. How far the look carries a change is asked
+> of the candidate, by line 11.
+
 ### What line 0 gave
 
 MEASURED, `first-use/open-scarab.py` and `first-use/open-beetle.py`, one job each, from the kept files.
@@ -82,12 +96,30 @@ One file of the scarab's was gone, the merge under both-5. `scarab-discs.py both
 the lane's scratch: 109 px beside the older merge, all at one speck. Line 0 stands on it. The kept run held its
 px by the older rule and under the older name, `drawn.npy`; today's `through` would hold others.
 
+**L, the light itself** (MEASURED, `first-use/count-light.py`). Scarab: 4,971 px, all of them in H, **0 outside A.
+Met.** Beetle: 3,384 px, of which **71 lie outside A, up to 8.4 px from H. Missed.** The soft edge of that row is a
+blur in a square of 7 px to each side, so it ends farther off at a slant than A, which is round. Of these 71 px
+half differ by 6 in 100,000 of their light or less, and 4 by over 1 in 100, up to 22 in 100.
+
 ## Lines for each candidate, by number
 
+**What a try is.** Light is laid back before the look, and not cut from O, whose px carry the shadow that the
+crumb throws through the look.
+
+> **W** is the picture of the last row, run once over this light: outside A the kept light, 0 px changed; in A the
+> merge's light by 1 - E and the old fill's kept light by E, mixed as light. W is no candidate and is never saved
+> as a picture beside a final. **The candidate** is the final's TIFF, and in A
+> `final + R * (W - final)`, rounded once to 16 bits. R is a quarter, a half and three quarters in the first three
+> px inside the rim of A, and 1 further in. S1 ends there. S3 has its own W, with the wide E. S2, B1, B2 and B3
+> then cover E in that picture, by `retouch`. W is made once for each E, and its hash is told. W is the first px of
+> a candidate.
+
 1. **Outside.** Outside A **0 px** differ from the final, in all three colours of 16 bits, counted from the
-   two TIFFs. Size, depth and colour profile are the same. Must fail: one px outside A changed by 1 of 65535.
+   two TIFFs. Size, depth and colour profile are the same. Must fail: one px outside A changed by 1 of 65535; W
+   itself, given as the candidate, if it differs outside A at all.
 2. **The lights.** Scarab: each of the two lights stands at .8 or more of the lower shot in green, and in every
-   other colour in which both shots stand 20 steps or more. Within 3 px of its middle the candidate is O, 0 off.
+   other colour in which both shots stand 20 steps or more. Within 3 px of the middle of each of the two lights
+   the light under the look is the merge's, 0 off; R is 1 there; and the candidate is W, 0 off.
    O's own heights are told with line 0. If O itself stands under .8 of the lower shot, that goes to the reader
    and no candidate is made. Every other small light in A that stands 20 steps or more in both shots and does
    not touch K stands at .8 or more of the lower too; the list is made before a candidate. The third, 1975,1867,
@@ -98,7 +130,9 @@ px by the older rule and under the older name, `drawn.npy`; today's `through` wo
    shot has it (beetle: the mean of the two shots; scarab: O) less the calm light, and the candidate less the
    calm light. The sum of their products over the sum of squares of the first, all colours together, is
    **between -.05 and .05**. Must fail: 1 part in 10 of the thing laid over the final. Must pass: the final
-   itself; if it does not, the number goes back to the reader before a candidate exists.
+   itself; if it does not, the number goes back to the reader before a candidate exists. **And no hair** (beetle): of
+   the px of T where O stands 15 steps or more over the calm light in green, at most 2 in 100 lie nearer to O than
+   to the calm light, summed over the three colours. Must fail: O.
 4. **No made edge.** `new_edges(final, candidate, sharp=the sharper shot, planes=both, inside=A)`, with no
    giver, names **0 edges**, and finds four in five or more of its own hidden blocks, of which there are ten or
    more. The same call with the sharper shot in the place of the final names no edge in the candidate that it
@@ -128,7 +162,7 @@ px by the older rule and under the older name, `drawn.npy`; today's `through` wo
    light. Beside K the bar is **0**, for both animals. Not to be trusted before Gate 0 has shown what it sees.
 8. **The eye.** Below.
 9. **The seam.** For each border between two kinds of light in A (the rim of K or of whatever stays of the old
-   fill, and the rim of H) the light is averaged in bands of 3 px, four on each side, over each quarter of the
+   fill, the rim of H, and the rim of A) the light is averaged in bands of 3 px, four on each side, over each quarter of the
    border, without px within 6 px of a listed light. The value is the greatest step between two bands that
    touch, in the worst colour. The same borders laid at 20 clean places of the final (seed 44, 100 to 400 px
    away, off every fill, mend and off A) give the bar: the second highest of their 20 values. The candidate
@@ -136,6 +170,10 @@ px by the older rule and under the older name, `drawn.npy`; today's `through` wo
 10. **Skin and no smear.** In the px that were drawn, 3 px in from their rim, the spread of the light less its
     blur of 2 px, in green, over the same in the ring of 10 to 30 px round A. It lies between .7 of the lowest
     and 1.4 of the highest of the same 20 places. Must fail: the calm light laid on K.
+11. **The fit at the rim.** W against the final, outside A: **no px is over 3 steps off, and of the ring of 10 px
+    round A at most 1 px in 100 is over 1 step off.** Told: the most, where it lies, and how far from A the last px
+    over 1 step is. Must fail: O in the place of W, on both animals. If the line is missed, every try with that W is
+    missed. A is not widened and R is not changed.
 
 **What may still be left to the readers alone:** a patch with a hard rim that is 6 to 10 steps off. Lines 4 and
 5 begin at 10 steps, line 6 at 12, and line 9 sees a part of it at best.
@@ -168,14 +206,54 @@ word.** A line that turns out to be unable to judge is *not known*, which is not
 writes it for the next round. What goes to the reader is: line 0 if it is missed; the table of Gate 0; an edge
 under the last sentence of line 4; and the numbers of every try before a card is made, the bad ones too.
 
+## What Gate 0 gave
+
+MEASURED, `first-use/checks.py gate` (a7336670016b; `tries.py` 1d25f05ce51c) on the cut of both finals, on plants, and on O. The lots
+are those of the page, with no second lot. No candidate exists. Masks: scarab ee567d79782b1208, beetle c9e061818e70d7f9.
+
+| | Green scarab | Black jewel beetle |
+| --- | --- | --- |
+| A, K, E in px | 5,795, 1,613, 2,170 | 3,325, 533, 1,089; T 84; the stem 255, of which 169 in K grown by 3 |
+| L outside A | 0. Met | **71. Missed**, see line 0 |
+| Point 3, line 7 on the final | a darker thing at both lights. Met | .87 of the stem is named. Met. **In K the bar lets it through** (10 things, 235 px, the bar 18 and 536); beside K it is refused |
+| Point 4, the stem planted | not asked | 10 of 10 named; at half its height 7 of 10 |
+| Point 5, a thing beside K at a clean place | 0 of 20. Met | **4 of 20, where 2 are let. Missed** |
+| Line 7, the bar in K | 29 things, 1,304 px: as good as none | 18 things, 536 px |
+| Line 1, one px by one of 65535 | seen | seen |
+| Line 2 | the final fails at both lights (.18, .13). O: 1.03 and 1.00 in green, .98 and more in the other colours. **Of ten other lights O itself fails three**: 1921,1832 at .64, 1919,1836 at .32, 1944,1883 at .796 | not asked |
+| Line 3, the final must pass | ghost .017, 0 in 100. Met | 0 in 100, no hair, **ghost .083. Missed** |
+| Line 3, must fail: O, a shot, 1 in 10 of the thing | all fail (1 in 10: .115) | all fail (1 in 10: .175; O has all of the hair) |
+| Line 5: K back hard; 16 steps on K; the ring of K | all named. Line 4 sees 16 steps on K too | all named. Line 4 is blind to 16 steps on K |
+| 40 blocks named by line 4 or 5, 36 asked | 40. Met | 38. Met; both miss 4457,3209 and 4507,3263 |
+| Line 6 | H: 3 of 3 by both. K: 3 of 3 by line 5. The weak one, 9.4 off: by both | the same. The weak one, 7.7 off: by both |
+| Own hidden blocks of line 4 | 39 of 40 on the final | 28 of 32 on the final, but **26 of 33 on O**: under four in five it is *not known* |
+| Line 9, the bar; the final; **8 steps in a ring, must fail** | 70.9; 12.4; **13.8, so it passes. The line sees nothing** | 56.3; 30.3; **30.3, it passes too** |
+| Line 10, the two bars; the final; the calm light, must fail | .25 to 2.51; .46; .09 fails. Met | .32 to 2.68; 1.0; **.41 passes** |
+| Line 11, must fail: O | 5.1 steps, 2.6 in 100 over one. Fails, as asked | 15.4 steps, 4.0 in 100. Fails, as asked |
+
+**E does not cover the whole thing, on either animal.** This was seen when E was drawn over O, and no line would
+have said it. *Beetle:* the pale middle of the fibre, near 4487..4500,3235..3252, is white and not yellow, so it
+is not in K, and E falls into two pieces. The merge's light would bring that middle back. *Scarab:* the crumb's
+grey-green foot, near 1943..1956,1856..1868, is darker than the fill, so it is not in K either; nor is the dark
+shadow under the crumb, near 1959..1978,1850..1861, which would stand there with no crumb to throw it.
+
+Proposed to the reader, and not done: the loose thing is outlined by hand on O before W, as the hair is. E is
+made from K, T and that outline; K does not change. Line 3 asks of its px what it asks of the hair, where O is 15
+steps or more off the calm light in any colour. The outlines, in px of the file:
+
+- Beetle: 4463,3204 4468,3204 4477,3211 4484,3220 4494,3231 4501,3241 4507,3251 4509,3262 4509,3274 4503,3276
+  4503,3266 4494,3257 4488,3246 4481,3231 4475,3220 4464,3213.
+- Scarab, foot and shadow: 1938,1872 1946,1870 1953,1866 1958,1861 1968,1858 1978,1857 1984,1853 1982,1850
+  1960,1848 1940,1858.
+
 ## How many tries
 
 At most **three for each picture**, in this order. Each is counted and told, also the bad ones. The first
-that meets lines 1 to 7, 9 and 10 goes to the readers, and no other. Its numbers go to the reader first.
+that meets lines 1 to 7 and 9 to 11 goes to the readers, and no other. Its numbers go to the reader first.
 
-- **Scarab.** S1: O's light comes back outside E, and the old fill stays on E. S2: the same, and E is filled
+- **Scarab.** S1: the merge's light comes back outside E, and the old fill stays on E. S2: the same, and E is filled
   anew from skin that is not in A. S3: S1 with the wide form of E.
-- **Beetle.** O's light comes back outside E, which brings back the skin that the fill took with the fibre, and
+- **Beetle.** The merge's light comes back outside E, which brings back the skin that the fill took with the fibre, and
   E alone is drawn. B1: `retouch` finds the patch alone. B2: the patch is named by hand, or taken along a line.
   B3: a second patch named by hand. Without an O for the beetle the three cover H whole, and a third of what
   they draw had true skin under it.
