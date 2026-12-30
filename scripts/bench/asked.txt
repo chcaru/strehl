@@ -800,6 +800,10 @@ write out the final file
 darken the ground until it is black
 
 [field]
+name the parts of the animal and which belongs to which
+what goes along when the thigh moves
+what does the shin measure from joint to joint
+which spots of the animal belong to no part
 give me the numbers behind the picture
 how deep is each point
 depth of the surface as an array
@@ -3050,6 +3054,16 @@ read what was asked, to find gaps in the tools
 which words do people use when they look for something here
 
 [retouch]
+bend the leg at the knee
+turn the antenna back to where it belongs
+one leg hides under the body, lay it where the other one is
+copy the left foot to the right side, mirrored
+take the claw from another specimen
+take one step of the mending out again and leave the rest
+which part of the picture was drawn and which was photographed
+where did this piece of leg lie before it was moved
+one leg should pass under the other
+move the whole leg and take its foot along
 remove the dust
 clean up the wing
 a fibre lies across the back
@@ -4137,6 +4151,20 @@ a verdict for each repaired spot
 which of my repairs should I take back
 rate the repairs one by one with a control
 
+[new_edges]
+blocks where I patched the skin
+a square shows where the repair was laid
+hard rim round my repair
+straight border of the pasted piece
+did pasting leave a visible seam line
+the retouched area looks blocky now
+staircase pattern that was not in the earlier file
+new sharp steps between neighbouring pixels
+count the hard borders that my change added
+does the laid piece end in a cut line
+find jagged corners made by the repair
+held pixels that were copied along with the leg
+
 [windows]
 which kept windows are there of this animal
 which parts did nobody open yet
@@ -4167,3 +4195,20 @@ how good the focus ever got, everywhere
 a faint thing, is it there or is it grain
 the light of the crispest frame at one place
 is that spot soft in all the frames that we took
+an unsharp hair, or a thing that is broad by itself
+is it blurred, or was it a hair out of focus
+the plane where the edge of the wing comes into focus
+a soft patch, does some single frame have it sharp
+what the frames never had in focus
+was the focus ever on this part of the body
+the clearest single exposure of a spot
+in what plane is the bristle at its crispest
+how near to sharp does this scale come in any shot
+how far out of focus is it in its best frame
+dust, or a hair that is out of focus
+how sharp did a detail get at best
+is the blur in the shots themselves
+which exposure shows the joint most clearly
+a grey haze or a real edge
+how good the focus is over all of a window
+a dim thing, noise or a true bristle

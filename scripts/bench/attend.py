@@ -28,7 +28,7 @@ class Watch:
         self.private, self.used, self.back, self.lowest, self.why, self.exit = 0., 0., 0., self.free(), '', None
         self.first = self.least = pace.room()[0]
         self.waited = pace._waited.get(threading.get_ident(), 0.) if whole else 0.
-        self.guest = pace.guest()
+        self.guest, self.log = pace.guest(), None
 
     def __call__(self, programs):
         def held():
@@ -56,7 +56,8 @@ class Watch:
         self.why = (f'{self.guest.stop} told it to stop' if self.guest and self.guest.told() else
                     f'under {pace.STOP_GB:.0f} GB of memory were free' if self.lowest < pace.STOP_GB else
                     f'it took longer than {pace.LIMIT_S / 60:.0f} minutes' if t - self.began > pace.LIMIT_S else
-                    f'this PC could promise less than {pace.PROMISE_GB:.0f} GB more to programs' if self.whole and left < pace.PROMISE_GB else '')
+                    f'this PC could promise less than {pace.PROMISE_GB:.0f} GB more to programs' if self.whole and left < pace.PROMISE_GB else
+                    self.guest.heard(self.log) if self.guest else '')
         return self.why
 
     def __enter__(self):
@@ -79,15 +80,19 @@ class Watch:
                      f'This PC could still promise {self.least:.1f} GB at the least. For {self.back:.0f} seconds another program had taken '
                      f'over {pace.WANDER_GB:g} GB more than at the start')
         if self.stack and self.kind and self.private and (good or self.why):
-            reads.learn(self.stack, self.kind, {'private_gb': round(self.private, 2), 'used_gb': round(self.used, 2), 'minutes': round(minutes, 2),
-                                                'least_room_gb': round(self.least, 1), 'back_seconds': round(self.back), 'ended': self.why})
+            why = 'ended' if self.why else ''               # not in its own words: they may name a file
+            lost = reads.learn(self.stack, self.kind, {'private_gb': round(self.private, 2), 'used_gb': round(self.used, 2), 'minutes': round(minutes, 2),
+                                                       'least_room_gb': round(self.least, 1), 'back_seconds': round(self.back), 'ended': why, 'keeper': pace.keepers().strip()})
+            if lost:
+                with contextlib.suppress(OSError, MemoryError):
+                    self.say(f'  {self.what}: {lost}. The next forecast does not know of it')
 
     def seen(self):
         return {'seconds': round(time.monotonic() - self.began), 'private_gb': round(self.private, 1), 'lowest_free_gb': round(self.lowest, 1)}
 
 
 @call
-def attend(job, hours=8, *, beside=(), stop=None, trace=None):
+def attend(job, hours=8, *, beside=(), stop=None, trace=None, heed=None):
     """Runs a job on a whole stack: a limit to its wait, and one line on what it took.
 
     When: I start a new place or a whole render and go away. What became of it?
@@ -98,12 +103,14 @@ def attend(job, hours=8, *, beside=(), stop=None, trace=None):
     Arguments:
         job (a function without arguments): what opens the new place, or renders the stack.
         hours (a number): the longest that it may wait for its turn and its memory, 8 without it. What runs is not cut short by that.
-            Less than half an hour is too short where this PC cannot promise 11 GB more than the job takes.
+            Less than half an hour is too short where this PC cannot promise 15 GB more than the job takes.
         beside (names of programs): a large build of something else, as beside=('cc1plus', 'link'). It waits until those have rested for ten
             minutes: none is new, none computes, their memory lies still. They may lie there for days, and nobody touches them.
+            Where the keeper of this PC wrote such a list (beside.txt in the lock folder), every whole job heeds that by itself.
         stop (a file that is not there yet): as soon as somebody makes it the wait is over, or the whole job that runs is ended.
         trace (a file): where it writes a line every ten seconds, with the room, the free memory, the job's own and the load of the
             processor. Without it a new file under BENCH_HOME, else under BENCH_STORE. attend.trace says which.
+        heed (a function of a text): gets all that the engine has said so far, twice a second. Words that it gives back end the job.
     Example:
         m = made_stack()                                 # so small a stack is no whole job: it says so
         w = attend(lambda: window(m.stack, at=m.places['pit'], size=200, store=m.store), hours=2)
@@ -112,8 +119,9 @@ def attend(job, hours=8, *, beside=(), stop=None, trace=None):
     Gives: what the job gives. attend.last lists what each whole job in it took: 'how' ('well', 'ended' or 'failed'), 'why', 'exit', 'minutes',
         'waited_minutes', 'private_gb' at the peak, 'least_room_gb' that this PC could still promise, 'back_seconds'.
     Costs: what the job costs, and the wait. Every whole job waits like this and prints its line, attended or not: it starts at once where
-        this PC can promise 11 GB more than the job takes. Else it looks on for half an hour, and starts with 3 GB more and all that
-        other programs took and gave back at the most within that time. A large program that lies still keeps nothing back.
+        this PC can promise 15 GB more than the job takes. Else it looks on for half an hour, and starts with 3 GB more and all that
+        other programs took and gave back at the most within that time, at a sparing pace where the program knows one: no pixel changes.
+        A large program that lies still keeps nothing back. floor.txt in the lock folder is the least room that any whole job starts with.
         It is ended when less than 3 GB can be promised, and then it is not tried again.
         See python scripts/bench queue.
     Cannot: see a build that will begin a minute later, or that comes less often than each half hour. Give up a wait for a small job's
@@ -130,6 +138,8 @@ def attend(job, hours=8, *, beside=(), stop=None, trace=None):
     names = (beside,) if isinstance(beside, str) else tuple(beside)
     if not all(isinstance(n, str) and n.strip() for n in names):
         raise TypeError(f"attend: beside={beside!r} names no programs: beside=('cc1plus', 'link') does")
+    if heed is not None and not callable(heed):
+        raise TypeError('attend: heed is a function of a text, as in heed=lambda said: "it lies wrong" if "off by" in said else ""')
     stop = pathlib.Path(stop).resolve() if stop else None
     if stop and stop.exists():
         raise FileExistsError(f'attend: {stop} lies there already, and would stop it at once. Nothing was started. Take it away, or name another')
@@ -140,7 +150,7 @@ def attend(job, hours=8, *, beside=(), stop=None, trace=None):
         trace = pace.closed.refuse(pace.closed.safe(trace))
         reads.apart(trace.parent, 'the folder of the trace')
         trace.parent.mkdir(parents=True, exist_ok=True)
-    its = pace.Guest(hours, names, stop, trace)
+    its = pace.Guest(hours, names, stop, trace, heed)
     pace._guests.append(its)
     attend.trace = trace
     try:
