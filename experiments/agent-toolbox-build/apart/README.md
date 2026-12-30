@@ -63,7 +63,8 @@ code has no road to it, and a test holds that.
 ## What the file was read by
 
 - An editor: UNTRIED.
-- `.psb`: read by nothing foreign, UNTRIED.
+- `.psb` and 16 bits: psd-tools 1.29.0, asked by the reviewer over seven files and 58 layers. Names, order, folders, places,
+  dots and the flat picture are all equal. It forgives what an editor may refuse.
 - The flat picture: Pillow at 8 bits and ffmpeg at 16, each with no help of ours.
 - The layers at 8 bits: Pillow finds the names, the places and the order by itself. The dots of a layer it gives
   only with the test's help, in three things. Pillow 12.2 counts where a layer begins from the start of all
@@ -71,11 +72,8 @@ code has no road to it, and a test holds that.
   any such file. It takes the four planes for red, green, blue and cover in the order in which they lie,
   whatever number the file gives them. And it lays a layer on the whole page. With that help every dot of every
   layer of the six pages is the bench's.
-- The layers at 16 bits: only a reader written for the test from the published layout, which shares no line
-  with the bench.
-
-A foreign reader of the layers at 16 bits is to be asked, for each layer by itself: its name, its place, its
-size, its depth and its pixels.
+- The layers at 16 bits, inside the tests: a reader written for them from the published layout, which shares no
+  line with the bench.
 
 ## For the lane of the pile that turns under a finger
 
@@ -97,8 +95,7 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 - Layers on a real photograph: NOT RUN, the history refuses a layer where no person has allowed one. Its owner
   would have to say one sentence, and press what it names: "Layers may be laid in this library: Develop,
   Versions, Allow layers."
-- A foreign reader of the layers at 16 bits and of the `.psb`: the root's.
-- A person opens the file in an editor with layers.
+- A person opens the file in an editor with layers, and says how it shows them.
 - `develop(S)` held against the reference of line A, once `tb-history7` is on main.
 
 ## Line by line
@@ -112,7 +109,7 @@ All but K author-run, against main 2e07d6ec9 as the bench whose exports and page
 | A flat it is the export; B a step off is a real undo; L histories that are not whole | Met on made photographs. A and B also on a copy of a real one at full size, with five steps of settings; layers there: NOT RUN |
 | C a second program; D flat is today's page; E read back; F what was changed; J nothing written over or told | Met |
 | G straight, to the code; I threads | Met: 0 codes off on the plate and on `full()`, at 300 and 254 dots an inch |
-| H turned as the sum on paper says; its twin, other programs draw the same | The sum: met. The twin: **NOT MET** on the plate, first or mended; below |
+| H turned as the sum on paper says; its twin, other programs draw the same | The sum: met. The twin: **NOT MET as it was first measured; met on both pages in all three views with the measure mended,** no bound moved; below |
 | H2 the error is small beside that of 2 degrees | Met, 24 of 24 on `full()` and the mended plate, least 28.1 times |
 | K a reader with only the file | Met in the words below, and in no others |
 | M a switch of the merge; N take it over; memory | Met: 22.8 to 29.5 bytes a dot, where 40 are allowed |
@@ -195,7 +192,40 @@ failed on that code, author-run, and holds now.
 
 The reviewer also found that the miss of H's twin, below, lies in how it was measured: the other program stretches 2,141
 dots to 2,142, and drawn at the exact scale the plate is .000278 off, where .0005 is allowed. And that psd-tools reads
-the `.psb` and 16 bits with all dots equal. Both by the reviewer, not run here. The line stays written as it was counted.
+the `.psb` and 16 bits with all dots equal. The reading by psd-tools was not run here.
+
+**The verdict: merge after mends.** What the reviewer's own runs say:
+
+- **A and B: met, over 241 histories made by chance and 848 answers against the real `undo`: 0 differ.** 448 times both gave
+  the same settings, 400 times both refused in the same words. It compares settings, not dots. Layers on photographs that
+  name no settings file were not among them.
+- **B's "real undo" is the history's own replay, and there a layer keeps its dots.** Where one was made over a step, the
+  picture without that step can differ from one on which the step was never done, by up to 7,200 of 540,000 dots. The page
+  of `compose` says so.
+- C to I, H2, L, M, N and memory: met. F as it is written, and too narrow: the fourth mend. D, E, G, H2, I and the sum of H by
+  this lane's tests, run again. **J was not met:** a folder's name could leave, the second mend.
+- Not looked at: full and quarter size, layers on a real photograph, how an editor opens the file.
+- With `STREHL_EDIT_HISTORY=on` in the shell the same 5 tests of `test-history.py` fail here and on main. They are main's.
+- Its two numbers: 825 lines by hand against about 78 calls, and 112 seconds to its first result that another can repeat.
+
+**Clauses that no test held.** The reviewer took 38 out of a copy, one or more at a time. 22 were missed by nobody. Three of
+them guard a refusal or what is sent to others, and each has a test now that fails without its clause (MEASURED):
+
+- `no-program`, a history lies there and its program does not: `test_a_history_is_there_and_its_program_is_not`.
+- `paths`, a path in what is told: `test_what_is_owed_tells_no_folder`.
+- `others-step`, a step of another photograph: `test_a_step_of_another_photograph`. **Writing it found a fault.** The clause
+  stood too late: a step taken from `S.steps()[n]` was looked for by its number, and where this photograph had a step of
+  the same number, that one was laid without a word. The photograph is asked first now.
+
+`odd-told` is held since the four mends. **18 are open,** by the reviewer's names: `group-told`, `other-size`, `other-view`,
+`folder-opacity`, `folder-hidden`, `table-form`, `zip-diff`, `frame-out`, `step-frame-key`, `old-sheets-off`,
+`group-is-a-pane`, `pane-is-a-group`, `no-place-check`, `no-place-stood`, `taken-away`, `lowest-off`, `order`, `still-on`.
+
+**A healthy history that gives no page.** 10 of the 241, all with a hold: a page takes later steps back on a copy, and a hold
+or a line of its person refuses that. No picture is wrong, but the words did not say why. They do now: the step, and the
+history's own refusal. A test holds two such histories. The reviewer's `fuzz.py`, run by the author with the new words over
+120 histories (seeds 1 to 3): 472 answers, 0 differ, 6 without a page, and each of the 6 names its cause. That there is no
+page stays, and is the first entry for the next round.
 
 ## Line K, counted by others
 
@@ -236,7 +266,23 @@ own source, and both calls say what it was called. Where dots and place speak fo
 it, the layer gets no source, and the note says so. Where only the dots are new, the source is given by the name
 alone, and the note says that.
 
-## A line that is not met
+## A line that was not met, and why
+
+**The measure was wrong, not the drawing.** The reader's own `render` rounds a page of 2,141.3 dots up to 2,142 and
+stretches it to fit, so what lies lowest is up to one dot off. Found by the reviewer. The tests of the turned page draw at
+the exact scale now, by the same program, and ask the twin on both pages in all three views. No bound was moved.
+MEASURED, share of dots that differ; every row is met:
+
+| Page | View | Pdfium, .0005 allowed | Edge, .0015 allowed | Least that 2 degrees make |
+| --- | --- | --- | --- | --- |
+| `full()` | (52, 8) | .000006 | .000221 | .018611 |
+| `full()` | (-30, 20) | .000009 | .000151 | .033392 |
+| `full()` | (0, 35) | .000050 | .000428 | .032877 |
+| plate, mended | (52, 8) | .000278 | .000351 | .032131 |
+| plate, mended | (-30, 20) | .000221 | .000278 | .053649 |
+| plate, mended | (0, 35) | .000345 | .000321 | .038426 |
+
+H2 is met with them, least 76.9 times. What follows is the count as it was made first, with the stretched pages. It stays.
 
 **H's twin, as written: NOT MET on the plate** (Pdfium 0.000599, bound .0005; MEASURED). On `full()`, CHOSEN
 AFTER that number was seen: Pdfium under .0005, Edge under .0015, 2 degrees off fails both. No bound was
@@ -247,7 +293,7 @@ The author's first proposal, "no worse than the same page laid flat, plus a marg
 reader of the lines: the flat plate is off four times as much as the turned one, so a drawing four times worse
 would have passed. Line H2 was written instead, before it had a number.
 
-The plate laid flat is off in 0.0024 of its dots in Pdfium (MEASURED). Its .pdf is main's, so that is no
+The plate laid flat is off in 0.0024 of its dots in Pdfium (MEASURED; .001356 at the exact scale, by the reviewer). Its .pdf is main's, so that is no
 fault of this step, and it stands on the open list of [step P5](../p5/README.md).
 
 **H2: met,** on both pages, in all three views, by both programs, 2 degrees to either side (MEASURED; own
@@ -328,6 +374,30 @@ into a line measures nothing. `steps` is found least well of the three.
 Now it ends with "None lost", exit 0. The third one hangs on a thread: the next lane's words may tip it again,
 and it was never held for more than 0.08 likely.
 
+**The figure is under main's: NOT MET.** `asked.py taken` counts how often the first name is right where the search voices no
+doubt. After main 9478ba853 was merged in it was 158 of 169, .935; main's is 158 of 167, .946. Two questions had gone from
+a doubted wrong name to a sure one, each by a hair, and by no single line:
+
+| Question | Right | Sure of | Main | Then | Now |
+| --- | --- | --- | --- | --- | --- |
+| "is there room round the animal", of the build set | `peek` | `crumbs` | .472 | .506 | .499, doubted |
+| "there's a piece of fluff on the eye, get rid of it", held out | `retouch` | `cover` | .4996 | .5011 | .5011, sure |
+
+The first was mended in the words: `compose` had said one thing several times over, and six phrases of its page and two ways
+of asking were left out. The figure is **158 of 168, .940**, "None lost", and the thirty questions above count as before.
+The second was not. It moves because the bench has two calls more, not by what their pages say: with both left out it is
+.4995. It could only be moved by words made for it, in the pages of `retouch`. It stands in a set that was held out, and
+[the record of the search](../find/README.md) does not mend those: that would be tuning on them.
+
+## For the next round, NOT BUILT
+
+- **A healthy history with a hold gives no page,** see the reviewer's section. The page would have to read what stood before a
+  held step without asking `undo` for it: the history program would have to give it.
+- A step that is called `frames`, `the page itself` or `threads and names` can be recorded, and its photograph then has no
+  page. The sheet could take another name, as it does for `before the steps`.
+- A layer that claims 40,000 x 40,000 dots in a small file ends in MemoryError, not in words.
+- `S.frame`, changed after a page was begun, does not change the size of the page.
+
 ## For the next round, NOT BUILT: a fault that a call names must be answered by name
 
 `compose` names what is wrong with a page each time that it writes one, in lines that begin with "Look:". The
@@ -380,7 +450,7 @@ started under a flag.
 lines until the lines were met, 146 after that, for the search, for line K and for the pages of help. The
 `steps`, `panes` and pulled-apart pages among them are this step's own. The edits of the code and the tests are
 not counted. The script for the real photograph came after this count: 193 lines more, so 601 in 24. A bench
-that could keep a photograph in several stores would have saved most of it.would have saved most of it.
+that could keep a photograph in several stores would have saved most of it.
 
 | What the lines did | Lines | The call that would have saved them |
 | --- | --- | --- |

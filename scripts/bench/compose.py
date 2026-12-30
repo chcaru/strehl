@@ -46,7 +46,7 @@ def compose(S, name, steps=None, *, page=None, colour=None, faces=None, dpi=None
     """Lays pictures, words with their sources, lines and drawings on a page in millimetres.
 
     When: I want a plate: the beetle with the names of its parts, a size bar, two details, and room for my own words. Or I
-        want to show how a picture was made: its steps, or the panes of a page, pulled apart; or a file with layers.
+        want to show how a picture was made, or the panes of a page pulled apart; or a file with layers.
     Changes: nothing of the photograph. It keeps the page as a file, photographs/<name>/pages/<page>/page.json in
         BENCH_STORE; delete that folder, and the page is gone. What your hand moved, retyped or took away stays so when
         the code runs again, and c.undo(by=...) takes back one hand's last change. .write, .by_hand and develop(c, out=)
@@ -55,8 +55,7 @@ def compose(S, name, steps=None, *, page=None, colour=None, faces=None, dpi=None
     Group: Change the picture
     Asked as: plate, label, labels, name the parts, legend, scale bar, size, how big, how large, millimetres, pointer, arrow,
         arrows, text, title, caption, write on it, draw, outline, poster, book, page, layout, print, inset, detail beside it,
-        annotate, names of the body parts, ring round it, exploded, explode, pulled apart, separation, layers apart, layered
-        file, psd, photoshop, how it was made, seen from the side
+        annotate, names of the body parts, ring round it, exploded, pulled apart, separation, layers apart, psd, photoshop
     Arguments:
         S (a photograph): from stack(...).
         name (a word): the page's. The same name again opens the same page.
@@ -97,7 +96,9 @@ def compose(S, name, steps=None, *, page=None, colour=None, faces=None, dpi=None
         pile from the side; then a length is shortened with its sheet, and the call says by how much. All at 0 is flat.
         group='a word' makes several panes one sheet and one folder, and c.pane('a word', None) takes them all away.
         c.pane('a step', None) shows the photograph without that step and leaves the photograph alone; c.take_over() then
-        takes it back there too. .write('x.psd'), or .psb for a large one, is a file with layers, 16 bits or bits=8.
+        takes it back there too. It is as undo gives it: a layer keeps the dots that it was given, so where one was made
+        over that step the picture can differ from one on which the step was never done. .write('x.psd'), or .psb for a
+        large one, is a file with layers, 16 bits or bits=8.
     Which picture a pane of S shows: the photograph with every step that S.history() lists as on, within what its person
         allows. develop(S) reads the settings file instead, where a slider that was moved through the history stands only
         once Strehl's desktop was opened on it. The page `steps` says how to write the picture that you see here.
@@ -114,9 +115,8 @@ def compose(S, name, steps=None, *, page=None, colour=None, faces=None, dpi=None
         A layer is named by the label drawn on the page; give a label of your own if the folder's name should not go out: a render
         is called by its folder. s = S.steps(merges=[...]); s.sheets[0].name = 'the old switch'; compose(S, 'a page', s).
         In a file with layers all is pictures: no word can be retyped there, a light under a pane is baked into the picture
-        that it lights, and to take out the layer of a step does not undo it. An editor: UNTRIED. Pillow and ffmpeg have
-        read its flat picture, and Pillow the names and places of its layers of 8 bits; their dots only with help. A .psb was
-        read by nothing but the bench.
+        that it lights, and to take out the layer of a step does not undo it. An editor: UNTRIED. psd-tools 1.29.0
+        has read all of it, dot for dot, at 8 and 16 bits and as .psb; Pillow and ffmpeg the flat picture.
     Not yet:
         a pile that turns under a finger: c.turn and c.tilt are stills. Write one .png for each view.
     Near: panes, develop, field, offer, studies
@@ -390,11 +390,11 @@ class Composition:
                 raise ValueError(f'the function {getattr(what, "__name__", "")} drew nothing')
             return {'kind': 'pen', 'marks': pen.marks}
         if getattr(what, '_called', '') == 'step':
+            if what.S.name != self.S.name:          # first: this photograph may have a step of the same number
+                raise ValueError(f'this page belongs to {self.S.name}, and that step to {what.S.name}')
             what = what if isinstance(what, steps.Leaf) else next((s for s in steps.of(self.S).sheets if what.n in s.ns), None)
             if what is None:
                 raise ValueError(f'the step {name!r} has no sheet: it is not on, or it changes nothing that Develop reads. S.steps() says which')
-            if what.S.name != self.S.name:
-                raise ValueError(f'this page belongs to {self.S.name}, and that step to {what.S.name}')
         if not isinstance(what, str) or self._names_a_picture(what):
             for k in ('on', 'source', 'face', 'align', 'turn'):
                 if given[k] is not None:            # what fits only words, and what names a picture: nobody guesses which was meant

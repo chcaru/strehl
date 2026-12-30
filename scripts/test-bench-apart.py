@@ -467,6 +467,53 @@ class Unhealthy(Of):
             self.assertIn('STREHL_EDIT_HISTORY=on', repr(S.steps()))
             self.assertIn('STREHL_EDIT_HISTORY=on', repr(c))
 
+    def test_a_history_is_there_and_its_program_is_not(self):
+        """The settings file alone would be shown as if nobody had done anything: it is refused."""
+        from bench import steps as its
+        with self.photograph('one') as (S, folder), mock.patch.object(h, '_program', side_effect=FileNotFoundError('no strehl-history')):
+            S = quiet(pages.opened)[0]
+            with self.assertRaisesRegex(FileNotFoundError, 'no strehl-history'):
+                its.of(S)
+        with pages.at(self.store()), mock.patch.object(h, '_program', side_effect=FileNotFoundError('no strehl-history')):
+            self.assertEqual(len(its.of(quiet(pages.opened)[0]).sheets), 1)         # without a history there is nothing to ask
+
+    def test_a_step_of_another_photograph(self):
+        """Refused, also where this photograph has a step of the same number: that one was laid instead."""
+        with self.photograph('one') as (S, folder):
+            c = self.page(S)
+            other = quiet(bench.stack, 'made')[0]
+            quiet(h.record, other, {'exposure': -.2}, name='elsewhere')
+            before = c.file.read_bytes()
+            for its in (other.steps()[0], other.steps().sheets[1]):
+                with self.assertRaisesRegex(ValueError, "belongs to made with settings, and that step to made"):
+                    c.pane('elsewhere', its)
+            self.assertEqual(c.file.read_bytes(), before)
+
+    def told(self, S):
+        """What S.steps() or the page says that it cannot show them."""
+        try:
+            quiet(self.page(S, name='told').picture)
+        except (ValueError, LookupError) as why:
+            return str(why)
+
+    def test_a_history_that_gives_no_page_says_what_is_in_the_way(self):
+        """Healthy, and a hold keeps the steps from being taken back on a copy: the words name the step and the hold."""
+        place = lambda S: h._place(S, (100, 100, 60, 60))
+        with self.subTest('a step beyond a limit, and a hold'), self.photograph('one', 0) as (S, folder):
+            quiet(h.record, S, {'exposure': -.3}, name='deeper')
+            quiet(pages.person, S, 'hold', place=place(S), name='the shoulder')
+            quiet(pages.person, S, 'limit', only='chosen')
+            S = quiet(pages.opened)[0]
+            before = seen(folder)
+            self.assertRegex(self.told(S) or '', r"step 1, deeper, is taken back on a copy.*holds.*the shoulder.*nothing was changed")
+            self.assertEqual(seen(folder), before)
+        with self.subTest("the same under a step of the person's own: S.steps() answers, and the page does not"), self.photograph('one', 0) as (S, folder):
+            quiet(h.record, S, {'exposure': -.3}, name='deeper')
+            pages.slide(S, whites=4.0)
+            quiet(pages.person, S, 'hold', place=place(S), name='the shoulder')
+            quiet(pages.person, S, 'limit', only='chosen')
+            self.assertRegex(self.told(quiet(pages.opened)[0]) or '', r"step 1, deeper, is taken back on a copy.*holds.*the shoulder.*nothing was changed")
+
     def test_the_switch_is_off_and_a_history_is_there(self):
         for pile, k in (('three', 2), ('one', 3)):
             with self.subTest(pile), self.photograph(pile, k) as (S, folder):
@@ -832,13 +879,26 @@ class Pile(unittest.TestCase):
         self.programs = compose_tests, its
         return {'plate': self.plate, 'full': lambda: quiet(its.full)[0]}
 
+    def exact(self, page):
+        """A page as Pdfium draws it, 300 dots an inch to the dot. Its own `render` rounds the page up to whole dots and stretches it to fit: 2141.3
+        dots become 2142, and what lies lowest is up to one dot off. Found by the reviewer: reviews/review-apart/twin_exact.py."""
+        import ctypes
+        import pypdfium2
+        import pypdfium2.raw as raw
+        k = 300 / 72
+        w, high = (int(np.ceil(v * k)) for v in page.get_size())
+        dots = pypdfium2.PdfBitmap.new_native(w, high, raw.FPDFBitmap_BGR)
+        dots.fill_rect((255, 255, 255, 255), 0, 0, w, high)
+        raw.FPDF_RenderPageBitmapWithMatrix(dots, page, ctypes.byref(raw.FS_MATRIX(k, 0, 0, k, 0, 0)), ctypes.byref(raw.FS_RECTF(0, 0, w, high)), raw.FPDF_ANNOT)
+        return dots.to_numpy()[..., 2::-1].copy()
+
     def drawn_by(self, c, program, name):
         """The page as Pdfium draws its .pdf, or Edge its .svg."""
         import cv2
         tests, its = self.programs
         file = quiet(c.write, Path(HOME.name) / f'{name}.{"pdf" if program == "Pdfium" else "svg"}')[0]
         if program == 'Pdfium':
-            return its.pdf_page(file).render(scale=300 / 72).to_numpy()[..., 2::-1]
+            return self.exact(its.pdf_page(file))
         size = quiet(c._drawn)[0][0].size
         wide, high = (int(np.ceil(v * K / 3.125)) for v in size)
         shot = file.with_suffix('.png')
@@ -855,7 +915,7 @@ class Pile(unittest.TestCase):
         def off(a, b):
             high, wide = np.minimum(a.shape, b.shape)[:2]
             return its.off(a[:high, :wide], b[:high, :wide])
-        low = []
+        low, twin = [], []
         for name in ('full', 'plate'):
             c = begin[name]()
             for turn, tilt in pages.SUMS:
@@ -863,6 +923,8 @@ class Pile(unittest.TestCase):
                 ours = quiet(c.picture, 300)[0] / 257.
                 drawn = {p: self.drawn_by(c, p, f'{name}-{turn}-{tilt}') for p in ('Pdfium', *(('Edge',) if tests.EDGE else ()))}
                 own = {p: off(ours, a) for p, a in drawn.items()}
+                for p, a in own.items():                                    # H's twin: the bounds of test-bench-compose.py, as they were
+                    twin += [] if a < {'Pdfium': .0005, 'Edge': .0015}[p] else [(name, turn, tilt, p, a)]
                 for side in (-2, 2):
                     c.turn = turn + side
                     aside = quiet(c.picture, 300)[0] / 257.
@@ -873,7 +935,7 @@ class Pile(unittest.TestCase):
                     if name == 'full' and side == 2 and turn == 52:         # a file written 2 degrees off and called the right one
                         false = self.drawn_by(c, 'Pdfium', 'called-the-right-one')
                         self.assertLess(off(aside, false), 2 * off(ours, false))
-        self.assertEqual(low, [])
+        self.assertEqual((low, twin), ([], []))
         if not tests.EDGE:
             self.skipTest('no Edge here: Pdfium alone')
 
@@ -972,7 +1034,7 @@ class Pile(unittest.TestCase):
         return max(out)
 
     def test_other_programs_draw_the_turned_page(self):
-        """Line H's twin on full(), a page CHOSEN AFTER the plate's number was seen. On the plate it is NOT MET: README.md of the record."""
+        """Line H's twin on full(). On the plate it is asked in the test of H2, which draws both pages in all three views."""
         compose_tests = other('test-bench-compose')
         case = compose_tests.Vectors if hasattr(compose_tests, 'Vectors') else next(
             v for v in vars(compose_tests).values() if isinstance(v, type) and hasattr(v, 'pdf_page'))
@@ -984,7 +1046,7 @@ class Pile(unittest.TestCase):
         c.apart, c.turn, c.tilt = 1, 52, 8
         ours = quiet(c.picture, 300)[0] / 257.
         view = it.pdf_page(quiet(c.write, Path(HOME.name) / 'turned.pdf')[0])
-        drawn = view.render(scale=300 / 72).to_numpy()[..., 2::-1]
+        drawn = self.exact(view)
         same = lambda a: a[:ours.shape[0], :ours.shape[1]]
         self.assertLessEqual(np.abs(np.subtract(drawn.shape, ours.shape)).max(), 1)
         size = np.minimum(drawn.shape, ours.shape)[:2]

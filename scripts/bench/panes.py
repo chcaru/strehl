@@ -80,8 +80,8 @@ def panes(file):
         sees neither another profile of colours nor another number of dots an inch, nor what a program keeps outside the layers. A
         layer that was renamed and moved as well is told as one that is gone and one that is new.
         An editor: UNTRIED. Nobody has opened such a file in a program with layers yet, so nobody knows which of them show the table
-        or keep it when they save. psd-tools 1.29.0 has read the names, the table and the layers of 16 bits, Pillow the layers of
-        8 bits, Pillow and ffmpeg the flat pictures; a .psb was read by nothing but this bench.
+        or keep it when they save. psd-tools 1.29.0 has read names, folders, places and dots at 8 and 16 bits and of a .psb,
+        all equal; Pillow the layers of 8 bits, Pillow and ffmpeg the flat pictures.
     Not yet:
         lay it back: take what somebody changed in the file into the page. Change the page, by its code or c.hand.
     Near: compose, look, develop

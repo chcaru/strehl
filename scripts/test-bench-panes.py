@@ -806,6 +806,18 @@ class Told(unittest.TestCase):
         with mock.patch.object(panes, '_no_path', lambda line: line):              # the search finds it where it is
             self.assertEqual(self.searched(quiet(c.write, Path(HOME.name) / 'a-folder.psd')[0], words), sorted(words))
 
+    def test_what_is_owed_tells_no_folder(self):
+        own_store(self)
+        c = quiet(pages.begun, 'plate', 0, pages.GROUPS['plate'])[0]
+        owed = h.Said(['drawn'], owed=[r'look at C:\Odd Users\my maps\x y.tif again'], unknown=[r'what \\server\my share\z.tif holds'])
+        words = ['Odd Users', 'my maps', 'x y.tif', 'my share', 'z.tif']
+        with mock.patch.object(h, 'marks_of', lambda what: owed):
+            f = quiet(c.write, Path(HOME.name) / 'owed.psd')[0]
+            self.assertEqual(self.searched(f, words), [])
+            self.assertTrue(any(line.startswith('Owed: look at a file of this PC') for line in quiet(bench.panes, f)[0].table['said']))
+            with mock.patch.object(panes, '_no_path', lambda line: line):          # the search finds them where they are
+                self.assertEqual(self.searched(quiet(c.write, Path(HOME.name) / 'owed-told.psd')[0], words), sorted(words))
+
     def test_what_is_a_path(self):
         gone = 'a file of this PC'
         for line, want in ((r'C:\a b\c d\e f.tif', gone), (r"made with X=C:\a b\Bob's, old\e.tif, Y=2", f'made with X={gone}, Y=2'), ('D:/a b/c.tif', gone),

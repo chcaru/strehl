@@ -177,6 +177,7 @@ def settings(S, upto=None, without=()):
     kept = S.__dict__.setdefault('_without', {})
     key = tuple(want), tuple(gone)
     if key not in kept:
+        S.__dict__.pop('_bar', None)
         if want + gone and max(want + gone) == on[-1] or not on:
             kept[key] = _state(S, None, want, gone)     # all of the history, and a refusal goes out as it is
         else:
@@ -187,8 +188,19 @@ def settings(S, upto=None, without=()):
                 kept[key] = _state(S, min(theirs) - 1, want)
         if kept[key] is None:
             del kept[key]
-            raise LookupError(f'the history of {S.name} has no picture that can be read with only {history._list(want) if want else "its beginning"}')
+            raise LookupError(f'the history of {S.name} has no picture that can be read with only {history._list(want) if want else "its beginning"}'
+                              + _barred_by(S, rows))
     return json.loads(json.dumps(kept[key][0]))
+
+
+def _barred_by(S, rows):
+    """In words, the step that would have to be taken back to see what stood before, and what is in its way: a hold, most often."""
+    n, why = S.__dict__.get('_bar') or (None, '')
+    if n is None:
+        return ''
+    name = next((f', {r.name},' for r in rows if r.n == n and r.name), '')
+    return (f'. To see that, step {n}{name} is taken back on a copy, and the history refuses that: {why.rstrip(".")}. Nothing is wrong with the '
+            'photograph, and nothing was changed. S.history() lists its steps, holds and limits')
 
 
 def late(S, without):
@@ -220,9 +232,10 @@ def _state(S, upto, want, said=()):
             for n in sorted(set(asks('report')['steps_on']) - set(want), reverse=True):
                 try:
                     old = asks('undo', number=n, why='for a sheet of a page').get('out_of_date') or []
-                except history.Refused:
+                except history.Refused as why:
                     if n in said:
                         raise
+                    S.__dict__['_bar'] = max(S.__dict__.get('_bar', (n, '')), (n, str(why)))      # the newest that is in the way
                     return None
             if asks('report')['steps_on'] != want:
                 return None
@@ -299,7 +312,7 @@ def of(S, show='did', merges=()):
     if begun is None:
         begun = on[-1] if on else 0
     if not _readable(S, begun):
-        raise ValueError(f'the steps of {S.name} cannot be shown: what stood before the first of them cannot be read. S.history() lists them')
+        raise ValueError(f'the steps of {S.name} cannot be shown: what stood before the first of them cannot be read. {_why_not(S, begun)}')
     out, taken = [Leaf(S, FIRST, upto=begun, says='the merge, and what was set before the first of them', show='after')], {FIRST}
     for some, upto in sheets:
         some.sort(key=lambda r: r.n)
@@ -323,6 +336,13 @@ def _readable(S, upto):
     except LookupError:
         return False
     return True
+
+
+def _why_not(S, upto):
+    try:
+        settings(S, upto)
+    except LookupError as why:
+        return str(why)
 
 
 def _lost(S, rows):

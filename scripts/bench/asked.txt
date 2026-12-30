@@ -1239,14 +1239,12 @@ an A3 page to print with a caption
 arrange several views on one page
 draw a circle round the spot and a line to a note
 pull the layers apart
-pull a page apart into its layers
 an exploded view of the plate
 the parts of the page floating one behind the other
 show how the picture was put together, seen from the side
 lift the labels off the beetle and tie them with threads
 write a file with layers for photoshop
 save it with layers
-a psd of the plate
 every label on a layer of its own
 export for affinity with the layers kept
 give the designer a file where the bar and the names can be switched off
