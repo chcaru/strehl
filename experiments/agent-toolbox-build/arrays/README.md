@@ -376,6 +376,30 @@ ring. Outside lie about 20 px of one plane's grain, hardly to be seen. One perso
 **Two numbers of the review:** 555 lines by hand, against 12 calls at 43 places. Its first result
 that can be repeated came about 6 minutes after the checkout.
 
+## On the merged tree
+
+Main `9478ba853` is merged. One conflict was solved by hand, in `scripts/bench/through.py`, `Through.lay`: both sides
+stand, first the line that takes the marks of the window, then main's two lines that refuse light of another
+place. In `_same_place` of `__init__.py` the refusal of light of another stack stands before main's sentence on
+another place; git joined the two by itself.
+
+MEASURED on `0ee850195`, by the author, with the programs built from `9deea64dc`:
+
+- the 13 sets that need a program are well. One test of the finish is skipped, for it wants a window of a real
+  stack, and one of the history, as before;
+- the 18 that need none are well. The one of the research first ended in an error, for this sparse copy lacks
+  `experiments/ORCH-drift-check`. It passed on an export of the same commit that holds it;
+- no way of asking is lost against `9478ba853`, and the figure of the search is as it was, 158 of 167;
+- the first screen has 43 lines, and 45 where no program is named. `stack_from` stands on both;
+- the design check ends with 0.
+
+A first run, on the merge itself, `226476af3`, found one fault of this change: a list without the field `stack` was
+called no camera's, and the gaps' set has such a stand-in. That was taken back.
+
+**NOT DONE: two new roads.** `retouch` came with main, and was not walked for line 7. Read, not run: a TIFF that it
+writes keeps the description of the picture that it was given, and its own record, `.retouch.json`, says nothing of
+where the light came from. `new_edges` writes only the sheet that somebody asks for, and was not walked either.
+
 ## By hand, and what should have saved it
 
 Each but the last was written by hand for this lane. The lines are those of the functions named, blank ones too.
