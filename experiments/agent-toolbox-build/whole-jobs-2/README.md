@@ -951,7 +951,7 @@ All are the author's own.
   compose 67, finish 15 (1 skipped), gaps 75, judge 61, replay 18, rule 9, withstack 101 and history 77 (1). The same 12 were well at c4e6fa9d9, before main was taken.
 - **Planted faults: there are 124.** The 21 on what the last mends changed were each run singly while those were made, before main
   was taken, and each is caught by the test that it names: `a2e a3 a4 a5 a7 a7b a7c a7d a7e a7f a7g a7h a7i a7k a7m a9 e7 e8 e9 f4b k17`.
-  All 124 in one run on this head: it was begun when this was written, and its count is told at the merge.
+  **All 124 in one run on this head: 124 caught, none missed.** It ended after the branch had been given over for the merge.
 
 What makes the tests of the last mends go red:
 
