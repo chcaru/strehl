@@ -560,7 +560,7 @@ def compare(tree=ROOT, against=None):
                 else:
                     out.append(f'      A step of less than {FELL:g} over the line at one half: told, and it holds nobody.')
             out[at:at] = ['', f'{what}: {len(voiced[kind])}, and {sum(q in held_ for q in voiced[kind])} of them {"holds" if sum(q in held_ for q in voiced[kind]) == 1 else "hold"} you.']
-        if len(lost) > len(free) or held_:
+        if len(lost) > len(free) or gone or stray or held_:
             out += ['', f'A LIST TO WORK THROUGH. {SETTLED}']
         if stray:
             out += ['', f'NOT LOOKED AT: {len(stray)}. A test asks it, and it stands on no list. Give it a line in {held.LIST}, with the names that its answer must hold.']

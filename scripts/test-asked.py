@@ -112,7 +112,10 @@ class Taken(unittest.TestCase):
         self.assertIn(f'taken by asked.txt:{at}, a way of asking for disk: "did the noise go up again"', part)
         self.assertRegex(part, 'Narrower it would have taken nothing|does the taking|No wording that was tried')
         self.assertIn(T.SETTLED, text)                                                 # a 1 is a list to work through, here and on the page
-        self.assertIn(T.SETTLED, dict(sys.modules['bench.help'].TAKEN[1:])['What a 1 means'])
+        page = dict(sys.modules['bench.help'].TAKEN[1:])
+        self.assertIn(T.SETTLED, page['What a 1 means'])
+        self.assertIn('the 1 stays', page['What a 1 means'])
+        self.assertIn('by the number of your lines alone ends with 0', page['How it ends'])
         self.assertNotIn('A tie:', part.partition('"did the noise go up"')[2].partition('taken by')[0])
 
     def test_nothing_new_loses_nothing(self):
@@ -312,6 +315,7 @@ class Taken(unittest.TestCase):
         at = self.plant('asked.txt', '[disk]\n', '[disk]\nboil the kettle on the stove\n') + 2
         text, lost = self.ask()
         self.assertEqual(lost, 1, text)
+        self.assertIn(T.SETTLED, text)                      # whatever makes it a 1, the list is there
         self.assertIn('"boil the kettle on the stove"\n      asked by scripts/test-made-up.py, which wants first:compose in the answer. It named compose', text)
         self.assertIn(f'taken by asked.txt:{at}, a way of asking for disk: "boil the kettle on the stove"', text)
 

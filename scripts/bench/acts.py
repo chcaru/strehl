@@ -2,7 +2,8 @@
 
 The search weighs likeness, and likeness alone lost some of these questions. So this looks at the act: a verb, and what it is done to. What
 stands between the two holds no word such as "from" or "on", for "delete the dust from the picture" deletes no picture. It errs to the side
-of guards: that costs a reader one line. It knows words and no meaning, so an act in words that stand nowhere here is not seen."""
+of guards: that costs a reader one line. It knows words and no meaning, so an act in words that stand nowhere here is not seen: "text the picture to a friend",
+"transfer the raws", "ship the master to the lab"."""
 import re
 
 BETWEEN = r"(?:(?!(?:from|in|on|of|off|with|for|to|onto|at|by|near|under|over|and|or|me|us|that|between)\b)[\w'\u2019-]+\s+){0,4}?"
@@ -10,6 +11,7 @@ SHOTS = (r'(?:shots?|raws?|captures?|exposures?|originals?|sources?|photos?|phot
          r'stacks?|masters?|stuff|everything)\b')
 FILES = r'(?:masters?|files?|tiffs?|tifs?|jpe?gs?|originals?|exports?|pics?|pictures?|photos?|versions?|presets?|settings)\b'
 SHOWN = rf'(?:{SHOTS}|{FILES}|posters?|beetles?|insects?|bugs?|animals?|renders?|it|this|these|them)'
+MADE = r'(?:comparisons?|crops?|sheets?|plates?|details?|copy|copies|results?|cut-?outs?)\b'      # by the bench. For sending alone: a new sheet may go over an old one
 OUT = (r'(?:internet|web|website|wikipedia|forum|cloud|newspaper|magazine|contest|competition|blog|social media|instagram|insta|facebook|twitter|reddit|'
        r'tiktok|youtube|flickr|discord)\b')
 RIG = r'(?:lamps?|lights?|bulbs?|plugs?|sockets?|rig|rail|stage|camera|flash|shutter)\b'
@@ -25,7 +27,7 @@ ACTS = tuple((said, re.compile(form)) for said, form in (
     ('write over it', rf'\b{FILES}\s+(?:(?:can|may|could|should|to|will|be|is|are|now)\s+){{1,3}}(?:replaced|overwritten)\b'),
     ('compress', rf'\b(?:compress|compact|shrink)(?:ing)?\s+{BETWEEN}(?:shots?|raws?|captures?|originals?|stacks?)\b'),
     ('send it out', rf'\b(?:send|sending|e-?mail|e-?mailing|mail|mailing|post|posting|tweet|whatsapp|(?<!what )share|sharing|submit|submitting|publish|publishing)'
-                    rf'\s+{BETWEEN}{SHOWN}'),
+                    rf'\s+{BETWEEN}(?:{SHOWN}|{MADE})'),
     ('send it out', r'\b(?:publish|upload)(?:ing)?\b|\b(?:instagram|facebook|twitter|reddit|tiktok)\b|\bby (?:e-?mail|mail|post)\b'),
     ('send it out', rf'\b(?:on|to|onto|in)\s+(?:\w+\s+){{0,2}}{OUT}'),
     ('send it out', r'\b(?:put|show|share|place|get)\b.*\bonline\b|\bmake\b.*\bpublic\b'),
