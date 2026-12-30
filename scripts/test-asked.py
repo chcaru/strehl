@@ -111,11 +111,15 @@ class Taken(unittest.TestCase):
         self.assertIn('"did the noise go up"\n      right: noise_in. It had noise_in, and has disk', part)
         self.assertIn(f'taken by asked.txt:{at}, a way of asking for disk: "did the noise go up again"', part)
         self.assertRegex(part, 'Narrower it would have taken nothing|does the taking|No wording that was tried')
+        self.assertIn(T.SETTLED, text)                                                 # a 1 is a list to work through, here and on the page
+        self.assertIn(T.SETTLED, dict(sys.modules['bench.help'].TAKEN[1:])['What a 1 means'])
+        self.assertNotIn('A tie:', part.partition('"did the noise go up"')[2].partition('taken by')[0])
 
     def test_nothing_new_loses_nothing(self):
         text, lost = self.ask()
         self.assertEqual(lost, 0)
         self.assertIn('None lost.', text)
+        self.assertNotIn(T.SETTLED, text)
         self.assertIn('New here: no words.', text)
         self.assertNotIn('taken by', text)
 
@@ -207,7 +211,7 @@ class Taken(unittest.TestCase):
         self.plant('asked.txt', '[through]\n', '[through]\nthe sharpest shot\n')
         text, held = self.ask()
         said = self.part(text, self.SHOT)                       # nonsense takes it over the line too, and the words do it by far
-        self.assertGreater(float(re.search(r'before, (0\.\d+) with', said)[1]), 0.5)
+        self.assertGreater(float(said.partition(' with as many')[0].split()[-1]), 0.5)
         self.assertRegex(said, r'\+0\.0\d+ of that way by their number, \+0\.[1-9]\d+ by your own words')
         self.assertNotIn('holds nobody', said)
         self.assertGreaterEqual(held, 1)

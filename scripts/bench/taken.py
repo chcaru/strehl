@@ -37,6 +37,9 @@ WANTED = ('scripts/bench', TEST, held.LIST, SETS, 'shelf', 'studies', 'finishes'
 FELL = 0.1                              # so much less likely than before, and a question that is still answered is named as nearly taken. And an answer
                                         # that became sure and wrong, or a guess, holds a lane where its own words did so much of it: a smaller step
                                         # over the line at one half is told. Whoever is held by it does not change it
+TIE = 0.01                              # where no name moved by so much, the answer was a tie before
+SETTLED = ('Each named answer is settled in one of three ways: the lane narrows its line; or its reader, not the lane, finds that the new call does answer, and '
+           'adds it to the key; or the reader finds a tie, where no name moved by a hundredth. What is settled by none of these bars the merge.')
 NOUGHT = 5e-4                           # a push of a chance under this is none
 CHANCES = 'experiments/agent-toolbox-build/doubt/chances.txt'       # how likely each right answer was when the weights were fitted last
 CLOSE = 0.6                             # a new way as like as this to a kept question is named, whatever it takes
@@ -498,7 +501,7 @@ def compare(tree=ROOT, against=None):
             chances = [sum(s for s, n in x.ask(q) if n in names) for x in (early, lines.foreign, late)]
             number, own = pushes(*chances)
             out.append(f'      {chances[0]:.3f} before, {chances[1]:.3f} with as many new lines in words that nobody has, {chances[2]:.3f} now: '
-                       + ('by the number of the lines alone.' if own <= NOUGHT < number else 'by your own words alone.' if abs(number) <= NOUGHT else 'by your own words, against the pull of their number.' if number < 0 else f'{number:+.3f} of that way by their number, {own:+.3f} by your own words.'))
+                       + ('neither moved it.' if abs(number) <= NOUGHT and abs(own) <= NOUGHT else 'by the number of the lines alone.' if own <= NOUGHT < number else 'by your own words alone.' if abs(number) <= NOUGHT else 'by your own words, against the pull of their number.' if number < 0 else f'{number:+.3f} of that way by their number, {own:+.3f} by your own words.'))
             return own
 
         def tell(q):
@@ -508,6 +511,9 @@ def compare(tree=ROOT, against=None):
                        + (', and no right one among three' if a[1] and not b[1] and right[q] else '')
                        + f'. The right one was held for {_chance(early, q, right[q]):.2f} likely, and is for {_chance(late, q, right[q]):.2f}.')
             control(q, right[q] or [n for n in early.names if n.startswith(OUTSIDE_IS)])
+            (there, here) = (dict((n, s) for s, n in x.ask(q)) for x in (early, late))
+            if max((abs(there.get(n, 0) - here.get(n, 0)) for n in there.keys() | here.keys()), default=0) < TIE:
+                out.append('      A tie: no name moved by a hundredth. Your reader says so, and then it is settled.')
             if len(by[q]) > MOST:
                 out.append(f'      not by one line, but by {len(by[q])} of the new ones together. Where the two likelihoods are near each other it was a tie before.')
                 return
@@ -554,6 +560,8 @@ def compare(tree=ROOT, against=None):
                 else:
                     out.append(f'      A step of less than {FELL:g} over the line at one half: told, and it holds nobody.')
             out[at:at] = ['', f'{what}: {len(voiced[kind])}, and {sum(q in held_ for q in voiced[kind])} of them {"holds" if sum(q in held_ for q in voiced[kind]) == 1 else "hold"} you.']
+        if len(lost) > len(free) or held_:
+            out += ['', f'A LIST TO WORK THROUGH. {SETTLED}']
         if stray:
             out += ['', f'NOT LOOKED AT: {len(stray)}. A test asks it, and it stands on no list. Give it a line in {held.LIST}, with the names that its answer must hold.']
             out += [f'  scripts/{name}:{line}  "{" ".join(q.split())}"' for name, line, q in stray]

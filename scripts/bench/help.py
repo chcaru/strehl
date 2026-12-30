@@ -216,6 +216,9 @@ TAKEN = (                                       # `python scripts/bench taken`: 
      'new lines that lie near a kept question of another call. A question that a test asks and that stands on no list is named as not looked at.'),
     ('How it ends', 'with 1 when a question is lost, when one of a test stands on no list, or when your own words moved a chance by a tenth or more and '
      'the answer is sure and wrong now, or a guess that was sure and right. With 0 when none is so, with 2 when it could not look.'),
+    ('What a 1 means', 'a list to work through. Each named answer is settled in one of three ways: the lane narrows its line; or its reader, not the lane, finds '
+     'that the new call does answer, and adds it to the key; or the reader finds a tie, where no name moved by a hundredth. What is settled by none of these '
+     'bars the merge. The figure need not be at least that of main: the floor of .82 in scripts/test-help.py stands under a search that is broken, and under no lane.'),
     ('How sure an answer is', 'the search holds each call for some chance. From one half on it names the first plainly, and is right about nine times in ten; under '
      'it, it says that it guesses, and is right about six times in ten. Every new call moves these chances a little, so an answer that lay at one '
      'half steps over it: that is told, and holds nobody.'),

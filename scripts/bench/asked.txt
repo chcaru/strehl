@@ -691,6 +691,8 @@ start with the photograph of the weevil
 how do I read a master file into python
 which size is this photograph and how many shots does it have
 sign my name under the things that I do to it
+turn a position in the cropped picture back into coordinates of the master
+where is a corner of my cut in the uncut image
 
 [develop]
 make it brighter
@@ -1036,6 +1038,8 @@ list the results of this stack with their settings
 how was this tiff made
 where are the old versions of the merge
 there are five masters here, which is the good one
+a table of my masters with the recipe of each
+tell my old renders apart by their recipes
 
 [finish]
 how will it look when it is done
@@ -1135,6 +1139,9 @@ run the same place with several switches
 which option fixes the halo
 make one version with it on and one with it off
 a table of all variants of this patch
+merge with a rule off and with it on, and name each result
+reuse the merges that are kept instead of making them again
+a set of named switches, each merged only the first time
 
 [sheet]
 send him a picture with the comparisons
@@ -1946,6 +1953,9 @@ split the picture into its scales
 at which level does the halo sit
 show the layers of the pyramid for this place
 which plane won at each level of detail
+a blurred plane has too much weight in the large sizes of detail
+name the plane that dominates at each scale
+a shot that is not sharp here puts haze into the coarse scales
 
 [price]
 what are the side effects of my fix
@@ -2109,6 +2119,8 @@ compare the best frame with the final merge at the foot
 is this blur from the camera or from the merging
 which shot has the claw in focus
 was that tip ever sharp in any frame
+rank the smeared places, the most blurred first
+the ten most damaged places of the merge
 
 [replay]
 use my own way of picking the shots
@@ -2202,6 +2214,8 @@ is it an average or a single shot here
 how much of this place was clipped by the clamp
 which part of the engine made this patch
 did the last step change anything here
+dull black areas that the clamp filled
+stains on dark skin that come from the lower clamp
 
 [why]
 why is this pixel green
@@ -2249,6 +2263,8 @@ what happened at exactly this point
 why did it take that shot here and not the sharp one
 I clicked on a strange pixel, what is its story
 give me the reason for this dark spot in a sentence
+which plane had the most weight at this pixel, size by size
+did the clamp write this pixel
 
 [first_look]
 is the new result all right
@@ -2323,6 +2339,8 @@ is the file complete
 which settings are in this render
 is this the right render or an old one
 what is in this tiff that just came out
+list the switches of a master that is finished
+the engine settings that are stored with this master
 
 [lies_on]
 is the big result the same as my small test
@@ -4213,6 +4231,9 @@ list the opened places of this photograph
 the biggest part of the animal that is not opened yet
 the covered share of the animal
 who opened which places
+which percentage of the insect do the opened places cover
+choose the place for my next window
+the largest area of the insect that no window covers yet
 
 [sharpest]
 was that smudge crisp in any of the frames
