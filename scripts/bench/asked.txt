@@ -634,7 +634,6 @@ merge float images that hold linear light
 there is no RAW file, only arrays
 how does the merge treat a texture that I made up
 build a stack in memory and fold it
-I shot one plane twice, take the noise from the two
 
 [stack]
 open my beetle
