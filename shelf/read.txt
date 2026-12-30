@@ -6,3 +6,8 @@ pure | f6a2202abdcb5c4d | tb-review-m2a
 soft-floor | 8949e59e61124b74 | tb-review-m2a
 haze | 68fad55372366e0e | tb-review-m2a
 look-b-deep | 3a001c9cbd5f82ae | tb-review-m2a
+detail | c115b2ab26dec997 | tb-review-shelf-2
+light-map | a5e0c42ed3baf1ad | tb-review-shelf-2
+plant | d3d697d7bb36a243 | tb-review-shelf-2
+compare-parts | a7a2923e5501fe14 | tb-review-shelf-2
+spotlight | c02e962d538d2ca2 | tb-review-shelf-2
