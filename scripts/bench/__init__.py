@@ -45,7 +45,7 @@ __all__ = ['stack', 'stacks', 'stack_from', 'look', 'renders', 'field', 'develop
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'through', 'attend', 'keep_recipe', 'run_recipe', 'clear_home',
-           'first_look', 'lies_on', 'mix', 'pieces', 'stripes', 'fallen', 'nearer', 'windows', 'sharpest']
+           'first_look', 'lies_on', 'mix', 'pieces', 'stripes', 'fallen', 'nearer', 'new_edges', 'retouch', 'windows', 'sharpest']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -55,7 +55,7 @@ RENDER = {
     'STREHL_PIXEL_SHIFT_ASSEMBLY': 'refused', 'STREHL_RESTORE_GLINTS': 'carry',
 }
 # How hard to work, not what to make: no sample depends on these.
-PACE = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
+PACE = dict(_reads.FULL)                    # what a caller names stands above it: see `_own`
 STAGES = ('gate', 'clamp', 'lift', 'pooled', 'haze', 'noise')
 FORM = 3                                    # of a kept window on disk: the engine's own number
 LEFT_OUT = 256                              # pixels at a cut edge that finish does not take: the engine's own number too
@@ -187,11 +187,15 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
         A fill looks at the disk and at the memory first. What this very stack took before in a fill of this size by this program counts, but
-        never less than 24 GB; else the figures above. This PC must be able to promise that to programs and 11 GB more, for the others that
+        never less than 24 GB; else the figures above. This PC must be able to promise that to programs and 15 GB more, for the others that
         run. Or it looks on for half an hour: then 3 GB more are enough, and as much again as other programs took and gave back at the most in
-        that time. And 19 to 32 GB must be free now. BENCH_ROOM_GB names another figure for what
-        must be promised, BENCH_FREE_GB for what must be free, BENCH_SPARE_GB for the 11 and the 3; BENCH_NEED_GB still names both at once.
-        A figure under what the job is expected to take is refused, but as BENCH_ROOM_GB='20 anyway'.
+        that time. So short of room it works at a sparing pace, with fewer shots in memory at once, and says so: no pixel changes, it takes
+        about a seventh longer and 32 GB for 34. Only a program with the memory cuts of 2026-12-26 does. A pace that you name in switches= stays yours.
+        And 19 to 32 GB must be free now. BENCH_ROOM_GB names another figure for what
+        must be promised, BENCH_FREE_GB for what must be free, BENCH_SPARE_GB for the 15 and the 3; BENCH_NEED_GB still names both at once.
+        A figure under what the job is expected to take, and 3 GB, is refused, but as BENCH_ROOM_GB='20 anyway'.
+        Whoever keeps this PC may have written three things in the lock folder: the least room for any whole job (floor.txt), what must rest first
+        (beside.txt), and another figure for the 12 GB of a burst that nobody saw (burst.txt).
         A PC that never has so much is refused at once. At its end one line says what it took: attend(job) gives up the wait after some
         hours, and hands you that line's figures. A fill is ended, in words, when
         this PC can promise less than 3 GB more, when less than 10 GB are free, or after 15 minutes. It looks twice a second, so beside a
@@ -240,7 +244,8 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
     except PermissionError as why:
         raise RuntimeError(f'{why.filename or program} cannot be read now: {why}. The window may be kept already, so nothing was filled. Call again') from None
-    asked = json.dumps([build, str(stack), files, place, turn, switches, placed] + ([names] if names else []))
+    own = _own(switches)                                    # how hard to work changes no pixel, so it makes no other window
+    asked = json.dumps([build, str(stack), files, place, turn, {k: v for k, v in switches.items() if k not in PACE}, placed] + ([names] if names else []))
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
     def kept_one():
         known = None if again else _noted(note)
@@ -258,13 +263,14 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
             raise RuntimeError('the program, the map, a shot or a file that a switch names was changed while this call waited. '
                                'Nothing was filled. Call again')
         _where(store, given)                                # the wait may have been long
-        return _fill(stack, program, store, place, turn, map, switches, disk, note, watch)
+        taken = _pace.chosen()                              # of this fill, or of the whole job that it is a part of
+        return _fill(stack, program, store, place, turn, map, switches | PACE | (taken.pace if taken else {}) | own, disk, note, watch)
     if shots <= HEAVY:
         need = _reads.asked() or 2.
         _pace.look_first(need)
         with _pace.held(what, need, 'BENCH_NEED_GB'):       # its first fold, which measures it, comes in the same turn
             return kept_one() or fill(min(shots, 10e9 * max(1, (size / 800) ** 2)))
-    cost = _reads.foretell(stack, PACE | switches, 'fill', program, (size,))
+    cost = _reads.foretell(stack, switches | own, 'fill', program, (size,))
     disk = _reads.window_gb(size, cost.planes or _reads.shots(stack)) * 1e9
     room = disk + 3e9                                       # beside it lie the picture and its master for that long
     _aloud(f'this place is new, so the whole stack is read once: {_reads.words(cost)}. The window will lie in {store}, about '
@@ -275,7 +281,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         if turned:
             if w := kept_one():
                 return w
-            with _Watch(what, _aloud, stack, cost.kind) as watch:
+            with _Watch(what, _aloud, stack, _reads.kind_of('fill', program, switches | (_pace.chosen() or cost).pace | own, (size,))) as watch:
                 return fill(room, watch)
     with _pace.held(what, 2., 'BENCH_NEED_GB'):             # somebody else kept it while this one waited
         w = kept_one()
@@ -283,6 +289,11 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
 
 
 HEAVY = _reads.HEAVY
+
+
+def _own(switches):
+    """The pace that a caller named, by a switch or by a figure of his own in PACE."""
+    return {k: v for k, v in PACE.items() if v != _reads.FULL[k]} | {k: str(v) for k, v in switches.items() if k in PACE}
 
 
 def _where(store, switches=None):
@@ -305,7 +316,7 @@ class _Watch(_Attended):
     pid = None                                              # of the engine: `_run` says it
 
     def __call__(self, log):
-        its = []
+        its, self.log = [], log
         with contextlib.suppress(psutil.Error):
             p = psutil.Process(self.pid)
             its = [p, *p.children(recursive=True)]
@@ -335,7 +346,7 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
                      '--out', work / 'photo.tiff', '--linear-master', work / 'master.tiff',
                      '--keep-window', ','.join(str(v) for v in place + [turn % 4]),
                      '--window-store', store],
-                    _environment(work, switches | PACE | paths), log, *([watch] if watch else []))
+                    _environment(work, switches | paths), log, *([watch] if watch else []))
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
         try:
@@ -874,7 +885,7 @@ class Folded:
 
 
 @call
-def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, rule=None, fields=None, placebo=None, minutes=None,
+def fold(w, recipe=None, *, planes=None, inside=None, into=None, finished=None, without=None, rule=None, fields=None, placebo=None, minutes=None,
          on='card', camera=None, filled_by=None, leave_out=None):
     """Merges an opened place again: other switches, a part left out, or a rule of yours in it.
 
@@ -899,6 +910,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
             into the whole one. (x, y, r): r pixels to each side, 4 to 200. No plane is typed: it finds the few that hold the drawing. With a plane,
             (x, y, r, 140), that is the sharp one. lost(w, at='grid') finds places: found.only(0, 3) gives those that you looked at. A mask is 0 to 1 over the window's place. With planes= those are taken.
         into (a merge, or light over the place): with inside=, what the places are laid into, in the place of today's whole merge.
+        finished (a finished picture): with inside=, the picture that was finished from that merge: what through gave, or a finished file or array as large as the photograph. One that was cut wants the address of its first px too, (file, (x, y)). Then what is given back is judged by its steps.
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
             averaged. 'haze': blurred light of other planes veils no dark skin (if the recipe has it on).
@@ -969,9 +981,17 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         px, where the two merges differ least. So take r some 12 px larger than what is torn. Where two depths stand in one place, what is drawn more strongly wins and the other
         is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask.
         What the merge held of another depth and the mend took is given back, where no planes were named: drawing in squares of 16 px, and small lights one by one, at their own size, each
-        colour by itself. .laid is 0 there. The print says what was given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in
+        colour by itself. .laid is 0 there. A small light is given back only where its own shot holds it: where the mend made the light itself, 3 x 3 px of it, darker by a fifth than it was, and than
+        that shot, in steps of the finished picture; or where it is a speck of one to three px across, two planes in a row hold it, and under half of its height is left. It is not given back where only what
+        lies round it got brighter, where the old merge had it much brighter than the shot, and where one plane alone has it, as a hit on the sensor. finished= gives the steps. Without it they
+        are taken as .87 of the root of light, from the finishes of two beetles: that gives back too much over 120 steps, and too little under 60. The print says which of the two it was, what was
+        given back, .spared, and what stands lower all the same, .dimmed, each with its place, its colour, both heights in
         steps of the root of the light, and the plane that has it sharp. Read that line: a light in doubt may be a speck. With planes= nothing is given back, and .dimmed and .taken say
-        what fell. How it finds them was set on one beetle, where 36 of 42 that it gave back were things by the author's eye.
+        what fell.
+        Only px inside the places move; past them the merge stands to the bit. But every place of a list is worked out anew at each run, and px of a place that you did not touch can move: the places
+        share their merges, so one more place may shift the planes of another by one, .near says which; finished=, given or left out, changes what comes back; and so does the bench. The bench before
+        this rule gave back every light that a plane shows and that lost a fifth of its height over what lies round it, also where only that got brighter. To add a place and keep the others as they
+        are, fold it alone into the mended merge: fold(w, inside=(x, y, r), into=a).
         A place of lost(w, at='grid') may end up to 16 px past its r, where the thing in it ends; one that you typed ends inside r. .near[k].cut names the sides at which something
         goes on past the edge, as 'left 21 %' of the light there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
         step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. A merge of few planes
@@ -1014,7 +1034,9 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
             raise ValueError('inside= lays a merge of a few planes into the whole one, and rule=, fields=, placebo= and leave_out= speak of one merge: '
                              'fold with the rule first, and give that as into=')
         from .near import folded
-        return folded(w, recipe, inside, planes, into, dict(without=without, on=on, camera=camera, filled_by=filled_by))
+        return folded(w, recipe, inside, planes, into, dict(without=without, on=on, camera=camera, filled_by=filled_by), finished=_finished(w, finished))
+    if finished is not None:
+        raise ValueError('finished= tells by which steps a mend gives light back: it goes with inside=(x, y, r)')
     if into is not None:
         raise ValueError('into= is the merge that places are laid into: say which, inside=(x, y, r)')
     asked = w.recipe if recipe is None else recipe
@@ -1080,8 +1102,10 @@ def _same_place(w, a):
         raise ValueError('this light is of another stack: of other arrays, or of the same ones under another white=, black=, placement= or mosaic=. There it has another '
                          'measure or lies elsewhere. Fold this stack: fold(w)')
     if its and mine and (its[:3] != mine[:3] or its[3] not in (mine[3], tuple(w._rect))):
+        x, y, wide, high = _upright(its[3], its[1], its[2])
+        h, across = w.shape
         raise ValueError('this light is of another window, ' + ('at another place' if its[:3] == mine[:3] else 'of other shots or turned otherwise')
-                         + f'. The one here begins at {w.where(0, 0)}: fold that place of it')
+                         + f': it begins at {(int(x), int(y))} and is {int(wide)} x {int(high)} px. The one here begins at {w.where(0, 0)} and is {across} x {h}: fold that place of it')
 
 
 def _no_path(value):
@@ -1106,6 +1130,22 @@ def _other(w, recipe, named=False):
     """In words, the switches of a recipe that differ from those the window was filled under; `named`: of those it names."""
     now = w.recipe if recipe is None else recipe
     return ''.join(f', {k}={_no_path(now.get(k, "as the engine has it"))}' for k in sorted({*now} if named else {*now, *w.recipe}) if now.get(k) != w.recipe.get(k))
+
+
+def _finished(w, what):
+    """A finished picture as `fallen` reads one, that covers the place of a window; None for none."""
+    if what is None:
+        return None
+    from .fallen import _Picture
+    a = _Picture(*what[:1], w, what[1]) if isinstance(what, tuple) else _Picture(what, w, None)       # an array with the address of its first px
+    (x, y), (h, wide), (x0, y0) = w.where(0, 0), w.shape, a.corner
+    size, its = tuple(w._size[::-1] if w.turn % 2 else w._size), a.a.shape[1::-1]
+    if not a.light and not isinstance(what, tuple) and not hasattr(what, 'codes') and its != size:       # a finish cuts its file round the animal
+        raise ValueError(f'finished= is {its[0]} x {its[1]} px and the photograph {size[0]} x {size[1]}: it was cut, and nobody knows where it begins. Give the address of its first px too, '
+                         'finished=(the file, (x, y)), or what through gave, which knows its own')
+    if a.light or x < x0 or y < y0 or x + wide > x0 + its[0] or y + h > y0 + its[1]:
+        raise ValueError(f'finished= is a finished picture that covers the place of this window, {wide} x {h} px from {(x, y)} on: what through gave, or a whole finished file')
+    return a
 
 
 def _chosen_planes(w, planes):
@@ -1225,5 +1265,7 @@ from .pieces import pieces                                # noqa: E402
 from .stripes import stripes                              # noqa: E402
 from .fallen import fallen                                # noqa: E402
 from .nearer import nearer                                # noqa: E402
+from .edges import new_edges                              # noqa: E402
+from .retouch import retouch                              # noqa: E402
 from .windows import windows                              # noqa: E402
 from .sharpest import sharpest                            # noqa: E402
