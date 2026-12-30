@@ -601,8 +601,8 @@ class Told(unittest.TestCase):
 
     def test_a_kept_word_is_refused_with_a_way_on(self):
         S = types.SimpleNamespace(state={})
-        with self.assertRaisesRegex(ValueError, "keeps for itself.*'my body'"):
-            bench.field(S, 'body', [(0, 0), (9, 0), (9, 9)])
+        with self.assertRaisesRegex(ValueError, "keeps for itself.*'my glints'"):
+            bench.field(S, 'glints', [(0, 0), (9, 0), (9, 9)])
 
 
 if __name__ == '__main__':

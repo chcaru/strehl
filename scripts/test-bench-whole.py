@@ -328,7 +328,7 @@ class Whole(unittest.TestCase):
 
     def test_e_too_little_memory(self):
         for name, value, words in (('available', lambda: 14., '14 GB of memory are free, 27 are needed'),
-                                   ('room', lambda: (20., 90.), '20 GB can still be promised to programs, 45 are needed')):
+                                   ('room', lambda: (20., 90.), '20 GB can still be promised to programs, 49 are needed')):
             with self.subTest(name), mock.patch.object(pace, name, value):
                 said, got = self.wait_for(self.window, 1)
                 self.assertIsNone(got)
@@ -823,10 +823,10 @@ class Whole(unittest.TestCase):
 
     def test_the_next_forecast_comes_from_what_this_stack_took(self):
         told = lambda **more: whole.foretell(self.shots, **({'job': 'fill', 'program': self.program} | more))
-        self.assertEqual((told().private, told().room, told().least, told().runs), (34., 45., 37., ()))
+        self.assertEqual((told().private, told().room, told().least, told().runs), (34., 49., 37., ()))
         kind = told().kind
         self.planted(kind, (30.7, 2.3))
-        self.assertEqual([round(v, 1) for v in told()[3:5]] + [round(told().least, 1), told().minutes], [32.7, 43.7, 35.7, '2.3'])
+        self.assertEqual([round(v, 1) for v in told()[3:5]] + [round(told().least, 1), told().minutes], [32.7, 47.7, 35.7, '2.3'])
         self.assertIn('This stack took up to 30.7 GB of memory and 2.3 minutes when it was read like this before (1 time)', whole.words(told()))
         self.planted(kind, (29.9, 1.8))                                         # the greediest counts, and not the last
         self.assertEqual((round(told().private, 1), told().minutes), (32.7, '1.8 to 2.3'))
@@ -1282,7 +1282,7 @@ class Whole(unittest.TestCase):
                 os.environ.pop('BENCH_MEASURED')
         rows = self.locks / 'measured' / (whole.identity(self.shots)[:24] + '.jsonl')
         self.wait_for(lambda: render.fold(self.shots, program=program, out=self.root / 'out-4'))
-        self.assertEqual(len(rows.read_text().splitlines()), 1)                 # it is long and large enough
+        self.assertEqual(len(rows.read_text().splitlines()), 4)                 # each is long and large enough, and only the folder among shots lost its row
         rows.unlink()
         os.link(one / 'notes.txt', rows)
         for n in (5, ):
@@ -1744,8 +1744,8 @@ class Whole(unittest.TestCase):
 
     def test_room_and_free_memory_have_a_name_each(self):
         ask = lambda: whole.foretell(self.shots)[4:6] + (whole.foretell(self.shots).least,)
-        self.assertEqual(ask(), (45., 27., 37.))
-        for names, is_ in ((('ROOM', '36'), (36., 27., None)), (('FREE', '20'), (45., 20., 37.)), (('NEED', '30'), (30., 30., None)),
+        self.assertEqual(ask(), (49., 27., 37.))
+        for names, is_ in ((('ROOM', '36'), (36., 27., None)), (('FREE', '20'), (49., 20., 37.)), (('NEED', '30'), (30., 30., None)),
                            (('NEED', '30', 'ROOM', '36'), (36., 30., None)), (('NEED', '30', 'FREE', '20'), (30., 20., None)),
                            (('SPARE', '5'), (39., 27., None)), (('SPARE', '5', 'ROOM', '36'), (36., 27., None))):
             with self.subTest(names), mock.patch.dict(os.environ, {f'BENCH_{n}_GB': v for n, v in zip(names[::2], names[1::2])}):
@@ -1773,7 +1773,7 @@ class Whole(unittest.TestCase):
         self.done(w)
         self.assertEqual(len(self.stacks()), 1)
         self.assertRegex(' '.join(''.join(w.said).split()), r'it ended well\. \d+\.\d minutes, after (0\.[1-9]|[1-9]\d*\.\d) of waiting')
-        self.assertLess(float(next(line.split()[1] for line in w.said if line.startswith('room'))), 39)     # less than the 45 at once
+        self.assertLess(float(next(line.split()[1] for line in w.said if line.startswith('room'))), 39)     # less than the 49 at once
 
     def test_one_that_takes_memory_in_bursts_keeps_it_back(self):
         """Between two bursts there is enough. A whole job that began there was ended after a minute, on the real PC."""
@@ -1799,7 +1799,7 @@ class Whole(unittest.TestCase):
                                                                   if k >= 100 else rooms[0], 200.)):
                         s.look()
                     if k == 200:
-                        self.assertEqual(s.asks()[0], max(45., asks), name)     # not looked on for long enough
+                        self.assertEqual(s.asks()[0], max(49., asks), name)     # not looked on for long enough
                 self.assertEqual(s.asks()[0], asks, name)
             for k in range(320):                                                # and what is long ago is forgotten
                 at[0] += 1
@@ -1810,7 +1810,7 @@ class Whole(unittest.TestCase):
             at[0] += 70                                                         # a minute that nobody saw
             with mock.patch.object(pace, 'room', lambda: (38., 200.)):
                 s.look()
-            self.assertEqual(s.asks()[0], 45.)
+            self.assertEqual(s.asks()[0], 49.)
 
     def test_a_greedy_program_ends_the_job_and_not_itself(self):
         attend = sys.modules['bench.attend'].attend
@@ -1878,7 +1878,7 @@ class Whole(unittest.TestCase):
                     '8 GB each 7 minutes': (420, lambda t: 8 * (t % 420 < 60)), '4 GB once': (1200, lambda t: 4 * (1200 <= t < 1260)), 'none': (60, lambda t: 0)}
         least, began = {}, {}
         for name, (period, other) in patterns.items():
-            for over in (3.1, 4.1, 6, 8.1, 9.6, 11.1, 14):
+            for over in (3.1, 4.1, 6, 8.1, 9.6, 11.1, 14, 15.1):
                 for phase in range(0, period, 40 if period < 1000 else 120):
                     at, near = [0.], 0
                     getattr(pace, '_forget', lambda: None)()
@@ -1897,8 +1897,8 @@ class Whole(unittest.TestCase):
         self.assertEqual(len(least), 5)
         self.assertNotIn(('4 GB each 3 minutes', 4.1), began)
         self.assertLess(max(began['none', 3.1]), 1900)                          # and on a quiet PC it begins
-        self.assertLess(max(began['none', 11.1]), 30)
-        self.assertLess(max(began['8 GB each 7 minutes', 11.1]), 1900)
+        self.assertLess(max(began['none', 15.1]), 30)
+        self.assertLess(max(began['8 GB each 7 minutes', 15.1]), 1900)
 
     def test_a_burst_that_was_there_before_the_wait(self):
         """It ends a minute after the wait began, and may come again."""
@@ -1933,8 +1933,12 @@ class Whole(unittest.TestCase):
             said, got = self.wait_for(lambda: self.window(56))
             self.assertIsNotNone(got, said)
             self.assertIn('BENCH_SPARE_GB leaves 1 GB to others', said)
-        with mock.patch.dict(os.environ, BENCH_ROOM_GB='36'):
-            self.assertNotIn('anyway', whole.words(whole.foretell(self.shots)))
+        with mock.patch.dict(os.environ, BENCH_ROOM_GB='37'):
+            self.assertFalse(whole.foretell(self.shots).under)
+        with mock.patch.dict(os.environ, BENCH_ROOM_GB='36'):                   # it leaves 2, and the guard ends every whole job under 3
+            cost = whole.foretell(self.shots)
+            self.assertIn('BENCH_ROOM_GB says 36 GB, and this job is expected to take 34, and 3 more have to stay', cost.under)
+            self.assertEqual((cost.second, cost.dares), ("BENCH_ROOM_GB='36 anyway'", False))
         for value in ('20 please', 'anyway', '20 anyway now'):
             with mock.patch.dict(os.environ, BENCH_ROOM_GB=value), self.assertRaisesRegex(ValueError, 'BENCH_ROOM_GB'):
                 whole.foretell(self.shots)
@@ -2102,9 +2106,22 @@ class Whole(unittest.TestCase):
             self.assertRegex(said, 'Nothing was started')
         said, code = self.fill('--sha256', its[:16].upper())
         self.assertEqual((code, len(self.stacks())), (0, 1), said)
-        self.assertEqual((self.left(), list(self.locks.glob('measured/*'))), (['queue', 'slots.txt'], []))     # its turn is over, and no row is left there
-        self.assertEqual(len(list((self.root / 'keeper/measured').glob('*'))), 1)
-        self.assertIn('This stack took up to', said)
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])                   # its turn is over
+        rows = [[(p.name, p.read_bytes()) for p in folder.glob('*')] for folder in (self.root / 'keeper/measured', self.locks / 'measured')]
+        self.assertEqual((rows[0], len(rows[0]), rows[0][0][1].count(b'\n')), (rows[1], 1, 1))      # what it took is there for all, once in each
+        for name in (self.shots.name, self.root.name, self.program.stem):
+            self.assertNotIn(name.encode(), rows[0][0][1])
+        engine = self.engine / 'engine.py'                                       # one that keeps a place as large as the trial's
+        text = engine.read_text('utf-8')
+        for was, is_ in (("% tuple(place[:2])), 16, b''", "% tuple(place[:2])), 100, b''"), ("of('--out')), 16", "of('--out')), 100"),
+                         ('[place[0] // 2, place[1] // 2, n, n]', '[(800 - place[1] - place[3]) // 2, place[0] // 2, n, n]')):       # and turns it, as the camera stood
+            self.assertEqual(text.count(was), 1, was)
+            text = text.replace(was, is_)
+        engine.write_text(text, 'utf-8')
+        said, code = self.fill('--sha256', its, '--trial')
+        self.assertEqual((code, len(self.stacks()), [(p.name, p.read_bytes()) for p in (self.locks / 'measured').glob('*')]), (0, 2, rows[1]), said)
+        self.assertEqual(len(list((self.root / 'keeper/measured').glob('*'))), 2)
+        self.assertIn('took up to 0.0 GB of memory', said)
         for text in (said, self.fill('--dry')[0]):
             self.assertNotIn(self.shots.name, text.replace('the shots', ''))
         # An engine that fails names the folder in what it says, in all the ways in which a program writes a path.
@@ -2317,7 +2334,7 @@ class Whole(unittest.TestCase):
             for name, room in (('room', 20.), ('spare', 38.)) if locks else (('spare', 38.),):
                 with self.subTest(name, locks=locks), mock.patch.dict(os.environ, BENCH_LOCKS=locks), mock.patch.object(pace, 'room', lambda: (room, 200.)), \
                         contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(
-                            pace.TooLate, 'did not come free.*(37|45) are needed.*Nothing was started'):
+                            pace.TooLate, 'did not come free.*(37|49) are needed.*Nothing was started'):
                     pace._forget()
                     attend(lambda: self.window(56), hours=2 / 3600)
                 self.assertEqual((len(self.stacks()), self.left()), (ran, ['queue', 'slots.txt']))
@@ -2416,7 +2433,7 @@ class Whole(unittest.TestCase):
                 os.environ['BENCH_SPARE_GB'] = said
                 with self.assertRaisesRegex(ValueError, 'BENCH_SPARE_GB'):
                     whole.foretell(self.shots)
-        self.assertEqual(whole.foretell(self.shots)[4:6], (45., 27.))
+        self.assertEqual(whole.foretell(self.shots)[4:6], (49., 27.))
 
     def test_one_that_asks_too_much_keeps_none_of_its_kind_back(self):
         big = self.child('pace.room = lambda: (30., 200.)\n' + WINDOW, self.shots, 8)

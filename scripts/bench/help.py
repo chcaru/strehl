@@ -92,14 +92,22 @@ QUEUE = (                                       # `python scripts/bench queue`: 
      'Its own wait has no end. Where the program that started yours holds a lock, or yours does by hand, it refuses at once: each would '
      'wait for the other, and everybody for both. It finds that program through shell scripts too. Where one between them has ended and '
      'nobody can say, it refuses as well. A lock that such a program takes while yours waits already is waited for, for a quarter of an hour.'),
-    ('The memory of a whole job', 'it starts at once where this PC can promise 11 GB more than the job takes: 3, and a leap of 8 that nobody has seen. Else it looks '
+    ('The memory of a whole job', 'it starts at once where this PC can promise 15 GB more than the job takes: 3, and a leap of 12 that nobody has seen, or the larger one that was seen. Else it looks '
      'on for half an hour, and 3 GB more are enough, with as much again as what this PC can promise went up and down in that time, if that was over 1.5 GB. So a large program that lies '
      'still keeps nothing back, and one that takes memory in bursts does, until half an hour after its last. A second whole job that your program starts within a minute need not look on anew. What this stack took before in a job of the same kind, by the same '
      'program, is written down in the folder measured beside the queue, and is the next forecast, with up to 2 GB more, and never under 24 GB. The arguments and the size of the place belong to the kind: a run with --limit 8 '
-     'says nothing of the whole. A stack never read so has the figure of the greediest that was seen.'),
+     'says nothing of the whole. A stack never read so, by this program and at this pace, starts with no less room than the greediest that was seen: with shorter exposures 49 GB at once, or 37 after the half hour.'),
+    ('Where memory is short', 'a whole job works at a sparing pace: fewer shots are decoded, read ahead and merged at once. No pixel changes, and no name of a window or a render. '
+     'It takes about a seventh longer, by one stack, and is expected to take 32 GB where the full pace takes 34. The full pace is taken only where the job may start at once. Only a program with the memory '
+     'cuts of 2026-12-26 steps down. A pace that you name yourself stays: STREHL_DECODE_THREADS, STREHL_READ_AHEAD_MB, STREHL_PYRAMID_WORKERS.'),
+    ('What the keeper of a PC says once', 'three files in the lock folder, written by hand and by no program. floor.txt: the least room, in GB, with which any whole job may start; it only raises what the bench asks. burst.txt: for how large a burst of others a start at once keeps room, 12 GB without it. beside.txt: '
+     'the programs of other heavy work, one name a line: each whole job waits until those have rested for ten minutes. A file that cannot be read refuses every whole job. FILL_BESIDE names a file with more names. The queue says the floor, and how many of the names are at work, and no name.'),
+    ('One new place by one call from a script of yours', 'from bench import fills; fills.fill(a name, a folder, at=(x, y), program=, sha256=, like= an older window of the place, record= a render that says where the shots lie, '
+     'switches={...}, go=sys.argv[1:]). Without a word behind the script it only looks: the room, the disk, the floor, the forecast, and each reason not to start. With --go it fills once, attended, into a store of its own. It asks the PC '
+     'for its figures, and prints no name of a place of shots. For whoever keeps the PC, and on his word: help(fills.fill).'),
     ('To name the figures yourself', 'BENCH_ROOM_GB: what this PC must be able to promise to programs. BENCH_FREE_GB: the memory that must be free, '
-     'which is less. Both are of a whole job alone. BENCH_SPARE_GB takes the place of the 11 and the 3, and nobody looks on then. BENCH_NEED_GB still works: for a small job it is the '
-     'free memory, for a whole one it is both, and it says so. A figure under what the job is expected to take is refused, for programs of others would fail: '
+     'which is less. Both are of a whole job alone. BENCH_SPARE_GB takes the place of the 15 and the 3, and nobody looks on then. BENCH_NEED_GB still works: for a small job it is the '
+     'free memory, for a whole one it is both, and it says so. A figure under what the job is expected to take, and 3 GB, is refused, for programs of others would fail: '
      "BENCH_ROOM_GB='20 anyway' says that you mean it."),
     ('When a whole job runs', 'it is looked at twice a second, and at its end one line says how it ended, its minutes, its peak, the least that this PC could '
      'still promise, and for how long another program had come back. attend(job, hours) gives up the wait after so many hours, waits until a build that you name rests, obeys a file that says stop, and keeps a trace. When less than 3 GB can be promised while it runs, it is ended, for '
@@ -313,7 +321,7 @@ def help(what=None, *, run=False):
 # ---- the one screen ----------------------------------------------------------------------------
 
 # Two picture lanes had read the screen and searched, and wrote by hand what these do: a bare name among twenty said nothing to them.
-WEIGH = {'arms': '', 'price': 'what each costs', 'drawing': '', 'judge': '', 'fallen': '', 'nearer': '',
+WEIGH = {'arms': '', 'price': 'what each costs', 'drawing': '', 'judge': '', 'fallen': '', 'nearer': '', 'new_edges': '',
          'sheet': '', 'noise_in': '', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
 WHOLE = ('first_look', 'lies_on', 'mix', 'pieces', 'stripes')              # on whole renders
 CLEAN = ('outline', 'crumbs', 'cover')                          # on a finished picture

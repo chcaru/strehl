@@ -339,7 +339,8 @@ def whole(what, stack, switches=None, say=None, program=None, arguments=()):
     `switches` what the job sets, or a whole recipe as a dict. Says what it will take, then waits until no other job runs and the
     memory is there. Without BENCH_LOCKS it refuses where the memory is not there. What the bench does inside it, in the same thread, goes on at once.
     `program`, where the job is one render by it with these `arguments`: then what this stack took before counts, and not the table.
-    Gives what it expects: .planes, .private in GB, .minutes. Below 1 GB of shots it is a small hold, `held`."""
+    Gives what it expects: .planes, .private in GB, .minutes, and .pace, the switches that say how hard to work: hand them to the program.
+    Where memory is short and `switches` do not name the pace, it is a lesser one. Below 1 GB of shots it is a small hold, `held`."""
     cost, light = _open(reads.foretell, stack, switches, 'render' if program else None, program, arguments), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
     if light:
         with held(what, 2.):
@@ -357,7 +358,8 @@ def whole(what, stack, switches=None, say=None, program=None, arguments=()):
             turn.enter_context(pace.whole(what, cost, 'BENCH_ROOM_GB or BENCH_FREE_GB', say, who))
         except (MemoryError, pace.Inside) as why:
             raise Refused(str(why)) from None
-        yield cost
+        taken = pace.chosen()
+        yield cost if taken is None else taken if taken in (cost, *cost.slower) else cost._replace(pace=taken.pace)     # inside another whole job: at its pace
 
 
 def watched(command, env, log, cwd=None, what='a job', stack=None, kind=None, say=None):
@@ -371,6 +373,7 @@ def watched(command, env, log, cwd=None, what='a job', stack=None, kind=None, sa
         out.write('command: %s\n%s\n' % (' '.join(command), '\n'.join(
             '%s=%s' % kv for kv in sorted(env.items()) if kv[0].startswith(('STREHL_', 'RAYON_')))))
         out.flush()
+        watch.log = log
         psutil.cpu_percent(None)
         with pace.Started(command, what=what, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                           creationflags=BELOW_NORMAL) as process:
@@ -435,7 +438,9 @@ def run(name, need, command, cwd=None, env=None):
     log.parent.mkdir(parents=True, exist_ok=True)
     words = [str(c) for c in command[2:] if str(c) != str(stack)]       # `strehl stack` and its folder are the same in each
     with whole(name, stack, env, program=command[0], arguments=words) if stack else held(name, need) as cost:
-        seen = watched(command, clean() | (env or {}), log, cwd, name, stack, getattr(cost, 'kind', None))
+        how = cost.pace if stack else {}            # the engine's own is far fuller: it took over 40 GB
+        kind = cost.kind and reads.kind_of('render', command[0], how | (env or {}), words) if stack else None
+        seen = watched(command, clean() | how | (env or {}), log, cwd, name, stack, kind)
     note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
     _took(asked, seen, log, command[0], name)
     return seen
@@ -574,7 +579,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     else:
         found = marks(switches or {})
         settings_of = switches or {}
-        asked, settled = ARGUMENTS, [machine, DESKTOP | (switches or {}), ARGUMENTS]
+        asked, settled = ARGUMENTS, [machine, DESKTOP | {k: v for k, v in (switches or {}).items() if k not in reads.FULL}, ARGUMENTS]      # the pace changes no pixel
         asked_by = json.dumps(settled, sort_keys=True).encode()
     how = hashlib.sha256(asked_by).hexdigest()
 
@@ -736,7 +741,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
             if check.returncode:
                 raise Refused(check.stderr.decode('utf-8', 'replace').strip())
-        with whole('%s %s' % (label, name), folder, MACHINE | settings_of, note, program, asked if isinstance(asked, list) else ()) as cost:
+        with whole('%s %s' % (label, name), folder, {k: v for k, v in MACHINE.items() if k not in reads.FULL} | settings_of, note, program, asked if isinstance(asked, list) else ()) as cost:
             if old := left() or made():         # another call made it while this one waited
                 return old
             if now() != (key, shots):
@@ -747,7 +752,9 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             its = {'key': key, 'shots': shots, 'label': label, 'before': before, 'exit': 0, 'stopped': ''}
             (part / BEGUN).write_text(json.dumps(its), 'utf-8')     # what it is, while there is room to say so
             begun = os.stat(part / BEGUN)
-            seen = watched(command, env, part / 'render.log', None, label, folder, cost.kind)
+            env |= cost.pace | ({} if recipe else switches or {})
+            kind = cost.kind and reads.kind_of('render', program, MACHINE | cost.pace | settings_of, asked if isinstance(asked, list) else ())
+            seen = watched(command, env, part / 'render.log', None, label, folder, kind)
             ended = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
             if ended:
                 _mark(part, begun, its | seen, lambda: before == listing(folder))

@@ -5,7 +5,7 @@ import pathlib
 import cv2
 import numpy as np
 
-from . import closed, near, points
+from . import _same_place, closed, near, points
 from .drawing import _blur
 from .fallen import _Picture
 from .help import call
@@ -17,6 +17,7 @@ WHITE = 14848.                  # sensor steps
 FEW = 20                        # pixels: fewer in a part, and nothing can be said
 AWAY, SOFT = 12, 2.             # the controls: a plane so many away, and the old picture blurred by so many pixels
 LEAD = .9                       # nearer, or farther, is by a tenth of the distance
+HELD = .9                       # of the px of a place: where the finish held so many, nobody can say how the mend came out
 PASS, SOME = .1, 3              # a control that passes at more than this share of the places, and at more than so many, makes the whole answer blind
 
 
@@ -111,7 +112,7 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
             the sharp one itself, as sharpest(w, at=...) does, the finest detail of all planes in the part, and refuses one that is named, for the mend was made of it.
         shots (a window, or a list of them): kept windows that hold the places. A place that none holds is told so.
         sharp (a finished picture): only for two finished pictures, and they are refused without it: the sharp shots of the places, through the same finish. s = sharpest(w, at=a,
-            into=before), then t.lay((w, finish(w, light=s), s)). That asks the graphics card once.
+            into=before), then t.lay((w, finish(w, light=s), s), freed=True): freed, for else the finish holds its own px in the shot too. That asks the graphics card once.
         corner (x, y): of files and arrays: the address of their first pixel in the full-size upright photograph, where that is not 0, 0.
     Example:
         m = made_stack()                                 # a small beetle that a program drew
@@ -129,7 +130,9 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
     Costs: every plane of each window is read twice. No card.
     Cannot: see a small thing that a mend dimmed inside a place that is better as a whole: fallen(old, new, shots=w) does. Judge a glint. Say what a finish did to a place, where it was given merges. Say that a place is good: it
         says that it is nearer one shot, and of two depths in one part it takes the one with more fine detail. Where a control passes at three places or more and over a tenth, it says that it is blind.
-        A reader's eye it does not replace: judge.
+        Of finished pictures, with a sharp= that was laid without freed=True: where the finish held its own px the shot has them too, and this call sees no fault there. Where the finish held nine tenths of a place or more, in the new
+        picture or in the shot, the answer is cannot tell and the why says how many px. That is known of what t.lay(...) gave, and not of a file; its print names those places too.
+        A reader's eye it does not replace: judge. Know where a plain array is from: what fold gave is refused over another place, and an array of another place of the same size is not.
     Near: fallen, judge, lost, fold, through
     """
     windows = list(shots) if isinstance(shots, (list, tuple)) else [shots]
@@ -140,12 +143,14 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
         raise ValueError('sharp= is the finished shot, for two finished pictures; two merges are held against the bare shots by themselves')
     if not a.light and sharp is None:
         raise ValueError('a bare shot cannot be held against finished pictures, for a finish is no map of colours. Give the two merges, nearer(a.before, a, a, shots=w); or the shots through the '
-                         'same finish, sharp=t.lay((w, finish(w, light=s), s)) with s = sharpest(w, at=a, into=a.before)')
+                         'same finish, sharp=t.lay((w, finish(w, light=s), s), freed=True) with s = sharpest(w, at=a, into=a.before)')
     c = None if sharp is None else _Picture(sharp, windows[0], corner)
     if c is not None and (c.light or c.a.shape[:2] != a.a.shape[:2] or tuple(c.corner) != tuple(a.corner)):
         raise ValueError('sharp= is a finished picture of the same size and place as the two')
     if a.a.shape[:2] != b.a.shape[:2] or tuple(a.corner) != tuple(b.corner):
         raise ValueError(f'the two are not of one size and place: {a.a.shape[1]} x {a.a.shape[0]} px from {tuple(a.corner)} on, and {b.a.shape[1]} x {b.a.shape[0]} from {tuple(b.corner)}')
+    if len(windows) == 1:
+        _same_place(windows[0], inside)
     some, laid = _parts(inside, windows[0])
     if laid is not None and (len(windows) > 1 or laid.shape != windows[0].shape):
         raise ValueError('the mask of a mend lies over the place of one window: give the window that it was made in, shots=w, and ask each window by itself; or give the places as (x, y, r)')
@@ -182,7 +187,9 @@ def nearer(old, new, inside, shots, *, sharp=None, corner=None):
         for at in mine:
             x, y, _ = some[at]
             shot, far = (held[at, v][0] / held[at, v][1] for v in ('near', 'far'))
-            told = _ask(a.cut(ina(at)), b.cut(ina(at)), part[at], shot, far, None if c is None else c.cut(ina(at)))
+            there = np.s_[box[at][0]:box[at][2], box[at][1]:box[at][3]]
+            kept = max((int((p.held_in(there) & part[at]).sum()) for p in (new, sharp) if hasattr(p, 'held_in')), default=0)       # the mend is not there, or not in its shot
+            told = f'the finish held {kept} of its {int(part[at].sum())} px' if kept and kept >= HELD * part[at].sum() else _ask(a.cut(ina(at)), b.cut(ina(at)), part[at], shot, far, None if c is None else c.cut(ina(at)))
             one = {'x': round(float(x)), 'y': round(float(y)), 'plane': int(w.numbers[best[at]])}
             if isinstance(told, str):
                 out[at] = one | {'answer': 'cannot tell', 'why': told}

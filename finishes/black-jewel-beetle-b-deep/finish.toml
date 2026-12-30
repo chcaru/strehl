@@ -161,6 +161,7 @@ what = "The merge's flat green patches on the shield, a shape typed by hand, lai
 kind = ["rule", "hand"]
 changes = "light"
 mark = "toned"
+tone_of = "the merge"       # a flat patch of the merge is toned because it is flat: a mend that brings drawing back there is not
 program = "patches.py"
 reads = ["pink-off.npy", "chosen-laid.png"]
 gives = ["clean-deep.npy", "laid.png", "laid-patches.npy"]
