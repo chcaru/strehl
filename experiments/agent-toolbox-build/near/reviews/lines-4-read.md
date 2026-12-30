@@ -186,3 +186,110 @@ work: 3a, 3c to 3h can be counted now. For the deck:
 My clause in 2b was wrong. Such light lies the other way up than the planes do now, and main refuses it.
 Paste in its place: *"nor light folded before a window was turned and turned back. Light of any other turn is
 refused, as 2a says."*
+
+### The hot px of 1i, where another plane holds a light
+
+Ruled from what the line is for, with the author's count known to me: it FAILED as written, by one figure.
+That stays in the record, and the limit stays 1 of 40.
+
+1i asks one thing: does the call take a hot px for light? A place where another plane holds a small light
+cannot answer that. There "fell and is real" may be true of the place, and the lot was meant to have no such
+truth in it. My words did not say so. So for `fallen` there are two questions, and each gets its own count.
+
+- **1i, second lot.** Paste: *"The hits are planted only where no plane but the hit's own has a quarter of the hit's
+  height within 1 px, in its colour: the count's own words for 'no shot holds it', as in 1e. Seed 20261230;
+  spots are drawn in one order over the window, and the first 40 that meet the rule are taken, on each
+  photograph. The rule and the seed are committed before the draw, and the code of `fallen` is not changed
+  between the two lots. Otherwise as before: at most 1 of 40 each way, in the merges and in the finished
+  pictures. The lot is drawn once. Both lots stand in the record, the first as FAILED."*
+- **The 14 and the 15, by themselves.** Paste: *"Where another plane holds a light, 'fell and is real' or 'added and is
+  real' is right only if `.plane` is within 2 of a plane that holds it and not within 2 of the hit's own.
+  Any other such answer is wrong. None may be."* If one of the failing answers names the hit's own plane, then
+  the call did take a hot px for light, and 1i has failed in earnest, whatever the second lot says.
+- **3e keeps its lot, all 40 hits, as written.** `fold` answers with px and not with a word: what it gives back is
+  what the old merge had there, and that is the hit. A real light of another depth beside it is no excuse.
+
+The page of `fallen` says it in one line: *"real is said of the place and its plane: look at `.plane` before
+you lay the old light back, for what stood there may have been a hot px over a small light of another depth."*
+
+## Line 7: an edge that the shot has not
+
+Added after a person turned a candidate down for blocks at 4324,3228, a place that no line and no blind
+card had named. [edges.py](probes-near2/edges.py), read from the picture lane's kept run, MEASURED.
+
+**The line as it was put to me could not fail there.** It held the new picture to the old one and to "the
+sharp shot through the same finish". But that shot has the same stepped edge at the same px. `Through.run` keeps the
+finish's own px whatever is laid, a mend or a shot, so the reference carries the fault. The blind reader's
+cards show that same shot, so he had nothing to see it by. Leaving out what the old picture had silences the
+place too: over 6 steps and 8 sides not one edge is left there. Held to the light instead, by a rough fit of
+what the finish makes of light, the place has 16 such edges over 25 steps and is second of the 115 mends.
+
+So the reference is the **freed shot**. Paste:
+
+*"**The freed shot** is the sharp shot through the last row of the same finish with nothing held: inside a mend
+each px takes the shot's light, also where `drawn.npy` says yes. A shot that was laid with px held is no
+reference for an edge.*
+
+*"**An edge** is a chain of 8 or more sides that touch. A side lies between two px that touch by a side, in a mend
+or up to 4 px past it. It counts where one colour steps across it by over 10 steps of 255 more than the freed
+shot steps in the same direction anywhere within 1 px. An edge that the old picture had there is counted too, and
+told as 'left'. One that it had not is told as 'new'."*
+
+| Line | | Pass | Main |
+| --- | --- | --- | --- |
+| **7a** | more | the beetle's place 4324,3228, chosen file to candidate: named with at least one edge | no call names one |
+| **7b** | more | on each photograph a square of 11 px, one step at its rim, laid into the freed shot at 40 mended places: named at 38 or more with 25 steps, and at 40 with 40 | to be run |
+| **7c** | not more wrong | the same squares, faded over 8 px: named at 1 of 40 at most | to be run |
+| **7d** | not more wrong | a picture against itself, and the freed shot against itself: none | to be run |
+| **7e** | not more wrong | an edge that the shot has and a mend restores: at 40 mended places on each photograph where no px is held, the mend against the freed shot, with a hard edge of the shot of 25 steps or more in it: an edge is named at 4 at most | to be run |
+| **7f** | told | of the beetle's 115 mends and the scarab's 195: how many have an edge, new and left apart, and how many of their sides lie between a held px and a laid one | to be run |
+
+The 10 steps and 8 sides come from squares planted in the shot at the 115 places: with 25 steps 113 were named,
+with 15 steps 67, faded none. I had seen the place when I chose them.
+
+**Where it belongs: in both, and each does another thing.**
+
+- **`lay`, this round.** It has the held px and the light that was meant for them, so it needs no reference and no
+  threshold. Paste: *"for each mend `lay` tells how many px inside it the finish held, and by how much their light
+  differs from the light that was to be laid, in the root: the middle and the largest. It names the places, the
+  largest first. At 4324,3228 it must speak; where nothing is held it says nothing."* This one **holds the
+  merge**: it is a few lines, and it names the cause.
+- **A judge of its own, next round**, by 7a to 7f, for `lay` cannot see an edge that comes from elsewhere. Its count
+  may FAIL now without holding the merge. `seam` does not stand in for it: it asks only the rim of a mask, in green.
+
+**One thing more holds the merge, in words.** `nearer` with `sharp=` and `fallen` on finished pictures take a shot
+that was laid with px held. Their pages say: *"where the finish held its own px the shot has them too, and this
+call sees no fault there."* In lines 1b, 1e and 3d, lights on held px are told apart. And a deck drawn from now on
+shows the freed shot; the 204 cards that were read say nothing of edges at held px.
+
+# The ten sealed questions, asked once (line 4a)
+
+**FAILED.** The bar was `sharpest` first at 5 of ten and among the first three at 7. MEASURED with `probes-near2/asked-ten.py` as main
+has it, on scratch copies of the two commits:
+
+| | First | Among three |
+| --- | --- | --- |
+| Main, 9bcd11c1f | 1 | 4 |
+| The author's bench, 500e00fc0 | 3 | 6 |
+| Asked for | 5 | 7 |
+
+VERIFIED before the count: `asked.txt` of 500e00fc0 is the frozen one, sha256 cbaf5e99 with Windows line ends. The blob in Git has
+plain ones and reads f97ced68; the text is the same. The sealed file is
+fb404c08f424a669d5bbd0edb6c26a36ff901afabb01321ac39c0852d8aeadb5, as written down before. Main gives the 1 and 4 that it gave
+when the line was set. `sharpest` stands lower than on main at none of the ten. That is a gain, and it is not the line.
+
+**The kinds that missed.** Seven were not first, and four of them not among three. What the words are is MEASURED, whose fault it is is ARGUED.
+
+| Kind | Not first | Not among three | What came first | Whose fault |
+| --- | --- | --- | --- | --- |
+| Lay words for one frame of the stack, and for being sharp | 4 | 3 | `drawing`, `along`, `along`, `sheet` | The words: neither the page nor its ways have them |
+| Is it the shots or the merge that is soft | 2 | 0 | `lost` | Nobody's: `lost` is a fair first answer there |
+| How good can it get from one shot alone | 1 | 1 | `render` | Mostly the search: nearly all its words are small ones, and it weighs words and no sense |
+
+One of the first kind asks for many places at once. At another `sharpest` was third by weight, but its chance was too low
+to be shown, so it counts as not shown. The ways that were added are good sentences, but they speak as one who knows
+stacks speaks.
+
+**The ten are spent as a test.** Their kinds are told here, so a second count on them would measure this page. Their text stays
+sealed. If the ways are worked on again, another ten are written by somebody who has not read the new ways, before they
+are frozen. No line is moved, and this round's 4a is told as failed. I did not check 4c.

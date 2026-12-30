@@ -48,3 +48,5 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-29,tb-wholejobs4 (rounds four and five),toolbox build,,,,experiments/agent-toolbox-build/whole-jobs-2/README.md
 2026-12-29,tb-review-wholejobs4 (round five),review,500,24,0.11,experiments/agent-toolbox-build/whole-jobs-2/reviews/review-wholejobs4.md
 2026-12-29,qf-mends2 (the clean run),picture work,730,11,,experiments/quality-fixes-2026-12-18/qf-mends2/README.md
+2026-12-29,tb-near3 (round four),toolbox build,687,20,0.35,experiments/agent-toolbox-build/near/README.md
+2026-12-29,tb-lines4-read (review of round four),review,,,,experiments/agent-toolbox-build/near/reviews/review-near3.md
