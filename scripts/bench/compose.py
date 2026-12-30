@@ -148,12 +148,12 @@ class Composition:
         could not be drawn is refused, and nothing of it is written."""
         with _alone(self.folder):
             d = self._read()
-            before = self._wrong(d)
+            before, off = self._wrong(d), steps.switched_off(self._stand(d))
             yield d
             for name, why in self._wrong(d).items():
                 if name not in before:
                     raise ValueError(f'{name!r}: {why}. Nothing was changed')
-            if why := steps.refused(self.S, self._stand(d)):        # a page takes no step back that the photograph would not let go of
+            if why := steps.refused(self.S, self._stand(d), off):   # a page takes no step back that the photograph would not let go of
                 from .history import Refused
                 raise Refused(f'{why[1]}. On the page {why[0]!r} was not switched off, and nothing was changed')
             ph.write(self.file, d)
@@ -179,6 +179,10 @@ class Composition:
         if its is not None and not isinstance(its, steps.Steps):
             raise TypeError(f'after the name come the steps of the photograph, S.steps(), not {type(its).__name__}. Everything else is laid by '
                             'c.pane(...)')
+        if 'frame' not in self.S.state:
+            # The first picture that is made would take the cut from its person's settings, and the page would have its size by then.
+            from .develop import persons
+            persons(self.S)
         if its is not None and page is None and not self._setting('page', None):
             # A dot of the page for each pixel, as an export has them.
             W, H = self.S.frame.size if self.S.frame else self.S.size
@@ -927,6 +931,8 @@ class Composition:
             f'{n} {word if n == 1 else more}' for n, word, more in (
                 (many('picture'), 'picture', 'pictures'), (many('words'), 'pane of words', 'panes of words'),
                 (many('pen'), 'drawing', 'drawings'), (many('bar'), 'size bar', 'size bars')) if n) + '.']
+        if why := steps.barred(self.S, stands):
+            return f'{out[0]}\n  It cannot be drawn: {why}'
         for name, p in on.items():
             if steps.is_step(p):
                 out.append(f'  {steps.spoken(self, name, p)}.')

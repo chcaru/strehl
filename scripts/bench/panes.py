@@ -43,10 +43,11 @@ def panes(file):
         p.against(c)                                     # what differs from the page, layer by layer, and whose change it was
     Gives:
         - a list of layers, the lowest first. Each has .name, .group (the folder it lies in, or None), .box (left, top, width and
-          height, in mm), .place (the same four in dots), .dots ([y, x, red green blue cover], codes: down first, then across), .hidden,
-          .opacity, .odd (what this reader does not draw), and from the file's table .what (what it is, in words), .source (where its
-          words come from) and .note. p['a name'] is one of them; p.flat() is the flat picture inside; p.lost says whether the table is
-          gone; p.against(c) lists what differs from a page, and needs that page.
+          height, in mm), .place (the same four in dots), .dots ([y, x, red green blue cover], codes: down first, then across),
+          .hidden, .opacity, .odd (what else changes how it looks, and this reader does not draw: effects, a mask), and from the
+          file's table .what (what it is, in words), .source (where its words come from) and .note. p['a name'] is one of them;
+          p.flat() is the flat picture inside; p.lost says whether the table is gone; p.against(c) lists what differs from a page,
+          and needs that page.
         - The sources, a list for each layer. 'seen': an agent read the word off the picture, and no person has checked it; on the page
           a small ring follows the word. 'open': nobody has said yet, so the word is a question; on the page it is amber, in a frame.
           'record: which' names the paper that says it, 'given: by whom' the person. Empty: the file says no source, as for a title, a
@@ -61,9 +62,10 @@ def panes(file):
           width and height in dots of all that covers anything, "box" the same in mm. "sha" is the SHA-256 of the text 'height width
           bytes', as '34 475 2' (bytes of one value, 1 at 8 bits), and then of the dots in that place, row by row, red green blue cover, the low byte
           first, all four 0 where nothing is covered. It changes when one dot does.
-        - The rest of the table: "said", sentences on the whole file; "bits" of a value; "dots a mm"; "size" of the drawing and "page",
-          the page itself, in mm; "view", how far it is pulled apart, turned and tilted; "sheets", which panes lie on which sheet, and
-          by which six numbers ("way") a place of the page goes to one of the drawing; "form", the number of this way of writing.
+        - The rest of the table: "said", sentences on the whole file; "bits" of a value; "dots a mm"; "size" of the drawing and
+          "page", the page itself, in mm; "flat", the number of the flat picture, made as "sha" is but of red green blue; "view",
+          how far it is pulled apart, turned and tilted; "sheets", which panes lie on which sheet, and by which six numbers ("way")
+          a place of the page goes to one of the drawing; "form", the number of this way of writing.
         - A step is one change that somebody made to the photograph, kept in its history; a page made with S.steps() has a layer for
           each. To hide or take out a layer changes the pile and not the flat picture in the file, and never the photograph: a step
           stays done. The marks of the photograph are what was done to its light, as 'drawn' or 'mixed'; none means that nobody said
@@ -73,8 +75,10 @@ def panes(file):
           not typed anew.
     Costs: a second. The dots of a layer are read when they are asked for; a source, or p on the screen, reads each layer once.
         .against draws the page once.
-    Cannot: read colours other than red, green and blue of 8 or 16 bits. It draws no mask, no effect and no way of blending: .odd names
-        them. A layer that was renamed and moved as well is told as one that is gone and one that is new.
+    Cannot: read colours other than red, green and blue of 8 or 16 bits. It draws no mask, no effect, no filling and no way of
+        blending: .odd names them, and .against tells them. What it does not know in a layer it names by its four letters. .against
+        sees neither another profile of colours nor another number of dots an inch, nor what a program keeps outside the layers. A
+        layer that was renamed and moved as well is told as one that is gone and one that is new.
         An editor: UNTRIED. Nobody has opened such a file in a program with layers yet, so nobody knows which of them show the table
         or keep it when they save. psd-tools 1.29.0 has read the names, the table and the layers of 16 bits, Pillow the layers of
         8 bits, Pillow and ffmpeg the flat pictures; a .psb was read by nothing but this bench.
@@ -210,7 +214,8 @@ class Differs(list):
     """What p.against(c) found, a sentence each. Empty: nothing differs."""
 
     def __repr__(self):
-        return '\n'.join(self) if self else 'Nothing differs.'
+        return '\n'.join(self) if self else 'Nothing differs of what this reader knows: names, folders, order, places and dots, what is hidden or shows in part, ' \
+            'effects, masks and ways of blending, and the flat picture.'
 
 
 # ---- written -----------------------------------------------------------------------------------------------
@@ -255,6 +260,14 @@ def _known(x, y, a):
     return sha.hexdigest(), [x + x0, y + y0, x1 - x0, y1 - y0]
 
 
+def _number(a):
+    """The flat picture's dots by a number."""
+    sha = hashlib.sha256(f'{a.shape[0]} {a.shape[1]} {a.dtype.itemsize}'.encode())
+    for top in range(0, len(a), 256):
+        sha.update(np.ascontiguousarray(a[top:top + 256]).tobytes())
+    return sha.hexdigest()
+
+
 def write(part, page, drawing, k, bits, big):
     """The file, and what there is to say of it: its size in words, and lines."""
     from . import vector
@@ -285,11 +298,11 @@ def write(part, page, drawing, k, bits, big):
 
     def xmp():
         table = {'form': FORM, 'bits': bits, 'dots a mm': k, 'view': {'apart': view[0], 'turn': view[1], 'tilt': view[2]},
-                 'size': list(drawing.size), 'page': list(page.size), 'said': said, 'layers': rows,
+                 'size': list(drawing.size), 'page': list(page.size), 'flat': _number(flat), 'said': said, 'layers': rows,
                  'sheets': [{'name': n, 'panes': some, 'way': list(drawing.ways[n]) if drawing.ways else [1, 0, 0, 0, 1, 0]} for n, some in drawing.sheets]}
         return (f'<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
                 f'<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:strehl="{SPACE}">'
-                f'<dc:title><rdf:Alt><rdf:li xml:lang="x-default">{escape(page.name)}</rdf:li></rdf:Alt></dc:title>'
+                f'<dc:title><rdf:Alt><rdf:li xml:lang="x-default">{escape(_no_path(page.name))}</rdf:li></rdf:Alt></dc:title>'
                 f'<dc:description><rdf:Alt><rdf:li xml:lang="x-default">{escape(" ".join(said))}</rdf:li></rdf:Alt></dc:description>'
                 f'<strehl:layers>{escape(json.dumps(table))}</strehl:layers></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>').encode()
     with tempfile.NamedTemporaryFile(prefix='layers-', suffix='.part', dir=part.parent) as spare:
@@ -298,6 +311,9 @@ def write(part, page, drawing, k, bits, big):
     off = [n for n, p in stands.items() if p.get('off')]
     about += [f'  not in the file, for it is off: {", ".join(map(repr, off))}'] if off else []
     about += [f'  {line}' for line in said]
+    telling = [r['name'] for r in rows if _no_path(r['name']) != r['name'] or 'a file of this PC' in ' '.join(r['text'])]
+    if telling:
+        about.append(f'  Look: the name or the words of {", ".join(map(repr, telling))} tell where something lies on this PC, and the layer shows them so.')
     about.append('  Read the names and the words before you send it: they are in the file as they were typed.')
     return f'{W} x {H} dots of {bits} bits, {len(rows)} layers', about
 
@@ -310,7 +326,7 @@ def _row(one, stands, sha, place, k):
     drawn = [m.text for sheet in one.marks for m in (sheet.marks if isinstance(sheet, mk.Sheet) else [sheet]) if isinstance(m, mk.Words)]
     if p is None:
         return row | {'what': {apart.GROUND: 'the colour of the page', apart.FRAMES: 'the edges of the sheets',
-                               apart.TIES: 'what belongs together, and the name of each sheet'}[one.name], 'text': drawn}
+                               apart.TIES: 'what belongs together, and the name of each sheet'}[one.name], 'text': [_no_path(w) for w in drawn]}
     words = [t for _, t, _, _ in laid.worded({'': p})] or drawn         # as typed; or, of a size bar and the list of sources, as drawn
     note = []
     if steps.is_step(p):
@@ -320,7 +336,8 @@ def _row(one, stands, sha, place, k):
     light = [n for n, q in stands.items() if q['kind'] == 'pen' and q.get('on') == one.name and not q.get('off') and not steps.is_step(p)
              and any(m['mark'] == 'behind' and not m.get('off') for m in q['marks'].values())]
     note += [f'the light that {n!r} changes is baked into this layer, and moves with it' for n in light]
-    return row | {'what': apart.what(p), 'kind': p['kind'], 'source': apart.sources(p), 'text': words, 'note': '; '.join(note)}
+    return row | {'what': _no_path(apart.what(p)), 'kind': p['kind'], 'source': [_no_path(w) for w in apart.sources(p)], 'text': [_no_path(w) for w in words],
+                  'note': _no_path('; '.join(note))}
 
 
 def _said(page, stands):
@@ -335,9 +352,17 @@ def _said(page, stands):
     return [_no_path(line) for line in said]
 
 
+_BEGINS = r"""(?<![^\s'"(\[=:,;])"""                 # where a word begins
+_PATH = re.compile(
+    rf"""(?:file:/+(?:[A-Za-z]:)?|(?<![A-Za-z])[A-Za-z]:(?=[\\/])|\\\\(?=[^\s\\])|{_BEGINS}(?:~|%\w+%|\$\w+)(?=[\\/])|{_BEGINS}(?=/[^\s/]+/)|{_BEGINS}(?=[^\s\\/'",;:=]+\\\S))"""
+    # Then its folders, whose names may have spaces and commas, and its last part: to the last dot with an ending, or as far as the words go.
+    r"""[\\/]*(?:[^\\/:*?"<>|\r\n]+[\\/]+)*(?:[^\\/:*?"<>|\r\n,;']*\.\w{1,8}(?!\w)|[^\\/:*?"<>|\r\n,;']*)""")
+
+
 def _no_path(line):
-    """A file goes to others: what tells where something lies on this PC does not go along."""
-    return re.sub(r"(?:[A-Za-z]:[\\/]|\\\\|/(?=[^\s/]+/))[^\s'\",;]*", 'a file of this PC', line)
+    """A file goes to others: what tells where something lies on this PC does not go along. Rather a word too many is left out than a folder's
+    name left in."""
+    return _PATH.sub('a file of this PC', line)
 
 
 # ---- held against a page -----------------------------------------------------------------------------------
@@ -372,11 +397,25 @@ def _differs(p, c):
     theirs = []
     for q, (sha, place) in zip(p, p._are):
         theirs.append({'name': q.name, 'group': q.group, 'sha': sha, 'place': place, 'pane': q})
+    try:
+        flat = _number(p.flat())
+    except ValueError as why:
+        flat, unread = None, str(why)
     if not table:
         # Whose change it was nobody can tell then: the file is held against the page as it stands.
-        return out + _between(mine, theirs, 'Against the page, ')
-    then = table['layers']
-    return out + _between(then, theirs, 'In the file, ') + _between(then, mine, 'The page has changed since: ')
+        here = c._dots(drawing, k)
+        out += _between(mine, theirs, 'Against the page, ')
+        then = _number(here if p.bits == 16 else _eight(here))
+    else:
+        out += _between(table['layers'], theirs, 'In the file, ') + _between(table['layers'], mine, 'The page has changed since: ')
+        then = table.get('flat')
+    if flat is None:
+        out.append(f'nobody can say whether the flat picture was changed: {unread}')
+    elif then is None:
+        out.append('nobody can say whether the flat picture was changed: the table does not tell what it was')
+    elif flat != then:
+        out.append(f'{"In the file" if table else "Against the page"}, the flat picture has other dots')
+    return out
 
 
 def _between(old, new, begin):

@@ -324,6 +324,27 @@ class Flat(Of):
             np.testing.assert_array_equal(deeper.dots[..., 3] > 0, there[cut])
             np.testing.assert_array_equal(deeper.dots[..., :3][there[cut]], R[1][cut][there[cut]])
 
+    def test_the_first_page_is_cut_as_its_person_cut_the_photograph(self):
+        with self.photograph('one', 0) as (S, folder):
+            file = folder / 'master.strehl-edits.json'
+            now = json.loads(file.read_text('utf-8'))
+            # The upright 600 x 900 lies as 900 x 600: this is x 120 to 480 and y 90 to 720 of the upright one.
+            now['crop'] = {'min': [.2, .2], 'max': [.9, .8], 'angle_deg': 0.0}
+            file.write_text(json.dumps(now), 'utf-8')
+            S = quiet(pages.opened)[0]
+            self.assertNotIn('frame', S.state)
+            c, said = quiet(lambda: compose_call(S, 'the first', page=(100, 175)))
+            self.assertIn("taken from its person's settings", said)
+            self.assertEqual(tuple(S.frame.crop), (120, 90, 360, 630))
+            quiet(h.record, S, {'exposure': -.3}, name='deeper')
+        other = pages.copied(folder.parent, self.store())
+        with pages.at(other):
+            S = quiet(pages.opened)[0]
+            c = self.page(S)
+            a = quiet(c.picture)[0]
+            self.assertEqual(a.shape, (360, 630, 3))                        # as the desktop has it: such a crop lies as the file does
+            np.testing.assert_array_equal(a, exported(pages.copied(folder.parent, self.store()), frame={'crop': [120, 90, 360, 630], 'turn': 90}))
+
     def test_under_a_frame(self):
         with self.photograph('one') as (S, folder):
             frame = {'crop': (40, 60, 500, 700), 'turn': 90}
@@ -529,6 +550,38 @@ class Unhealthy(Of):
             now['regions'][0]['adjustments']['exposure'] = .4
             pages.person(S, 'step', settings=now)
             self.assertIn('rests on', self.refused(quiet(pages.opened)[0], folder, 'a region', 1))
+
+    def test_a_hold_that_came_after_a_step_was_switched_off(self):
+        """The page opens all the same, and can be put right step by step; another step still asks the photograph."""
+        with self.photograph('one') as (S, folder):
+            c = self.page(S)
+            for n in ('calm skin', 'dim spot'):
+                quiet(c.pane, n, None)
+            quiet(pages.person, S, 'hold', place=h._place(S, (300, 620, 20, 20)), name='the skin')
+            quiet(pages.person, S, 'hold', place=h._place(S, (440, 320, 10, 10)), name='the spot')
+            S = quiet(pages.opened)[0]
+            c = quiet(lambda: compose_call(S, 'how it was made'))[0]
+            quiet(c.pane, 'word', 'a word', box=(1, 1))
+            quiet(c.pane, 'word', None)
+            with self.assertRaisesRegex(h.Refused, "holds.*'deeper' was not switched off"):
+                c.pane('deeper', None)
+            self.assertRegex(repr(c), r'holds.*S\.steps\(\)')
+            with self.assertRaisesRegex(h.Refused, 'holds.*S.steps'):              # it cannot be drawn so, and says how it is put right
+                quiet(c.picture)
+            c = self.page(S)
+            np.testing.assert_array_equal(quiet(c.picture)[0], exported(pages.copied(folder.parent, self.store())))
+
+    def test_an_old_refusal_does_not_stand_in_the_way_of_another_step(self):
+        with self.photograph('two') as (S, folder):
+            c = self.page(S)
+            quiet(c.pane, 'over the edge', None)
+            x, y, w, high = pages.BOX['over the edge']
+            quiet(pages.person, S, 'hold', place=h._place(S, (x + 90, y + 60, 10, 10)), name='the edge')
+            S = quiet(pages.opened)[0]
+            c = quiet(lambda: compose_call(S, 'how it was made'))[0]
+            quiet(c.pane, 'a pit', None)                                            # far from what is held
+            with self.assertRaisesRegex(h.Refused, "'deeper' was not switched off"):
+                c.pane('deeper', None)
 
     def test_what_would_not_fit_without_a_step(self):
         some = lambda a: [REGION | {'id': f'{a}{i}', 'name': f'{a}{i}'} for i in range(70)]             # Strehl takes 128 at most
@@ -1134,6 +1187,23 @@ class Merges(Of):
             np.testing.assert_array_equal(kept[names[0]][1], without)
         c = quiet(lambda: compose_call(S, 'nobody', S.steps(merges=['nobody-knows', on])))[0]
         self.assertRegex(repr(c), "'merge: nobody-knows' is .*nobody knows with which switches")
+
+    def test_no_folder_of_this_pc_stands_in_a_layered_file(self):
+        """The record of a render names a file, in a folder with a space."""
+        store = self.store()
+        with pages.at(store):
+            S = quiet(bench.stack, 'made')[0]
+            note = Path(S.master).parent / 'run.json'
+            kept = json.loads(note.read_text('utf-8')) if note.is_file() else {}
+            kept |= {'master_sha256': bench.photograph.fingerprint(S.master), 'set': {'STREHL_GLINT_LAYER': 'off', 'STREHL_MADE_UP': r'C:\Odd Users\my maps\x.tif'}}
+            note.write_text(json.dumps(kept), 'utf-8')
+            on = bench.photograph.label(S.master, S)
+            c = quiet(lambda: compose_call(S, 'merges', S.steps(merges=[on])))[0]
+            f = quiet(c.write, Path(HOME.name) / 'merges.psd')[0]
+            what = next(r['what'] for r in quiet(bench.panes, f)[0].table['layers'] if r['name'].startswith('merge'))
+            self.assertIn('STREHL_GLINT_LAYER=off', what)
+            for word in ('Odd Users', 'my maps', 'x.tif'):
+                self.assertNotIn(word.encode(), f.read_bytes())
 
     def test_a_switch_of_the_merge(self):
         store = self.store()

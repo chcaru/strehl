@@ -19,6 +19,15 @@ LIMIT = 30000                                       # dots a side of a .psd; a .
 OPEN, SHUT, END = 1, 2, 3                           # a folder's own record, and the one that closes it from below
 LONG = {b'LMsk', b'Lr16', b'Lr32', b'Layr', b'Mt16', b'Mt32', b'Mtrn', b'Alph', b'FMsk', b'lnk2', b'FEid', b'FXid', b'PxSD'}
 
+# What a program may write into the record of a layer beside its dots, and what each does to what is seen, in words.
+CHANGES = {**dict.fromkeys((b'lrFX', b'lfx2', b'lmfx', b'lfxs'), 'it has effects'),
+           **dict.fromkeys((b'vmsk', b'vsms'), 'it has a mask of lines'),
+           **dict.fromkeys((b'SoCo', b'GdFl', b'PtFl'), 'it is filled with a colour or a pattern by the program that shows it'),
+           **dict.fromkeys((b'brit', b'levl', b'curv', b'expA', b'vibA', b'hue ', b'hue2', b'blnc', b'blwh', b'phfl', b'mixr', b'clrL', b'nvrt', b'post',
+                            b'thrs', b'grdm', b'selc', b'CgEd'), 'it changes the light of what lies under it')}
+# And what changes nothing that is seen in a layer without effects and masks: names and numbers of layers, locks, marks in a list, dates.
+SILENT = {b'luni', b'lnsr', b'lyid', b'lyvr', b'clbl', b'infx', b'tsly', b'lmgm', b'vmgm', b'lspf', b'lclr', b'fxrp', b'shmd', b'lsct', b'lsdk', b'cinf'}
+
 
 class Layer(NamedTuple):
     """A layer to be written: `dots`, a function that gives its left and top dot and [h, w, red green blue cover] of 8 or 16 bits; or a
@@ -353,7 +362,8 @@ def _layers(r, path, bits, big, stop):
         n = r.get('I')
         odd += ['it has a mask'] if n else []
         r.skip(n)
-        r.skip(r.get('I'))
+        ranges = r.take(r.get('I'))
+        odd += ['it is mixed in by brightness'] if ranges != (b'\0\0\xff\xff' * len(ranges))[:len(ranges)] else []
         n = r.get('B')
         name = r.take(n).decode('mac_roman')
         r.skip(-(n + 1) % 4)
@@ -366,10 +376,18 @@ def _layers(r, path, bits, big, stop):
             data = r.take(n)
             if key == b'luni' and n >= 4:
                 name = data[4:4 + 2 * struct.unpack('>I', data[:4])[0]].decode('utf-16-be', 'replace').rstrip('\0')
-            elif key == b'lsct' and n >= 4:
+            elif key in (b'lsct', b'lsdk') and n >= 4:
                 folder = struct.unpack('>I', data[:4])[0]
-            elif key in (b'lrFX', b'lfx2'):
-                odd.append('it has effects')
+            elif key == b'iOpa' and n:
+                odd += [f'only {100 * data[0] / 255:.0f} in 100 of its own dots show'] if data[0] < 255 else []
+            elif key == b'knko' and n:
+                odd += ['it makes a hole in what lies under it'] if data[0] else []
+            elif key == b'brst':
+                odd += ['it leaves out some of its colours'] if data else []
+            elif key in CHANGES:
+                odd += [CHANGES[key]] if CHANGES[key] not in odd else []
+            elif key not in SILENT:
+                odd.append(f'it holds something that this reader does not know, {key.decode("ascii", "replace")!r}')
         if r.tell() > end:
             raise ValueError('its list of layers is broken')
         r.skip(end - r.tell())
@@ -405,5 +423,6 @@ def _in_folders(records):
             one.hidden = one.hidden or any(f.hidden for f in round_)
             for f in round_:
                 one.opacity *= f.opacity
+                one.odd = one.odd + [f'of its folder {f.name!r}: {word}' for word in f.odd]
             out.append(one)
     return out[::-1]

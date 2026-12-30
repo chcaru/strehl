@@ -171,6 +171,30 @@ Two faults of the script, and none of the bench: its first references were made 
 history, and its first run at full size stood on the finished picture. That run was stopped by its author after line A
 and before line B, and was made again on the true master. Line A had held there too, 0 pixels off.
 
+## What an independent reviewer found, and its mends
+
+Four faults, all measured by the reviewer's probes on 6701e7cdf. None of them changes a photograph. Each has a test that
+failed on that code, author-run, and holds now.
+
+- **A page could not be opened any more** where its person held the place of a step that was switched off on it
+  before. Each opening asked `undo` for every step that was off. It asks now only when a further step is switched
+  off. Such a page opens, says that it cannot be drawn so and why, and `compose(S, its name, S.steps())` puts it right.
+- **A folder's name could leave in a layered file:** the switches of a render went into the table as they stood, and
+  the guard stopped at the first space. It runs over every row of the table now, and takes names with spaces, shares,
+  `~` and paths without a drive. It takes a word too many rather than one too few. A name or words that somebody typed on
+  the page stay as they were typed, for they are drawn; the call says which of them tell of a folder. A render that is
+  laid as a sheet is called by its label, which is the name of its folder where the file is called `master`.
+- **The first page of a photograph with a crop in its person's settings was uncut,** and said nothing. The cut is read
+  before the page takes its size, and is told.
+- **`against` said that nothing differs** where an editor had changed how a layer is filled, its newer effects or its
+  mask of lines, had made it act on what lies under it, or had changed the flat picture alone. All are named now, on a
+  layer and on its folder, and whatever this reader does not know is named by its four letters. The table has the number
+  of the flat picture. When nothing is found, the call says what it looked at; the page says what it does not see.
+
+The reviewer also found that the miss of H's twin, below, lies in how it was measured: the other program stretches 2,141
+dots to 2,142, and drawn at the exact scale the plate is .000278 off, where .0005 is allowed. And that psd-tools reads
+the `.psb` and 16 bits with all dots equal. Both by the reviewer, not run here. The line stays written as it was counted.
+
 ## Line K, counted by others
 
 **MET with an independent reader of the format (psd-tools 1.29.0), by an agent; that an image editor opens the

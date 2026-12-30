@@ -598,6 +598,65 @@ class Changed(unittest.TestCase):
         for words in ('no person has checked them', 'pit: a list of parts', 'open: species?'):
             self.assertIn(words, ' '.join(rows['sources']['text']))
 
+    def planted(self, name, *blocks, ranges=b'', bits=16):
+        """What `.against` says of the plate once an editor's blocks stand in the record of a layer or a folder: (the layers, the lines)."""
+        Changed.many += 1
+        real, words, f = psd._block, name.encode('utf-16-be'), Path(HOME.name) / f'planted-{Changed.many}.psd'
+
+        def block(key, data):
+            is_it = key == b'luni' and data[4:4 + 2 * struct.unpack('>I', data[:4])[0]] == words
+            return real(key, data) + (b''.join(real(k, d) for k, d in blocks) if is_it else b'')
+
+        def pack(form, *v):
+            return struct.pack('>III', v[0] + len(ranges), 0, len(ranges)) + ranges if form == '>III' and ranges else struct.pack(form, *v)
+        with mock.patch.object(psd, '_block', block), mock.patch.object(psd, 'struct', mock.Mock(wraps=struct, pack=pack)):
+            quiet(page('plate').write, f, bits=bits)
+        p = quiet(bench.panes, f)[0]
+        return p, list(quiet(p.against, page('plate'))[0])
+
+    def test_what_an_editor_does_beside_the_dots(self):
+        """Each of these leaves name, place and dots as they were, and changes what is seen."""
+        four, name = bytes(4), 'mirror'
+        for key, data, word in ((b'iOpa', b'\x80\0\0\0', 'only 50 in 100'), (b'lmfx', four, 'effects'), (b'lfxs', four, 'effects'), (b'lfx2', four, 'effects'),
+                                (b'vmsk', four * 2, 'mask'), (b'vsms', four * 2, 'mask'), (b'levl', four, 'light of what lies under it'),
+                                (b'curv', four, 'light of what lies under it'), (b'hue2', four, 'light of what lies under it'),
+                                (b'SoCo', four, 'filled'), (b'knko', b'\1\0\0\0', 'hole'), (b'brst', b'\0\0\0\1', 'colours'), (b'zzzz', four, "'zzzz'")):
+            with self.subTest(key=key):
+                p, said = self.planted(name, (key, data))
+                self.assertEqual(len(said), 1, said)
+                self.assertRegex(said[0], f"^In the file, '{name}': .*{word}")
+                self.assertIn(word, repr(p[name]))
+        with self.subTest('what an editor writes of itself changes nothing'):
+            plain = (b'iOpa', b'\xff\0\0\0'), (b'knko', four), (b'brst', b''), (b'lyid', b'\0\0\0\7'), (b'clbl', b'\1\0\0\0'), (b'lclr', four * 2)
+            self.assertEqual(self.planted(name, *plain, ranges=b'\0\0\xff\xff' * 10)[1], [])
+        with self.subTest('it is mixed by brightness'):
+            said = self.planted(name, ranges=b'\0\0\xff\xff' * 9 + b'\x20\x20\xff\xff')[1]
+            self.assertTrue(said and all('brightness' in line for line in said), said)
+        with self.subTest('a folder'):
+            folder = page('plate') and next(q.group for q in quiet(bench.panes, file('plate'))[0] if q.group)
+            p, said = self.planted(folder, (b'lmfx', four))
+            inside = [q.name for q in p if q.group == folder]
+            self.assertEqual(len(said), len(inside), said)
+            self.assertTrue(all('effects' in line and repr(folder) in line for line in said), said)
+
+    def test_the_flat_picture_alone_was_changed(self):
+        for bits in (16, 8):
+            for xmp in (None, b''):
+                with self.subTest(bits=bits, table=xmp is None):
+                    got = strange(file('plate', bits=bits))
+                    flat = got['flat'].copy()
+                    self.assertEqual(self.held(got['layers'], got | {'flat': flat}, xmp=xmp), [])
+                    flat[7, 9, 1] ^= 1
+                    said = self.held(got['layers'], got | {'flat': flat}, xmp=xmp)
+                    self.assertEqual(len(said), 1, said)
+                    self.assertRegex(said[0], '^(In the file|Against the page), the flat picture has other dots')
+
+    def test_a_table_that_does_not_know_the_flat_picture_says_so(self):
+        got = strange(file('plate'))
+        xmp = re.sub(rb'"flat": "[0-9a-f]{64}"', b'"flat": null', got['xmp'])
+        self.assertNotEqual(xmp, got['xmp'])
+        self.assertRegex(' '.join(self.held(got['layers'], got, xmp=xmp)), 'nobody can say whether the flat picture')
+
     def test_the_number_of_a_layer_is_what_the_page_says(self):
         """`sha` and `place` by the words of the page of panes, from what the strange reader reads."""
         for name, bits in (('plate', 16), ('plate', 8), ('pale', 16)):
@@ -732,6 +791,34 @@ class Told(unittest.TestCase):
             f, said = quiet(c.write, Path(HOME.name) / 'planted.psd')
             self.assertIn(str(home), self.searched(f, words))
             self.assertIn('inner', said)
+
+    def test_no_folder_of_this_pc_goes_along(self):
+        """In what the file says of a layer, also where a folder's name has a space."""
+        own_store(self)
+        there = r'C:\Odd Users\Zq Verborgen\my maps\x y.tif'
+        c = quiet(pages.begun, 'pale')[0]
+        quiet(c.pane, 'paper', 'a paper', box=(2, 2), source=f'record: {there}, page 3')
+        words = ['Odd Users', 'Zq Verborgen', 'my maps', 'x y.tif']
+        f = quiet(c.write, Path(HOME.name) / 'no-folder.psd')[0]
+        self.assertEqual(self.searched(f, words), [])
+        p = quiet(bench.panes, f)[0]
+        self.assertEqual(p['paper'].source, ['record: a file of this PC, page 3'])
+        with mock.patch.object(panes, '_no_path', lambda line: line):              # the search finds it where it is
+            self.assertEqual(self.searched(quiet(c.write, Path(HOME.name) / 'a-folder.psd')[0], words), sorted(words))
+
+    def test_what_is_a_path(self):
+        gone = 'a file of this PC'
+        for line, want in ((r'C:\a b\c d\e f.tif', gone), (r"made with X=C:\a b\Bob's, old\e.tif, Y=2", f'made with X={gone}, Y=2'), ('D:/a b/c.tif', gone),
+                           (r'"\\server\my share\x.tif" is one', f'"{gone}" is one'), ('/home/a b/c.txt', gone), ('see /home/me/c.txt', f'see {gone}'),
+                           (r'%USERPROFILE%\My Pictures\a.tif', gone), (r'~\My Pictures\a.tif', gone), (r'photo b\x.tif', None), ('file:///C:/a%20b/c.tif', gone),
+                           (r'C:\\a b\\c.tif', gone), (r'C:\only a folder', gone)):
+            with self.subTest(line):
+                got = panes._no_path(line)
+                self.assertNotRegex(got, r'[\\]|a b|My P|share|home|only')
+                if want:
+                    self.assertEqual(got, want)
+        for line in ('drawn/mixed', '3 of 4, 1/2 mm', 'by hand and/or by rule', 'light: a mix of two', "its person's word", 'https is no file'):
+            self.assertEqual(panes._no_path(line), line)
 
     def test_what_is_off_is_not_in_it(self):
         own_store(self)

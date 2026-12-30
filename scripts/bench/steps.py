@@ -196,7 +196,7 @@ def late(S, without):
     from . import history
     if not without:
         return []
-    settings(S, None, without)
+    _still(S, None, without)
     on = _report(S)[0]['steps_on']
     key = tuple(n for n in on if n not in without), tuple(n for n in on if n in without)
     return [history._late(n, of) for n, of in S._without[key][1]]
@@ -234,10 +234,31 @@ def _state(S, upto, want, said=()):
     return got, old
 
 
+def _still(S, upto, without):
+    """The settings of a sheet. A step that could be switched off once may be held by now: then the page says how it is put right."""
+    from . import history
+    try:
+        return settings(S, upto, without)
+    except history.Refused as why:
+        raise history.Refused(f'{str(why).rstrip(".")}. This page has {history._list(without)} switched off since before that, and cannot be '
+                              'drawn so any more. compose(S, its name, S.steps()) switches every step on again') from None
+
+
+def barred(S, stands):
+    """Why a page cannot be drawn with the steps that are off on it, in words, or None."""
+    from . import history
+    off = switched_off(stands)
+    try:
+        _ = off and _still(S, None, off)
+    except history.Refused as why:
+        return str(why)
+    return None
+
+
 def picture(S, of):
     """The photograph as a sheet has it."""
     from .develop import Picture
-    return Picture(S, settings(S, of['upto'], of.get('without', ())), master=str(S._find(of['render'])) if of.get('render') else None, full=True)
+    return Picture(S, _still(S, of['upto'], of.get('without', ())), master=str(S._find(of['render'])) if of.get('render') else None, full=True)
 
 
 # ---- what is handed out --------------------------------------------------------------------------------------
@@ -361,7 +382,8 @@ def _switches(master):
     note = ph.read(master.parent / 'run.json') or {}
     if note.get('master_sha256') != ph.fingerprint(master) or 'set' not in note:
         return 'nobody knows with which switches it was made: no record lies beside it'
-    return 'made with ' + (', '.join(f'{k}={v}' for k, v in note['set'].items()) or 'no switch of its own')
+    from . import _no_path
+    return 'made with ' + (', '.join(f'{k}={_no_path(v)}' for k, v in note['set'].items()) or 'no switch of its own')
 
 
 # ---- on a page -------------------------------------------------------------------------------------------
@@ -396,20 +418,32 @@ def resolved(stands):
     return {name: stands[name] for name in (next(rows) if n in slots else n for n in stands)}
 
 
-def refused(S, stands):
-    """Why the steps that are switched off on a page cannot be: what the real undo would say. (the sheet, its words), or None."""
+def refused(S, stands, before=()):
+    """Why the steps that are switched off on a page cannot be: what the real undo would say. (the sheet, its words), or None. Of those that
+    were off `before` nothing is asked: a hold that came later must not keep a page from being opened, and put right."""
     from . import history
     off = switched_off(stands)
-    if not off:
+    new = [n for n in off if n not in before]
+    if not new:
         return None
-    try:
-        settings(S, None, off)
-    except history.Refused as why:
-        for name, p in stands.items():
-            if is_step(p) and set(p['of']['ns']) & set(off) and (p['of']['person'] or len(off) == len(p['of']['ns'])):
-                return name, str(why)
-        return next(n for n, p in stands.items() if is_step(p) and set(p['of']['ns']) & set(off)), str(why)
-    return None
+
+    def told(some):
+        try:
+            settings(S, None, some)
+        except history.Refused as why:
+            return str(why)
+        return None
+    why = told(off)
+    if why is None:
+        return None
+    sheets = [(name, set(p['of']['ns']) & set(new), p['of']) for name, p in stands.items() if is_step(p) and set(p['of']['ns']) & set(new)]
+    if any(n in before for n in off) and told([n for n in off if n in before]):
+        # What was off before is refused by now, whatever comes to it: so the new ones are asked by themselves.
+        return next(((name, word) for name, some, _ in sheets if (word := told([n for n in off if n in some]))), None)
+    for name, _, of in sheets:
+        if of['person'] or len(off) == len(of['ns']):
+            return name, why
+    return sheets[0][0], why
 
 
 def since(S, stands):
