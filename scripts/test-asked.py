@@ -4,9 +4,11 @@
 """
 import contextlib
 import io
+import itertools
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -109,11 +111,18 @@ class Taken(unittest.TestCase):
         self.assertIn('"did the noise go up"\n      right: noise_in. It had noise_in, and has disk', part)
         self.assertIn(f'taken by asked.txt:{at}, a way of asking for disk: "did the noise go up again"', part)
         self.assertRegex(part, 'Narrower it would have taken nothing|does the taking|No wording that was tried')
+        self.assertIn(T.SETTLED, text)                                                 # a 1 is a list to work through, here and on the page
+        page = dict(sys.modules['bench.help'].TAKEN[1:])
+        self.assertIn(T.SETTLED, page['What a 1 means'])
+        self.assertIn('the 1 stays', page['What a 1 means'])
+        self.assertIn('by the number of your lines alone ends with 0', page['How it ends'])
+        self.assertNotIn('A tie:', part.partition('"did the noise go up"')[2].partition('taken by')[0])
 
     def test_nothing_new_loses_nothing(self):
         text, lost = self.ask()
         self.assertEqual(lost, 0)
         self.assertIn('None lost.', text)
+        self.assertNotIn(T.SETTLED, text)
         self.assertIn('New here: no words.', text)
         self.assertNotIn('taken by', text)
 
@@ -164,6 +173,114 @@ class Taken(unittest.TestCase):
         self.assertEqual(T.culprits(lines, 'boil the egg', ['disk'], came), lines.all)
         self.assertRegex(lines.said(lines.all[0]), r'asked\.txt:\d+ of the tree before, .* was taken out')
 
+    # ---- how sure an answer is: what the lane's words did, and what the mere number of its lines
+
+    GLOW, SHOT, JOIN = "there's a glowing edge all around the antenna", 'sharpest single shot beside the picture', 'two good halves, how do I join them'
+
+    @staticmethod
+    def elsewhere(blocks):
+        """So many calls that are asked for in words that nobody has."""
+        word = (T._strange(k) for k in itertools.count(20_000))
+        return ''.join('\n'.join([f'[{next(word)}]', *(' '.join(next(word) for _ in range(5)) for _ in range(12)), '', '']) for _ in range(blocks))
+
+    def part(self, text, question):
+        """What is said of one question, wherever it stands."""
+        self.assertIn(f'\n  "{question}"\n', text)
+        return re.split(r'\n(?=  "|\n)', text.partition(f'\n  "{question}"\n')[2])[0]
+
+    def test_a_wrong_name_that_a_lanes_words_make_sure_holds_the_lane(self):
+        at = self.plant('asked.txt', '[outline]\n', '[outline]\nthe edge glows\na glowing edge around the wing\n') + 2
+        text, held = self.ask()
+        self.assertRegex(text, r'SURE AND WRONG NOW, and not before: \d, and [1-9] of them holds? you\.')
+        said = self.part(text, self.GLOW)
+        self.assertRegex(said, 'right: window fold foreign. First stands outline, for 0\\.\\d+ likely; before, outline for 0\\.\\d+')
+        self.assertIn('by your own words', said)
+        self.assertNotIn('by their number', said)
+        self.assertRegex(said, rf'by asked\.txt:({at}|{at + 1}|{at + 2}), a way of asking for outline')
+        self.assertNotIn('holds nobody', said)
+        self.assertGreaterEqual(held, 1)
+
+    def test_calls_in_words_that_nobody_has_move_answers_and_hold_nobody(self):
+        self.plant('asked.txt', '[help]\n', self.elsewhere(20) + '[help]\n')
+        text, held = self.ask()
+        said = self.part(text, self.SHOT)
+        self.assertIn('by the number of the lines alone.', said)
+        self.assertIn('told, and it holds nobody', said)
+        self.assertRegex(text, r'LOST: (\d+)\.\n\1 of them by the mere number of your lines')
+        self.assertEqual(held, 0, text)
+
+    def test_the_number_is_no_excuse_for_a_lane_that_pushes_too(self):
+        self.plant('asked.txt', '[help]\n', self.elsewhere(30) + '[help]\n')
+        self.plant('asked.txt', '[through]\n', '[through]\nthe sharpest shot\n')
+        text, held = self.ask()
+        said = self.part(text, self.SHOT)                       # nonsense takes it over the line too, and the words do it by far
+        self.assertGreater(float(said.partition(' with as many')[0].split()[-1]), 0.5)
+        self.assertRegex(said, r'\+0\.0\d+ of that way by their number, \+0\.[1-9]\d+ by your own words')
+        self.assertNotIn('holds nobody', said)
+        self.assertGreaterEqual(held, 1)
+
+    def test_a_lane_that_only_takes_words_out_is_held_by_what_it_took(self):
+        text = (self.lane / 'scripts/bench/asked.txt').read_text(encoding='utf-8')
+        whole = text[text.index('[mix]\n'):].partition('\n[')[0]
+        self.plant('asked.txt', whole, '\n'.join(w for w in whole.splitlines() if not w.startswith('join two merges')))
+        text, held = self.ask()
+        self.assertRegex(text, r'NO LONGER SURE, and right: \d, and [1-9] of them holds? you\.')
+        said = self.part(text, self.JOIN)
+        self.assertIn('by your own words alone.', said)
+        self.assertIn('that was taken out: "join two merges', said)
+        self.assertGreaterEqual(held, 1)
+
+    def test_a_small_step_over_the_line_is_told_and_holds_nobody(self):
+        """The same answers, held for a little under one half before and a little over it now, or by far."""
+        for step, holds in ((0.002, False), (0.15, True)):
+            self.assertEqual(T.pushes(0.499, 0.499, 0.499 + step)[1] >= T.FELL, holds)
+        self.assertEqual([round(x, 6) for x in T.pushes(0.5, 0.45, 0.3)], [0.05, 0.15])        # down by the number and by the words
+        self.assertEqual([round(x, 6) for x in T.pushes(0.48, 0.51, 0.505)], [0.03, -0.005])   # and the words may pull back
+
+    def test_a_fair_new_block_is_held_by_no_voice_and_ways_near_kept_questions_are_told(self):
+        """It can still lose a tie, where a thousandth decides, and nothing but ties. How many lie so changes with the bench: it was two, then three."""
+        ways = ('move my knight to e5', 'castle on the queenside', 'who plays white', 'checkmate in three moves', 'the rook takes the bishop', 'offer a draw to my opponent', 'a chess opening for beginners',
+                'puzzle with two pawns and a king', 'set up the chessboard', 'my opponent resigned', 'play a game of chess with me', 'the clock ran out for black')
+        self.plant('asked.txt', '[help]\n', '[- chess]\nsay: The bench plays no chess.\n' + '\n'.join(ways) + '\n\n[help]\n')
+        self.plant('asked.txt', '[mix]\n', '[mix]\ntwo good halves, how can I join them\n')
+        text, held = self.ask()
+        self.assertNotRegex(text, r'and [1-9]\d* of them holds? you')
+        self.assertEqual(held, int(text.partition('\nLOST:')[2].partition('.')[0] or 0))
+        lost = text.partition('\nLOST:')[2].partition('\nA LIST TO WORK THROUGH')[0]
+        self.assertEqual(lost.count('      A tie: no name moved by a hundredth.'), held, text)
+        near = text.partition('New lines close to a kept question of their own call: 1.')[2]
+        self.assertIn(f'lies near "{self.JOIN}"', near)
+
+    def test_what_crept_since_the_weights_were_fitted_is_told_and_holds_nobody(self):
+        self.assertTrue((ROOT / T.CHANCES).is_file())
+        asker = T.Lines(*self.trees()).without()
+        right = {q: r for rows in T.kept(ROOT).values() for q, r in rows}
+        with tempfile.TemporaryDirectory(dir=TEMP) as t:
+            f = pathlib.Path(t) / T.CHANCES
+            f.parent.mkdir(parents=True)
+            rows = [f'{T._chance(asker, q, r):.3f} | {q}' for q, r in right.items()]
+            f.write_text('# a word\n' + '\n'.join(rows), encoding='utf-8')
+            self.assertEqual(T.crept(t, asker, right), [])
+            f.write_text('\n'.join([f'{float(rows[0][:5]) - 0.2:.3f}{rows[0][5:]}', *rows[1:]]), encoding='utf-8')
+            self.assertEqual([q for q, *_ in T.crept(t, asker, right)], [rows[0][8:]])
+        self.assertEqual(T.crept(self.t, asker, right), [], 'a tree without the file')
+
+    def test_the_words_of_the_control_are_nobodys(self):
+        words = [T._strange(k) for k in range(5000)]
+        self.assertEqual(len(set(words)), 5000)
+        asker = T.Lines(*self.trees()).without()
+        for w in words[:300]:
+            self.assertEqual(T.words(w), [w])
+            self.assertNotIn(w, asker.known)
+            self.assertEqual(asker.meant(w), (w, 1))
+        old, new = self.trees(asked=(ROOT / 'scripts/bench/asked.txt').read_text(encoding='utf-8').replace('[disk]\n', '[disk]\nis the kettle on the stove\n', 1),
+                              cards=[('brandnew', 'Boils eggs, breakfast please', 'kettle')])
+        control = T.Lines(old, new).foreign
+        self.assertEqual((len(control.names), len(control.ways)), (len(T.Lines(old, new).without().names), len(T.Lines(old, new).without().ways)))
+        self.assertFalse({'boil', 'kettl', 'brandnew'} & {w for w in control.known if control.spelt[control.known[w]]} - set(T.Asked(old.cards, old.asked, old.same).known))
+        laid = [way for name, way in control.ways if name == 'disk' and 'zq' in way]
+        self.assertRegex(laid[0], r'^zq\w+( zq\w+){5}$')
+
     def run_it(self, *given, more='', gb=None):
         env = {**os.environ, 'PYTHONIOENCODING': 'utf-8'}
         code = PEAK.replace('{more}', more + (f'\nT.ROOM_GB = {gb}' if gb else ''))
@@ -199,6 +316,7 @@ class Taken(unittest.TestCase):
         at = self.plant('asked.txt', '[disk]\n', '[disk]\nboil the kettle on the stove\n') + 2
         text, lost = self.ask()
         self.assertEqual(lost, 1, text)
+        self.assertIn(T.SETTLED, text)                      # whatever makes it a 1, the list is there
         self.assertIn('"boil the kettle on the stove"\n      asked by scripts/test-made-up.py, which wants first:compose in the answer. It named compose', text)
         self.assertIn(f'taken by asked.txt:{at}, a way of asking for disk: "boil the kettle on the stove"', text)
 

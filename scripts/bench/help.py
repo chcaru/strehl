@@ -209,11 +209,20 @@ TAKEN = (                                       # `python scripts/bench taken`: 
     ('What it holds against each other', 'your tree, as its files stand now, and the commit where it left main. --tree names another tree, --against another '
      'commit or a folder with a whole tree. The questions are the kept ones of the tree before: PHRASES of scripts/test-help.py, the sets in '
      'experiments/agent-toolbox-build/find, and what the other test sets ask, in scripts/held-questions.txt.'),
-    ('What it says', 'the figure before and after, which is how often the first name is right where the search voices no doubt. Then LOST: each question that was '
+    ('What it says', 'the figure before and after, which is how often the first name is right where the search voices no doubt. It holds nobody. Then LOST: each question that was '
      'answered rightly and no longer is, the name it had, the name it has, and the line of asked.txt, of same-words.txt or of a page that took it, with '
-     'its number; and whether a narrower wording would have kept it. Under that, what changed and lost nothing, what was nearly taken, and '
+     'its number; and whether a narrower wording would have kept it. Then each answer that is sure and wrong now, or no longer sure and was right: how '
+     'far the mere number of your lines moved it, and how far your own words did. Under that, what changed and lost nothing, what was nearly taken, and '
      'new lines that lie near a kept question of another call. A question that a test asks and that stands on no list is named as not looked at.'),
-    ('How it ends', 'with 1 when a question is lost or one of a test stands on no list, with 0 when neither is so, with 2 when it could not look.'),
+    ('How it ends', 'with 1 when a question is lost by your own words, when one of a test stands on no list, or when your own words moved a chance by a tenth or more and '
+     'the answer is sure and wrong now, or a guess that was sure and right. With 0 when none is so: a question that is lost by the number of your lines alone ends with 0, and is named. With 2 when it could not look.'),
+    ('What a 1 means', 'a list to work through. Each named answer is settled in one of three ways: the lane narrows its line; or its reader, not the lane, finds '
+     'that the new call does answer, and adds it to the key; or the reader finds a tie, where no name moved by a hundredth. What is settled by none of these '
+     'bars the merge. After the second and the third way the 1 stays, for the key is read from the tree before and a tie is still a loss: then it is the paper '
+     'of the reader that settles the answer, with its name and the way, and not this tool. The figure need not be at least that of main: the floor of .82 in scripts/test-help.py stands under a search that is broken, and under no lane.'),
+    ('How sure an answer is', 'the search holds each call for some chance. From one half on it names the first plainly, and is right about nine times in ten; under '
+     'it, it says that it guesses, and is right about six times in ten. Every new call moves these chances a little, so an answer that lay at one '
+     'half steps over it: that is told, and holds nobody.'),
     ('What to do then', 'say the line with words that are of your call alone, or leave it out. Do not move a number of asked.py, do not reword a kept question, and '
      'do not take one out.'),
     ('What it cannot', 'know a question that nobody kept: "None lost" is said of the kept ones alone. If main has gone on, merge it first; it says so. '
@@ -369,6 +378,8 @@ def guards():
     return '\n'.join(['Change what you like in a photograph, and do not ask first. Seven things cannot be undone:', '',
                       *(line for k, (name, text) in enumerate(GUARDS, 1)
                         for line in _wrap(f'{name}. {text}', 98, f'  {k}. ', '     ')),
+                      '', *_wrap('The search leads here by words, and it does not know them all. It knows send, mail, share, post and publish. It does not know '
+                                 'text, message, transfer or ship, or a thing put into a shared folder. That it does not name this page gives no leave.', 98),
                       '', f'Why, and what is marked: {DESIGN}, section 11.'])
 
 

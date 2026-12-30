@@ -15,6 +15,11 @@ A question is held against each call in several ways (`Asked.held`, and SIGNS na
 A word meets another in one of three ways: it is the same without its ending; it stands in one group with it in same-words.txt;
 or it is one letter off. What the bench does not do has ways of asking too, so that "which battery" is told so and led to no call.
 
+What a chance is worth: a first name held for .7 is right about seven times in ten, on ways of asking that are left out. It moves with every
+new call, for a word weighs by the number of calls that have it, against the number of all. That is no fault to mend by a fixed number: such a
+search lost right answers as the calls grew, see experiments/agent-toolbox-build/doubt/README.md. So an answer that lies at SURE steps over it
+now and then, and a lane is judged by what `taken` lists and by no share.
+
 The signs are weighed into a chance for each call, and all chances add up to 1. The weights stand in WEIGHTS. They were fitted by
 experiments/agent-toolbox-build/find/weights.py on the ways of asking alone, each asked with itself left out, and never on a kept question.
 A call that is not found: write a dozen ways of asking for it into asked.txt. The weights need no new fit then.
