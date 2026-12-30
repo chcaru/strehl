@@ -223,6 +223,8 @@ load that tool so I can try it
 run the one that takes the haze away
 give me a copy of the tool to change
 how do I call a tool of the shelf
+run a card of the shelf on my window
+try one tool on a picture file and save what it did
 
 [put]
 keep this function for next time
@@ -280,6 +282,11 @@ save my function for the next beetle
 add my script to the tools
 make my tool available to others
 where do I store a function that worked well
+note on the shelf what this recipe did
+let the kept recipe tell which tools it took
+fill in the uses of a tool from my recipe
+which shelf tools went into this finish
+record that this tool was used on the scarab
 
 [studies]
 make something artistic from it
@@ -318,6 +325,9 @@ a different kind of picture
 give me some inspiration
 what could I do with this beetle
 turn it into art
+show all the studies I made on one page
+where are the studies of this photograph
+make that study again from its folder
 a scientific plate
 an anaglyph
 a 3d view
@@ -1238,6 +1248,16 @@ write the species under the photograph
 an A3 page to print with a caption
 arrange several views on one page
 draw a circle round the spot and a line to a note
+pull the layers apart
+an exploded view of the plate
+the parts of the page floating one behind the other
+show how the picture was put together, seen from the side
+lift the labels off the beetle and tie them with threads
+write a file with layers for photoshop
+save it with layers
+every label on a layer of its own
+export for affinity with the layers kept
+give the designer a file where the bar and the names can be switched off
 
 [remake]
 do the same finishing once more
@@ -3131,7 +3151,6 @@ travel from front to back
 fly over the beetle
 an mp4 for social media
 a gif
-pull the layers apart
 a moving picture
 an interactive page
 fade from one shot to the next
@@ -3299,6 +3318,35 @@ remember this state
 do not let anybody change the eye again
 freeze this part
 store it under a name so I find it again
+
+[panes]
+open a layered file and list its layers
+what is in this psd
+read the layers of a photoshop file
+the file came back from the designer, what did they change
+which layer did they move
+the names of the layers in the file
+get one layer out of a psd as pixels
+is the layered file still the same as my page
+compare the file with layers to the plate
+did somebody paint on the scale bar in the layered file
+look into a psb
+which folder of the file holds the labels
+somebody renamed a layer, find out which
+
+[steps]
+go through the steps of the photograph in order
+what did each step do to the picture
+the picture before and after every step
+how was this picture made, step by step
+I took this photograph over, what has been done to it so far
+show each step of the picture as a sheet
+which pixels did the third step change
+how would it look without the exposure step
+lay the edits on top of each other as sheets
+list the steps and their makers
+what did the other master change under my edits
+what does the layer on the leg do by itself
 
 [undo]
 go back one step

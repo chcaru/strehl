@@ -51,6 +51,23 @@ nearest to the lens: the last plane, unless `--lens_at=first` says otherwise.
 **The ground.** Most studies look for the animal by themselves, and that needs a dark ground. On a light
 one give `--outline`: a picture of the same size that is white where the animal is.
 
+## Beside a photograph, and all on one page
+
+Opened on a photograph with `studies(name, on=S)`, a study gets a folder of its own in the bench's own home, the
+folder that `BENCH_HOME` names: `studies/<the photograph>/<the study>-1`, then `-2`. It holds what was made, the
+program as it ran, and `version.json`: of which photograph, in which state, by fingerprint. The photograph and
+its folder are not touched. The design's own place, beside the photograph, lies among the shots or in the
+library, and waits for the word of its person. Without `BENCH_HOME` a study goes where it went before.
+
+```
+python scripts/studies.py --view                    one page over all studies made, and every kind there is
+python scripts/studies.py --again FOLDER OUT        makes one again, with its own kept program
+```
+
+The page opens from disk, runs no program and asks no network. It says of each study whether its photograph is
+still there and unchanged: *of an older version*, *gone*, *not where it was*, or *cannot be looked at*. Each new
+study writes the page anew. A finished page of a study is linked, never shown inside it.
+
 ## The studies
 
 *Carries over* counts the kinds of animal that a study was made of, each by itself, where somebody

@@ -57,3 +57,7 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-29,qf-strayplanes,picture work,2305,20,0.65,experiments/quality-fixes-2026-12-18/qf-strayplanes/README.md
 2026-12-29,qf-colourplanes,picture work,4540,8,4.6,experiments/quality-fixes-2026-12-18/qf-colourplanes/README.md
 2026-12-29,qf-k1,picture work,3457,16,,experiments/quality-fixes-2026-12-18/qf-k1/README.md
+2026-12-29,tb-apart (the page pulled apart: panes; steps; a page written as layers),toolbox build,,,,experiments/agent-toolbox-build/apart/README.md
+2026-12-29,tb-review-apart (review of the page pulled apart),review,825,78,0.03,experiments/agent-toolbox-build/apart/reviews/review-apart.md
+2026-12-30,tb-shelf-run (shelf cards that run: offered; run; signed by a reader),toolbox build,,,,experiments/agent-toolbox-build/shelf-run/README.md
+2026-12-30,tb-review-shelf-run2 (review of the shelf cards that run),review,,,,experiments/agent-toolbox-build/shelf-run/reviews/review-shelf-run.md

@@ -1,17 +1,41 @@
 answers = "Sharp where I want it, the rest melting into its own blur."
 also = ["bokeh", "depth of field", "soft background"]
 kind = "tool"
-form = "rule"
+form = "python"
 station = "stack"
+takes = "a window, and a place or a shot"
+gives = "light from a few neighbouring shots"
+fails_on = "made, harm(): the disc of a blurred glint in front stands in the chosen shots too"
 licence = "MIT OR Apache-2.0"
+calls = ["fold", "window"]
 
 [from]
 file = "experiments/agent-toolbox-3/stack-space/programs/focus.wgsl"
 author = "own agent"
 first = "weevil"
+wrote = "tb-shelf-run"
+hash = "e8de7e3ffc789043"
 
 [[ran]]
 subject = "weevil"
 mark = "eaad"
 result = "carried"
 helped = "eyes sharp, back soft"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "tried"
+helped = "a knob in a pit stayed sharp and the skin below went soft"
+what = "a window of 800 x 800 px, one place"
+why = "one place named"
+text = "e8de7e3ffc789043"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+harmed = "it took a shot that is blurred at the crumb that was named, and its drawing was lost without a word"
+what = "a window of 800 x 800 px, one place"
+why = "it kept an eighth of its drawing"
+text = "e8de7e3ffc789043"

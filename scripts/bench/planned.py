@@ -22,11 +22,12 @@ PLANNED = [
             'effect, own code, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, glow, black '
             'ground, background, dodge, burn, brush, even light, only this part, two lights mixed, blend',
             ('`layer`', '`ground`', 'several captures')),
-    Planned('film', 'Change the picture', 'P6 and P7',
-            'Sets a page in motion, pulls it apart, turns it, or lets it answer whoever opens it.',
-            'exploded, explode, pulled apart, separation, layers apart, animation, a film through the focus, film, movie, video, mp4, turn, '
+    Planned('film', 'Change the picture', 'P7',
+            'Sets a page in motion, swings it round under a finger, or lets it answer whoever opens it.',
+            'animation, a film through the focus, film, movie, video, mp4, turn, '
             'rotate, spin, interactive, telephone, web, moving', ('`compose`',),
-            ('a page that stands still is built: compose. The scripts that the row above names lie on main too: '
+            ('a page that stands still is built, also pulled apart and seen from the side: compose, one .png a view. '
+             'The scripts that the row above names lie on main too: '
              'experiments/agent-toolbox-4/compose/',)),
     Planned('keep', 'Keep', 'P2',
             'Gives a version a name, holds a place against later steps, or sets a limit.',

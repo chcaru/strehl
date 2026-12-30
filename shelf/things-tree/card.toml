@@ -3,13 +3,19 @@ also = ["select", "count scales"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light"
+gives = "each thing with its place, size and light, or light with all of them dimmed"
 unsure = "It finds nothing dark."
+fails_on = "made, harm(): a bright small eye is a thing like any other, and is dimmed with the scales"
 licence = "MIT OR Apache-2.0"
+calls = ["field"]
 
 [from]
 file = "experiments/agent-toolbox-3/material/tree.py"
 author = "own agent"
 first = "weevil"
+wrote = "tb-shelf-run"
+hash = "00939cb33af126f4"
 
 [[ran]]
 subject = "weevil"
@@ -29,3 +35,19 @@ mark = "5a1c"
 result = "taken out"
 harmed = "picking dust also took the eye, hairs and pits"
 why = "dust looks like hairs to it"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+what = "a window of 800 x 800 px, one place"
+why = "it counts 23 where the eye counts nine: specks count as much as glints"
+text = "00939cb33af126f4"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "tried"
+what = "a window of 800 x 800 px, one place"
+why = "it counts 18 where the eye counts four to sixteen"
+text = "00939cb33af126f4"

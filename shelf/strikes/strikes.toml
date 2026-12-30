@@ -1,0 +1,4 @@
+# A photosite that is bright in one shot of four, on much dimmer ground, is a strike, and is repaired as the shots are read.
+#     t = use('strikes'); fold(w, w.recipe | dict(t))               changes nothing: a window holds shots that were read already.
+# It takes a render, or a window that is filled anew: window(stack, ..., switches=dict(t)).
+STREHL_SITE_HITS = "reject"

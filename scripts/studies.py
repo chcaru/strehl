@@ -4,6 +4,8 @@
     python scripts/studies.py "a beetle as a night sky"             the nearest
     python scripts/studies.py star-chart                            the card of one
     python scripts/studies.py star-chart --master FILE --out FOLDER opened on a photograph, or what that photograph lacks
+    python scripts/studies.py --view                                one page over all that was made and all kinds, to open from disk
+    python scripts/studies.py --again FOLDER OUT                    a kept study made once more, from its own folder
     python scripts/studies.py --check                               are they all sound?
     python scripts/studies.py --check FOLDER ...                    the same for studies that stand elsewhere
     python scripts/studies.py --ran NAME FOLDER "green scarab"      a run that somebody has looked at becomes a row of its card
@@ -48,7 +50,11 @@ def main(words):
         wrong = S.check(words[1:] or None)
         print('\n'.join(wrong) or 'the studies are sound')
         return 1 if wrong else 0
-    if words[:1] == ['--own'] and len(words) == 2:
+    if words == ['--view']:
+        S.studies(view=True)
+    elif words[:1] == ['--again'] and len(words) == 3:
+        print(S.beside.again(*words[1:]))
+    elif words[:1] == ['--own'] and len(words) == 2:
         print(S.sign_own(words[1]))
     elif words == ['--write']:
         print(S.write())

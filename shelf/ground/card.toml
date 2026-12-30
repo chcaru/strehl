@@ -3,16 +3,39 @@ also = ["background", "haze"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light"
+gives = "light with an even ground"
 unsure = "On clear wings its own light must come off everywhere first. Try the ground key of Strehl before it."
+fails_on = "made, harm(): skin as dark and as even as the ground goes with it"
 licence = "MIT OR Apache-2.0"
+calls = ["develop"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/scarab/programs/ground.py"
 author = "own agent"
 first = "green scarab"
+wrote = "tb-shelf-run"
+hash = "330a2aad8315f90a"
 
 [[ran]]
 subject = "green scarab"
 mark = "5a1c"
 result = "carried"
 helped = "an even black ground"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "taken out"
+harmed = "a ground that is not even stayed as islands with hard edges beside the body"
+what = "a part of a picture of 576 x 864 px, one place"
+why = "the corners went black and the middle did not"
+text = "330a2aad8315f90a"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+what = "a window of 1500 x 3400 px, one place"
+why = "it found no ground in a small dark corner, and changed nothing"
+text = "330a2aad8315f90a"

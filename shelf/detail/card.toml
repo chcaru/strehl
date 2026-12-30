@@ -3,14 +3,41 @@ also = ["inset", "zoom", "crop", "plate"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and the place to show"
+gives = "light, and where it was drawn on"
+fails_on = "made, harm(): where nothing is empty the enlargement covers a part of the subject"
 licence = "MIT OR Apache-2.0"
+calls = ["compose"]
 
 [from]
 file = "experiments/agent-toolbox-4/compose/compose.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "c115b2ab26dec997"
+
+[needs]
+places = ["spot"]
 
 [[ran]]
 subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "one glint three times as large beside the animal"
+what = "a window of 800 x 800 px, one place"
+why = "one place"
+text = "c115b2ab26dec997"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "one crumb three times as large"
+what = "a window of 1500 x 3400 px, one place"
+why = "one place"
+text = "c115b2ab26dec997"

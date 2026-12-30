@@ -3,16 +3,22 @@ also = ["clean", "spot", "retouch"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and the places that are named"
+gives = "light with skin over them"
 unsure = "It finds nothing by itself. A cut across the rim leaves a nick."
+fails_on = "made, harm(): a hair that ends in a named crumb is cut or led on there"
 licence = "MIT OR Apache-2.0"
+calls = ["cover", "crumbs"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/cyphogastra/code/clean.py"
 author = "own agent"
 first = "green scarab"
+wrote = "tb-shelf-run"
+hash = "2e3908cd1908d394"
 
 [needs]
-places = ["strokes", "crumbs"]
+places = ["crumbs"]
 
 [[ran]]
 subject = "green scarab"
@@ -29,3 +35,22 @@ subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
 by = "another own agent"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "tried"
+helped = "a yellow crumb is gone, and skin lies there"
+what = "a window of 800 x 800 px, one place"
+why = "one place named"
+text = "2e3908cd1908d394"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "taken out"
+helped = "a crumb and a fibre on a wing are gone"
+harmed = "near-black specks and a smear stand on the vein where the crumb lay"
+what = "a window of 1500 x 3400 px, one place"
+why = "two places named"
+text = "2e3908cd1908d394"

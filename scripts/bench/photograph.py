@@ -325,6 +325,12 @@ class Stack:
         from .history import Kept
         return Kept.history(self, everything)
 
+    def steps(self, show='did', merges=()):
+        """The steps that are on, in order, each with the picture .before and .after it. compose(S, 'how it was made', S.steps()) lays each as a
+        sheet. python scripts/bench steps is its page."""
+        from .history import steps
+        return steps(self, show=show, merges=merges)
+
     @property
     def passes(self):
         """The captures of `stack(['harsh', 'crossed'])`: `S.passes[1]` is the other, a photograph of its own, with its own settings

@@ -3,15 +3,38 @@ also = ["halo", "flare"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light with a dark ground in it"
+gives = "light without the glow, and the glow"
+fails_on = "made, harm(): a leg out of focus that follows the rim of a bright pad loses light with its glow"
 licence = "MIT OR Apache-2.0"
+calls = ["outline"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/cyphogastra/code/matte.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "a03b6c52a854fbe6"
 
 [[ran]]
 subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
 helped = "the glow of orange pads came off the ground"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "taken out"
+harmed = "skin beside a bright pad was cut to black in patches with hard edges"
+what = "a window of 800 x 800 px, one place"
+why = "there was skin and no black ground"
+text = "a03b6c52a854fbe6"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+what = "a window of 800 x 800 px, one place"
+why = "the haze on the black ground fell by a tenth, and a third was asked"
+text = "a03b6c52a854fbe6"

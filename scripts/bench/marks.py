@@ -56,6 +56,16 @@ class Image(NamedTuple):
     key: str
 
 
+class Sheet(NamedTuple):
+    """All that one pane, or some, lay on a page, seen from the side: `way`, six numbers that lead a place of the page to one of the
+    drawing, X = a x + b y + c and Y = d x + e y + f, in mm."""
+    marks: list
+    way: tuple
+    size: tuple                                     # of the page that they lie on, in mm
+    pane: str
+    key: str
+
+
 def colour(what):
     """A colour as somebody typed it, checked: a name, '#ed991f', or red, green, blue from 0 to 1."""
     if isinstance(what, str):
