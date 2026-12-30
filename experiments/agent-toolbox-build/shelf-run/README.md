@@ -229,3 +229,14 @@ are taken: twelve more fit only at 20 KB each. **So none has moved in, and C5 is
 - A row holds `by`, one of the three names that the shelf gives its own agents.
 - While a flag stood that barred it, one fold of the made beetle was started, and stopped at once by the
   one who had started it. The lane's own starter refuses such a start since.
+
+## The checks at the end
+
+MEASURED on 872332906, one set at a time, with the pair of programs built from main at 9deea64dc:
+
+- `with-a-program.py`, each set by its name: 13 of 13 sets well, 806 tests, 0 failed, 2 skipped. The shelf's own set is new in its list.
+- `test-studies.py`: 66 tests, well, 1 skipped. `test-bench.py`: 27, well. `test-bench-guards.py`: well.
+- `asked.py taken`: none lost. `studies.py --check`: the studies are sound. `shelf.py --switches`: well.
+- `shelf.py --check` names the 27 programs that nobody has read yet, and nothing else. In a copy with all signed it names nothing.
+- `checks/harms.py 2e07d6ec9`: every harm, doubt, state and row of main stands, and `read.txt` is main's in every commit.
+- The kept windows' store, by the size, time and fingerprint of each of its 34 files: as it was before the runs.
