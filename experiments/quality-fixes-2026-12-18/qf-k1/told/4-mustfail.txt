@@ -1,0 +1,14 @@
+{
+ "seconds": 23.9,
+ "program": "601092e1eed195f9ac1cd256f62a808aaa96f13741d186a36b8c9772fb34234a",
+ "recipe": {
+  "dropped": [],
+  "in_force": {
+   "STREHL_HULL": "unclamped"
+  }
+ },
+ "said": "A merge of all 131 planes, STREHL_PYRAMID_COARSE_EVIDENCE=as the engine has it, without the clamp, in a window filled under STREHL_GLINT_LAYER_RING=layer, STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast, STREHL_SITE_HITS=reject: 2080 x 2080 pixels, before the glint layer, the restoration and the tone.\nFor a look only: another build filled the window."
+}
+the sum without the haze rule against the kept one: the most in 25 px, the middle of green in 8 px, DN {'row 1': (2214.7, 17.6), 'the second spot': (151.6, 20.6)}
+MUST FAIL: it fails, as it must: go on
+peak of this process, committed 1.01 GB

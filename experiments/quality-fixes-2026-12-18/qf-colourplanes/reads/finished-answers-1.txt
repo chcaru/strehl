@@ -1,0 +1,34 @@
+1730-2409 | 1: a small yellowish light at the middle | 2: gone, faint | 3: cannot tell | 4: no | the finished picture has plain smooth brown there
+1890-3059 | 1: a small faint light right of the middle, on the red ground | 2: there, faint | 3: yes | 4: no | a second tiny greyish-yellow speck below left of it, there too
+1977-1883 | 1: a small faint pinkish light right of the middle | 2: gone, faint | 3: cannot tell | 4: no | a second fainter speck above it, gone too; outside the square a large cream patch and a white light are missing in the finished picture
+1998-2245 | 1: a small white light at the middle | 2: there, plain | 3: yes | 4: no | two fainter specks beside it, right and lower left, there too; outside, above right, a pale streak that no shot has
+2036-3517 | 1: a small blue curved light or ridge, right of and below the middle | 2: there, plain | 3: yes | 4: no | runs on below the square
+2187-2594 | 1: the lower end of a pale violet ridge, upper left in the square | 2: there, plain | 3: yes | 4: no | a dim greyish speck just below and right of it, above the middle, there too
+2196-3558 | 1: nothing | 2: - | 3: - | 4: no | brown ground; only the lower rim of the blue bowl at the top edge, the same in all three
+2940-2409 | 1: a small whitish light at the right edge of the square, with a yellowish speck left of it | 2: there, plain | 3: yes | 4: no | both there
+3014-2018 | 1: a small yellow light at the middle | 2: there, plain | 3: yes | 4: no | the ground round it is a little more olive in the finished picture
+3031-1312 | 1: a small whitish light at the middle | 2: gone, plain | 3: cannot tell | 4: no | dark even ground in its place; the neighbours outside the square are all there
+3223-1295 | 1: a small pale greenish light, double, at the middle | 2: there, faint | 3: yes | 4: no | same shape in all three
+3246-2828 | 1: a yellow-green thread with a green knot at its right end, across the middle | 2: gone, plain | 3: no (at most a dull grey trace where the knot was) | 4: no | only a very weak olive trace of the thread left of the middle
+3311-2086 | 1: a small green light at the middle | 2: there, plain | 3: yes | 4: no | its brighter neighbour right of the square is there too
+3463-2356 | 1: a dim pale green light just below the middle | 2: there, faint | 3: yes | 4: no | larger square; also there: a brighter green and blue light low right, a yellowish one at the left edge, a faint dotted green arc above the middle (a little weaker)
+4026-4826 | 1: a yellowish thread with a branching top, from the middle down to the right | 2: there, plain | 3: yes | 4: no | its lower part turns weaker towards and below the bottom of the square; outside, upper right, square yellow blocks no shot has
+4037-5303 | 1: a small pale yellow light at the middle | 2: there, plain | 3: yes | 4: no | the top of a greyish patch at the bottom edge, there too
+4114-4634 | 1: a turquoise-green light, upper half of the square, running down to the right | 2: there, plain | 3: yes | 4: no | outside, above, a yellowish ribbed patch no shot has
+4117-5435 | 1: at most a very small faint speck just right of the middle on red ground | 2: there, faint | 3: cannot tell | 4: no | otherwise plain ground, smoother and a little browner in the finished picture
+4244-4942 | 1: the lower edge of a pale grey-white ridge, at the top of the square | 2: there, plain | 3: yes | 4: no | at the lower left corner a small blue light, mostly outside the square, is dimmer and more violet in the finished picture (faint)
+4268-5234 | 1: a turquoise-blue light at the middle, with a thread running from it | 2: there, plain | 3: yes | 4: no | same shape in all three, the thread too
+4284-5283 | 1: a turquoise-blue thread running slantwise through the middle | 2: there, plain | 3: yes | 4: no | unbroken in all three
+4396-5066 | 1: small pale pinkish-violet lights on a ridge, above and right of the middle | 2: there, plain | 3: yes | 4: no | the blue flank of the ridge at the top edge is there too
+4447-2534 | 1: a small pale pinkish-tan bar at the middle | 2: there, plain | 3: yes | 4: no | the same in all three
+4449-4388 | 1: a small white light at the middle, with fainter pale specks left of it | 2: there, plain | 3: yes | 4: no | all there; outside, right of the square, a pale light has turned into a dim violet spot
+4500-4655 | 1: a curved light blue ridge through the middle, bending right at the top | 2: there, plain | 3: no (its upper right part is a deeper, darker blue instead of light sky blue; the rest kept its colour) | 4: no | larger square; the change of colour shows at native size, slightly
+4567-4285 | 1: a turquoise light with a broad foot, left of the middle | 2: there, plain | 3: yes | 4: no | yellow ground at the upper right corner, the same
+4610-4962 | 1: a small green light at the upper tip of a green triangle, right of the middle, with the green ridge running down from it | 2: gone, plain | 3: no (dull olive brown haze in its place) | 4: no | the lower part of the triangle at the bottom edge is there, but dimmer and smeared
+4612-4639 | 1: a broad grey-blue ridge slanting through the middle | 2: there, plain | 3: yes | 4: no | larger square; a thin blue-violet thread right of the ridge is there too, a little paler; outside, left, a blue thread below the yellow patch is dull grey-violet in the finished picture
+5081-5253 | 1: a small pale green light at the middle, the upper end of a thin green line | 2: there, faint | 3: yes | 4: no | a touch paler than in the shots
+5114-5423 | 1: a small pale bluish light or short ridge at the middle | 2: there, plain | 3: yes | 4: no | a brighter white light at the bottom edge of the square, there too
+
+On the whole fairly sure; each file was opened once, and the calls "gone" in 3031-1312, 3246-2828 and 4610-4962 are the surest.
+Hardest: 4117-5435 and 1890-3059 (specks near the noise), 1977-1883 (very faint at native size), 4500-4655 (whether a partial change of colour counts), 4610-4962 (gone or only much dimmer).
+About the files: four have a larger square (3463-2356, 4026-4826, 4500-4655, 4612-4639); 4268-5234 and 4284-5283 show overlapping ground. No label, border, seam or pattern seen that tells a test from another file.

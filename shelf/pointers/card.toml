@@ -3,14 +3,32 @@ also = ["arrow", "label", "callout", "plate"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and names with their places"
+gives = "a wider picture, and where it was drawn on"
+fails_on = "made, harm(): a line runs over whatever lies between a part and the nearer side"
 licence = "MIT OR Apache-2.0"
+calls = ["compose"]
 
 [from]
 file = "experiments/agent-toolbox-4/compose/compose.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "fefa472a4b3d7184"
+
+[needs]
+places = ["names"]
 
 [[ran]]
 subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "six names, and no line crosses another"
+what = "a part of a picture of 608 x 831 px, one place"
+why = "one picture, read small"
+text = "fefa472a4b3d7184"

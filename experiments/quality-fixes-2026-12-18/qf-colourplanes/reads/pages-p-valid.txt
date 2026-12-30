@@ -1,0 +1,19 @@
+Written by the root after the read of `pages-1229p` (4 pages) and before its key was opened by anybody but its maker.
+
+The read is VALID as a read: `shown.txt` was written before any picture was opened; every page has its line.
+First 16 hex of the SHA-256: shown 6d042f7ec315022e, answers 87f1674a0671a095. The key is not opened by me.
+
+The answers, which need no key: all four pages `blurred from another depth`, the sharp thing in the shots to
+the RIGHT of the middle one (01 glints on a knobbly patch; 02 a small white disc, not yet a point in the last
+shot; 03 a short bright bar with a small glint under it; 04 a slanted white glint). The two merges `alike` at
+the middle on all four (only "fairly" sure at 04, where a dull patch looks slightly larger in the left merge),
+and the sharp thing is in `both` merges on all four. The reader was sure on all four as to the light.
+
+Limits, to be told with it:
+1. One reader, four places, chosen by their maker from 62.
+2. The reader says that on all four pages NOTHING is sharp in the middle shot, so it could not see for itself
+   that the middle shot is focused at the place's own depth.
+3. The sharp side is the right on all four pages and the shots stand in order of depth, so later pages could
+   be guessed from the first; and the question describes both patterns in advance.
+4. Each reader wrote down beforehand what its session had been shown; nothing in it named these places, a loss
+   or a right answer; those notes are kept outside the record.

@@ -1,0 +1,44 @@
+[
+ {
+  "row": 1,
+  "animal": "scarab",
+  "colour": "red",
+  "plane": 5,
+  "t": 11.3,
+  "kept": 0.221,
+  "kind": "little green",
+  "lost": 2.61,
+  "at": [
+   1992,
+   312
+  ]
+ },
+ {
+  "row": 2,
+  "animal": "beetle",
+  "colour": "blue",
+  "plane": 105,
+  "t": 6.1,
+  "kept": -0.032,
+  "kind": "little green",
+  "lost": 2.54,
+  "at": [
+   1432,
+   184
+  ]
+ },
+ {
+  "row": 3,
+  "animal": "scarab",
+  "colour": "red",
+  "plane": 112,
+  "t": 8.6,
+  "kept": 0.16,
+  "kind": "little green",
+  "lost": 2.46,
+  "at": [
+   1208,
+   824
+  ]
+ }
+]

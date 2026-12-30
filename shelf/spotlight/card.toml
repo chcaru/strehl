@@ -3,14 +3,38 @@ also = ["highlight a part", "before and after", "plate"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and the part to show: spot= or box="
+gives = "light"
+fails_on = "made, harm(): dark skin beside the part goes black"
 licence = "MIT OR Apache-2.0"
+calls = ["look"]
 
 [from]
 file = "experiments/agent-toolbox-4/compose/ten.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "c02e962d538d2ca2"
 
 [[ran]]
 subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "one glint shown, the rest at a quarter"
+what = "a window of 800 x 800 px, one place"
+why = "one place"
+text = "c02e962d538d2ca2"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "one part shown, the rest at a quarter"
+what = "a window of 1500 x 3400 px, one place"
+why = "one place"
+text = "c02e962d538d2ca2"

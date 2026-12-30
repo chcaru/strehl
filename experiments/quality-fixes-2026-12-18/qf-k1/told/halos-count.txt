@@ -1,0 +1,20 @@
+P arm 3 ; the finish's light of the fold against the master there: px that differ by over 1 in 1,000 of full light 0.1219
+686592 px laid in full, 425 patches of 60 px or more among them where the chosen picture had none
+moved arm 3 ; the finish's light of the fold against the master there: px that differ by over 1 in 1,000 of full light 0.1219
+620799 px laid in full, 402 patches of 60 px or more among them where the chosen picture had none
+own arm 1 ; the finish's light of the fold against the master there: px that differ by over 1 in 1,000 of full light 0.0
+643232 px laid in full
+
+ROW 5. Within 60 px: share toned on the chosen map 0.45 , by case {'P': 0.112, 'moved': 0.078, 'own': 0.45}
+  edge, steps {'second': 6.9, 'chosen': 1.7, 'arm 1': 2.8, 'arm 2': 2.9, 'arm 3': 2.8, 'arm 4': 2.8, 'shot 1': 2.6, 'shot 2': 2.5, 'P': 6.9, 'moved': 7.0, 'own': 1.7}
+  P: of the way to the file 1.0 ; off the file 0.054 where arm 3 is 0.206 (True, True)
+  moved: of the way to the file 1.02 ; off the file 0.158 where arm 3 is 0.206 (True, False)
+  own: off the chosen file 0.0 where arm 1 is 0.506 ; THE TEST DOES NOT COUNT
+  ROW 5: cannot tell
+
+ROW 6. Within 60 px: share toned on the chosen map 0.315 , by case {'P': 0.202, 'moved': 0.177, 'own': 0.315}
+  edge, steps {'second': 5.2, 'chosen': 1.4, 'arm 1': 1.6, 'arm 2': 1.7, 'arm 3': 1.7, 'arm 4': 1.6, 'shot 1': 2.4, 'shot 2': 1.7, 'P': 5.2, 'moved': 3.9, 'own': 1.4}
+  P: of the way to the file 1.0 ; off the file 0.002 where arm 3 is 0.248 (True, True)
+  moved: of the way to the file 0.63 ; off the file 0.176 where arm 3 is 0.248 (False, False)
+  own: off the chosen file 0.0 where arm 1 is 0.367 ; the test counts
+  ROW 6: patches makes the halo

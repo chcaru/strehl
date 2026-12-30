@@ -26,7 +26,7 @@ import threading
 import time
 import tomllib
 
-from . import arrays, closed, loosen as _loose, pace, render
+from . import arrays, beside, closed, loosen as _loose, pace, render
 from .help import call
 from .shelf import Refused, shelf as _search
 
@@ -340,14 +340,14 @@ def missing(s, given):
     return '. '.join(out)
 
 
-def _place(s, out):
+def _place(s, out, top=None):
     """The new folder for what is made: never among the owner's captures or pictures, nor among the studies."""
     new = out is None                                       # then `_claim` sees whether the number is still free
     if new:
         home = os.environ.get('BENCH_STORE')
-        if not home or not pathlib.Path(home).is_dir():
+        if not top and (not home or not pathlib.Path(home).is_dir()):
             raise Refused('where shall it go? out= names a new folder, or BENCH_STORE a folder that exists')
-        top, n = pathlib.Path(home) / 'studies', 1
+        top, n = top or pathlib.Path(home) / 'studies', 1
         while (top / f'{s.name}-{n}').exists():
             n += 1
         out = top / f'{s.name}-{n}'
@@ -362,11 +362,11 @@ def _place(s, out):
     return out
 
 
-def _claim(s, out):
+def _claim(s, out, top=None):
     """(The folder of `_place`, was it made here?), with an empty `.program` in it that says whose it is: two runs at once never share
     one. An empty folder that the caller had already stays when nothing comes of the run."""
     while True:
-        place, made = _place(s, out), True
+        place, made = _place(s, out, top), True
         try:
             try:
                 place.mkdir(parents=True)
@@ -413,8 +413,8 @@ START = ('import sys, runpy, importlib, os; root, names, file = sys.argv[1:4]; s
          'runpy.run_path(file, run_name="__main__")')
 
 
-def run(s, given, out=None):
-    """The program of a study on the files given: a `Made`."""
+def run(s, given, out=None, S=None):
+    """The program of a study on the files given: a `Made`. Of a photograph `S` it goes into that one's own folder, if BENCH_HOME is set."""
     import psutil
     s = Study(find(s).folder)                              # as it lies there now; what is read here is what is asked about, and what runs
     if not s.ours:
@@ -428,6 +428,7 @@ def run(s, given, out=None):
     if free < need + LEAST:
         return Made(s.name, f'it takes {need:g} GB of memory, {free:.1f} GB are free on this PC, and {LEAST:g} stay free '
                             'for the rest. Try it again later', later=True)
+    top = beside.of(S) if S is not None and out is None and beside.home(must=False) else None        # refused before anything runs
     line, takes = [], {*map(_named, s.needs + s.helps)}
     for k, v in given.items():
         if not re.fullmatch(r'[A-Za-z]\w*', k):
@@ -436,7 +437,7 @@ def run(s, given, out=None):
                 else str(f) for f in (v if isinstance(v, (list, tuple)) else [v])]
         name = '--' + k.replace('_', '-')
         line += [name, *some] if len(some) > 1 else [f'{name}={some[0]}']
-    out, made = _claim(s, out)
+    out, made = _claim(s, out, top)
     try:
         said, code, over, most = _start(s, ours, out, line)
     finally:                                                # also of a run that was stopped half way
@@ -451,6 +452,9 @@ def run(s, given, out=None):
     if code:
         raise Refused(f'{s.name} ended with {code}. The end of what it said:\n' + '\n'.join(said.strip().splitlines()[-6:]))
     _note(s, out, most[0], arrays.of_files(f for k in takes if k in given for f in (given[k] if isinstance(given[k], (list, tuple)) else [given[k]])))
+    if top:
+        beside.keep(S, s, ours, given, out)
+        beside.shown()
     return Made(s.name, folder=out, said=said)
 
 
@@ -518,7 +522,7 @@ def _ran(s, folder, subject, result, why):
 
 
 @call
-def studies(what=None, *, on=None, out=None, **more):
+def studies(what=None, *, on=None, out=None, view=False, **more):
     """Finds a finished study of another animal, and opens it on your photograph.
 
     When: What could I make of this picture that nobody expects? And would that one work on my beetle?
@@ -526,12 +530,15 @@ def studies(what=None, *, on=None, out=None, **more):
         stranger does not run before your person has said that its author is trusted.
     Group: Beside the calls
     Asked as: study, studies, inspiration, ideas, art, poster, hologram, film of the stack, star chart, stereo, template, example,
-        gallery, something new, surprise me, show me what others made, open on mine
+        gallery, something new, surprise me, show me what others made, open on mine, all my studies on one page
     Arguments:
         what (a study's name, a folder that holds one, or a sentence): a name prints its card. A sentence is a search. Nothing
             at all lists them.
         on (a photograph): from stack(...). Its master, its turn and the depth map beside that master are taken from it.
-        out (a new folder): where the files go. Without it, a new one in BENCH_STORE.
+        out (a new folder): where the files go. Without it, of a photograph, a new one in that photograph's folder in BENCH_HOME, with
+            the program and what it was made of; without BENCH_HOME, a new one in BENCH_STORE.
+        view (True or False): writes one page over all studies that were made and all kinds there are, and gives its file, to be
+            opened from disk in a browser. Each study made of a photograph writes it anew.
         more (files and numbers, by name): master=, depth=, planes=, crossed=, places=, as the card asks, a path each; and any
             number of the study's own, which its README names.
     Example:
@@ -541,10 +548,17 @@ def studies(what=None, *, on=None, out=None, **more):
     Costs: a card, nothing. Opened on a photograph, one program of its own, 6 GB of memory at the most: it is refused when this
         PC has too little free, and ended before it runs short.
     Cannot: say that a study suits your animal: look at what it made. Nor put your own among them: write one as
-        studies/README.md says, and python scripts/studies.py --check holds it to the form.
+        studies/README.md says, and python scripts/studies.py --check holds it to the form. Nor keep one beside the photograph's own
+        file: that lies in your person's library or among the shots, and waits for their word.
     Near: shelf, stack, window
     """
     asked = on is not None or out is not None or more
+    if view:
+        if what is not None or asked:
+            raise Refused('view=True stands alone: studies(view=True) writes the page over all of them')
+        page = beside.view()
+        print(f'{page}: open it in a browser')
+        return page
     if what is None:
         if asked:
             raise Refused("which study? studies('star-chart', on=S)")
@@ -561,8 +575,10 @@ def studies(what=None, *, on=None, out=None, **more):
     given = {}
     if on is not None:                                      # a photograph has more than this study takes
         given = {k: v for k, v in files_of(on).items() if k == 'turn' or k in map(_named, s.needs + s.helps)}
-    got = run(s, given | more, out)
+    got = run(s, given | more, out, on)
     print(got)
+    if got and on is not None and out is None and beside.home(must=False):
+        print(f'  with the others: {beside.home() / beside.VIEW}')
     return got
 
 

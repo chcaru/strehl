@@ -1,0 +1,40 @@
+beetle, harmed: L* off without the rule, with it: 0.8, 1.3; colour off: 2.5, 2.0 at the middle page; nearer with the rule in L* at 2, in colour at 4 of 8
+   nearer with the rule, in L* and in colour: 32 px against both shots 2 and 4; 32 px against the sharper shot 2 and 4; 16 px against both shots 2 and 5; 16 px against the sharper shot 2 and 5
+   page 01: L* off 3.9 without, 6.7 with; colour off 7.1 without, 8.3 with; the rule makes it 2.8 brighter
+   page 05: L* off 0.6 without, 1.7 with; colour off 4.3 without, 1.5 with; the rule makes it 1.0 brighter
+   page 11: L* off 0.8 without, 1.3 with; colour off 1.6 without, 1.1 with; the rule makes it 0.5 brighter
+   page 16: L* off 1.0 without, 2.0 with; colour off 2.7 without, 3.4 with; the rule makes it 3.0 brighter
+   page 18: L* off 1.5 without, 0.7 with; colour off 2.4 without, 0.3 with; the rule makes it 2.3 darker
+   page 20: L* off 0.7 without, 0.5 with; colour off 2.2 without, 2.1 with; the rule makes it 0.3 brighter
+   page 24: L* off 0.2 without, 1.2 with; colour off 3.1 without, 3.2 with; the rule makes it 1.4 brighter
+   page 33: L* off 0.3 without, 0.8 with; colour off 1.4 without, 1.9 with; the rule makes it 0.5 brighter
+beetle, partner: L* off without the rule, with it: 1.7, 0.6; colour off: 2.1, 1.0 at the middle page; nearer with the rule in L* at 8, in colour at 7 of 8
+   nearer with the rule, in L* and in colour: 32 px against both shots 8 and 7; 32 px against the sharper shot 8 and 6; 16 px against both shots 8 and 7; 16 px against the sharper shot 8 and 7
+   page 09: L* off 1.1 without, 0.5 with; colour off 2.2 without, 1.7 with; the rule makes it 0.6 darker
+   page 19: L* off 2.3 without, 1.9 with; colour off 2.0 without, 1.4 with; the rule makes it 0.4 brighter
+   page 30: L* off 0.9 without, 0.1 with; colour off 1.4 without, 0.7 with; the rule makes it 0.8 brighter
+   page 31: L* off 1.4 without, 0.8 with; colour off 2.5 without, 3.2 with; the rule makes it 0.5 brighter
+   page 41: L* off 2.1 without, 0.7 with; colour off 1.3 without, 0.6 with; the rule makes it 1.4 brighter
+   page 42: L* off 0.8 without, 0.0 with; colour off 1.2 without, 0.6 with; the rule makes it 0.9 brighter
+   page 44: L* off 3.4 without, 0.1 with; colour off 4.8 without, 0.2 with; the rule makes it 3.5 brighter
+   page 46: L* off 7.2 without, 3.6 with; colour off 4.3 without, 4.2 with; the rule makes it 3.6 brighter
+scarab, harmed: L* off without the rule, with it: 2.2, 1.4; colour off: 3.8, 1.9 at the middle page; nearer with the rule in L* at 5, in colour at 5 of 8
+   nearer with the rule, in L* and in colour: 32 px against both shots 5 and 5; 32 px against the sharper shot 5 and 6; 16 px against both shots 6 and 5; 16 px against the sharper shot 6 and 5
+   page 07: L* off 0.4 without, 0.3 with; colour off 0.5 without, 0.7 with; the rule makes it 0.6 brighter
+   page 14: L* off 2.1 without, 0.3 with; colour off 4.6 without, 1.7 with; the rule makes it 2.4 darker
+   page 15: L* off 2.3 without, 0.5 with; colour off 3.9 without, 2.0 with; the rule makes it 2.8 darker
+   page 26: L* off 2.4 without, 4.2 with; colour off 4.8 without, 8.6 with; the rule makes it 1.8 darker
+   page 34: L* off 1.6 without, 2.4 with; colour off 3.0 without, 1.8 with; the rule makes it 0.9 darker
+   page 38: L* off 1.3 without, 0.4 with; colour off 3.6 without, 0.9 with; the rule makes it 1.8 darker
+   page 43: L* off 2.4 without, 4.0 with; colour off 2.6 without, 3.0 with; the rule makes it 1.7 darker
+   page 45: L* off 3.3 without, 2.3 with; colour off 8.0 without, 3.3 with; the rule makes it 5.6 darker
+scarab, partner: L* off without the rule, with it: 3.0, 1.6; colour off: 3.4, 2.1 at the middle page; nearer with the rule in L* at 7, in colour at 7 of 8
+   nearer with the rule, in L* and in colour: 32 px against both shots 7 and 7; 32 px against the sharper shot 7 and 7; 16 px against both shots 6 and 8; 16 px against the sharper shot 6 and 8
+   page 06: L* off 1.3 without, 0.6 with; colour off 2.1 without, 0.4 with; the rule makes it 0.7 brighter
+   page 10: L* off 5.5 without, 2.0 with; colour off 10.1 without, 1.2 with; the rule makes it 7.5 darker
+   page 13: L* off 1.6 without, 1.1 with; colour off 3.3 without, 1.8 with; the rule makes it 0.5 brighter
+   page 17: L* off 4.1 without, 4.0 with; colour off 2.9 without, 2.8 with; the rule makes it 0.1 brighter
+   page 22: L* off 2.7 without, 3.3 with; colour off 3.5 without, 3.0 with; the rule makes it 0.5 darker
+   page 28: L* off 6.1 without, 1.2 with; colour off 10.4 without, 0.7 with; the rule makes it 7.3 darker
+   page 37: L* off 3.2 without, 2.0 with; colour off 8.7 without, 3.6 with; the rule makes it 1.2 darker
+   page 48: L* off 1.0 without, 0.4 with; colour off 0.6 without, 2.4 with; the rule makes it 1.4 darker

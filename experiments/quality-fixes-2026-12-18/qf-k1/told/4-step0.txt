@@ -1,0 +1,8 @@
+bench: Without your functions the replay of this window is within 0.0003 DN of the engine at 99 % of the values, and 0.03 DN off at most.
+replay took 110 s; program 601092e1eed195f9
+bar 1, its own line: the light within (0.000335693359375, 0.03125) the sum within (0.00046539306640625, 0.03125) DN (99 in 100, the most)
+bar 2, its folds against the kept ones: values that differ, light and sum [0, 0] of 12979200
+bar 3, the sum in the discs of 25 px, the most and the middle of green, DN {'row 1': (0.0039, 0.0), 'the second spot': (0.0156, 0.0001)}
+the same bars for the sum without the haze rule in the place of the kept one, must fail False
+STEP 0: MET [True, True, True]
+peak of this process, committed 3.04 GB

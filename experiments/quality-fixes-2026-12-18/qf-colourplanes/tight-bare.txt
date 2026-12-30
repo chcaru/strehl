@@ -1,0 +1,12 @@
+scarab-1, blurred by 8 px, as line 6: 6909 cells; off by the rule alone 192 (2.78%), mended 570 (8.25%); off in all without the rule 1960, with it 1693; ten points farther 9, nearer 160
+scarab-1, the cell alone: 6909 cells; off by the rule alone 204 (2.95%), mended 556 (8.05%); off in all without the rule 2269, with it 2026; ten points farther 19, nearer 236
+   of the 192 put off by line 6, 73 are so by the cell alone too
+scarab-2, blurred by 8 px, as line 6: 4889 cells; off by the rule alone 133 (2.72%), mended 589 (12.05%); off in all without the rule 1791, with it 1457; ten points farther 4, nearer 261
+scarab-2, the cell alone: 4889 cells; off by the rule alone 179 (3.66%), mended 613 (12.54%); off in all without the rule 2171, with it 1849; ten points farther 13, nearer 337
+   of the 133 put off by line 6, 46 are so by the cell alone too
+scarab-3, blurred by 8 px, as line 6: 3825 cells; off by the rule alone 162 (4.24%), mended 510 (13.33%); off in all without the rule 1766, with it 1492; ten points farther 15, nearer 246
+scarab-3, the cell alone: 3825 cells; off by the rule alone 191 (4.99%), mended 503 (13.15%); off in all without the rule 1960, with it 1695; ten points farther 46, nearer 295
+   of the 162 put off by line 6, 79 are so by the cell alone too
+beetle, blurred by 8 px, as line 6: 13832 cells; off by the rule alone 298 (2.15%), mended 4854 (35.09%); off in all without the rule 7325, with it 3536; ten points farther 88, nearer 4681
+beetle, the cell alone: 13832 cells; off by the rule alone 375 (2.71%), mended 4794 (34.66%); off in all without the rule 7797, with it 4141; ten points farther 146, nearer 4766
+   of the 298 put off by line 6, 144 are so by the cell alone too

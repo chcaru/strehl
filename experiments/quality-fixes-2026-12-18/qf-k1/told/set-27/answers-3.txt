@@ -1,0 +1,7 @@
+1 | nothing | - | only a very dim green glow round the bright green glint, fading out softly with no round edge that I can see; the shots have a like glow, a little weaker
+2 | the thing | 1x | a dim, smooth, round teal piece just at the middle (about 100 across, 98 down), some 24 px; faint at 1x, clear at 3x; not in the shots
+3 | the thing | 1x | a dim grey band right of the green glint, with a curved outer edge at about 108 across, from about 75 to 130 down; very faint at 1x, clear at 3x; the shots have only a soft green glow there
+4 | something else | 1x | a flat, smooth olive-green to brown patch without detail, not pink, some 16 by 26 px (about 102 across, 103 down), where the shots show grainy pinkish-grey texture
+How sure: card 1 fairly unsure (very dark; a halo with a very weak edge could escape me); card 2 fairly sure; card 3 fairly sure; card 4 very sure that a flat patch is there, and sure that its colour is not pink.
+Off the middle, in the picture only: card 1 a dim teal piece at the lower border (about 80 across, 195 down); card 4 a dim teal patch (about 58 across, 137 down), and the thin upright hairs right of the bright arc (about 147 across) are partly missing.
+The cards themselves: all four have the same size, labels, border and ticks; I saw nothing in them that tells where a picture comes from.

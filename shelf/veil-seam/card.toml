@@ -4,6 +4,8 @@ kind = "tool"
 form = "engine patch"
 station = "stack"
 licence = "MIT OR Apache-2.0"
+cannot = "A patch that was never finished: it left a stepped line. It would need another idea; seam(w, light) measures the fault."
+calls = ["seam"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-lampsteps/veilcause.py"

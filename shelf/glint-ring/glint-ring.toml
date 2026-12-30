@@ -1,0 +1,3 @@
+# How the ring round a glint is filled: with the layer's own light, so that no square and no toothed dark rim is left.
+#     t = use('glint-ring'); finish(w, w.recipe | dict(t))          the glint layer acts after the merge, so finish and not fold
+STREHL_GLINT_LAYER_RING = "layer"

@@ -1,0 +1,32 @@
+THE TRIAL: of 216 suspects 201 are out (93.1%), of the 13616 others in place 382 (2.8%)
+   THE RULE IS USED
+
+THE PLACES OF THE SUSPECTS: 62; a thing twice as high elsewhere that both merges hold at half or more: 47; fail: 15
+   at 1240,296 (in the picture 4312,2856), 1 cells, shot 70: 1115 steps in it, 27681 in shot 90, in the merges 12903 and 13371
+   at 728,808 (in the picture 3800,3368), 1 cells, shot 90: 1322 steps in it, 23025 in shot 102, in the merges 9693 and 9915
+   at 456,840 (in the picture 3528,3400), 1 cells, shot 92: 1114 steps in it, 21159 in shot 104, in the merges 7581 and 7802
+   at 488,856 (in the picture 3560,3416), 1 cells, shot 92: 1114 steps in it, 21159 in shot 104, in the merges 7581 and 7802
+   at 456,1208 (in the picture 3528,3768), 1 cells, shot 116: 1146 steps in it, 17374 in shot 109, in the merges 5996 and 6001
+   at 472,1320 (in the picture 3544,3880), 1 cells, shot 43: 316 steps in it, 902 in shot 74, in the merges 241 and 230
+   at 296,1432 (in the picture 3368,3992), 1 cells, shot 92: 712 steps in it, 26963 in shot 109, in the merges 8529 and 8833
+   at 1672,1640 (in the picture 4744,4200), 5 cells, shot 82: 1115 steps in it, 24960 in shot 97, in the merges 5806 and 6172
+   at 1720,1640 (in the picture 4792,4200), 1 cells, shot 108: 912 steps in it, 24960 in shot 97, in the merges 5806 and 6172
+   at 1864,1752 (in the picture 4936,4312), 1 cells, shot 103: 1434 steps in it, 15353 in shot 95, in the merges 6476 and 6515
+   at 1928,1864 (in the picture 5000,4424), 2 cells, shot 83: 1207 steps in it, 19687 in shot 95, in the merges 8837 and 8870
+   at 1992,1912 (in the picture 5064,4472), 3 cells, shot 80: 987 steps in it, 19687 in shot 95, in the merges 8514 and 8540
+   at 2072,2008 (in the picture 5144,4568), 4 cells, shot 75: 185 steps in it, 13775 in shot 95, in the merges 6687 and 6729
+   at 856,2056 (in the picture 3928,4616), 6 cells, shot 89: 338 steps in it, 24637 in shot 113, in the merges 6727 and 6956
+   at 2296,2120 (in the picture 5368,4680), 1 cells, shot 77: 860 steps in it, 28015 in shot 93, in the merges 10822 and 10901
+
+THE SHARES of green detail that are lost, cells in place, without the rule and with it
+   t 4 to 16      all                     926 cells: 51.2% and 36.9%; the same by the middle cell 54.0% and 36.2%
+   t 4 to 16      without the ringed      916 cells: 51.0% and 36.6%; the same by the middle cell 53.9% and 35.9%
+   t 4 to 16      the ringed alone         10 cells: 68.2% and 66.5%; the same by the middle cell 65.1% and 62.5%
+   t 16 and more  all                   12906 cells: 12.7% and 6.6%; the same by the middle cell 9.1% and 4.0%
+   t 16 and more  without the ringed    12333 cells: 11.1% and 5.6%; the same by the middle cell 8.1% and 3.8%
+   t 16 and more  the ringed alone        573 cells: 58.8% and 33.1%; the same by the middle cell 86.2% and 68.1%
+
+THE OTHER SHARE (pair.py): strong green in place that loses .33 L* or more in the chosen picture, without the rule and with it
+   all                   12906 cells: 36.94% and 16.09%
+   without the ringed    12333 cells: 34.25% and 13.27%
+   the ringed alone        573 cells: 94.94% and 76.79%

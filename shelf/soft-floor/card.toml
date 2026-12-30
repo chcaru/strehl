@@ -14,6 +14,7 @@ file = "experiments/agent-toolbox-4/trial-butterfly/grade.py"
 author = "own agent"
 first = "butterfly"
 hash = "8949e59e61124b74"
+wrote = "tb-build-m2a"
 
 [needs]
 margin = 32

@@ -1,0 +1,100 @@
+beetle, merge: haze rule on; 25600 cells
+   red                      both asked in 18046 cells; its own shot in place 17847, stray 80, no neighbour 119; lost beside kept green, in place: 7, stray: 3
+      t 4 to 8: 5 of 2097, 0.24%, under 100 steps 5 of 2082; turned round 1 of 5, 20.00%; no verdict hangs on it
+      t 8 to 16: 1 of 2627, 0.04%, under 100 steps 1 of 2593; turned round 1 of 67, 1.49%
+      t 16 to inf: 1 of 13123, 0.01%, under 100 steps 1 of 11544; turned round 15 of 17709, 0.08%
+   blue                     both asked in 18951 cells; its own shot in place 18570, stray 235, no neighbour 146; lost beside kept green, in place: 4, stray: 10
+      t 4 to 8: 1 of 1808, 0.06%, under 100 steps 1 of 1786; turned round 0 of 7, 0.00%; no verdict hangs on it
+      t 8 to 16: 2 of 2356, 0.08%, under 100 steps 2 of 2318; turned round 0 of 141, 0.00%
+      t 16 to inf: 1 of 14406, 0.01%, under 100 steps 1 of 12407; turned round 5 of 18427, 0.03%
+   blue, rows laid straight both asked in 18485 cells; its own shot in place 18044, stray 216, no neighbour 225; lost beside kept green, in place: 6, stray: 15
+      t 4 to 8: 3 of 1943, 0.15%, under 100 steps 3 of 1915; turned round 0 of 11, 0.00%; no verdict hangs on it
+      t 8 to 16: 0 of 2530, 0.00%, under 100 steps 0 of 2485; turned round 0 of 246, 0.00%
+      t 16 to inf: 3 of 13571, 0.02%, under 100 steps 3 of 11590; turned round 4 of 17779, 0.02%
+
+beetle-older, merge: as the engine ships, no switch; 25600 cells
+   red                      both asked in 18046 cells; its own shot in place 17847, stray 80, no neighbour 119; lost beside kept green, in place: 4, stray: 3
+      t 4 to 8: 3 of 2097, 0.14%, under 100 steps 3 of 2082; turned round 0 of 5, 0.00%; no verdict hangs on it
+      t 8 to 16: 0 of 2627, 0.00%, under 100 steps 0 of 2593; turned round 2 of 67, 2.99%
+      t 16 to inf: 1 of 13123, 0.01%, under 100 steps 1 of 11544; turned round 206 of 17709, 1.16%
+   blue                     both asked in 18951 cells; its own shot in place 18570, stray 235, no neighbour 146; lost beside kept green, in place: 1, stray: 9
+      t 4 to 8: 0 of 1808, 0.00%, under 100 steps 0 of 1786; turned round 0 of 7, 0.00%; no verdict hangs on it
+      t 8 to 16: 0 of 2356, 0.00%, under 100 steps 0 of 2318; turned round 1 of 141, 0.71%
+      t 16 to inf: 1 of 14406, 0.01%, under 100 steps 1 of 12407; turned round 22 of 18427, 0.12%
+   blue, rows laid straight both asked in 18485 cells; its own shot in place 18044, stray 216, no neighbour 225; lost beside kept green, in place: 6, stray: 13
+      t 4 to 8: 2 of 1943, 0.10%, under 100 steps 2 of 1915; turned round 0 of 11, 0.00%; no verdict hangs on it
+      t 8 to 16: 0 of 2531, 0.00%, under 100 steps 0 of 2486; turned round 1 of 246, 0.41%
+      t 16 to inf: 4 of 13570, 0.03%, under 100 steps 4 of 11589; turned round 28 of 17779, 0.16%
+
+dragonfly, merge: as the engine ships, no switch; 40888 cells
+   red                      both asked in 36401 cells; its own shot in place 34126, stray 2202, no neighbour 73; lost beside kept green, in place: 79, stray: 63
+      t 4 to 8: 36 of 2423, 1.49%, under 100 steps 36 of 2421; turned round 0 of 0, 0.00%; no verdict hangs on it
+      t 8 to 16: 9 of 3560, 0.25%, under 100 steps 9 of 3541; turned round 0 of 403, 0.00%
+      t 16 to inf: 34 of 28143, 0.12%, under 100 steps 13 of 18426; turned round 248 of 35039, 0.71%
+   blue                     both asked in 35966 cells; its own shot in place 34858, stray 1033, no neighbour 75; lost beside kept green, in place: 37, stray: 30
+      t 4 to 8: 12 of 2592, 0.46%, under 100 steps 12 of 2580; turned round 0 of 3, 0.00%; no verdict hangs on it
+      t 8 to 16: 3 of 3576, 0.08%, under 100 steps 3 of 3543; turned round 0 of 253, 0.00%
+      t 16 to inf: 22 of 28690, 0.08%, under 100 steps 12 of 18653; turned round 25 of 34819, 0.07%
+   blue, rows laid straight both asked in 35537 cells; its own shot in place 34171, stray 1267, no neighbour 99; lost beside kept green, in place: 45, stray: 36
+      t 4 to 8: 20 of 2855, 0.70%, under 100 steps 20 of 2843; turned round 0 of 10, 0.00%; no verdict hangs on it
+      t 8 to 16: 4 of 3959, 0.10%, under 100 steps 4 of 3913; turned round 0 of 433, 0.00%
+      t 16 to inf: 21 of 27357, 0.08%, under 100 steps 11 of 17433; turned round 25 of 34118, 0.07%
+
+scarab-1, merge: haze rule on; 28362 cells
+   red                      both asked in 9414 cells; its own shot in place 8072, stray 726, no neighbour 616; lost beside kept green, in place: 29, stray: 29
+      t 4 to 8: 11 of 403, 2.73%, under 100 steps 11 of 369; turned round 0 of 29, 0.00%; no verdict hangs on it
+      t 8 to 16: 4 of 675, 0.59%, under 100 steps 4 of 580; turned round 0 of 85, 0.00%
+      t 16 to inf: 14 of 6994, 0.20%, under 100 steps 7 of 3790; turned round 11 of 7992, 0.14%
+   blue                     both asked in 8532 cells; its own shot in place 7615, stray 495, no neighbour 422; lost beside kept green, in place: 16, stray: 34
+      t 4 to 8: 7 of 728, 0.96%, under 100 steps 7 of 725; turned round 0 of 2, 0.00%; no verdict hangs on it
+      t 8 to 16: 3 of 1004, 0.30%, under 100 steps 3 of 998; turned round 0 of 17, 0.00%
+      t 16 to inf: 6 of 5883, 0.10%, under 100 steps 6 of 5018; turned round 18 of 7594, 0.24%
+   blue, rows laid straight both asked in 8283 cells; its own shot in place 7403, stray 452, no neighbour 428; lost beside kept green, in place: 17, stray: 33
+      t 4 to 8: 6 of 810, 0.74%, under 100 steps 6 of 807; turned round 0 of 0, 0.00%; no verdict hangs on it
+      t 8 to 16: 7 of 1047, 0.67%, under 100 steps 7 of 1038; turned round 0 of 36, 0.00%
+      t 16 to inf: 4 of 5546, 0.07%, under 100 steps 4 of 4688; turned round 16 of 7378, 0.22%
+
+scarab-2, merge: as the engine ships, no switch; 28392 cells
+   red                      both asked in 7593 cells; its own shot in place 6367, stray 624, no neighbour 602; lost beside kept green, in place: 18, stray: 27
+      t 4 to 8: 4 of 373, 1.07%, under 100 steps 4 of 318; turned round 0 of 11, 0.00%; no verdict hangs on it
+      t 8 to 16: 3 of 505, 0.59%, under 100 steps 1 of 413; turned round 0 of 80, 0.00%
+      t 16 to inf: 11 of 5489, 0.20%, under 100 steps 3 of 2343; turned round 21 of 6280, 0.33%
+   blue                     both asked in 6851 cells; its own shot in place 6062, stray 379, no neighbour 410; lost beside kept green, in place: 11, stray: 14
+      t 4 to 8: 3 of 515, 0.58%, under 100 steps 3 of 512; turned round 0 of 1, 0.00%; no verdict hangs on it
+      t 8 to 16: 1 of 758, 0.13%, under 100 steps 1 of 751; turned round 0 of 13, 0.00%
+      t 16 to inf: 7 of 4789, 0.15%, under 100 steps 7 of 3832; turned round 25 of 5972, 0.42%
+   blue, rows laid straight both asked in 6692 cells; its own shot in place 5886, stray 392, no neighbour 414; lost beside kept green, in place: 11, stray: 17
+      t 4 to 8: 3 of 577, 0.52%, under 100 steps 3 of 570; turned round 0 of 1, 0.00%; no verdict hangs on it
+      t 8 to 16: 0 of 777, 0.00%, under 100 steps 0 of 766; turned round 0 of 16, 0.00%
+      t 16 to inf: 8 of 4532, 0.18%, under 100 steps 8 of 3584; turned round 30 of 5821, 0.52%
+
+scarab-3, merge: as the engine ships, no switch; 13530 cells
+   red                      both asked in 6204 cells; its own shot in place 5336, stray 602, no neighbour 266; lost beside kept green, in place: 9, stray: 22
+      t 4 to 8: 1 of 259, 0.39%, under 100 steps 0 of 175; turned round 0 of 2, 0.00%; no verdict hangs on it
+      t 8 to 16: 0 of 518, 0.00%, under 100 steps 0 of 340; turned round 0 of 44, 0.00%
+      t 16 to inf: 8 of 4559, 0.18%, under 100 steps 2 of 1528; turned round 5 of 5405, 0.09%
+   blue                     both asked in 5518 cells; its own shot in place 5103, stray 243, no neighbour 172; lost beside kept green, in place: 5, stray: 6
+      t 4 to 8: 0 of 333, 0.00%, under 100 steps 0 of 333; turned round 0 of 2, 0.00%; no verdict hangs on it
+      t 8 to 16: 2 of 567, 0.35%, under 100 steps 2 of 559; turned round 0 of 13, 0.00%
+      t 16 to inf: 3 of 4203, 0.07%, under 100 steps 3 of 3436; turned round 66 of 4989, 1.32%
+   blue, rows laid straight both asked in 5402 cells; its own shot in place 4972, stray 260, no neighbour 170; lost beside kept green, in place: 7, stray: 6
+      t 4 to 8: 1 of 392, 0.26%, under 100 steps 1 of 390; turned round 0 of 1, 0.00%; no verdict hangs on it
+      t 8 to 16: 2 of 631, 0.32%, under 100 steps 2 of 618; turned round 0 of 14, 0.00%
+      t 16 to inf: 4 of 3949, 0.10%, under 100 steps 4 of 3200; turned round 66 of 4890, 1.35%
+
+THE VERDICT, t of 8 and more, in place: 1 in 100 or more, and twice the share turned round
+   beetle         red                      2 of 15750, 0.01%; turned round 16 of 17776, 0.09%: not found
+   beetle         blue                     3 of 16762, 0.02%; turned round 5 of 18568, 0.03%: not found
+   beetle         blue, rows laid straight 3 of 16101, 0.02%; turned round 4 of 18025, 0.02%: not found
+   beetle-older   red                      1 of 15750, 0.01%; turned round 208 of 17776, 1.17%: not found
+   beetle-older   blue                     1 of 16762, 0.01%; turned round 23 of 18568, 0.12%: not found
+   beetle-older   blue, rows laid straight 4 of 16101, 0.02%; turned round 29 of 18025, 0.16%: not found
+   dragonfly      red                      43 of 31703, 0.14%; turned round 248 of 35442, 0.70%: not found
+   dragonfly      blue                     25 of 32266, 0.08%; turned round 25 of 35072, 0.07%: not found
+   dragonfly      blue, rows laid straight 25 of 31316, 0.08%; turned round 25 of 34551, 0.07%: not found
+   scarab         red                      40 of 18740, 0.21%; turned round 37 of 19886, 0.19%: not found
+   scarab         blue                     22 of 17204, 0.13%; turned round 109 of 18598, 0.59%: not found
+   scarab         blue, rows laid straight 25 of 16482, 0.15%; turned round 112 of 18155, 0.62%: not found
+   red: found on []: not said
+   blue: found on []: not said
+   blue, rows laid straight: found on []: not said

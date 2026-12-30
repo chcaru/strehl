@@ -1,0 +1,14 @@
+pieces over the part: arm 1 {'edge': 236, 'pink': 60, 'greenish': 309}
+MUST STAY SILENT: the mean of the pair {'edge': 0, 'pink': 0, 'greenish': 0}
+MUST STAY SILENT: arm 1 with a third of one shot's grain, new pieces {'edge': 8, 'pink': 6, 'greenish': 15}
+light at the four rows, green DN [152.8000030517578, 46.400001525878906, 80.4000015258789, 896.5] ; share of the part that is like it 0.529
+PLANTED round, whole strength: found 0 of 20, near a glint 0 of 10; named as another kind 0 MISSED
+PLANTED round, half strength: found 0 of 20, near a glint 0 of 10; named as another kind 0 
+PLANTED ring, whole strength: found 0 of 20, near a glint 0 of 10; named as another kind 0 MISSED
+PLANTED ring, half strength: found 0 of 20, near a glint 0 of 10; named as another kind 0 
+PLANTED pink, whole strength: found 15 of 20, near a glint 6 of 10; named as another kind 0 MISSED
+PLANTED pink, half strength: found 0 of 20, near a glint 0 of 10; named as another kind 0 
+PLANTED greenish, whole strength: found 5 of 20, near a glint 0 of 10; named as another kind 0 MISSED
+PLANTED greenish, half strength: found 0 of 20, near a glint 0 of 10; named as another kind 0 
+
+edge IS DROPPED ; pink IS DROPPED ; greenish IS DROPPED

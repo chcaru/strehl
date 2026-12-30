@@ -1,0 +1,8 @@
+pieces 659 ; lack over a fifth of the green {'arm 1': 159, 'arm 2': 74, 'arm 3': 66, 'master': 93}
+of those of arm 3: lack in the master as well 59 ; over a tenth there 64
+master against arm 3, share off by colour, the middle and nine of ten [[0.14, 0.05, 0.07], [0.48, 0.16, 0.22]]
+   px [20.0, 24.0, 33.0, 44.25, 867.0]
+   wide [5.0, 6.25, 8.0, 11.0, 44.0]
+   high [3.0, 6.0, 8.0, 11.0, 50.0]
+   green of the pair, DN [32.0, 35.5, 39.6, 48.5, 2853.2]
+   at 100 px from the two spots and from each other 38

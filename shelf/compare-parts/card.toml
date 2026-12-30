@@ -3,14 +3,29 @@ also = ["which step", "versions"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "two pictures of one framing"
+gives = "the parts that moved, in stops, and new hard edges"
+fails_on = "made, harm(): two pictures that are only shifted by two pixels read as full of new edges"
 licence = "MIT OR Apache-2.0"
+calls = ["look", "price"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/sternocera/code/tone_only.py"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "a7a2923e5501fe14"
 
 [[ran]]
 subject = "black jewel beetle"
 mark = "e4e6"
 result = "carried"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "two merges were told apart in five parts, and two finishes that are alike in none"
+what = "a part of a picture of 576 x 864 px, one place"
+why = "measured, and nothing changed"
+text = "a7a2923e5501fe14"

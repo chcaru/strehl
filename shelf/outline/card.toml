@@ -3,12 +3,18 @@ also = ["mask", "cut out", "silhouette"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "a whole subject on a dark ground"
+gives = "a soft mask, and light with a black ground"
+fails_on = "made, harm(): dust that touches the subject is taken for a part of it"
 licence = "MIT OR Apache-2.0"
+calls = ["outline"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/sternocera/code/mask.py"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "9378a861ae657a37"
 
 [[ran]]
 subject = "black jewel beetle"
@@ -38,3 +44,13 @@ result = "taken out"
 harmed = "it cut the hairs off"
 why = "soft-floor keeps them"
 by = "another own agent"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "it covers 99.6 % of the animal"
+harmed = "a rim of ground came with it along legs and hairs, 1.8 % of the ground"
+what = "a part of a picture of 608 x 831 px, one place"
+why = "1 % was allowed"
+text = "9378a861ae657a37"

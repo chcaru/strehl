@@ -1,0 +1,20 @@
+Written by the root before the key of `pages-1229m` was opened by anybody but its maker, and before any count.
+
+The read of the 22 pages is VALID as a read: `shown.txt` was written before any page was opened, and every
+page has its line (22). First 16 hex of the SHA-256: shown 3ffdffdc7ed4e98e, answers 76a441fdf7a1cd73.
+The pages' list `pages.sha256` hashes to d012071dcd69..., as their maker gave it.
+
+Limits, all to be told with the result:
+1. One reader. No error is worked out from 22 pages, and each group is told by itself, never added.
+2. Each reader wrote down beforehand what its session had been shown; nothing in it named these places, a
+   loss or a right answer; those notes are kept outside the record. The reader did not know which side is
+   which.
+3. The reader noted its first answer (without the shot) before it opened a page's shot, by its own word,
+   but opened the pages in small groups and wrote the file once at the end, not page by page.
+4. Some pages show the same place or nearly (the reader names 11/16/19, 07/21, 08/14, 17/18, 01/03), and
+   the same kinds of fault come again, so later pages were not read quite apart from earlier ones.
+5. The finish's level field (a smooth field at a quarter of the size, taken from a merge with the rule)
+   is the same in all three pictures of a page; an edge of that field could stand in all three.
+
+The count follows in `count.txt`, by the root by hand from the key; the limits for "a harm that is seen"
+are those the reviewer fixed before the pages were made (its sections seven and eight).

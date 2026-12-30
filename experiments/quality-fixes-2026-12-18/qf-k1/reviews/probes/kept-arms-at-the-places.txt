@@ -1,0 +1,22 @@
+place, px, pair, arm 1; then for each arm: green brought back, * by the bars ['haze from 4 px', 'second read', 'both']
+  lot 4754 4866 21 px [154.0, 1066.0, 428.0] [131.0, 823.0, 363.0] 0.31 0.52 0.50
+  lot 3773 3794 22 px [15.0, 41.0, 20.0] [14.0, 36.0, 18.0] 0.00 0.00 0.00
+  lot 5273 4652 96 px [15.0, 52.0, 32.0] [14.0, 47.0, 25.0] 0.00 0.00 0.00
+  lot 4495 3262 37 px [20.0, 64.0, 24.0] [19.0, 58.0, 20.0] 0.00 0.00 0.00
+  lot 4064 4274 64 px [25.0, 107.0, 55.0] [22.0, 94.0, 48.0] 0.00 0.04 0.04
+  lot 3560 3034 66 px [14.0, 44.0, 19.0] [5.0, 19.0, 7.0] 0.00 0.11 0.04
+  lot 3371 3169 35 px [16.0, 34.0, 15.0] [11.0, 30.0, 11.0] 0.89* 0.00 0.89*
+  lot 4321 4862 38 px [14.0, 39.0, 22.0] [12.0, 34.0, 18.0] 0.00 0.00 0.00
+  lot 4042 4677 59 px [16.0, 40.0, 19.0] [12.0, 36.0, 15.0] 0.29 0.00 0.29
+  lot 3554 3506 22 px [16.0, 44.0, 19.0] [7.0, 23.0, 8.0] 0.00 0.92* 0.92*
+  other half 4979 3646 197 px [50.0, 145.0, 53.0] [46.0, 129.0, 48.0] 0.37 0.71 0.74
+  other half 4119 4044 197 px [10.0, 31.0, 20.0] [7.0, 27.0, 16.0] 0.00 0.00 0.00
+  other half 4509 4395 197 px [22.0, 67.0, 38.0] [18.0, 63.0, 37.0] 0.00 0.02 0.03
+  other half 4444 4849 197 px [76.0, 380.0, 178.0] [55.0, 259.0, 130.0] 0.12 0.12 0.13
+  other half 5208 3398 197 px [13.0, 47.0, 22.0] [10.0, 43.0, 18.0] 0.00 1.27* 1.04*
+  spot 5274 3954 197 px [193.0, 355.0, 144.0] [52.0, 154.0, 48.0] 0.00 0.18 0.30
+  spot 3981 3614 197 px [250.0, 544.0, 206.0] [150.0, 240.0, 81.0] 0.00 0.01 0.01
+all pieces 659 ; that lack over a fifth of the green of the pair after the clamp 159
+   those 159 | back by the bars {'arm 1': 0, 'haze from 4 px': 5, 'second read': 23, 'both': 31} | green brought back, middle {'haze from 4 px': 0.0, 'second read': 0.4, 'both': 0.43} | still lacking over a fifth of the pair {'haze from 4 px': 139, 'second read': 74, 'both': 66}
+   of them 20 to 100 px 134 | back by the bars {'arm 1': 0, 'haze from 4 px': 5, 'second read': 18, 'both': 26} | green brought back, middle {'haze from 4 px': 0.0, 'second read': 0.36, 'both': 0.43} | still lacking over a fifth of the pair {'haze from 4 px': 118, 'second read': 66, 'both': 59}
+   over 100 px 25 | back by the bars {'arm 1': 0, 'haze from 4 px': 0, 'second read': 5, 'both': 5} | green brought back, middle {'haze from 4 px': 0.0, 'second read': 0.56, 'both': 0.4} | still lacking over a fifth of the pair {'haze from 4 px': 21, 'second read': 8, 'both': 7}

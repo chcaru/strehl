@@ -3,13 +3,19 @@ also = ["cosmic ray", "speck", "hot pixel"]
 kind = "tool"
 form = "recipe line"
 station = "stack"
+takes = "shots, as they are read"
+gives = "shots without lone bright photosites"
 unsure = "Not timed: no default and no control."
+fails_on = "made, a true glint of one photosite in one shot of four"
 licence = "MIT OR Apache-2.0"
+calls = ["window"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-hotsites/scripts/strikes.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "72cdb72bd0ae84f4"
 
 [[ran]]
 subject = "Cyphogastra"

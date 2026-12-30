@@ -257,3 +257,10 @@ pixels off. And the test with a bent slide does not test the bend.
 `offer(c)`, two versions of a page before a person: `offer` takes versions of the photograph in one
 frame. `S.steps()` on a page and the view from the side (P6); time lines, films and pages that answer
 (P7); the same by hand inside the desktop, which needs Rust.
+
+## Open
+
+- The flat .pdf of the plate is off from its .png in 0.0024 of the dots in Pdfium, five times the bound that
+  `full()` keeps: look where, and by which face and size of type. (MEASURED by step P6, 2026-12-29, on the
+  plate of `experiments/agent-toolbox-build/apart/pages.py`. That only the edges of letters are off is ARGUED
+  until somebody has looked at the places.)

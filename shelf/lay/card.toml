@@ -3,18 +3,34 @@ also = ["missing leg", "broken", "pose"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, the joints, and where they go: joints=, to="
+gives = "light, and what was drawn anew"
+fails_on = "made, harm(): what crosses the part is torn at its old place"
 licence = "MIT OR Apache-2.0"
+calls = ["cover", "retouch"]
 
 [from]
 file = "experiments/agent-toolbox-4/synthetic/lay.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "bd173237ab35dcf8"
 
 [needs]
-places = ["joints"]
+places = ["joints", "to"]
 
 [[ran]]
 subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
 helped = "six legs and a foot"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "taken out"
+helped = "the leg lies where it was asked to"
+harmed = "a grey smear and stray specks stayed where the leg had lain"
+what = "a part of a picture of 608 x 831 px, one place"
+why = "one leg, laid on a whole picture read small"
+text = "bd173237ab35dcf8"

@@ -1,0 +1,19 @@
+the fill round 1911,2030: 4989 px, 108 x 72 px, at 1859..1967, 1995..2067 of the upright picture; other px that differ in the square 0
+16 lights that stand in both shots, under the fill or within 6 px of it
+   light at 1936,2030 (1980,1849 of the file), green: 2290 and 2488 steps over its ring in the two shots; in the finished file 57 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1907,2019 (1951,1838 of the file), green: 1875 and 2099 steps over its ring in the two shots; in the finished file 1 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1919,2015 (1963,1834 of the file), green: 1706 and 1829 steps over its ring in the two shots; in the finished file 4 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1894,2041 (1938,1860 of the file), green: 1604 and 1498 steps over its ring in the two shots; in the finished file 13 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1920,2071 (1964,1890 of the file), green: 1567 and 1384 steps over its ring in the two shots; in the finished file 183 of 255; beside it; of its 7 x 7 px 0 are filled
+   light at 1918,2048 (1962,1867 of the file), green: 1439 and 1771 steps over its ring in the two shots; in the finished file 30 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1914,2054 (1958,1873 of the file), green: 1239 and 1092 steps over its ring in the two shots; in the finished file 21 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1875,2041 (1919,1860 of the file), green: 1116 and 1084 steps over its ring in the two shots; in the finished file 66 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1870,2044 (1914,1863 of the file), green: 1056 and 1126 steps over its ring in the two shots; in the finished file 12 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1931,2048 (1975,1867 of the file), green: 993 and 1038 steps over its ring in the two shots; in the finished file 155 of 255; UNDER the fill; of its 7 x 7 px 42 are filled
+   light at 1932,2019 (1976,1838 of the file), green: 981 and 1054 steps over its ring in the two shots; in the finished file 15 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1895,2028 (1939,1847 of the file), blue: 581 and 620 steps over its ring in the two shots; in the finished file 15 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1955,2019 (1999,1838 of the file), green: 225 and 302 steps over its ring in the two shots; in the finished file 18 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1951,2018 (1995,1837 of the file), green: 174 and 225 steps over its ring in the two shots; in the finished file 68 of 255; UNDER the fill; of its 7 x 7 px 49 are filled
+   light at 1911,2065 (1955,1884 of the file), green: 110 and 109 steps over its ring in the two shots; in the finished file 47 of 255; UNDER the fill; of its 7 x 7 px 33 are filled
+   light at 1896,2002 (1940,1821 of the file), green: 64 and 81 steps over its ring in the two shots; in the finished file 49 of 255; beside it; of its 7 x 7 px 2 are filled
+   the light of the shots over the filled px 367 and 366 steps, in the ring of 6 px round them 67 and 66

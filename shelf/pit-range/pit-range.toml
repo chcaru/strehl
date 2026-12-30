@@ -1,0 +1,4 @@
+# The fine sizes merged once more by how well each shot fits the first picture; it owes to the haze rule, and is refused without it.
+#     t = use('pit-range'); fold(w, w.recipe | dict(t))             every shot is read twice
+STREHL_PYRAMID_COARSE_EVIDENCE = "relative-contrast"
+STREHL_PYRAMID_PITS = "two-reads"

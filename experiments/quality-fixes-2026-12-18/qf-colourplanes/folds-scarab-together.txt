@@ -1,0 +1,37 @@
+THE FIRST COUNT, ALL CELLS
+scarab-1-parts-1 by itself: its six again
+scarab-2-parts-1 by itself: its six again
+scarab-3-parts-1 by itself: its six again
+   grain, near drawing, dark, 2573 cells, fine: red, green, blue at the median [1.02, 1.01, 0.97], at the 99th [1.0, 1.01, 0.91]
+   grain, near drawing, dark, 2573 cells, coarse: red, green, blue at the median [1.09, 1.09, 1.02], at the 99th [1.06, 1.01, 1.01]
+   grain, away, dark, 13218 cells, fine: red, green, blue at the median [1.01, 1.03, 1.0], at the 99th [1.0, 1.0, 1.0]
+   grain, away, dark, 13218 cells, coarse: red, green, blue at the median [1.01, 1.0, 1.0], at the 99th [0.99, 1.0, 1.02]
+
+THE SIX, all places together
+   1. a second shot: .7 or more: 1.0195: holds
+   2. grain: 1.21 at most: 1.0922: holds
+   3. worse: 1 in 100 at most, and a quarter of the better: [15147, 1084, 198]: MISSED
+   4. faint texture beside a glint: [187, 11, 11]: MISSED
+   5. small lights halved: [81, 55470, 451]: MISSED
+   6. broad light off by the rule alone: [487, 15623]: MISSED
+
+THE VERDICT, all places together: harms. Of 15147 green cells in place of t 16 and more, better by .1 1084 (7.16%), worse 198 (1.31%); missed of 2, 3, 5 and 6: 3. worse: 1 in 100 at most, and a quarter of the better; 5. small lights halved; 6. broad light off by the rule alone
+
+THE SECOND COUNT, WITHOUT THE RINGED
+scarab-1-parts-2 by itself: its six again
+scarab-2-parts-2 by itself: its six again
+scarab-3-parts-2 by itself: its six again
+   grain, near drawing, dark, 2567 cells, fine: red, green, blue at the median [1.03, 1.01, 0.97], at the 99th [1.0, 1.01, 0.91]
+   grain, near drawing, dark, 2567 cells, coarse: red, green, blue at the median [1.09, 1.09, 1.01], at the 99th [1.05, 1.01, 1.01]
+   grain, away, dark, 13218 cells, fine: red, green, blue at the median [1.01, 1.03, 1.0], at the 99th [1.0, 1.0, 1.0]
+   grain, away, dark, 13218 cells, coarse: red, green, blue at the median [1.01, 1.0, 1.0], at the 99th [0.99, 1.0, 1.02]
+
+THE SIX, all places together
+   1. a second shot: .7 or more: 1.0086: holds
+   2. grain: 1.21 at most: 1.0915: holds
+   3. worse: 1 in 100 at most, and a quarter of the better: [12925, 982, 73]: holds
+   4. faint texture beside a glint: [3, 2, 0]: no verdict
+   5. small lights halved: [80, 53703, 410]: MISSED
+   6. broad light off by the rule alone: [456, 13386]: MISSED
+
+THE VERDICT, all places together: harms. Of 12925 green cells in place of t 16 and more, better by .1 982 (7.60%), worse 73 (0.56%); missed of 2, 3, 5 and 6: 5. small lights halved; 6. broad light off by the rule alone

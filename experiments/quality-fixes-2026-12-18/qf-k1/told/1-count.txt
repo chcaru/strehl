@@ -1,0 +1,172 @@
+LINE 3, arm 1 : values under the least, most, over the greatest, most, of 12979200 (0, 0.0, 0, 0.0)
+   at the least, over the whole part, red green blue [0.167, 0.319, 0.223]
+LINE 3, arm 2 : values under the least, most, over the greatest, most, of 12979200 (0, 0.0, 0, 0.0)
+   at the least, over the whole part, red green blue [0.103, 0.263, 0.155]
+THE FOLD WITHOUT THE CLAMP, held between the least and the greatest, against arm 1: most 0.0 DN; values off by over .001: 0
+   held against the least of the px beside: at the least [0.039, 0.053, 0.045]
+
+(ii) 4898,3593: the sharp pair 86 87 of [7.84, 19.73, 11.88] ; the bench names 12 | the blurred least [5.12, 16.52, 8.25]
+   arm 1: written by the lower clamp [1.0, 1.0, 1.0] and at the least [1.0, 1.0, 1.0] | by the weights [0.0, 0.0, 0.0] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[11.0, 17.7, 24.5], [153.0, 198.2, 234.3], [48.8, 70.5, 82.5]]
+   light of the values that the clamp wrote, and of the rest [5.0, 16.0, 8.0] [None, None, None]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(84, 0.1, '80 to 89', 0.74, 22), (85, 0.17, '79 to 88', 0.82, 19), (87, 0.11, '81 to 90', 0.73, 23)]
+   the sharp plane itself at the least [0.137, 0.152, 0.051] | values at the least in the whole disc, arm 1 [0.779, 0.971, 0.952]
+   arm 1: at the least [1.0, 1.0, 1.0] | merge [5.13, 16.52, 8.25] | over the blurred least [0.0, 0.0, 0.0] | the merge lacks [2.68, 3.0, 3.39] | the least lacks [2.7, 3.0, 3.39] | LINE 1 met met met
+   arm 2: at the least [0.995, 1.0, 1.0] | merge [5.17, 16.54, 8.26] | over the blurred least [0.03, 0.0, 0.0] | the merge lacks [2.61, 3.0, 3.39] | the least lacks [2.7, 3.0, 3.39] | LINE 1 met met met
+
+lost 3639,4559: the sharp pair 112 113 of [7.01, 16.71, 5.61] ; the bench names 113 | the blurred least [3.65, 13.42, 3.03]
+   arm 1: written by the lower clamp [0.792, 0.97, 0.909] and at the least [0.792, 0.97, 0.909] | by the weights [0.208, 0.03, 0.091] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.6, 1.7, 2.9], [8.2, 13.4, 15.9], [1.1, 2.4, 3.7]]
+   light of the values that the clamp wrote, and of the rest [4.0, 14.0, 3.0] [6.2, 26.5, 4.3]
+   the least is held by ['many', 'many', 'many'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(112, 0.06, '114 to 123', 0.35, 41), (110, 0.07, '106 to 115', 0.45, 38), (121, 0.08, '106 to 115', 0.34, 40)]
+   the sharp plane itself at the least [0.132, 0.117, 0.081] | values at the least in the whole disc, arm 1 [0.543, 0.898, 0.666]
+   arm 1: at the least [0.792, 0.97, 0.909] | merge [3.96, 13.49, 3.14] | over the blurred least [0.24, 0.06, 0.08] | the merge lacks [2.98, 3.25, 2.45] | the least lacks [3.27, 3.32, 2.63] | LINE 1 in part met met
+      by lot: green lacks 3.25 and stands at the least at 0.97 as said
+   arm 2: at the least [0.782, 0.97, 0.898] | merge [3.97, 13.49, 3.14] | over the blurred least [0.24, 0.06, 0.08] | the merge lacks [2.99, 3.26, 2.45] | the least lacks [3.27, 3.32, 2.63] | LINE 1 in part met met
+      by lot: green lacks 3.26 and stands at the least at 0.97 as said
+
+kept 3670,4760: the sharp pair 113 114 of [7.65, 16.74, 6.18] ; the bench names 114 | the blurred least [4.52, 13.24, 3.39]
+   arm 1: written by the lower clamp [0.02, 0.046, 0.02] and at the least [0.02, 0.046, 0.02] | by the weights [0.98, 0.954, 0.98] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.0, 0.2, 0.3], [0.0, 0.4, 0.9], [0.0, 0.1, 0.2]]
+   light of the values that the clamp wrote, and of the rest [4.0, 14.0, 4.5] [7.2, 15.7, 5.9]
+   the least is held by ['many', 'a dark plane', 'many'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(114, 0.07, '111 to 120', 0.44, 42), (114, 0.16, '109 to 118', 0.68, 37), (114, 0.07, '112 to 121', 0.46, 41)]
+   the sharp plane itself at the least [0.096, 0.127, 0.107] | values at the least in the whole disc, arm 1 [0.015, 0.116, 0.024]
+   arm 1: at the least [0.02, 0.046, 0.02] | merge [7.95, 16.69, 6.47] | over the blurred least [3.42, 3.51, 3.11] | the merge lacks [-0.2, 0.17, -0.16] | the least lacks [3.15, 3.68, 2.8] | LINE 1 missed missed missed
+      by lot: green lacks 0.17 and stands at the least at 0.046 as said
+   arm 2: at the least [0.015, 0.046, 0.005] | merge [7.96, 16.69, 6.46] | over the blurred least [3.43, 3.52, 3.08] | the merge lacks [-0.2, 0.16, -0.15] | the least lacks [3.15, 3.68, 2.8] | LINE 1 missed missed missed
+      by lot: green lacks 0.16 and stands at the least at 0.046 as said
+
+haze 5041,3535: the sharp pair 84 85 of [170.13, 1153.82, 405.92] ; the bench names 82 | the blurred least [88.8, 535.21, 213.39]
+   arm 1: written by the lower clamp [0.924, 0.924, 0.934] and at the least [0.924, 0.924, 0.934] | by the weights [0.076, 0.076, 0.066] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[63.5, 126.1, 159.2], [394.5, 1002.2, 1239.6], [122.7, 304.2, 380.3]]
+   light of the values that the clamp wrote, and of the rest [77.5, 471.5, 188.0] [219.9, 1512.8, 580.5]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(78, 0.25, '73 to 82', 0.98, 12), (76, 0.31, '72 to 81', 0.96, 10), (77, 0.22, '73 to 82', 0.95, 10)]
+   the sharp plane itself at the least [0.0, 0.0, 0.0] | values at the least in the whole disc, arm 1 [0.658, 0.653, 0.678]
+   arm 1: at the least [0.924, 0.924, 0.934] | merge [90.64, 550.99, 221.96] | over the blurred least [1.34, 11.85, 4.18] | the merge lacks [82.71, 600.17, 185.59] | the least lacks [83.14, 616.42, 192.36] 
+   arm 2: at the least [0.503, 0.655, 0.574] | merge [101.91, 595.72, 237.52] | over the blurred least [13.05, 54.9, 19.75] | the merge lacks [69.12, 558.59, 168.1] | the least lacks [83.14, 616.42, 192.36] 
+
+stump 4995,3649: the sharp pair 83 84 of [33.64, 122.8, 54.97] ; the bench names 83 | the blurred least [26.81, 104.22, 43.75]
+   arm 1: written by the lower clamp [0.822, 0.949, 0.873] and at the least [0.822, 0.949, 0.873] | by the weights [0.178, 0.051, 0.127] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[4.2, 12.5, 20.5], [29.4, 116.2, 172.2], [11.6, 43.2, 61.5]]
+   light of the values that the clamp wrote, and of the rest [27.0, 105.0, 43.0] [27.8, 122.0, 61.3]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(84, 0.19, '81 to 90', 0.86, 17), (83, 0.24, '80 to 89', 0.85, 16), (83, 0.17, '81 to 90', 0.81, 17)]
+   the sharp plane itself at the least [0.122, 0.249, 0.183] | values at the least in the whole disc, arm 1 [0.53, 0.655, 0.621]
+   arm 1: at the least [0.822, 0.949, 0.873] | merge [27.45, 107.47, 45.8] | over the blurred least [0.33, 2.34, 1.99] | the merge lacks [6.31, 16.47, 9.81] | the least lacks [6.57, 17.73, 11.51] 
+   arm 2: at the least [0.02, 0.025, 0.036] | merge [32.79, 123.53, 54.56] | over the blurred least [6.2, 17.88, 11.14] | the merge lacks [0.09, -1.1, 0.08] | the least lacks [6.57, 17.73, 11.51] 
+
+strip 4294,3641: the sharp pair 99 100 of [141.96, 507.86, 211.18] ; the bench names 100 | the blurred least [86.47, 374.04, 146.47]
+   arm 1: written by the lower clamp [0.883, 0.964, 0.949] and at the least [0.883, 0.964, 0.949] | by the weights [0.117, 0.036, 0.051] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[20.6, 55.7, 94.7], [179.1, 386.2, 574.6], [45.6, 111.7, 172.1]]
+   light of the values that the clamp wrote, and of the rest [94.0, 388.0, 150.0] [163.0, 530.4, 183.6]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(101, 0.17, '100 to 109', 0.55, 38), (100, 0.2, '99 to 108', 0.78, 21), (100, 0.14, '100 to 109', 0.7, 27)]
+   the sharp plane itself at the least [0.025, 0.102, 0.076] | values at the least in the whole disc, arm 1 [0.565, 0.631, 0.584]
+   arm 1: at the least [0.883, 0.964, 0.949] | merge [100.11, 394.43, 152.12] | over the blurred least [10.11, 9.6, 4.42] | the merge lacks [41.21, 113.23, 59.3] | the least lacks [53.37, 128.64, 65.96] 
+   arm 2: at the least [0.234, 0.503, 0.325] | merge [128.4, 457.6, 191.06] | over the blurred least [38.99, 84.75, 46.39] | the merge lacks [12.49, 46.75, 20.55] | the least lacks [53.37, 128.64, 65.96] 
+
+sliver 3914,3586: the sharp pair 102 103 of [131.17, 359.17, 157.25] ; the bench names 102 | the blurred least [48.49, 221.88, 71.41]
+   arm 1: written by the lower clamp [0.376, 0.949, 0.934] and at the least [0.376, 0.949, 0.934] | by the weights [0.624, 0.051, 0.066] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[6.9, 31.9, 57.9], [152.3, 285.1, 453.8], [37.1, 88.1, 151.5]]
+   light of the values that the clamp wrote, and of the rest [48.0, 224.0, 72.0] [110.1, 309.4, 107.0]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(1, 0.23, '0 to 9', 0.87, 19), (0, 0.42, '0 to 9', 0.93, 10), (0, 0.26, '0 to 9', 0.95, 16)]
+   the sharp plane itself at the least [0.0, 0.046, 0.01] | values at the least in the whole disc, arm 1 [0.186, 0.484, 0.415]
+   arm 1: at the least [0.376, 0.949, 0.934] | merge [79.9, 233.21, 78.42] | over the blurred least [30.97, 13.36, 7.21] | the merge lacks [45.63, 118.79, 74.47] | the least lacks [82.6, 137.28, 85.81] 
+   arm 2: at the least [0.122, 0.442, 0.178] | merge [115.79, 294.92, 122.48] | over the blurred least [67.21, 74.82, 50.8] | the merge lacks [15.17, 57.85, 35.78] | the least lacks [82.6, 137.28, 85.81] 
+
+(i) 4045,3560: the sharp pair 101 102 of [13.56, 67.43, 19.68] ; the bench names 102 | the blurred least [8.14, 49.08, 13.98]
+   arm 1: written by the lower clamp [0.848, 0.939, 0.883] and at the least [0.848, 0.939, 0.883] | by the weights [0.152, 0.061, 0.117] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[3.5, 12.5, 22.8], [26.2, 91.6, 159.8], [5.4, 20.9, 36.6]]
+   light of the values that the clamp wrote, and of the rest [8.0, 50.0, 14.0] [12.6, 63.3, 20.2]
+   the least is held by ['many', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(114, 0.08, '108 to 117', 0.43, 41), (113, 0.19, '109 to 118', 0.82, 22), (102, 0.12, '107 to 116', 0.52, 37)]
+   the sharp plane itself at the least [0.005, 0.025, 0.005] | values at the least in the whole disc, arm 1 [0.74, 0.916, 0.74]
+   arm 1: at the least [0.848, 0.939, 0.883] | merge [8.46, 49.87, 14.44] | over the blurred least [0.35, 0.48, 0.43] | the merge lacks [5.1, 17.3, 5.25] | the least lacks [5.47, 17.85, 5.71] 
+   arm 2: at the least [0.188, 0.563, 0.411] | merge [11.16, 52.96, 16.64] | over the blurred least [3.31, 3.79, 2.62] | the merge lacks [2.35, 11.13, 2.96] | the least lacks [5.47, 17.85, 5.71] 
+
+lot 4157,3274 4157,3274: the sharp pair 97 98 of [25.12, 88.19, 39.86] ; the bench names 98 | the blurred least [16.15, 60.17, 26.05]
+   arm 1: written by the lower clamp [0.0, 0.015, 0.005] and at the least [0.0, 0.015, 0.005] | by the weights [1.0, 0.985, 0.995] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [None, [0.3, 0.7, 1.0], [0.1, 0.1, 0.1]]
+   light of the values that the clamp wrote, and of the rest [None, 58.0, 20.0] [22.5, 73.8, 31.8]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(98, 0.2, '94 to 103', 0.62, 43), (97, 0.27, '92 to 101', 0.64, 26), (98, 0.24, '94 to 103', 0.63, 45)]
+   the sharp plane itself at the least [0.198, 0.284, 0.203] | values at the least in the whole disc, arm 1 [0.013, 0.048, 0.017]
+   arm 1: at the least [0.0, 0.015, 0.01] | merge [25.22, 87.67, 39.88] | over the blurred least [9.02, 28.51, 14.0] | the merge lacks [-0.14, 0.81, 0.04] | the least lacks [8.87, 28.96, 14.16] 
+      by lot: green lacks 0.81 and stands at the least at 0.015 as said
+   arm 2: at the least [0.015, 0.03, 0.066] | merge [25.21, 87.78, 39.96] | over the blurred least [9.04, 28.54, 14.09] | the merge lacks [-0.14, 0.72, -0.05] | the least lacks [8.87, 28.96, 14.16] 
+      by lot: green lacks 0.72 and stands at the least at 0.03 as said
+
+lot 3683,4251 3683,4251: the sharp pair 110 111 of [45.66, 135.89, 72.44] ; the bench names 111 | the blurred least [11.56, 36.75, 15.14]
+   arm 1: written by the lower clamp [0.178, 0.406, 0.264] and at the least [0.178, 0.406, 0.264] | by the weights [0.822, 0.594, 0.731] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.005]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.5, 2.1, 4.7], [0.8, 4.3, 10.5], [0.6, 4.0, 6.8]]
+   light of the values that the clamp wrote, and of the rest [8.0, 22.0, 8.0] [25.7, 115.0, 44.5]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(111, 0.18, '107 to 116', 0.52, 55), (111, 0.21, '105 to 114', 0.54, 27), (111, 0.19, '105 to 114', 0.52, 44)]
+   the sharp plane itself at the least [0.152, 0.239, 0.193] | values at the least in the whole disc, arm 1 [0.1, 0.354, 0.185]
+   arm 1: at the least [0.178, 0.406, 0.264] | merge [44.58, 132.18, 70.56] | over the blurred least [32.98, 95.94, 54.5] | the merge lacks [1.09, 2.82, 1.63] | the least lacks [34.07, 99.64, 56.38] 
+      by lot: green lacks 2.82 and stands at the least at 0.406 BREAKS IT
+   arm 2: at the least [0.198, 0.411, 0.294] | merge [44.78, 132.29, 70.78] | over the blurred least [33.19, 96.04, 54.72] | the merge lacks [0.99, 2.71, 1.56] | the least lacks [34.07, 99.64, 56.38] 
+      by lot: green lacks 2.71 and stands at the least at 0.411 BREAKS IT
+
+lot 3476,4408 3476,4408: the sharp pair 112 113 of [13.93, 31.11, 11.61] ; the bench names 113 | the blurred least [7.47, 19.5, 6.19]
+   arm 1: written by the lower clamp [0.036, 0.203, 0.061] and at the least [0.036, 0.203, 0.061] | by the weights [0.964, 0.797, 0.939] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.1, 0.1, 0.3], [0.0, 0.3, 0.7], [0.1, 0.2, 0.4]]
+   light of the values that the clamp wrote, and of the rest [6.0, 17.0, 6.0] [10.8, 26.1, 9.7]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(114, 0.18, '106 to 115', 0.62, 33), (112, 0.26, '105 to 114', 0.65, 24), (113, 0.19, '112 to 121', 0.63, 29)]
+   the sharp plane itself at the least [0.081, 0.305, 0.213] | values at the least in the whole disc, arm 1 [0.075, 0.268, 0.091]
+   arm 1: at the least [0.036, 0.203, 0.061] | merge [13.64, 30.55, 11.53] | over the blurred least [6.07, 10.21, 5.23] | the merge lacks [0.26, 0.75, 0.15] | the least lacks [6.34, 10.89, 5.35] 
+      by lot: green lacks 0.75 and stands at the least at 0.203 as said
+   arm 2: at the least [0.025, 0.168, 0.025] | merge [13.63, 30.59, 11.57] | over the blurred least [6.06, 10.17, 5.21] | the merge lacks [0.27, 0.71, 0.13] | the least lacks [6.34, 10.89, 5.35] 
+      by lot: green lacks 0.71 and stands at the least at 0.168 as said
+
+lot 4170,4725 4170,4725: the sharp pair 110 111 of [30.02, 104.2, 48.34] ; the bench names 111 | the blurred least [18.47, 66.14, 27.55]
+   arm 1: written by the lower clamp [0.33, 0.523, 0.34] and at the least [0.33, 0.523, 0.34] | by the weights [0.67, 0.477, 0.66] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.6, 3.9, 10.1], [1.9, 11.5, 51.2], [0.8, 3.8, 14.4]]
+   light of the values that the clamp wrote, and of the rest [20.0, 70.0, 29.0] [21.6, 84.4, 37.0]
+   the least is held by ['a dark plane', 'many', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(111, 0.19, '105 to 114', 0.63, 38), (111, 0.17, '103 to 112', 0.45, 28), (111, 0.12, '64 to 73', 0.54, 35)]
+   the sharp plane itself at the least [0.076, 0.157, 0.071] | values at the least in the whole disc, arm 1 [0.177, 0.473, 0.333]
+   arm 1: at the least [0.33, 0.523, 0.34] | merge [24.21, 84.88, 38.81] | over the blurred least [5.68, 17.86, 10.81] | the merge lacks [3.27, 16.42, 8.49] | the least lacks [11.26, 38.83, 21.07] 
+      by lot: green lacks 16.42 and stands at the least at 0.523 BREAKS IT
+   arm 2: at the least [0.02, 0.142, 0.107] | merge [30.17, 103.31, 47.75] | over the blurred least [11.15, 37.98, 20.53] | the merge lacks [-0.01, 1.01, 0.93] | the least lacks [11.26, 38.83, 21.07] 
+      by lot: green lacks 1.01 and stands at the least at 0.142 between, not asked
+
+lot 3430,3051 3430,3051: the sharp pair 99 100 of [5.73, 12.73, 5.73] ; the bench names 101 | the blurred least [2.1, 8.46, 2.04]
+   arm 1: written by the lower clamp [0.005, 0.452, 0.102] and at the least [0.005, 0.452, 0.102] | by the weights [0.995, 0.548, 0.898] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.2, 0.2, 0.2], [1.3, 4.1, 8.3], [0.1, 0.5, 1.5]]
+   light of the values that the clamp wrote, and of the rest [4.0, 9.0, 3.0] [6.7, 13.3, 4.2]
+   the least is held by ['many', 'many', 'many'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(102, 0.07, '95 to 104', 0.36, 37), (99, 0.07, '90 to 99', 0.44, 37), (99, 0.06, '86 to 95', 0.33, 44)]
+   the sharp plane itself at the least [0.036, 0.112, 0.112] | values at the least in the whole disc, arm 1 [0.239, 0.695, 0.378]
+   arm 1: at the least [0.005, 0.452, 0.102] | merge [6.48, 10.16, 3.92] | over the blurred least [4.44, 1.66, 1.8] | the merge lacks [-0.81, 1.82, 1.7] | the least lacks [3.63, 4.16, 3.73] 
+      by lot: green lacks 1.82 and stands at the least at 0.452 between, not asked
+   arm 2: at the least [0.005, 0.457, 0.076] | merge [6.48, 10.17, 3.93] | over the blurred least [4.43, 1.68, 1.81] | the merge lacks [-0.8, 1.81, 1.71] | the least lacks [3.63, 4.16, 3.73] 
+      by lot: green lacks 1.81 and stands at the least at 0.457 between, not asked
+
+lot 3530,4676 3530,4676: the sharp pair 113 114 of [10.38, 23.8, 8.22] ; the bench names 114 | the blurred least [5.84, 16.53, 4.08]
+   arm 1: written by the lower clamp [0.01, 0.056, 0.01] and at the least [0.01, 0.056, 0.01] | by the weights [0.99, 0.944, 0.99] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.1, 0.1, 0.2], [0.1, 0.2, 1.3], [0.3, 1.3, 2.3]]
+   light of the values that the clamp wrote, and of the rest [5.5, 16.0, 4.0] [8.2, 17.7, 6.2]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(114, 0.13, '108 to 117', 0.61, 38), (113, 0.19, '107 to 116', 0.65, 31), (114, 0.15, '109 to 118', 0.53, 38)]
+   the sharp plane itself at the least [0.137, 0.264, 0.096] | values at the least in the whole disc, arm 1 [0.021, 0.085, 0.023]
+   arm 1: at the least [0.01, 0.056, 0.01] | merge [10.38, 23.46, 8.29] | over the blurred least [4.38, 7.01, 4.01] | the merge lacks [0.0, 0.18, -0.08] | the least lacks [4.38, 6.91, 3.94] 
+      by lot: green lacks 0.18 and stands at the least at 0.056 as said
+   arm 2: at the least [0.015, 0.066, 0.005] | merge [10.37, 23.48, 8.26] | over the blurred least [4.36, 7.03, 3.99] | the merge lacks [0.01, 0.16, -0.07] | the least lacks [4.38, 6.91, 3.94] 
+      by lot: green lacks 0.16 and stands at the least at 0.066 as said
+
+lot 4801,3186 4801,3186: the sharp pair 84 85 of [6.84, 14.39, 5.76] ; the bench names 85 | the blurred least [3.74, 11.48, 3.26]
+   arm 1: written by the lower clamp [0.858, 0.985, 0.98] and at the least [0.858, 0.985, 0.98] | by the weights [0.142, 0.015, 0.02] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.7, 2.6, 4.4], [6.8, 11.5, 16.2], [1.6, 3.4, 4.8]]
+   light of the values that the clamp wrote, and of the rest [4.0, 12.0, 3.0] [2.8, 13.8, 7.2]
+   the least is held by ['a dark plane', 'a dark plane', 'a dark plane'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(81, 0.1, '79 to 88', 0.59, 31), (83, 0.15, '80 to 89', 0.88, 20), (84, 0.1, '80 to 89', 0.72, 24)]
+   the sharp plane itself at the least [0.127, 0.203, 0.157] | values at the least in the whole disc, arm 1 [0.554, 0.779, 0.648]
+   arm 1: at the least [0.858, 0.985, 0.98] | merge [4.05, 11.61, 3.36] | over the blurred least [0.23, 0.08, 0.04] | the merge lacks [2.82, 2.71, 2.42] | the least lacks [3.04, 2.8, 2.48] 
+      by lot: green lacks 2.71 and stands at the least at 0.985 as said
+   arm 2: at the least [0.706, 0.985, 0.898] | merge [4.31, 11.69, 3.44] | over the blurred least [0.55, 0.21, 0.18] | the merge lacks [2.48, 2.57, 2.28] | the least lacks [3.04, 2.8, 2.48] 
+      by lot: green lacks 2.57 and stands at the least at 0.985 as said
+
+lot 3470,4071 3470,4071: the sharp pair 109 110 of [15.9, 37.5, 14.55] ; the bench names 110 | the blurred least [8.84, 23.17, 7.49]
+   arm 1: written by the lower clamp [0.015, 0.03, 0.01] and at the least [0.015, 0.03, 0.01] | by the weights [0.985, 0.97, 0.99] the average [0.0, 0.0, 0.0] the upper clamp [0.0, 0.0, 0.0]
+   the sum lay under the least by, DN, 10 50 90 in 100 [[0.1, 0.1, 0.4], [0.0, 0.0, 0.5], [0.2, 0.2, 0.2]]
+   light of the values that the clamp wrote, and of the rest [7.0, 19.5, 5.0] [13.8, 29.0, 11.3]
+   the least is held by ['many', 'a dark plane', 'many'] ; the plane with most, its share, the ten in a row with most, theirs, how many planes [(110, 0.12, '106 to 115', 0.45, 35), (110, 0.23, '103 to 112', 0.55, 26), (110, 0.16, '108 to 117', 0.44, 33)]
+   the sharp plane itself at the least [0.132, 0.152, 0.117] | values at the least in the whole disc, arm 1 [0.141, 0.269, 0.161]
+   arm 1: at the least [0.015, 0.03, 0.01] | merge [15.92, 37.37, 14.59] | over the blurred least [7.25, 13.92, 6.93] | the merge lacks [-0.02, 0.22, -0.14] | the least lacks [7.23, 14.4, 6.81] 
+      by lot: green lacks 0.22 and stands at the least at 0.03 as said
+   arm 2: at the least [0.005, 0.036, 0.005] | merge [15.95, 37.32, 14.58] | over the blurred least [7.27, 13.94, 6.94] | the merge lacks [-0.05, 0.22, -0.14] | the least lacks [7.23, 14.4, 6.81] 
+      by lot: green lacks 0.22 and stands at the least at 0.036 as said
+
+BY LOT, those that break it: [('lot 3683,4251', '1'), ('lot 3683,4251', '2'), ('lot 4170,4725', '1')]

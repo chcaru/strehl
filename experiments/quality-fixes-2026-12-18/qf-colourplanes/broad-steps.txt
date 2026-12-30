@@ -1,0 +1,14 @@
+SEEN, all cells in place, 1 L* or more off and .5 or more farther than in the other merge
+   the judge fit: 13431 cells; farther with the rule 150 (1.12%), 82 of them among those put off; farther without it 4299 (32.01%); by 1 more 77 and 3247, by 2 more 20 and 1722
+      farther with it: 59 places; brighter than the shot 125
+   all: 13832 cells; farther with the rule 157 (1.14%), 84 of them among those put off; farther without it 4406 (31.85%); by 1 more 77 and 3310, by 2 more 20 and 1751
+      farther with it: 61 places; brighter than the shot 130
+   THE SAME BY PLACE, the judge fit; and 1 L* or more off without the rule and with it, all cells
+      at a step: 3078 fit cells, farther with the rule 32 (1.04%) in 16 places, 26 brighter, farther without it 894 (29.04%); of 3277 cells 1 L* or more off 1590 (48.5%) and 1060 (32.3%)
+      at a step, without the suspects: 2909 fit cells, farther with the rule 31 (1.07%) in 15 places, 26 brighter, farther without it 848 (29.15%); of 3061 cells 1 L* or more off 1374 (44.9%) and 844 (27.6%)
+      away from one: 10353 fit cells, farther with the rule 118 (1.14%) in 48 places, 99 brighter, farther without it 3405 (32.89%); of 10555 cells 1 L* or more off 4006 (38.0%) and 1326 (12.6%)
+      away from one, without the suspects: 10353 fit cells, farther with the rule 118 (1.14%) in 48 places, 99 brighter, farther without it 3405 (32.89%); of 10555 cells 1 L* or more off 4006 (38.0%) and 1326 (12.6%)
+      all cells, without the suspects: 13616; 1 L* or more off 5380 (39.5%) and 2170 (15.9%)
+      line 6 by place, at a step: 3277 cells, put off 109 (3.33%), mended 916 (28.0%)
+      line 6 by place, away from one: 10555 cells, put off 189 (1.79%), mended 3890 (36.9%)
+   THE SUSPECTS, 10 L* or more off in both: 216 cells in 62 places, the largest 24; the judge called fit in 169; both merges brighter than the shot 0, both darker 216; near a strong light 157, at a step 216; light of the shot at 10, 50, 90 [166.0, 388.0, 1168.0], of the merge without the rule [15.0, 46.0, 165.0]; the two merges apart by at the median 0.14 L*; asked at a t of 4 to 16 5

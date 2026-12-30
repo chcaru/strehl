@@ -1,0 +1,23 @@
+# Which rows each finish gives, worked out by hand from the rule in lines.md, B1, before the call was written.
+# (a) a step that loaded a tool: no program of a finish loads one. (b) the function that a step calls is the card's own, word for word: none.
+# (c) the merge that was chosen, by the fingerprint in chosen/things.json, holds every line of a card, and not only the engine's defaults.
+#
+# lines.md names haze and glint-ring. By the same rule there is one more: `strikes` has its line since this lane, STREHL_SITE_HITS =
+# "reject", and both chosen merges hold it. The list there was made before that card had a line, and I overlooked it. The rule stands and the
+# list follows it. `pit-range` and `hot-sites` give none: their lines stand in neither chosen merge.
+
+[black-jewel-beetle-b-deep]
+merge = "2880e8cc607410f4"
+subject = "black jewel beetle"
+mark = "e4e6"
+rows = ["glint-ring", "haze", "strikes"]
+none = ["pit-range", "hot-sites"]
+from_its_steps = []
+
+[green-scarab-a2]
+merge = "83008e04edfc50a1"
+subject = "green scarab"
+mark = "5a1c"
+rows = ["glint-ring", "haze", "strikes"]
+none = ["pit-range", "hot-sites"]
+from_its_steps = []

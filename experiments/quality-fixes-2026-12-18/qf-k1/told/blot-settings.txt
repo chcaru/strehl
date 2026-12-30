@@ -1,0 +1,38 @@
+shot 1           pink at row 1 and at the second spot [5, 0] ; grey-green at row 1 0
+shot 2           pink at row 1 and at the second spot [3, 0] ; grey-green at row 1 0
+chosen           pink at row 1 and at the second spot [2, 5] ; grey-green at row 1 128
+second           pink at row 1 and at the second spot [81, 20] ; grey-green at row 1 0
+arm 1            pink at row 1 and at the second spot [2, 5] ; grey-green at row 1 128
+arm 4            pink at row 1 and at the second spot [2, 2] ; grey-green at row 1 147
+arm 2            pink at row 1 and at the second spot [130, 21] ; grey-green at row 1 0
+arm 3            pink at row 1 and at the second spot [86, 20] ; grey-green at row 1 0
+b, ratio 1       pink at row 1 and at the second spot [124, 21] ; grey-green at row 1 0
+c, ratio 4       pink at row 1 and at the second spot [128, 21] ; grey-green at row 1 0
+d, no ensemble   pink at row 1 and at the second spot [130, 21] ; grey-green at row 1 0
+e, white floor   pink at row 1 and at the second spot [127, 21] ; grey-green at row 1 0
+CONTROLS: arms 2 and 3 fail [(False, False), (False, False)] ; the second shot passes (True, True) ; the grey-green count has a voice True
+controls of the five places as they were {'haze': True, 'stump': True, 'strip': True, 'sliver': True, '(i)': True, '(ii)': False}
+
+arm 2: comes back (yes, share of px lost in arm 1 and here, kept) {'haze': (True, [0.687, 0.233], 0.72), 'stump': (True, [0.293, 0.001], 1.0), 'strip': (True, [0.135, 0.005], 0.96), 'sliver': (True, [0.188, 0.0], 0.99), '(i)': (True, [0.817, 0.226], 0.73), '4801,3186': (True, [0.325, 0.066], 0.88)} 
+   by lot, share lost {'3639,4559': 0.412, '3670,4760': 0.089, '4157,3274': 0.0, '3683,4251': 0.0, '3476,4408': 0.0, '4170,4725': 0.0, '3430,3051': 0.65, '3530,4676': 0.0, '3470,4071': 0.055} ; over .02 more than arm 2 {} 
+   the gain is KEPT
+
+b, ratio 1: comes back (yes, share of px lost in arm 1 and here, kept) {'haze': (True, [0.687, 0.056], 0.84), 'stump': (True, [0.293, 0.009], 0.97), 'strip': (True, [0.135, 0.006], 0.96), 'sliver': (True, [0.188, 0.0], 0.99), '(i)': (True, [0.817, 0.228], 0.75), '4801,3186': (True, [0.325, 0.069], 0.87)} 
+   by lot, share lost {'3639,4559': 0.428, '3670,4760': 0.116, '4157,3274': 0.0, '3683,4251': 0.0, '3476,4408': 0.0, '4170,4725': 0.0, '3430,3051': 0.683, '3530,4676': 0.002, '3470,4071': 0.059} ; over .02 more than arm 2 {'3670,4760': 0.027, '3430,3051': 0.033} 
+   the gain is NOT KEPT
+   the two spots gone (False, False) ; the grey-green blot is back False -> does not
+
+c, ratio 4: comes back (yes, share of px lost in arm 1 and here, kept) {'haze': (True, [0.687, 0.307], 0.66), 'stump': (True, [0.293, 0.0], 1.0), 'strip': (True, [0.135, 0.005], 0.94), 'sliver': (True, [0.188, 0.0], 0.99), '(i)': (True, [0.817, 0.227], 0.74), '4801,3186': (True, [0.325, 0.05], 0.91)} 
+   by lot, share lost {'3639,4559': 0.378, '3670,4760': 0.058, '4157,3274': 0.0, '3683,4251': 0.0, '3476,4408': 0.0, '4170,4725': 0.0, '3430,3051': 0.719, '3530,4676': 0.0, '3470,4071': 0.044} ; over .02 more than arm 2 {'3430,3051': 0.069} 
+   the gain is NOT KEPT
+   the two spots gone (False, False) ; the grey-green blot is back False -> does not
+
+d, no ensemble: comes back (yes, share of px lost in arm 1 and here, kept) {'haze': (True, [0.687, 0.233], 0.72), 'stump': (True, [0.293, 0.001], 1.0), 'strip': (True, [0.135, 0.005], 0.96), 'sliver': (True, [0.188, 0.0], 0.99), '(i)': (True, [0.817, 0.17], 0.78), '4801,3186': (True, [0.325, 0.089], 0.88)} 
+   by lot, share lost {'3639,4559': 0.411, '3670,4760': 0.083, '4157,3274': 0.0, '3683,4251': 0.0, '3476,4408': 0.0, '4170,4725': 0.0, '3430,3051': 0.609, '3530,4676': 0.0, '3470,4071': 0.073} ; over .02 more than arm 2 {} 
+   the gain is KEPT
+   the two spots gone (False, False) ; the grey-green blot is back False -> does not
+
+e, white floor: comes back (yes, share of px lost in arm 1 and here, kept) {'haze': (True, [0.687, 0.274], 0.71), 'stump': (True, [0.293, 0.0], 1.0), 'strip': (True, [0.135, 0.006], 0.96), 'sliver': (True, [0.188, 0.0], 0.99), '(i)': (True, [0.817, 0.01], 0.9), '4801,3186': (True, [0.325, 0.071], 0.91)} 
+   by lot, share lost {'3639,4559': 0.39, '3670,4760': 0.049, '4157,3274': 0.0, '3683,4251': 0.0, '3476,4408': 0.0, '4170,4725': 0.0, '3430,3051': 0.504, '3530,4676': 0.0, '3470,4071': 0.063} ; over .02 more than arm 2 {} 
+   the gain is KEPT
+   the two spots gone (False, False) ; the grey-green blot is back False -> does not

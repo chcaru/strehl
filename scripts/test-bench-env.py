@@ -41,7 +41,8 @@ def child(code, **env):
 
 def imported(root, folders=FOLDERS):
     """{name: the files that import it}, of what is neither Python's own nor a file of the repository. Every import counts,
-    in a function and under `try` too, and import_module('a name'). Not seen: one inside a text that another Python runs."""
+    in a function and under `try` too, and import_module('a name'). A name that begins with a dot is the package's own, as
+    `from . import` is. Not seen: one inside a text that another Python runs."""
     out = {}
     for file in (f for folder in folders for f in sorted((root / folder).rglob('*.py'))):
         for n in ast.walk(ast.parse(file.read_text(encoding='utf-8'))):
@@ -49,7 +50,7 @@ def imported(root, folders=FOLDERS):
                      [n.module] if isinstance(n, ast.ImportFrom) and not n.level else
                      [n.args[0].value] if isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant)
                      and getattr(n.func, 'attr', getattr(n.func, 'id', '')) in ('import_module', '__import__') else [])
-            for name in {str(m).split('.')[0] for m in names} - sys.stdlib_module_names:
+            for name in {str(m).split('.')[0] for m in names if not str(m).startswith('.')} - sys.stdlib_module_names:
                 own = [d / f for d in (file.parent, file.parent.parent, root / 'scripts') for f in (f'{name}.py', f'{name}/__init__.py')]
                 if not any(f.is_file() for f in own):
                     out.setdefault(name, []).append(file.relative_to(root).as_posix())
@@ -96,6 +97,7 @@ class TheList(unittest.TestCase):
             for file, text in {'scripts/bench/a.py': 'def f():\n    from skimage.filters import sobel', 'scripts/b.py': 'try:\n    import torch, os\nexcept '
                                'ImportError:\n    pass', 'shelf/x/c.py': "importlib.import_module('zarr.core')", 'studies/kit.py': '',
                                'studies/y/d.py': 'import kit, bench', 'finishes/z/e.py': 'from . import near\nimport hands', 'finishes/z/hands.py': '',
+                               'finishes/z/f.py': "importlib.import_module('.near', __package__)",
                                'scripts/bench/__init__.py': ''}.items():
                 (root / file).parent.mkdir(parents=True, exist_ok=True)
                 (root / file).write_text(text, encoding='utf-8')

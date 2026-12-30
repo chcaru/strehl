@@ -1,0 +1,34 @@
+
+second: pieces over the part {'edge': 176, 'pink': 161, 'greenish': 439}
+   row 1 5274,3954, asked for pink: the greatest piece and how many {'edge': (0, 0), 'pink': (307, 1), 'greenish': (112, 1)} FOUND
+   row 3 4539,3147, asked for edge: the greatest piece and how many {'edge': (79, 2), 'pink': (0, 0), 'greenish': (649, 3)} FOUND
+   row 5 3644,3802, asked for edge: the greatest piece and how many {'edge': (0, 0), 'pink': (1009, 1), 'greenish': (4153, 1)} BLIND
+   row 6 3618,3520, asked for edge: the greatest piece and how many {'edge': (0, 0), 'pink': (1569, 1), 'greenish': (5100, 1)} BLIND
+   by lot 3639,4559 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (2340, 3)}
+   by lot 3670,4760 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (188, 2)}
+   by lot 4157,3274 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (0, 0)}
+   by lot 3683,4251 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (156, 1)}
+   by lot 3476,4408 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (0, 0)}
+   by lot 4170,4725 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (148, 2)}
+   by lot 3430,3051 {'edge': (247, 6), 'pink': (2758, 3), 'greenish': (3928, 4)}
+   by lot 3530,4676 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (0, 0)}
+   by lot 4801,3186 {'edge': (402, 2), 'pink': (0, 0), 'greenish': (3675, 4)}
+   by lot 3470,4071 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (593, 2)}
+   by lot, places named {'edge': 2, 'pink': 1, 'greenish': 7} edge as asked ; tint TOO MANY
+
+chosen: pieces over the part {'edge': 228, 'pink': 267, 'greenish': 604}
+   row 1 5274,3954, asked for pink: the greatest piece and how many {'edge': (0, 0), 'pink': (144, 2), 'greenish': (448, 1)} 
+   row 3 4539,3147, asked for edge: the greatest piece and how many {'edge': (0, 0), 'pink': (476, 1), 'greenish': (347, 4)} 
+   row 5 3644,3802, asked for edge: the greatest piece and how many {'edge': (0, 0), 'pink': (1265, 2), 'greenish': (83, 1)} 
+   row 6 3618,3520, asked for edge: the greatest piece and how many {'edge': (0, 0), 'pink': (1473, 1), 'greenish': (0, 0)} 
+   by lot 3639,4559 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (2595, 2)}
+   by lot 3670,4760 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (167, 1)}
+   by lot 4157,3274 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (0, 0)}
+   by lot 3683,4251 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (247, 2)}
+   by lot 3476,4408 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (0, 0)}
+   by lot 4170,4725 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (665, 4)}
+   by lot 3430,3051 {'edge': (473, 7), 'pink': (1381, 4), 'greenish': (11493, 5)}
+   by lot 3530,4676 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (0, 0)}
+   by lot 4801,3186 {'edge': (270, 2), 'pink': (0, 0), 'greenish': (4135, 3)}
+   by lot 3470,4071 {'edge': (0, 0), 'pink': (0, 0), 'greenish': (2507, 2)}
+   by lot, places named {'edge': 2, 'pink': 1, 'greenish': 7} edge as asked ; tint TOO MANY

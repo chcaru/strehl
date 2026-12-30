@@ -1,0 +1,5 @@
+must be refused:
+   card-03 4898 3593 plane 12  ; said none  -> refused
+   card-13 5247 3063 plane 17  ; said A = +0 planes -> STANDS
+   card-20 4521 2958 plane 56  ; said none  -> refused
+ONE THAT MUST BE REFUSED WAS LET STAND: stop, no weight is looked at

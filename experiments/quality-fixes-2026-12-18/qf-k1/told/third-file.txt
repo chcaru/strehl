@@ -1,0 +1,12 @@
+px off by any amount 25758 ; lit px off by over 2 steps 7255 of 38399498 ; squares of 64 px that hold such px (x, y, how many), the greatest first [(5440, 5056, 2023), (5440, 5120, 1220), (5504, 5120, 583), (4480, 8192, 563), (5760, 5696, 364), (5504, 4992, 335), (5248, 3904, 308), (4224, 1216, 288), (5760, 5120, 245), (5504, 5056, 197), (832, 4992, 169), (768, 5312, 163)] of 23
+the blot within 60 px: off by any amount 1901 ; by over 2 steps 380
+the second spot within 60 px: off by any amount 0 ; by over 2 steps 0
+the teal piece within 60 px: off by any amount 0 ; by over 2 steps 0
+row 5 within 60 px: off by any amount 0 ; by over 2 steps 0
+row 6 within 60 px: off by any amount 0 ; by over 2 steps 0
+3026,1533 within 60 px: off by any amount 0 ; by over 2 steps 0
+2995,1508 within 60 px: off by any amount 0 ; by over 2 steps 0
+row 1 px over 50 steps pink {'second': 81, 'chosen': 2, 'third': 2, 'arm 1': 2, 'arm 2': 130, 'arm 3': 86, 'arm 4': 2, 'shot 1': 5, 'shot 2': 3}
+the second spot px over 50 steps pink {'second': 20, 'chosen': 5, 'third': 20, 'arm 1': 5, 'arm 2': 21, 'arm 3': 20, 'arm 4': 2, 'shot 1': 0, 'shot 2': 0}
+row 1, the second spot: the second read's own? [True, True]
+edges, steps {'5': {'second': 6.9, 'chosen': 1.7, 'third': 6.9}, '6': {'second': 5.2, 'chosen': 1.4, 'third': 5.2}}

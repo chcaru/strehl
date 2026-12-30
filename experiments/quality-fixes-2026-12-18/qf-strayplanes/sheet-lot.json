@@ -1,0 +1,67 @@
+{
+ "names": 45,
+ "places": 41,
+ "seed": 311,
+ "drawn": [
+  {
+   "at": [
+    4513,
+    3011
+   ],
+   "kind": "flat",
+   "size": [
+    12,
+    10
+   ],
+   "words": "small dim flat green piece"
+  },
+  {
+   "at": [
+    4860,
+    3558
+   ],
+   "kind": "flat",
+   "size": [
+    28,
+    22
+   ],
+   "words": "dim grey-blue round piece on the dark"
+  },
+  {
+   "at": [
+    4359,
+    3555
+   ],
+   "kind": "flat",
+   "size": [
+    22,
+    16
+   ],
+   "words": "flat teal piece, points lost"
+  },
+  {
+   "at": [
+    4888,
+    3531
+   ],
+   "kind": "flat",
+   "size": [
+    30,
+    20
+   ],
+   "words": "dim grey-blue round piece on the dark"
+  },
+  {
+   "at": [
+    4956,
+    3560
+   ],
+   "kind": "flat",
+   "size": [
+    32,
+    32
+   ],
+   "words": "grey-green flat piece where the shots have orange crust"
+  }
+ ]
+}

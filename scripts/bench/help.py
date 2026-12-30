@@ -348,7 +348,7 @@ def screen():
         kept = [n for n in _planned() if n in HISTORY]
         rest = [n for n in _planned() if n not in kept]
         out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
-                   + (f'. With a kept history: {", ".join(kept)}' if kept else ''))
+                   + (f'. With a history: {", ".join([*kept, "steps"])}' if kept else ''))
     more = [n for n in CALLS if parts(n)['Group'] == GROUPS[-1]]
     weigh = [f'{n} ({WEIGH[n]})' if WEIGH[n] else n for n in WEIGH if n in more]
     out += _wrap(f'More pages: merges, {", ".join(weigh)}; whole renders, {", ".join(n for n in WHOLE if n in more)}; '
@@ -647,6 +647,8 @@ def _by_hand(name):
 HISTORY = {
     'undo': ('history', 'take back, revert, reverse, go back, restore, wrong step, mistake, drop a try, redo, bring back, agent did '
                         'yesterday, nothing of mine, undo a step, take off the layer'),
+    'steps': ('history', 'steps, step by step, each step, how it was made, before and after, what did each step change, '
+                         'what does this step do, show the edits one by one, as sheets, separation, without this step, take over'),
     'keep': ('history', 'save, name, version, snapshot, bookmark, protect, hold, lock, leave alone, do not touch, forbid, limit, '
                         'come back to this, hold this place, hold a place, nobody may touch'),
     'marks_of': ('history', 'marks, marked, what was done to the light, declared, honest, drawn or real, is it real, debts, owed, not '
