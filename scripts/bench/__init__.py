@@ -40,7 +40,7 @@ from .made import made_stack
 from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'panes', 'sheet', 'outline', 'crumbs', 'cover', 'peek', 'ask', 'offer', 'asks', 'questions',
+__all__ = ['stack', 'stacks', 'stack_from', 'look', 'renders', 'field', 'develop', 'compose', 'panes', 'sheet', 'outline', 'crumbs', 'cover', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'through', 'attend', 'keep_recipe', 'run_recipe', 'clear_home',
@@ -123,7 +123,7 @@ def _warned(said):
 
 
 @call
-def window(stack, at=None, size=None, *, store=None, map=None, switches=None, turn=1, program=None, again=False):
+def window(stack, at=None, size=None, *, store=None, map=None, switches=None, turn=None, program=None, again=False):
     """Opens one place of a stack: every plane there, its noise, and what the merge made of it.
 
     When: This place looks painted, or too soft. Did the shots hold more than the picture shows?
@@ -149,7 +149,8 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         switches (engine switches, {name: value}): added to what the desktop renders with. Names of STREHL_ alone;
             one that has the engine write a file must name a new one, outside every capture.
         turn (quarter turns to the left): stands the file upright. 1 for a camera on its side, 0 for one
-            held level. A window does not remember it: say it again when you open one by its folder.
+            held level; without it 1. A window does not remember it: say it again when you open one by its folder. A stack from
+            arrays stands as its arrays do, 0.
         program (a built strehl): the engine. Without one, BENCH_PROGRAM.
         again (True or False): renders the stack once more though the window is kept, as when its finish.json is lost.
     Example:
@@ -222,7 +223,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         if at is None and size:
             raise ValueError('size= is a square round a place: give at=(x, y) too, or neither for all that this window shows')
         return _from_disk(pathlib.Path(stack).resolve(), at, size, store, turn, program)
-    size = size or 800
+    size, turn = size or 800, 1 if turn is None else turn
     if at is None:
         raise TypeError("window: missing 'at'. Say x, y of the place, in the full-size picture standing upright. Only the "
                         'folder of a kept window opens without it. Its page: help(window), or python scripts/bench window')
@@ -384,6 +385,7 @@ def _from_disk(folder, at, size, store, turn, program):
     if not store or not pathlib.Path(store).is_dir():
         raise FileNotFoundError(f'the folder for what you fold ({store or "none given"}): store=... or BENCH_STORE')
     _where(store)
+    turn = _arrays.turn_of(folder, turn)
     w = Window(folder, program, store, turn)
     shots = _reads.kept(folder).get('stack')
     if at is not None:
@@ -569,7 +571,7 @@ class Window:
     and the whole render's, in sensor steps (DN), None where nobody measured it or where `is_whole`: what was
     kept is then the whole picture, nothing was cut off, and a distance of 0 would prove nothing. `refused`
     lists what the engine refused in the fill, None where nobody wrote it down; `warnings` what it warned of.
-    `stack` is the folder of its shots, None where nobody wrote it down. `build` is the program that filled it, `program` the one that folds it, `turn` the quarter turns
+    `marks` is empty for a camera's stack, and says so where the planes came from arrays. `stack` is the folder of its shots, None where nobody wrote it down. `build` is the program that filled it, `program` the one that folds it, `turn` the quarter turns
     that stand it upright, `folder` and `store` where it lies, `frames` and `about` the engine's own notes."""
 
     _note = None                    # the store's note that finds this window
@@ -595,6 +597,7 @@ class Window:
         fill = self.folder / 'fill.json'
         fill = json.loads(fill.read_text()) if fill.is_file() else {}
         self.refused, self.warnings = fill.get('refused'), fill.get('warnings')
+        self.marks = _arrays.marks(self)
 
     def __repr__(self):
         h, w = self.shape
@@ -602,7 +605,7 @@ class Window:
                  'What was kept is the whole picture: nothing was cut off, which shows nothing about windows' if self.is_whole
                  else 'Not compared with the whole render')
         lines = [f'{len(self.frames)} planes at {self.where(0, 0)}, {w} x {h} pixels. {trust}.']
-        return '\n'.join(lines + self._told_of_the_fill())
+        return '\n'.join(lines + (_arrays.told(self) if self.marks else self._told_of_the_fill()))
 
     def _told_of_the_fill(self):
         warned = [f'In the fill the engine warned: {told}' for told in self.warnings or ()]
@@ -691,6 +694,7 @@ class Window:
             raise Damaged(f'{self.folder} is no whole window: {why.filename} is missing') from None
         self._same(text, kept_as, 'window.json')
         about = json.loads(text)
+        _arrays.sound(about, self.folder)
         n = about['rect'][2] * about['rect'][3]
         ends = {f['plane']: f['blocks'][-1][0] + _packed(n, f['blocks'][-1][1]) for f in about['frames']}
         if long > max(ends.values()):
@@ -722,7 +726,7 @@ class Window:
 
     def _same(self, data, sha, what):
         if _sha(data) != sha:
-            again = ('The same call of window(...) fills it again' if self._note else
+            again = _arrays.again(self) or ('The same call of window(...) fills it again' if self._note else
                      'It was opened by its folder, so nothing fills it again: window(the folder of the shots, at=...) does')
             self._forget()
             raise Damaged(f'{what} is not as it was kept: {self.folder} has changed on disk. {again}')
@@ -1093,6 +1097,9 @@ def _whose(w):
 def _same_place(w, a):
     """Refuse light that remembers another window, for two places opened at one size have one shape."""
     its, mine = getattr(a, '_place_of', None), _whose(w)            # as it was then: a window may be turned later
+    if its and mine and its[0] != mine[0] and _arrays.MARK in w.about:
+        raise ValueError('this light is of another stack: of other arrays, or of the same ones under another white=, black=, placement= or mosaic=. There it has another '
+                         'measure or lies elsewhere. Fold this stack: fold(w)')
     if its and mine and (its[:3] != mine[:3] or its[3] not in (mine[3], tuple(w._rect))):
         x, y, wide, high = _upright(its[3], its[1], its[2])
         h, across = w.shape
@@ -1108,6 +1115,9 @@ def _filled_with(w):
     """In words, the switches that somebody filled a window with, of its merge or not. What changes no pixel, and what the bench
     itself sets, is left out."""
     given = (getattr(w, 'about', None) or {}).get('switches') or {}
+    its = _arrays.marks(w) if given or getattr(w, 'about', None) else []
+    if its:
+        return f', of {", ".join(its)}'
     known = _closed._register()
     names = {k for k in {*given, *RENDER} if given.get(k) != RENDER.get(k) and known.get(k, {}).get('stage') != 'machine'} if given else set()
     said = {k: given.get(k, 'not set') for k in names - {*PACE, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}}
@@ -1217,6 +1227,8 @@ def _folded(w, d, on, said):
 
 # Below, for these files take _program, _environment and _upright from here. As with the shelf, bench.look is the call.
 from .photograph import stack, stacks                                           # noqa: E402
+from . import arrays as _arrays                                                  # noqa: E402
+from .arrays import stack_from                                                   # noqa: E402
 from .look import look                                                          # noqa: E402
 from .renders import renders                                                    # noqa: E402
 from .finish import finish                                                      # noqa: E402

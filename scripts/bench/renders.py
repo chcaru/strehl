@@ -6,7 +6,7 @@ import tomllib
 import cv2
 import numpy as np
 
-from . import photograph as ph
+from . import arrays, photograph as ph
 from .help import call
 
 # What a switch cures, in a photographer's words, and how much it counts when masters are put in order. The fields'
@@ -89,6 +89,9 @@ class Row:
         self.made_with = self.engine = self.cleared = self.same_as = self.why = None
         self.owed, self.marks = [], []
         self._read()
+        origin = [m.upper() for m in arrays.of_files([file])]                    # the picture itself says it, with or without its record
+        if origin:
+            self.marks, self.cleared = sorted({*self.marks, *origin}), False
         self.cures = [CURES[i][1] for i in (self.made_with or {}).items() if i in CURES]
         self.worth = sum(CURES[i][2] for i in (self.made_with or {}).items() if i in CURES)
 

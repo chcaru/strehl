@@ -11,6 +11,7 @@ import tempfile
 import numpy as np
 
 from . import _aloud, _environment, _filled_with, _other, _picture, _program, _run, _same_place, _upright, _warned, _which, _whose
+from . import arrays as _arrays
 from .help import call
 from .rule import marks_of_light
 
@@ -82,7 +83,7 @@ class Finish:
         # A file says itself how its numbers were found, such as by a fit: no whole render's bits then.
         says = f', which says: {self.about["measured_from"]}' if self.measured == 'a file handed in' else ''
         return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from '
-                f'{self.measured}{says}. {self.marks and "Of " + ", ".join(self.marks) + ". " or ""}'
+                f'{self.measured}{says}. {self.marks and "Of " + ", ".join(self.marks) + ". " or ""}{"".join(f"{t}. " for t in _arrays.smoothed(getattr(self._w, "about", {})))}'
                 'look([S, this], at=...) shows it as the photograph would')
 
 
@@ -113,6 +114,8 @@ def _lying(w, light):
 
 def _how_to_fill(w):
     """What gives a window its missing finish.json. Only when asked for: it is a whole render."""
+    if _arrays.again(w):
+        return _arrays.again(w) + '.'
     if not w._note:
         return 'This one was opened by its folder. window(the folder of the shots, at=...) fills one that has its numbers.'
     return ('The same call as window(..., again=True) renders the whole stack once more, keeps the planes that lie '
@@ -209,6 +212,7 @@ def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None
         raise ValueError('alone=True measures the lens for the restoration, and without= leaves that out: take one of the two')
     if without and (recipe or {}).get('STREHL_RESTORE_FROM'):
         raise ValueError('STREHL_RESTORE_FROM gives a restoration, and without= leaves that out: take one of the two')
+    _arrays.finished(w)
     out = pathlib.Path(tempfile.mkdtemp(prefix='finish-', dir=w.store))
     try:
         given = measured
@@ -225,6 +229,7 @@ def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None
             marks = marks_of_light(light, lying.tobytes() == (w.folder / 'whole.f32').read_bytes())
             lying.tofile(out / 'light.f32')
             cmd += ['--light', out / 'light.f32']
+        marks = [*getattr(w, 'marks', ()), *marks]
         numbers = pathlib.Path(measured or w.folder / 'finish.json')
         numbers = json.loads(numbers.read_text('utf-8')) if numbers.is_file() else {}
         numbers = {k: numbers.get(k) for k in ('gains', 'matrix')}      # what leads its colours back to the camera's

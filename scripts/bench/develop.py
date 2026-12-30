@@ -334,7 +334,7 @@ def marks_of(p):
     if not as_it_is(p):
         return list(dict.fromkeys(_marks(p.settings) + handed_in(p)))
     said = _said_beside(p)
-    return list(dict.fromkeys(said.get('layers', []) + said.get('marks', []) + _told_beside(p.path, 'handed')))
+    return list(dict.fromkeys(said.get('layers', []) + said.get('marks', []) + _told_beside(p.path, 'handed') + _told_beside(p.path, 'lent')))
 
 
 def _said_beside(p):
@@ -399,6 +399,19 @@ def _say_marks(picture, of):
         lines = {'picture': picture.name, 'picture_sha256': sha} | said
         _record(picture).write_text(''.join(f'{k} = {json.dumps(v)}\n' for k, v in lines.items()), 'utf-8')
     _say_handed(picture, types.SimpleNamespace(marks=handed))
+
+
+def _say_origin(picture, S):
+    """Beside a picture of a stack that is no camera's: that it is none. Strehl writes the record itself and leaves out marks that it does not know."""
+    note, marks = _record(picture), [m.upper() for m in S.marks]
+    if not marks:
+        return
+    there = note.read_text('utf-8') if note.is_file() else ''
+    told = _told_beside(picture, 'marks')
+    line = f'marks = {json.dumps([*marks, *(m for m in told if m not in marks)])}\n'
+    if not there:
+        line += f'picture = {json.dumps(picture.name)}\npicture_sha256 = "{hashlib.sha256(picture.read_bytes()).hexdigest()}"\n'
+    note.write_text(line + re.sub(r'^marks = \[.*\]\n', '', there, flags=re.M), 'utf-8')          # in front, and once: as in `_say_handed`
 
 
 def _weight(S):
@@ -737,6 +750,7 @@ class Picture:
         with pace.held(_weight(self.S)):            # one turn for the file and for what is asked about it
             with closed.new(out) as part:           # it is there whole, or not at all
                 self._export(part, frame, extra)
+                _say_origin(part, self.S)
             lost = [*how_bright(self), *gone_black(self)]
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
@@ -813,7 +827,7 @@ class Picture:
         """What made it, in one line."""
         S = self.S
         own = "its person's settings" if S.entry.get('settings') else "Strehl's plain settings"
-        words = [f'master {ph.label(S.master, S)}', own if not self.asked else f'{own}, {_short(self.asked)}'
+        words = [f'master {ph.called(S)}', own if not self.asked else f'{own}, {_short(self.asked)}'
                  if isinstance(self.asked, dict) else f'settings {pathlib.Path(self.asked).name}']
         if self.code:
             with_ = f' ({self.code.numbers})' if self.code.numbers else ''

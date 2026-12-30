@@ -1,12 +1,17 @@
 """`new_edges`, the judge of hard edges, and `retouch` with the body: parts that turn, are drawn or covered. On made skin and a made animal, with faults put in on purpose. No engine and no card. Run: python scripts/test-bench-retouch.py"""
+import hashlib
+import html
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
+import zlib
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
@@ -17,9 +22,9 @@ import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench                                            # noqa: E402
-from bench import new_edges, retouch                    # noqa: E402
+from bench import history, new_edges, retouch                    # noqa: E402
 
-ED, JO, RT = (sys.modules['bench.' + n] for n in ('edges', 'joints', 'retouch'))
+ED, JO, RT, DV = (sys.modules['bench.' + n] for n in ('edges', 'joints', 'retouch', 'develop'))
 
 
 def skin(h=600, w=700, seed=3, size=1.6):
@@ -869,6 +874,212 @@ class Moves(unittest.TestCase):
         blue = (b[..., 2] > b[..., 0]) & (b[..., 2] > 30 * 257)
         self.assertEqual(int((blue & (np.hypot(X - 420, (Y - 260) / 1.6) > 92.5)).sum()), 0)
 
+    def test_each_made_edge_must_be_named(self):
+        """One place that is accepted does not let the others pass."""
+        file, body = self.under(start=60)
+        out, ask = self.out(), dict(joints=self.round_the_root(25), why='crooked')
+        with self.assertRaises(retouch.MadeEdge) as no:
+            retouch(file, body['leg'], out=out, **ask)
+        made = [(e.x, e.y) for e in no.exception.made]
+        self.assertGreater(len(made), 1)
+        for one in (made[:1], made[1:]):
+            with self.assertRaises(retouch.MadeEdge) as again:
+                retouch(file, body['leg'], out=out, accept=one, **ask)
+            self.assertEqual({(e.x, e.y) for e in again.exception.made}, set(made) - set(one))
+        self.assertEqual(list(self.to.glob(out.stem + '*')), [])
+
+    def test_a_first_picture_that_changed_is_refused_at_every_door(self):
+        first, out = self.out(), self.out()
+        tifffile.imwrite(first, self.a, photometric='rgb')
+        r = retouch(first, (360, 260, 7), out=self.out(), why='a crumb')
+        b = self.a.copy()
+        b[5, 5] = 9
+        tifffile.imwrite(first, b, photometric='rgb')
+        for door in (lambda: r.without(1, out=out), lambda: retouch(r, (360, 300, 7), out=out, why='one more'), lambda: retouch(r.file, (360, 300, 7), out=out, why='one more')):
+            with self.assertRaisesRegex(FileNotFoundError, 'first picture'):
+                door()
+            self.assertEqual(list(self.to.glob(out.stem + '*')), [])
+        first.unlink()
+        with self.assertRaisesRegex(FileNotFoundError, 'first picture'):
+            r.without(1, out=out)
+
+    def test_a_file_that_a_hand_changed_is_a_first_picture(self):
+        r = retouch(self.file, (360, 260, 7), out=self.out(), why='a crumb')
+        b = self.read(r)
+        b[5, 5] = 9
+        tifffile.imwrite(r.file, b, photometric='rgb')
+        again = retouch(r.file, (360, 300, 7), out=self.out(), why='one more')
+        self.assertEqual(len(again.steps), 1)
+        self.assertEqual(json.loads(Path(again.record).read_text('utf-8'))['first']['file'], Path(r.file).name)
+
+    def test_nothing_is_written_over_and_what_was_written_is_read_again(self):
+        for end in ('.retouch.json', '.retouch.npz', '.marks.png'):
+            out = self.out()
+            old = out.with_name(out.stem + end)
+            old.write_bytes(b'mine')
+            with self.assertRaises(FileExistsError):
+                retouch(self.file, (360, 260, 7), out=out, why='a crumb')
+            self.assertEqual((old.read_bytes(), out.exists()), (b'mine', False))
+        out, write = self.out(), RT.Covering._write
+
+        def wrong(path, part, a, tiff):
+            b = np.array(a)
+            b[0, 0, 0] ^= 1
+            write(path, part, b, tiff)
+        with mock.patch.object(RT.Covering, '_write', staticmethod(wrong)), self.assertRaisesRegex(RuntimeError, 'does not hold what was made'):
+            retouch(self.file, (360, 260, 7), out=out, why='a crumb')
+        self.assertFalse(out.exists())
+        with mock.patch.object(RT.ph, 'is_master', lambda p: Path(p) == self.file), self.assertRaisesRegex(ValueError, 'not into the master'):
+            retouch(self.file, (360, 260, 7), out=out, why='a crumb')
+
+    def test_steps_of_another_rule_are_refused(self):
+        r = retouch(self.file, (360, 260, 7), out=self.out(), why='a crumb')
+        note = json.loads(Path(r.record).read_text('utf-8'))
+        Path(r.record).write_text(json.dumps(note | {'rule': 'an older one'}), 'utf-8')
+        with self.assertRaisesRegex(ValueError, 'another rule'):
+            retouch(r.file, (360, 300, 7), out=self.out(), why='one more')
+
+    def test_a_fault_is_covered_where_an_earlier_step_took_it(self):
+        """The place is that of the first picture, on a leg that was turned since."""
+        to, file = self.turned(0, 15, 15), self.out()
+        at, now = (self.left[1] + self.left[2]) / 2, (to[1] + to[2]) / 2           # the middle of a bone: a patch fits along it
+        light = animal()[0]                                                     # on calm skin, so that a patch fits anywhere
+        tifffile.imwrite(file, bits(np.where(light > 60, 110 + .05 * (light - 110), light)), photometric='rgb')
+        one = sure(file, self.leg(file=file), joints=to, out=self.out(), why='crooked')
+        two = sure(one, (*at, 5), out=self.out(), why='a crumb')
+        there = np.argwhere((self.read(one) != self.read(two)).any(-1))[:, ::-1].mean(0)
+        self.assertGreater(np.hypot(*(now - at)), 6)
+        self.assertLess(np.hypot(*(there - now)), 4)
+
+    def test_the_shot_goes_along_with_the_light(self):
+        """The first picture itself is handed in as its shot, so wherever a leg is laid the judge must get a shot that shows what the new picture shows, at a second step too."""
+        got, true = [], RT.new_edges
+
+        def seen(old, new, shot=None, **more):
+            got.append((np.asarray(new), np.asarray(shot), more['inside']))
+            return true(old, new, shot, **more)
+        with mock.patch.object(RT, 'new_edges', seen):
+            one = sure(self.file, self.leg(), joints=self.turned(0, 12, 12), out=self.out(), why='crooked', sharp=self.a)
+            sure(one, self.leg(), joints=self.turned(0, 24, 24), out=self.out(), why='more', sharp=self.a)
+        for new, shot, inside in (got[0], got[-1]):
+            lit = cv2.erode(np.uint8(inside & (new.min(-1) > 40 * 257)), np.ones((7, 7), np.uint8)) > 0
+            self.assertGreater(lit.sum(), 4000)
+            self.assertLess(np.percentile(np.abs(new[lit].astype(int) - shot[lit]), 95), 12 * 257)
+
+    def test_px_that_came_back_carry_no_mark(self):
+        one = retouch(self.file, (360, 260, 7), out=self.out(), why='a crumb')
+        self.assertGreater((one.marks > 0).sum(), 100)
+        two = retouch(one, bench.field(self.file, 'there', [(345, 245), (375, 245), (375, 275), (345, 275)], joints=[(345, 260), (375, 260)]), by=retouch.given(self.a[200:320, 300:420], 'the first picture', at=(300, 200)),
+                      out=self.out(), why='it was none')
+        same = (self.read(two) == self.a).all(-1)
+        self.assertGreater((same & (one.marks > 0)).sum(), 50)
+        self.assertEqual(int(two.marks[same].max()), 0)
+
+    def test_what_lies_wholly_under_another_part_has_no_light(self):
+        file, _ = self.under()
+        trunk = [(420 + 90 * np.cos(v), 260 + 144 * np.sin(v)) for v in np.linspace(0, 2 * np.pi, 120, endpoint=False)]
+        hid = np.array([(400., 240.), (440., 280.)])
+        body = bench.field(file, 'body', dict(hid=dict(points=round_(hid, 8), joints=hid, edge=1), trunk=dict(points=trunk, edge=1)))
+        with self.assertRaisesRegex(ValueError, "'hid' lies wholly under trunk"):
+            retouch(file, body['hid'], joints=hid + (-250, 0), out=self.out(), why='x')
+        there = bench.field(file, 'there', round_(hid + (-250, 200), 8), joints=hid + (-250, 200))
+        with self.assertRaisesRegex(ValueError, "'hid' lies wholly under other parts"):
+            retouch(file, there, by=body['hid'], out=self.out(), why='x')
+
+    def test_a_lender_brings_nothing_of_what_lies_on_it(self):
+        """A leg under a trunk of another colour lends its light: the end that the trunk hides comes out in the leg's own colour."""
+        file, body = self.under()
+        at = self.LEG + (-60, 140)
+        b = self.read(sure(file, bench.field(file, 'there', round_(at, 14), joints=at, edge=1), by=body['leg'], out=self.out(), why='x')) / 257.
+        on = self.inside(at, 10)
+        self.assertEqual(int((on & (b[..., 2] > b[..., 0] + 10)).sum()), 0)
+        self.assertGreater((on & (b[..., 0] > 60)).sum(), .9 * on.sum())
+
+    def test_an_upper_part_of_no_body_keeps_its_skin(self):
+        """under= alone says what lay on top: the lower leg turns, and none of the upper one's colour goes with it."""
+        file, upper = self.out(), np.array([(60., 330.), (230., 330.)])
+        Y, X = np.mgrid[0:560, 0:720]
+        lower = self.two(self.LEG, over='leg') * (np.hypot(X - 420, (Y - 260) / 1.6) > 92)[..., None]
+        tifffile.imwrite(file, bits(np.where(((abs(Y - 330) < 12) & (X > 60) & (X < 230))[..., None], skin(560, 720, 9, 1.2) * np.float32((.4, .6, 1.3)), lower)), photometric='rgb')
+        a, b = self.LEG[1:], self.LEG[1:].copy()
+        b[2] = b[1] + np.array([[np.cos(.35), -np.sin(.35)], [np.sin(.35), np.cos(.35)]]) @ (b[2] - b[1])
+        top = bench.field(file, 'upper', [(60, 318), (230, 318), (230, 342), (60, 342)], joints=upper, edge=1)
+        c = self.read(sure(file, bench.field(file, 'lower', round_(a, 14), joints=a, edge=1), joints=b, under=top, out=self.out(), why='crooked')) / 257
+        self.assertEqual(int(((c[..., 2] > c[..., 0]) & (c[..., 2] > 30) & (abs(Y - 330) > 14)).sum()), 0)
+
+    def test_an_older_file_that_would_come_out_otherwise_is_refused(self):
+        """A lower part of no body that was turned with under= is drawn otherwise since the wedge was mended. So a file of the older rule with such a step is not made again: a cover far off had changed 251 px of it in silence."""
+        lower = np.array([(300., 100.), (300., 300.)])
+        upper = bench.field(self.file, 'upper', [(240, 180), (360, 180), (360, 220), (240, 220)], joints=[(240, 200), (360, 200)])
+        part = bench.field(self.file, 'lower', round_(lower, 14), joints=lower)
+        for under, taken in ((upper, False), (None, True)):
+            one = sure(self.file, part, joints=lower + ((0, 0), (12, 0)), under=under, out=self.out(), why='x')
+            note = json.loads(Path(one.record).read_text('utf-8'))
+            Path(one.record).write_text(json.dumps(note | {'rule': 'arcs 1'}), 'utf-8')
+            if taken:
+                self.assertEqual(len(retouch(one.file, (420, 330, 5), out=self.out(), why='a crumb').steps), 2)
+                continue
+            out = self.out()
+            with self.assertRaisesRegex(ValueError, 'another rule.*take the file as a bare picture'):
+                retouch(one.file, (420, 330, 5), out=out, why='a crumb')
+            self.assertFalse(out.exists())
+
+    def test_words_that_mean_nothing_are_refused(self):
+        leg, small, out = self.leg(), self.out(), self.out()
+        tifffile.imwrite(small, self.a[:400, :500], photometric='rgb')
+        flat = self.out()
+        tifffile.imwrite(flat, self.a[..., 0])
+        there, box = self.turned(0, 5, 5), [(100, 100), (140, 100), (140, 140), (100, 140)]
+        short, bare = bench.field(self.file, 'short', round_(self.right[:3]), joints=self.right[:3]), bench.field(self.file, 'bare', round_(self.right))
+        for word, ask in (('was named on a picture of', lambda: retouch(small, leg, joints=there, out=out, why='x')),
+                          ('sharp= is a picture of', lambda: retouch(self.file, leg, joints=there, sharp=self.a[:400], out=out, why='x')),
+                          (r'given light is \[y, x, 3\]', lambda: retouch(self.file, leg, by=retouch.given(self.a[..., 0], 'the test', at=(0, 0)), out=out, why='x')),
+                          ('strength goes from 0', lambda: retouch(self.file, leg, joints=there, strength=0, out=out, why='x')),
+                          ('strength goes from 0', lambda: retouch(self.file, leg, joints=there, strength=1.5, out=out, why='x')),
+                          ('has 3 joints, and they are laid onto 4', lambda: retouch(self.file, leg, by=short, out=out, why='x')),
+                          ('lends its light has no joints', lambda: retouch(self.file, leg, by=bare, out=out, why='x')),
+                          ('can be retouched', lambda: retouch(flat, (360, 260, 7), out=out, why='x')),
+                          ('', lambda: retouch.given(self.a, '  ', at=(0, 0))),
+                          ('', lambda: retouch.given(self.a, 'the test', at=(0, 0), mark='moved')),
+                          ('', lambda: retouch(self.file, bench.field(self.file, 'one place', box, joints=[(110, 110), (110.5, 110)]), joints=[(110, 110), (120, 110)], out=out, why='x'))):
+            with self.subTest(word), self.assertRaisesRegex(ValueError, word):
+                ask()
+        self.assertFalse(out.exists())
+        with self.assertRaisesRegex(LookupError, 'no part'):
+            sure(self.file, leg, joints=there, out=self.out(), why='x').where(600, 50, part='left leg')
+        p = self.parts()
+        for bad in ({'picture': p['foot']}, {'foot': p['foot'] | {'colour': 'red'}}):
+            with self.subTest(bad=list(bad)), self.assertRaises(ValueError):
+                bench.field(self.file, 'body', p | bad)
+
+    def test_light_place_brings_the_part_to_the_light_that_stands_there(self):
+        """The left half stands at .6 of the right one. The right foot, laid on the left, comes out as dark as the left leg, and without the word as bright as it was."""
+        file = self.out()
+        tifffile.imwrite(file, np.uint16(self.a * np.where(np.arange(720) < 330, .6, 1)[None, :, None]), photometric='rgb')
+        part = lambda name, p: bench.field(file, name, round_(p), joints=p, edge=2)
+        left, right, on, true = part('left', self.left[1:]), part('right', self.right[1:]), self.inside(self.left[2:], 9), {}
+        for light in ('own', 'place'):
+            true[light] = float(self.read(sure(file, left, by=retouch.twin(right), light=light, out=self.out(), why='torn'))[on].mean() / tifffile.imread(file)[on].mean())
+        self.assertGreater(true['own'], 1.4)
+        self.assertLess(abs(true['place'] - 1), .12)
+
+    def test_a_pattern_is_seen_without_being_told(self):
+        file, X = self.out(), np.arange(720)[None, :, None]
+        tifffile.imwrite(file, bits(skin(560, 720, 4) + 45 * np.sign(np.sin(X / 3.))), photometric='rgb')
+        self.assertEqual(sure(file, (360, 260, 7), out=self.out(), why='a crumb').shares.keys(), {'drawn over pattern'})
+        self.assertEqual(sure(self.file, (360, 260, 7), out=self.out(), why='a crumb').shares.keys(), {'drawn'})
+
+    def test_a_ground_that_is_not_black_is_laid_again_with_its_own_grain(self):
+        file, light = self.out(), animal()[0]
+        grain = 7 + np.random.default_rng(6).normal(0, 1.5, light.shape).astype(np.float32)
+        tifffile.imwrite(file, bits(np.maximum(light, grain)), photometric='rgb')
+        p, to = self.left, self.turned(0, 25, 25)
+        b = self.read(sure(file, bench.field(file, 'left leg', round_(p), joints=p, edge=2), joints=to, out=self.out(), why='crooked')) / 257.
+        bared = self.inside(p[2:], 10) & ~self.inside(to, 30)
+        self.assertGreater(bared.sum(), 500)
+        self.assertLess(abs(np.median(b[bared]) - 7), 1)
+        self.assertTrue(1 < b[bared].std() < 2.5, b[bared].std())
+
     def test_a_made_edge_is_accepted_or_nothing_is_written(self):
         """A leg that is named only where it is in sight has nothing to lay in the gap that its turn opens: the call names that end and stops."""
         file, body = self.under(start=60)
@@ -967,6 +1178,318 @@ class Moves(unittest.TestCase):
         self.assertEqual((list(again), again['leg'].hangs_on, again['leg'].joints), (['shell', 'leg'], 'shell', [[190., 385.], [190., 475.]]))
         self.assertAlmostEqual(bench.field(S, 'leg').length, 90)
         self.assertIsNone((again['leg'] - again['shell']).joints)
+
+
+class SoftRims(unittest.TestCase):
+    """Light from elsewhere comes over the old picture by its mask, px for px. Found on a finished picture on 2026-12-29: under a soft rim smooth skin stood in the place of the old picture, and small lights fell to seven tenths."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.to, cls.n = Path(folder.name), 0
+        y, x = np.mgrid[:400, :400]
+        cls.far = np.hypot(x - 200, y - 200)
+        hard = np.float32(cls.far <= 30)
+        cls.rims = dict(quarters=np.float32(np.clip(np.ceil(31 - cls.far) / 4, 0, 1)), blur=cv2.GaussianBlur(hard, (0, 0), 1.5), hard=hard)
+        cls.rims = {k: np.where(m < 1 / 64, 0, m) for k, m in cls.rims.items()}      # so little of a mask counts as none
+        cls.lights = [(int(round(200 + r * np.cos(a))), int(round(200 + r * np.sin(a)))) for a, r in zip(np.arange(12) * np.pi / 6, [27, 28, 29, 30] * 3)]      # x, y: on the rim
+        cls.dots = sum(np.exp(-((x - a) ** 2 + (y - b) ** 2) / 2.) for a, b in cls.lights)[..., None]
+        cls.old, cls.light = bits(skin(400, 400) * .6 + 90 * cls.dots), bits(skin(400, 400, seed=5) * .6 + 90 * cls.dots)
+        cls.file, cls.other = cls.to / 'old.tif', cls.to / 'far.tif'
+        tifffile.imwrite(cls.file, cls.old, photometric='rgb')
+        tifffile.imwrite(cls.other, cls.light, photometric='rgb')
+
+    def lay(self, how, m):
+        SoftRims.n += 1
+        part = lambda f: bench.field(f, 'a spot', m, joints=[(200, 200), (210, 200)])      # noqa: E731
+        by = retouch.given(self.light, 'the test', at=(0, 0)) if how == 'given' else retouch.other(self.other, part(self.other), animal='a second one')
+        r = sure(self.file, part(self.file), by=by, out=self.to / f'{self.n}.tif', why='the test', sharp=self.file)      # a hard mask cuts skin, and the gate rightly asks
+        return r, tifffile.imread(r.file)
+
+    ways = [(how, rim) for how in ('given', 'other') for rim in ('quarters', 'blur', 'hard')]
+
+    def test_every_px_is_the_mix_that_the_mask_says(self):
+        for how, rim in self.ways:
+            with self.subTest(how=how, rim=rim):
+                m, (r, got) = self.rims[rim], self.lay(how, self.rims[rim])
+                m = m[..., None].astype(float)
+                off = np.abs(got - (self.old + m * (self.light.astype(float) - self.old))).max(-1)
+                self.assertLessEqual(off.max(), 1, f'{int((off > 1).sum())} px off, {int((off[(m[..., 0] > 0) & (m[..., 0] < 1)] > 1).sum())} of them under the rim, by up to {off.max() / 257:.1f} steps')
+                self.assertEqual(int((got != self.old).any(-1)[m[..., 0] == 0].sum()), 0)
+
+    def test_the_other_side_and_light_of_the_place_are_the_same_mix(self):
+        """`twin`, mirrored on whole px; and `light='place'`, whose light is the lent one times one number for each colour."""
+        x = np.arange(400)
+        there = np.minimum(400 - x, 399)                                        # the mirrored place of a px
+        for rim, m in self.rims.items():
+            left, right = (np.roll(m, by, 1) for by in (-100, 100))
+            part = lambda name, m, at: bench.field(self.file, name, m, joints=at)      # noqa: E731
+            for light in ('own', 'place'):
+                with self.subTest(rim=rim, light=light):
+                    SoftRims.n += 1
+                    r = sure(self.file, part('left spot', left, [(100, 200), (90, 200)]), by=retouch.twin(part('right spot', right, [(300, 200), (310, 200)])), light=light, out=self.to / f'{self.n}.tif', why='the test')
+                    got, lent, m_ = tifffile.imread(r.file), self.old[:, there].astype(float), left[..., None].astype(float)
+                    if light == 'place':
+                        lent = lent * [np.median(got[left == 1][:, k] / lent[left == 1][:, k]) for k in range(3)]
+                    off = np.abs(got - (self.old + m_ * (lent - self.old))).max(-1)
+                    print(f'twin, {light}, {rim}: px off {int((off > 1).sum())} of {int((left > 0).sum())}, most {off.max():.2f} codes')
+                    self.assertLessEqual(off.max(), 1)
+
+    def test_a_small_light_under_the_rim_keeps_its_height(self):
+        high = lambda v, x, y: np.float32(v[y - 3:y + 4, x - 3:x + 4, 1]).max()      # noqa: E731
+        for how, rim in self.ways:
+            with self.subTest(how=how, rim=rim):
+                m, (r, got) = self.rims[rim], self.lay(how, self.rims[rim])
+                low = min(high(got, *p) / min(high(self.old, *p), high(self.light, *p)) for p in self.lights)
+                self.assertGreater(low, .97)
+
+    def test_the_call_says_nothing_that_nobody_expected(self):
+        for how, rim in self.ways:
+            with self.subTest(how=how, rim=rim):
+                m, (r, got) = self.rims[rim], self.lay(how, self.rims[rim])
+                self.assertEqual(r.steps[-1]['told'], [])
+                self.assertEqual(set(np.unique(r.marks).tolist()), {0, RT.MARKS.index('drawn')})
+
+    def leg(self, wide, light=None):
+        """A bar on black ground, `wide` px to each side, and its part with a rim of 4 px that ends on the ground."""
+        y, x = np.mgrid[:400, :400]
+        d = np.maximum(abs(x - 120) - wide, abs(y - 200) - 90)
+        SoftRims.n += 1
+        file = self.to / f'bar{self.n}.tif'
+        tifffile.imwrite(file, np.where((d <= 0)[..., None], self.old if light is None else light, 0).astype(np.uint16), photometric='rgb')
+        return file, d, bench.field(file, 'bar', np.float32(np.clip((5 - d) / 5, 0, 1)), joints=[(120, 120), (120, 280)])
+
+    def test_what_moved_leaves_filled_ground_behind_it_under_its_rim_too(self):
+        file, d, part = self.leg(14)
+        r = sure(file, part, joints=[(260, 120), (260, 280)], out=self.to / 'moved.tif', why='the test')
+        got = tifffile.imread(r.file)
+        self.assertEqual(int(got[d < 5].max()), 0)
+        self.assertGreater(np.median(got[130:270, 250:270]), 30 * 257)
+
+    def test_a_slim_part_leaves_nothing_of_the_broad_one_that_it_replaces(self):
+        file, d, part = self.leg(20)
+        slim, near, lent = self.leg(9, self.light)
+        got = tifffile.imread(sure(file, part, by=retouch.other(slim, lent, animal='a second one'), out=self.to / 'slim.tif', why='the test').file)
+        self.assertEqual(int(got[near >= 5].max()), 0)
+        self.assertLess(np.abs(got[near <= 0].astype(int) - self.light[near <= 0]).max(), 2)
+        old = np.float32(got[(near > 2) & (near < 5) & (d <= 0)]).mean() / np.float32(self.old[d <= 0]).mean()
+        self.assertLess(old, .1)
+
+    def test_given_light_that_is_ground_is_told(self):
+        """Light as dark as the ground beside an animal is not laid over its skin. Then the picture is not the mix that was asked for, and the call says so."""
+        file, d, _ = self.leg(60)
+        light = self.light.copy()
+        light[:, :120] = 0
+        spot = bench.field(file, 'a spot', np.float32(np.hypot(*(np.mgrid[:400, :400] - np.array([200, 120])[:, None, None])) <= 20), joints=[(120, 200), (130, 200)])
+        r = sure(file, spot, by=retouch.given(light, 'the test', at=(0, 0)), out=self.to / 'dark.tif', why='the test')
+        self.assertIn('px of the given light are as dark as the ground', ' '.join(r.steps[-1]['told']))
+
+    def test_lent_light_that_is_ground_is_told_too(self):
+        """The same of light that a part of another file lends, or the other side: with the same number of px, whether skin near by fits or not."""
+        x = np.arange(400)
+        spot = lambda f, name, at: bench.field(f, name, np.float32(np.hypot(*(np.mgrid[:400, :400] - np.array([200, at])[:, None, None])) <= 20), joints=[(at, 200), (at + (10 if at < 200 else -10), 200)])      # noqa: E731
+        light = self.old.copy()
+        light[:, 280:] = 0                                                      # from the middle of the right spot on
+        SoftRims.n += 1
+        file, far = self.to / f'half{self.n}.tif', self.to / f'half{self.n}-far.tif'
+        tifffile.imwrite(file, light, photometric='rgb')
+        tifffile.imwrite(far, light[:, np.minimum(400 - x, 399)], photometric='rgb')
+        said = []
+        for by in (retouch.given(light[:, np.minimum(400 - x, 399)], 'the test', at=(0, 0)), retouch.other(far, spot(far, 'far spot', 120), animal='a second one'), retouch.twin(spot(file, 'right spot', 280))):
+            SoftRims.n += 1
+            told = ' '.join(sure(file, spot(file, 'left spot', 120), by=by, out=self.to / f'{self.n}.tif', why='the test', sharp=file).steps[-1]['told'])
+            with self.subTest(by=by.kind):
+                self.assertRegex(told, r'\d+ px of the (given|lent) light are as dark as the ground')
+                said.append(int(re.search(r'(\d+) px of the (given|lent) light', told)[1]))
+        self.assertEqual(len(set(said)), 1, said)
+        self.assertGreater(said[0], 500)
+
+    def test_the_older_rule_is_taken_where_it_drew_the_same(self):
+        """A step that moved a part or covered a fault is the same by both rules. One that laid light from elsewhere is not, and its picture would come out as another."""
+        r, _ = self.lay('given', self.rims['hard'])
+        file, d, part = self.leg(14)
+        two = sure(file, part, joints=[(260, 120), (260, 280)], out=self.to / 'older.tif', why='the test')
+        for one in (r, two):
+            note = json.loads(Path(one.record).read_text('utf-8'))
+            Path(one.record).write_text(json.dumps(note | {'rule': 'arcs 1'}), 'utf-8')
+        with self.assertRaisesRegex(ValueError, 'another rule'):
+            retouch(r.file, (300, 300, 7), out=self.to / 'no.tif', why='x')
+        self.assertEqual(len(sure(two.file, (124, 200, 5), out=self.to / 'yes.tif', why='x').steps), 2)
+
+
+class CarriedMarks(unittest.TestCase):
+    """What a picture says of its light goes along into the mended file: in the file's own words, in .retouch.json, and in the record that marks_of reads."""
+    LAYERS = ['captured', 'chosen', 'toned', 'cut to black', 'mixed', 'moved', 'parted', 'added', 'drawn', 'not declared']      # every word of a layer
+    RUNS = ['EXPERIMENT', 'NOT CLEARED', 'NOT TIMED', 'REFUSED AS A DEFAULT', "NO CAMERA'S PICTURE"]      # every mark of a render, and one that is not on main yet
+    HANDED = ['a merge by a rule, bounds abababababab, a placebo 3 planes on', 'a merge with 2 places of a few planes each', 'for this photograph only', 'not timed', 'not cleared', 'a merge handed in']
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.to, cls.n, cls.a = Path(folder.name), 0, bits(animal()[0])
+
+    def first(self, end, words='a picture', record=''):
+        CarriedMarks.n += 1
+        file = self.to / f'first{self.n}{end}'
+        if end == '.png':
+            cv2.imwrite(str(file), self.a[..., ::-1])
+            raw = file.read_bytes()
+            for kind, body in ((b'iTXt', b'Description\0\0\0\0\0' + words.encode()), (b'gAMA', (45455).to_bytes(4, 'big'))):
+                raw = raw[:33] + len(body).to_bytes(4, 'big') + kind + body + zlib.crc32(kind + body).to_bytes(4, 'big') + raw[33:]
+            file.write_bytes(raw)
+        else:
+            tifffile.imwrite(file, self.a, photometric='rgb', metadata=None, description=words)
+        if record:
+            sha = hashlib.sha256(file.read_bytes()).hexdigest()
+            file.with_name(file.name + '.made.toml').write_text(record.replace('NAME', file.name).replace('SHA', sha), 'utf-8')
+        return file
+
+    def out(self, end):
+        CarriedMarks.n += 1
+        return self.to / f'out{self.n}{end}'
+
+    def words(self, file):
+        if file.suffix == '.png':
+            raw = file.read_bytes()
+            return html.unescape(raw[:raw.index(b'IDAT')].decode('utf-8', 'replace'))
+        with tifffile.TiffFile(file) as t:
+            return t.pages[0].tags['ImageDescription'].value
+
+    RECORD = (f'handed = {json.dumps(HANDED)}\npicture = "NAME"\npicture_sha256 = "SHA"\nlayers = {json.dumps(LAYERS)}\nmarks = {json.dumps(RUNS)}\nowed = ["look at the claws"]\nlayers_left_out = ["glow"]\n'
+              '\n[[switch]]\nname = "STREHL_SOMETHING"\npicture = "of the table"\nmarks = ["A SWITCH OF ITS OWN"]\n')
+
+    def test_a_marked_picture_keeps_each_of_its_marks(self):
+        ask = history.marks_of
+        every = {*self.LAYERS, *self.RUNS, *self.HANDED, 'A SWITCH OF ITS OWN'}
+        for end in ('.tiff', '.png'):
+            for words in ('a picture, drawn by nobody', 'a picture\nMarked by Strehl: toned, mixed'):
+                with self.subTest(end=end, words=words):
+                    file = self.first(end, words, self.RECORD)
+                    was = ask(file)
+                    self.assertEqual(set(was), every)
+                    one = retouch(file, (360, 260, 7), out=self.out(end), why='a crumb')
+                    two = retouch(one, (360, 300, 7), out=self.out(end), why='one more')
+                    back = two.without(1, out=self.out(end))
+                    for r in (one, two, back):
+                        new, note = Path(r.file), json.loads(Path(r.record).read_text('utf-8'))
+                        said = ask(new)
+                        self.assertEqual((list(said), said.owed, said.not_in_hdr), (list(was), was.owed, was.not_in_hdr))
+                        self.assertEqual(note['first']['marks'], list(was))
+                        self.assertEqual(note['first']['owed'], was.owed)
+                        self.assertIn(words.split('\n')[0], self.words(new))
+                        self.assertEqual([m for m in every if m not in ' '.join(self.words(new).split('Marked by Strehl: ')[1:])], [])
+                        self.assertTrue(any('drawn' in w and Path(r.record).name in w for w in said.unknown), said.unknown)      # its own px are no mark of the first picture, and are not hushed up
+                        self.assertIn('It carries', repr(r))
+                        self.assertIn('picture = "of the table"', new.with_name(new.name + '.made.toml').read_text('utf-8'))
+
+    def test_an_unmarked_picture_gains_no_mark(self):
+        ask = history.marks_of
+        for end in ('.tiff', '.png'):
+            for record in ('', 'picture = "NAME"\npicture_sha256 = "SHA"\n'):
+                with self.subTest(end=end, record=record):
+                    file = self.first(end, record=record)
+                    r = retouch(file, (360, 260, 7), out=self.out(end), why='a crumb')
+                    self.assertEqual(list(ask(Path(r.file))), [])
+                    self.assertEqual(json.loads(Path(r.record).read_text('utf-8'))['first']['marks'], [])
+                    self.assertNotIn('Marked by', self.words(Path(r.file)))
+                    self.assertEqual(Path(r.file + '.made.toml').is_file(), bool(record))
+                    self.assertNotIn('It carries', repr(r))
+                    self.assertEqual(any('no record' in w for w in ask(Path(r.file)).unknown), not record)
+
+    def test_a_record_of_other_pixels_is_not_made_true(self):
+        """The record beside the first picture is of another picture, or cannot be read. Then nobody knows its marks, and the mended file says that too, and does not get a record that fits."""
+        ask = history.marks_of
+        for record in ('layers = ["toned"]\npicture_sha256 = "0"\n', 'layers = [\n'):
+            r = retouch(self.first('.tiff', record=record), (360, 260, 7), out=self.out('.tiff'), why='a crumb')
+            said = ask(Path(r.file))
+            self.assertEqual(list(said), ['NOT CLEARED'])
+            self.assertIn('what was done to its light', ' '.join(said.owed))
+
+    def test_a_file_without_words_keeps_all_else_that_it_says(self):
+        """A TIFF that has no description, but a mark in the record beside it, gets that one tag more. Its right, its maker, its date, its program and its resolution stay as they are."""
+        tags = {33432: 'the right in it', 315: 'its maker', 306: '2026:12:30 00:00:00', 305: 'its program'}
+        for big in (False, True):
+            for words in (None, 'a picture'):
+                with self.subTest(big=big, words=words):
+                    file = self.first('.tiff')
+                    tifffile.imwrite(file, self.a, photometric='rgb', metadata=None, description=words, bigtiff=big, software=tags[305], datetime=tags[306], resolution=(300, 200), resolutionunit=3,
+                                     extratags=[(k, 's', 0, tags[k], True) for k in (315, 33432)])
+                    file.with_name(file.name + '.made.toml').write_text(self.RECORD.replace('NAME', file.name).replace('SHA', hashlib.sha256(file.read_bytes()).hexdigest()), 'utf-8')
+                    r = retouch(file, (360, 260, 7), out=self.out('.tiff'), why='a crumb')
+                    with tifffile.TiffFile(file) as t, tifffile.TiffFile(r.file) as new:
+                        was, its = ({q.code: q.value for q in f.pages[0].tags} for f in (t, new))
+                        self.assertEqual(len(new.pages), 1)
+                    self.assertEqual({k: its[k] for k in tags}, tags)
+                    self.assertEqual({k: v for k, v in its.items() if k != 270}, {k: v for k, v in was.items() if k != 270})
+                    self.assertEqual(its[270].startswith(words or 'Marked by Strehl: '), True)
+                    self.assertEqual([m for m in (*self.LAYERS, *self.RUNS, *self.HANDED) if m not in its[270]], [])
+                    self.assertTrue((tifffile.imread(r.file) == self.a).all(-1).mean() > .99)
+
+    def test_light_that_another_file_lends_brings_its_marks(self):
+        ask, y, x = history.marks_of, *np.mgrid[:560, :720]
+        spot = lambda f: bench.field(f, 'a spot', np.float32(np.hypot(x - 360, y - 260) <= 9), joints=[(360, 260), (365, 260)])      # noqa: E731
+        lender = self.first('.tiff', record='picture = "NAME"\npicture_sha256 = "SHA"\nlayers = ["toned"]\nmarks = ["NOT CLEARED"]\nowed = ["look at the claws"]\n')
+        tifffile.memmap(lender, mode='r+')[250:270, 350:370] += 900
+        note = lender.with_name(lender.name + '.made.toml')
+        note.write_text(re.sub('sha256 = ".*"', f'sha256 = "{hashlib.sha256(lender.read_bytes()).hexdigest()}"', note.read_text('utf-8')), 'utf-8')
+        for record, own in (('', []), ('picture = "NAME"\npicture_sha256 = "SHA"\nlayers = ["drawn"]\nmarks = ["NOT TIMED"]\n', ['drawn', 'NOT TIMED'])):
+            for end in ('.tiff', '.png'):
+                with self.subTest(end=end, own=own):
+                    file = self.first(end, record=record)
+                    one = sure(file, spot(file), by=retouch.other(lender, spot(lender), animal='a second one'), out=self.out(end), why='x')
+                    two = retouch(one, (360, 330, 5), out=self.out(end), why='a crumb')
+                    for r in (one, two):
+                        said = ask(Path(r.file))
+                        self.assertEqual(set(said), {*own, 'toned', 'NOT CLEARED'})
+                        self.assertIn(f'the light lent by {lender.name}: look at the claws', said.owed)
+                        self.assertEqual(any('no record' in w for w in said.unknown), not own)
+                        self.assertEqual([m for m in said if m not in self.words(Path(r.file)).split('Marked by Strehl: ')[-1]], [])
+                        self.assertEqual(json.loads(Path(r.record).read_text('utf-8'))['steps'][0]['lent']['marks'], ['toned', 'NOT CLEARED'])
+                        self.assertIn(f'light lent by {lender.name}: toned, NOT CLEARED', repr(r))
+                    back = two.without(1, out=self.out(end))
+                    self.assertEqual(set(ask(Path(back.file))), set(own))
+
+    def test_a_copy_with_its_record_keeps_what_was_lent_to_it(self):
+        """A mended file that is copied under another name with its record is a bare picture. What was lent to it stays said, and a second lender adds its own."""
+        ask, y, x = history.marks_of, *np.mgrid[:560, :720]
+        spot = lambda f: bench.field(f, 'a spot', np.float32(np.hypot(x - 360, y - 260) <= 9), joints=[(360, 260), (365, 260)])      # noqa: E731
+        head = 'picture = "NAME"\npicture_sha256 = "SHA"\n'
+        lenders = [self.first('.tiff', words=f'lender {word}', record=f'{head}layers = ["{word}"]\nmarks = ["NOT CLEARED"]\nowed = ["{owes}"]\n') for word, owes in (('toned', 'look at the claws'), ('cut to black', 'look at the eye'))]
+        lend = lambda file, lender: sure(file, spot(file), by=retouch.other(lender, spot(lender), animal='a second one'), out=self.out('.tiff'), why='x', sharp=file)      # noqa: E731
+        for record, own in (('', set()), (f'{head}layers = ["drawn"]\nmarks = ["NOT TIMED"]\nowed = ["look at the feet"]\n\n[[switch]]\nname = "STREHL_SOMETHING"\nunknown = "of the table"\n', {'drawn', 'NOT TIMED'})):
+            one = Path(lend(self.first('.tiff', record=record), lenders[0]).file)
+            copy = self.out('.tiff')
+            for end in ('', '.made.toml'):
+                shutil.copy(str(one) + end, str(copy) + end)
+            for name, r, lent in (('a crumb', retouch(copy, (360, 330, 5), out=self.out('.tiff'), why='x'), {'toned'}), ('a second lender', lend(copy, lenders[1]), {'toned', 'cut to black'}), ('the same once more', lend(copy, lenders[0]), {'toned'})):
+                with self.subTest(own=own, then=name):
+                    said, note = ask(Path(r.file)), Path(r.file + '.made.toml').read_text('utf-8')
+                    self.assertEqual(set(said), {*own, *lent, 'NOT CLEARED'})
+                    self.assertEqual(sorted(said.owed), sorted([f'the light lent by {f.name}: look at the {w}' for f, w, m in zip(lenders, ('claws', 'eye'), ('toned', 'cut to black')) if m in lent] + ['look at the feet'] * bool(own)))
+                    self.assertEqual(any('no record' in w for w in said.unknown), not own)
+                    self.assertEqual(set(DV.marks_of(DV.Finished(r.file))), set(said))
+                    self.assertEqual(tomllib.loads(note).get('switch', [{}])[0].get('unknown'), 'of the table' if own else None)
+
+    def test_each_reader_of_a_record_says_what_was_lent(self):
+        """Two places read the record beside a file: the history's `marks_of`, and `develop.marks_of` for the captions. Both name the lender's marks; the first names its debts, and what nobody knows, too."""
+        file = self.first('.tiff', record='picture = "NAME"\npicture_sha256 = "SHA"\nlayers = ["drawn"]\nhanded = ["not timed"]\nmarks = ["NOT TIMED"]\nowed = ["look at the feet"]\nlent = ["toned", "NOT CLEARED"]\nlent_owed = ["look at the claws"]\nunknown = ["how it was lit"]\n')
+        said = history.marks_of(file)
+        self.assertEqual((set(said), said.owed, said.unknown), ({'drawn', 'not timed', 'NOT TIMED', 'toned', 'NOT CLEARED'}, ['look at the feet', 'look at the claws'], ['how it was lit']))
+        self.assertEqual(set(DV.marks_of(DV.Finished(file))), set(said))
+        new = history.marks_of(Path(retouch(file, (360, 260, 7), out=self.out('.tiff'), why='a crumb').file))      # a line of what nobody knows, as a mix of two renders has it, does not cost the words of a layer
+        self.assertEqual((set(new), new.owed, new.unknown[:1]), (set(said), said.owed, said.unknown))
+
+    def test_a_png_keeps_what_it_says_of_its_colours(self):
+        r = retouch(self.first('.png'), (360, 260, 7), out=self.out('.png'), why='a crumb')
+        self.assertIn(b'gAMA', Path(r.file).read_bytes()[:400])
+
+    def test_a_record_that_lies_there_already_is_not_written_over(self):
+        out = self.out('.tiff')
+        out.with_name(out.name + '.made.toml').write_text('x', 'utf-8')
+        with self.assertRaises(FileExistsError):
+            retouch(self.first('.tiff'), (360, 260, 7), out=out, why='a crumb')
 
 
 if __name__ == '__main__':

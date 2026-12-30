@@ -1,0 +1,284 @@
+{
+ "tests": {
+  "101 offered": {
+   "strip": 17,
+   "said": "D",
+   "eye": 142,
+   "plane offered": 101,
+   "offered called a glow": true,
+   "ok": true
+  },
+  "none": {
+   "strip": 4,
+   "said": "none",
+   "eye": null,
+   "plane offered": 95,
+   "offered called a glow": true,
+   "ok": true
+  }
+ },
+ "made": {},
+ "calm": {
+  "streak 5": {
+   "strip": 7,
+   "said": "B",
+   "eye": 83,
+   "plane offered": 83,
+   "offered called a glow": false,
+   "ok": true
+  },
+  "streak 8": {
+   "strip": 23,
+   "said": "F",
+   "eye": 91,
+   "plane offered": 91,
+   "offered called a glow": false,
+   "ok": true
+  }
+ },
+ "near": {
+  "skin 0": {
+   "strip": 2,
+   "said": "D",
+   "eye": 120,
+   "plane offered": 120,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    120,
+    121
+   ]
+  },
+  "skin 1": {
+   "strip": 21,
+   "said": "G",
+   "eye": 120,
+   "plane offered": 116,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    116,
+    117
+   ]
+  },
+  "skin 2": {
+   "strip": 22,
+   "said": "F",
+   "eye": 118,
+   "plane offered": 118,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    118,
+    119
+   ]
+  },
+  "skin 3": {
+   "strip": 3,
+   "said": "C",
+   "eye": 118,
+   "plane offered": 114,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    114,
+    115
+   ]
+  },
+  "skin 4": {
+   "strip": 18,
+   "said": "D",
+   "eye": 120,
+   "plane offered": 116,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    116,
+    117
+   ]
+  },
+  "skin 5": {
+   "strip": 24,
+   "said": "G",
+   "eye": 124,
+   "plane offered": 124,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    124,
+    125
+   ]
+  },
+  "skin 6": {
+   "strip": 13,
+   "said": "E",
+   "eye": 118,
+   "plane offered": 118,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    118,
+    119
+   ]
+  },
+  "skin 7": {
+   "strip": 20,
+   "said": "G",
+   "eye": 120,
+   "plane offered": 116,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    116,
+    117
+   ]
+  },
+  "skin 8": {
+   "strip": 12,
+   "said": "G",
+   "eye": 130,
+   "plane offered": 130,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    130,
+    131
+   ]
+  },
+  "skin 9": {
+   "strip": 1,
+   "said": "G",
+   "eye": 120,
+   "plane offered": 120,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    120,
+    121
+   ]
+  },
+  "spot 0": {
+   "strip": 8,
+   "said": "G",
+   "eye": 121,
+   "plane offered": 121,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    121,
+    122
+   ]
+  },
+  "spot 1": {
+   "strip": 16,
+   "said": "E",
+   "eye": 118,
+   "plane offered": 118,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    118,
+    119
+   ]
+  },
+  "spot 2": {
+   "strip": 5,
+   "said": "D",
+   "eye": 116,
+   "plane offered": 116,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    116,
+    117
+   ]
+  },
+  "spot 3": {
+   "strip": 19,
+   "said": "A",
+   "eye": 128,
+   "plane offered": 124,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    124,
+    125
+   ]
+  },
+  "spot 4": {
+   "strip": 10,
+   "said": "G",
+   "eye": 124,
+   "plane offered": 124,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    124,
+    125
+   ]
+  },
+  "spot 5": {
+   "strip": 14,
+   "said": "F",
+   "eye": 122,
+   "plane offered": 122,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    122,
+    123
+   ]
+  },
+  "spot 6": {
+   "strip": 11,
+   "said": "C",
+   "eye": 118,
+   "plane offered": 118,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    118,
+    119
+   ]
+  },
+  "spot 7": {
+   "strip": 9,
+   "said": "G",
+   "eye": 138,
+   "plane offered": 138,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    138,
+    139
+   ]
+  },
+  "spot 8": {
+   "strip": 15,
+   "said": "C",
+   "eye": 130,
+   "plane offered": 130,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    130,
+    131
+   ]
+  },
+  "spot 9": {
+   "strip": 6,
+   "said": "C",
+   "eye": 122,
+   "plane offered": 122,
+   "offered called a glow": false,
+   "ok": true,
+   "pair": [
+    122,
+    123
+   ]
+  }
+ },
+ "made to be replaced": [],
+ "calm wrong": 0,
+ "calm places stand": true
+}

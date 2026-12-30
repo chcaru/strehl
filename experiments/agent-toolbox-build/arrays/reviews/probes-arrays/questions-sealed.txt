@@ -1,0 +1,10 @@
+my simulation wrote forty slices, can I focus stack them
+merge a folder of 16 bit TIFFs instead of raw files
+I have pictures from a microscope that are not camera raws
+try the merge on planes I drew myself, where I know the truth
+focus stack a numpy cube
+use frames that are already demosaiced and aligned
+stack the depth of field passes I rendered in Blender
+how do I tell Strehl the noise of my own images
+merge pictures that another program lined up
+feed a synthetic z-stack to the engine

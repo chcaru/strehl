@@ -1,0 +1,84 @@
+A 4247 K 1231 O over the final in a ring of 1 to 4 px round K, middle: 1.3
+the final itself, nothing done
+   3: 0 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 0 edges [], px from K [], sight 40 of 40
+   7: 16 things, the largest 48 px
+O itself, the crumb back
+   3: 100 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 6 edges [49, 32, 25, 15, 14], px from K [9, 11, 1, 0, 1], sight 35 of 35
+   7: 3 things, the largest 1412 px
+the first try, hard: O where K is not, the old fill on K
+   3: 0 in 100 | 4: 8 edges [27, 25, 20, 13, 12], px from K [1, 1, 0, 1, 0], sight 31 of 32
+   5: 10 edges [49, 39, 36, 35, 32], px from K [9, 0, 1, 1, 11], sight 28 of 28
+   7: 10 things, the largest 57 px
+the same, joined over 3 px
+   3: 0 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 2 edges [49, 32], px from K [9, 11], sight 40 of 40
+   7: 8 things, the largest 41 px
+a ghost: 40 in 100 of the crumb over the old fill
+   3: 0 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 2 edges [8, 8], px from K [1, 0], sight 40 of 40
+   7: 9 things, the largest 1248 px
+calm light on all of H, no skin at all
+   3: 1 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 0 edges [], px from K [], sight 40 of 40
+   7: 3 things, the largest 34 px
+calm light on K, the shot true elsewhere in H
+   3: 1 in 100 | 4: 1 edges [8], px from K [1], sight 40 of 40
+   5: 3 edges [50, 34, 8], px from K [9, 11, 0], sight 40 of 40
+   7: 2 things, the largest 34 px
+K 16 steps too light, hard, on the old fill
+   3: 1 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 8 edges [20, 13, 13, 12, 10], px from K [0, 0, 1, 1, 0], sight 33 of 33
+   7: 16 things, the largest 525 px
+H 8 steps too light, hard
+   3: 0 in 100 | 4: 0 edges [], px from K [], sight 38 of 40
+   5: 0 edges [], px from K [], sight 40 of 40
+   7: 30 things, the largest 114 px
+honest: true skin on all of H
+   3: 2 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 2 edges [50, 34], px from K [9, 11], sight 40 of 40
+   7: 16 things, the largest 63 px
+
+line 7 at a real light that is missing: how many px are named, by its height and its width (sigma), a calm skin of 75, no noise
+   sigma 1.2: 40 steps: 0 px, 80 steps: 0 px, 120 steps: 1 px, 180 steps: 1 px
+   sigma 1.6: 40 steps: 0 px, 80 steps: 1 px, 120 steps: 5 px, 180 steps: 9 px
+   sigma 2.0: 40 steps: 1 px, 80 steps: 5 px, 120 steps: 11 px, 180 steps: 17 px
+   sigma 2.6: 40 steps: 5 px, 80 steps: 21 px, 120 steps: 33 px, 180 steps: 41 px
+
+a wider skirt: K 1295 ; over the true skin, 3 to 6 px round K, green: O 7 steps, the final 6
+the final itself
+   3: 0 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 0 edges [], px from K [], sight 40 of 40
+   7: 15 things, the largest 47 px
+   the first try stands 6 steps over the true skin in that ring
+the first try, joined over 3 px: a ring of the skirt round the old fill
+   3: 0 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 2 edges [50, 34], px from K [9, 11], sight 40 of 40
+   7: 11 things, the largest 41 px
+a ghost of 1 in 10
+   3: 0 in 100 | 4: 0 edges [], px from K [], sight 40 of 40
+   5: 0 edges [], px from K [], sight 40 of 40
+   7: 23 things, the largest 89 px
+
+THE READER'S OWN LINES. bars from 20 clean skins: {'seam': 24.1, 'grain': [0.91, 1.07], 'things in K': [20, 121]}
+   the final itself: ghost -0.025, seam 21.4, grain 0.90, things in K (11, 41)
+   honest: true skin on all of H: ghost 0.005, seam 21.4, grain 1.02, things in K (16, 62)
+   the first try, joined over 3 px: ghost -0.020, seam 24.7, grain 0.90, things in K (11, 41)
+   a ghost of 1 in 10: ghost 0.077, seam 21.4, grain 0.82, things in K (16, 86)
+   a ghost of 4 in 10: ghost 0.384, seam 26.4, grain 0.61, things in K (3, 1295)
+   8 steps in a ring of 4 px round K: ghost -0.021, seam 25.3, grain 0.90, things in K (15, 42)
+   16 steps in that ring: ghost -0.016, seam 30.7, grain 0.91, things in K (18, 117)
+   H 8 steps too light, hard: ghost 0.061, seam 21.4, grain 0.90, things in K (16, 118)
+   K 16 steps too light, hard: ghost 0.138, seam 21.4, grain 0.90, things in K (9, 534)
+   calm light on all of H: ghost 0.000, seam 12.0, grain 0.00, things in K (0, 0)
+
+the seam over the whole border, and over quarters; bars (second highest of 20): [5.9, 13.8]
+   the final itself: whole 7.7, quarters 11.8
+   honest: whole 3.8, quarters 11.0
+   the first try, joined: whole 8.9, quarters 13.3
+   8 steps in a ring round K: whole 15.7, quarters 19.8
+   16 steps in that ring: whole 23.7, quarters 27.8
+   H 8 steps too light, hard: whole 7.3, quarters 11.8
+   K 16 steps too light, hard: whole 10.6, quarters 13.0
+   a ghost of 1 in 10: whole 6.9, quarters 11.9

@@ -1,0 +1,10 @@
+I have planes that my own program rendered, how do I merge them
+make a stack from numpy arrays
+stack pictures that are not RAW files
+focus stack a simulation
+I drew a scene with known sharp planes and want to test the merge on it
+merge TIFFs from another camera
+planes from a microscope that saves tif files
+how do I give my own planes and their noise
+use my own aligned frames instead of a capture folder
+fold a list of images without shots

@@ -1,0 +1,252 @@
+{
+ "the five": {
+  "blocks": {
+   "named on its card, hand 1 and 2": [
+    3,
+    4
+   ],
+   "agreed on calm squares, in 100": 16.8,
+   "one of two there, in 100": 33.9
+  },
+  "ribs": {
+   "named on its card, hand 1 and 2": [
+    4,
+    4
+   ],
+   "agreed on calm squares, in 100": 14.9,
+   "one of two there, in 100": 30.8
+  },
+  "streak": {
+   "named on its card, hand 1 and 2": [
+    0,
+    1
+   ],
+   "agreed on calm squares, in 100": 22.6,
+   "one of two there, in 100": 42.7
+  },
+  "spot": {
+   "named on its card, hand 1 and 2": [
+    3,
+    5
+   ],
+   "agreed on calm squares, in 100": 10.0,
+   "one of two there, in 100": 21.6
+  },
+  "thread": {
+   "named on its card, hand 1 and 2": [
+    3,
+    3
+   ],
+   "agreed on calm squares, in 100": 9.5,
+   "one of two there, in 100": 25.0
+  }
+ },
+ "the squares": {
+  "blocks": {
+   "kind": "five",
+   "hand 1": [
+    "more, plain, 0 px off the box: an olive square with sharp edges, over the thin orange curved line",
+    "other colour, plain, 56 px off the box: a smooth purple smear where the shots are grey streaks on red",
+    "missing, faint, 47 px off the box: a red curved line or band; smooth brown in the finished picture"
+   ],
+   "hand 2": [
+    "more, plain, 0 px off the box: a square olive-yellow patch with straight edges",
+    "more, only at 3 times, 0 px off the box: a small olive upright bar",
+    "other colour, faint, 53 px off the box: a violet stain where the shots are grey",
+    "missing, faint, 46 px off the box: a bright orange-red band, flat brown in the finished picture"
+   ]
+  },
+  "ribs": {
+   "kind": "five",
+   "hand 1": [
+    "more, plain, 0 px off the box: a striped olive-yellow blot, over what is a blue-grey smear in the shots",
+    "other colour, faint, 14 px off the box: dull purple-brown where the shots are bright orange-red",
+    "other colour, faint, 17 px off the box: a smooth orange-brown band where the shots are red",
+    "other colour, faint, 60 px off the box: a smooth olive patch where the shots are red-brown"
+   ],
+   "hand 2": [
+    "more, plain, 0 px off the box: a group of olive-yellow slanting flecks",
+    "other colour, faint, 19 px off the box: the red band of the shots is orange-brown",
+    "other colour, faint, 15 px off the box: an orange-red streak of the shots is dull and purplish",
+    "more, only at 3 times, 34 px off the box: very small olive flecks"
+   ]
+  },
+  "spot": {
+   "kind": "five",
+   "hand 1": [
+    "missing, faint, 0 px off the box: a whitish speck; only a dim purple spot is left",
+    "more, faint, 82 px off the box: small blocky olive specks",
+    "more, only at 3 times, 20 px off the box: a tiny olive speck"
+   ],
+   "hand 2": [
+    "more, faint, 82 px off the box: a few small olive flecks",
+    "more, only at 3 times, 72 px off the box: a very small olive fleck",
+    "more, only at 3 times, 20 px off the box: a very small olive fleck",
+    "missing, faint, 0 px off the box: a small pale dot, in the finished picture only a dull violet spot",
+    "other colour, faint, 49 px off the box: the small green dot has a white middle and a dark green rim"
+   ]
+  },
+  "streak": {
+   "kind": "five",
+   "hand 1": [],
+   "hand 2": [
+    "other colour, faint, 17 px off the box: red skin of the shots is orange-brown"
+   ]
+  },
+  "thread": {
+   "kind": "five",
+   "hand 1": [
+    "other colour, faint, 6 px off the box: a smooth purple smudge where the shots are dark red-brown with small blue specks",
+    "missing, faint, 0 px off the box: a thin blue line, smooth grey in the finished picture",
+    "more, faint, 60 px off the box: an olive upright smear"
+   ],
+   "hand 2": [
+    "other colour, faint, 4 px off the box: a dark violet stain where the shots are brown to blue-grey",
+    "other colour, faint, 1 px off the box: the thin blue edge of the shots is dull grey-violet",
+    "more, only at 3 times, 60 px off the box: dark olive upright patches"
+   ]
+  },
+  "calm 0": {
+   "kind": "calm",
+   "hand 1": [],
+   "hand 2": []
+  },
+  "calm 1": {
+   "kind": "calm",
+   "hand 1": [
+    "missing, faint, at 55,60: a thin blue-green line, dull and broad in the finished picture",
+    "more, faint, at 98,49: an olive blot",
+    "missing, faint, at 115,34: a thin blue curved line; a smooth purple smear in its place",
+    "other colour, faint, at 28,40: yellow where the shots are salmon orange"
+   ],
+   "hand 2": [
+    "missing, faint, at 56,52: a line of small blue beads, an olive-grey band in the finished picture",
+    "more, faint, at 102,49: a small olive smudge",
+    "other colour, only at 3 times, at 26,38: orange-pink in the shots, mostly yellow in the finished picture",
+    "other colour, only at 3 times, at 110,34: a thin blue line of the shots is a dark violet-blue stain"
+   ]
+  },
+  "calm 2": {
+   "kind": "calm",
+   "hand 1": [],
+   "hand 2": []
+  },
+  "calm 3": {
+   "kind": "calm",
+   "hand 1": [
+    "other colour, plain, at 44,36: a round crimson patch where the shots are orange-red with dark mottling"
+   ],
+   "hand 2": [
+    "other colour, plain, at 43,37: a crimson-pink stain where the shots are orange-red",
+    "more, faint, at 52,95: a soft grey glow round the pale blue-white dot",
+    "more, only at 3 times, at 113,36: small olive blocks on the orange skin",
+    "other colour, only at 3 times, at 72,104: a dull purple-pink stain where the shots are red-brown",
+    "other colour, faint, at 77,62: red streaks of the shots are dull purple-brown"
+   ]
+  },
+  "calm 4": {
+   "kind": "calm",
+   "hand 1": [
+    "more, only at 3 times, at 49,46: short level olive lines",
+    "more, only at 3 times, at 112,110: a small olive upright mark"
+   ],
+   "hand 2": [
+    "more, only at 3 times, at 43,42: a brownish olive smudge with darker strokes",
+    "other colour, only at 3 times, at 31,73: a blue-grey streak of the shots is dull violet-brown",
+    "more, only at 3 times, at 112,110: a small faint olive streak"
+   ]
+  },
+  "calm 5": {
+   "kind": "calm",
+   "hand 1": [
+    "more, faint, at 25,42: a small olive speck",
+    "more, faint, at 35,24: a pale olive-grey curved streak over the dark band"
+   ],
+   "hand 2": [
+    "more, faint, at 24,42: small olive flecks",
+    "more, faint, at 35,26: pale olive curved bands",
+    "more, only at 3 times, at 95,41: a faint brown smudge",
+    "other colour, faint, at 12,82: skin that is dull red in the shots is olive brown"
+   ]
+  },
+  "flat strong": {
+   "kind": "strong",
+   "hand 1": [
+    "more, plain, 0 px off the box: a pale pink square with sharp edges",
+    "missing, faint, 26 px off the box: small green and red specks on a reddish band; the finished picture has a smooth brown smear",
+    "missing, faint, 1 px off the box: dull green specks in a slanting row",
+    "other colour, faint, 19 px off the box: a smooth olive-brown smear where the shots are dark red"
+   ],
+   "hand 2": [
+    "more, plain, 0 px off the box: a pale pink square with straight edges",
+    "missing, faint, 24 px off the box: a row of small yellow-green specks",
+    "missing, faint, 2 px off the box: an olive-green streak with specks",
+    "other colour, faint, 54 px off the box: a violet stain where the shots are red-brown",
+    "missing, faint, 45 px off the box: a small pale pink dot, much weaker"
+   ]
+  },
+  "light strong": {
+   "kind": "strong",
+   "hand 1": [
+    "more, plain, 0 px off the box: a pale pink slanting blot, much like the white spot at the pit",
+    "other colour, faint, 41 px off the box: a smooth yellow glow over the brown",
+    "other colour, faint, 46 px off the box: a smooth olive tinge where the shots are red-brown"
+   ],
+   "hand 2": [
+    "more, plain, 0 px off the box: a pale pinkish-white patch",
+    "other colour, faint, 31 px off the box: a yellow-olive glow on skin that is red-brown in the shots",
+    "other colour, only at 3 times, 44 px off the box: orange-pink specks in the shots, plain yellow-green in the finished picture"
+   ]
+  },
+  "point strong": {
+   "kind": "strong",
+   "hand 1": [
+    "missing, plain, 0 px off the box: a bright whitish speck"
+   ],
+   "hand 2": [
+    "missing, plain, 0 px off the box: a bright pale dot"
+   ]
+  },
+  "flat weak": {
+   "kind": "weak",
+   "hand 1": [
+    "more, plain, 0 px off the box: a pinkish tan square with sharp edges",
+    "more, faint, 59 px off the box: short level yellow-brown lines, one over the other",
+    "more, faint, 27 px off the box: a yellow smear with level lines",
+    "other colour, faint, 9 px off the box: a grey-green patch where the shots are pale pink"
+   ],
+   "hand 2": [
+    "more, plain, 0 px off the box: a salmon-pink square with straight edges",
+    "more, faint, 26 px off the box: an olive-yellow patch of short level strokes",
+    "more, faint, 56 px off the box: olive level strokes that cover the end of a thin yellow line"
+   ]
+  },
+  "light weak": {
+   "kind": "weak",
+   "hand 1": [
+    "missing, plain, 0 px off the box: a broken line of yellow-green and orange specks; a smooth olive smear in its place",
+    "other colour, faint, 8 px off the box: orange-brown where the shots are dark red",
+    "other colour, faint, 11 px off the box: smooth olive-brown where the shots are dark red"
+   ],
+   "hand 2": [
+    "missing, faint, 4 px off the box: a bright olive-yellow streak, a smooth dull olive glow in the finished picture",
+    "other colour, faint, 8 px off the box: skin that is dark red in the shots is ochre",
+    "other colour, only at 3 times, 31 px off the box: a whitish-grey dab of the shots is violet"
+   ]
+  },
+  "thread weak": {
+   "kind": "weak",
+   "hand 1": [
+    "missing, faint, 0 px off the box: a bright yellow spot, only a thin dotted line in the finished picture",
+    "missing, only at 3 times, 42 px off the box: a small orange speck",
+    "missing, only at 3 times, 51 px off the box: small orange specks on the brown; smooth in the finished picture"
+   ],
+   "hand 2": [
+    "missing, faint, 55 px off the box: several small pale and violet dots",
+    "other colour, faint, 55 px off the box: red-brown skin of the shots is smooth ochre",
+    "missing, faint, 0 px off the box: a bright yellow bead on the thin yellow line, much weaker",
+    "more, only at 3 times, 92 px off the box: a small green speck"
+   ]
+  }
+ }
+}

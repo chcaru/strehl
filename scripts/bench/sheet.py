@@ -254,7 +254,7 @@ class _One:
     """One single shot of a window as a column has it: its light, and the plane that it is."""
 
     def __init__(self, w, k, how):
-        self.light, self._source = np.asarray(w.planes[k], np.float32), f'single shot, plane {w.numbers[k]} of the stack, {how}'
+        self.light, self._source = np.asarray(w.planes[k], np.float32), f'single shot, plane {w.numbers[k]} of the stack, {how}' + ''.join(f', of {m}' for m in getattr(w, 'marks', ()))
 
 
 def _share(w, places, half, lit=np.inf):
