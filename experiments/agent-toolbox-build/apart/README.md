@@ -94,8 +94,9 @@ The page that answers a finger, and the film, are step P7. What this step hands 
 
 ## Owed, and by whom
 
-- Lines A and B once on a copy of a real photograph at full size with Relief on, one step of each kind: the
-  root says when.
+- Layers on a real photograph: NOT RUN, the history refuses a layer where no person has allowed one. Its owner
+  would have to say one sentence, and press what it names: "Layers may be laid in this library: Develop,
+  Versions, Allow layers."
 - A foreign reader of the layers at 16 bits and of the `.psb`: the root's.
 - A person opens the file in an editor with layers.
 - `develop(S)` held against the reference of line A, once `tb-history7` is on main.
@@ -108,13 +109,67 @@ All but K author-run, against main 2e07d6ec9 as the bench whose exports and page
 
 | Line | Result |
 | --- | --- |
-| A flat it is the export; B a step off is a real undo; L histories that are not whole | Met on made photographs. On a copy of a real one at full size: NOT RUN, owed |
+| A flat it is the export; B a step off is a real undo; L histories that are not whole | Met on made photographs. A and B also on a copy of a real one at full size, with five steps of settings; layers there: NOT RUN |
 | C a second program; D flat is today's page; E read back; F what was changed; J nothing written over or told | Met |
 | G straight, to the code; I threads | Met: 0 codes off on the plate and on `full()`, at 300 and 254 dots an inch |
 | H turned as the sum on paper says; its twin, other programs draw the same | The sum: met. The twin: **NOT MET** on the plate, first or mended; below |
 | H2 the error is small beside that of 2 degrees | Met, 24 of 24 on `full()` and the mended plate, least 28.1 times |
 | K a reader with only the file | Met in the words below, and in no others |
 | M a switch of the merge; N take it over; memory | Met: 22.8 to 29.5 bytes a dot, where 40 are allowed |
+
+## The checks that were run
+
+Author-run, on the final code but for what is said, with the two programs of main 9deea64dc, one set at a time.
+
+| Command | Result |
+| --- | --- |
+| `with-a-program.py`, each set by its name in a run of its own, before the fault of the next section was mended | 13 of 13 sets well: `m1` 43 tests, `p1` 70, `apart` 52, `arms` 78, `compose` 67, `finish` 15 (1 skipped), `gaps` 75, `judge` 61, `replay` 18, `rule` 9, `panes` 31, `withstack` 101, `history` 77 (1 skipped) |
+| `apart`, `panes`, `compose` and `history` once more, after it was mended | 4 of 4 sets well: 54 tests, 31, 67, and 77 (1 skipped) |
+| `test-help.py` with a program | 97 tests, 0 failed, 0 skipped, after its typed list of calls got `steps` |
+| Line D's twin: `test-bench-compose.py` and `test-history.py`, not changed, here and on main | Without a program: 67 and 77 tests, 3 and 73 skipped, here as there. With one: 67 and none skipped, here as there; 77 and 1 skipped, here as there. Main's set was first run with `STREHL_EDIT_HISTORY=on` and failed 5, a second time too: the set wants that switch unset, and passed so |
+| `python scripts/test-asked.py` | 31 tests, 1 skipped; run before the last small changes of the pages |
+| `python scripts/asked.py taken --against 2e07d6ec9` | "None lost", exit 0 |
+| `python -I experiments/agent-toolbox-4/final/check.py .` | Exit 0 |
+
+## On a real photograph
+
+Lines A and B, author-run, with a script of this lane that wants the kept files of this PC. Five steps by an agent,
+all of them settings: a heal, exposure, Relief at .8, vibrance, shadows. Every reference is an export by main's
+bench from a store of its own, in which the steps were recorded anew. MEASURED:
+
+| | A quarter of the finished picture | The whole true master |
+| --- | --- | --- |
+| The file, a copy | 3349 x 4571. A finished file of 16 bits, its sRGB curve undone: a real photograph's dots, but no value above white or below black | 6336 x 9504, the linear merge itself: 374,281 pixels above 1, 6.9 million below 0 |
+| A: the flat page against the export | 0 pixels off | 0 pixels off |
+| Must fail: against the export before the last step | 11.9 million off | 19.4 million off |
+| Each of five panes against what its step did | 0 wrong | 0 wrong |
+| B: the heal, Relief, the shadows switched off, each against a real `undo` | 0, 0, 0 off | 0, 0, 0 off |
+| Must fail: the same against the flat page | 5,008; 11.8 and 11.9 million | 5,007; 16.9 and 19.4 million |
+| Switched on again, against the flat page | 0, 0, 0 off | 0, 0, 0 off |
+| Master and history by their SHA-256, before and after | The same | The same |
+| Most memory, the page's own program | 0.59 GB | 1.33 GB |
+| Most memory, the programs that it starts | 1.06 GB | 4.39 GB |
+| Time: line A; line B, one step | 42 s; 60 to 73 s | 129 s; 195 to 772 s |
+
+The times are no measure of speed: other lanes worked beside it, and line B counts the building of its own
+reference and two pages. The most memory goes to the engine's export
+with Relief on: 3.9 to 4.4 GB, against 2.0 GB without it. The page itself stays at 1.33 GB.
+
+**What it showed that the made photographs did not:**
+
+- **No step could be switched off where a photograph names no settings file.** The history of such a one lies in
+  the bench's own folder and says at which place it was begun. A page asks `undo` on a copy that is thrown away;
+  the copy lay elsewhere, and was refused each time. Every made photograph of the tests had a settings file.
+  Mended: the copy names no place. The real history is asked first, and one that was carried to another place is
+  refused as before. Two tests hold it: the first failed before the change, the second holds before and after.
+- **A finished picture is no photograph for `stack`,** and it says only that there is "no master among" the
+  names. It does not say that a TIFF is there which is not linear. NOT BUILT, for the next round.
+- A large photograph makes a picture for each step that stands on a page: 2.2 GB on disk for six. The call says so
+  before it makes them.
+
+Two faults of the script, and none of the bench: its first references were made from a folder that did not hold the
+history, and its first run at full size stood on the finished picture. That run was stopped by its author after line A
+and before line B, and was made again on the true master. Line A had held there too, 0 pixels off.
 
 ## Line K, counted by others
 
@@ -190,8 +245,8 @@ The plate was mended after line K: its list of sources lies elsewhere. All lines
 The least is 28.1 times, where twice is asked. Part of that could have been the drawing as a whole, whose edges
 move when the turn changes. With each picture cut at the corner of its lowest sheet the least is still 28.8
 times (MEASURED on the first plate, not a line). **One thing the sentence above on `full()` does not
-say:** its .0005 holds in the first two views only. Tilted by 35 degrees alone Pdfium is off in .001139 on `full()` too. The plate's
-number at (52, 8) was .000599 before the sheets were cut at their edges in the .pdf, and is .000582 since.
+say:** its .0005 holds in the first two views only. Tilted by 35 degrees alone Pdfium is off in .001139 on `full()`
+too. The plate's number at (52, 8) was .000599 before the sheets were cut at their edges in the .pdf, and is .000582 since.
 
 ## Faults of this step that its own lines found
 
@@ -296,8 +351,10 @@ started under a flag.
 ## What was written by hand
 
 **408 lines in 23 throwaway scripts, against 76 calls of the bench** (by 16 names, counted with `grep`): 262
-lines until the lines were met, 146 after that, for the search, for line K and for the pages of help. The `steps`, `panes` and pulled-apart pages among them
-are this step's own. The edits of the code and the tests are not counted.
+lines until the lines were met, 146 after that, for the search, for line K and for the pages of help. The
+`steps`, `panes` and pulled-apart pages among them are this step's own. The edits of the code and the tests are
+not counted. The script for the real photograph came after this count: 193 lines more, so 601 in 24. A bench
+that could keep a photograph in several stores would have saved most of it.would have saved most of it.
 
 | What the lines did | Lines | The call that would have saved them |
 | --- | --- | --- |
@@ -305,6 +362,7 @@ are this step's own. The edits of the code and the tests are not counted.
 | Put a photograph with a history into a store of its own, with a settings change of a person | 75 | `stack('made with settings', store=...)`, and a made person for tests |
 | Looked into a file with layers, layer by layer | 33 | `panes`, which this step built |
 | Asked how one written page differs from another, line by line of its `.svg` | 24 | A comparison of two pages |
+| Asked lines A and B on a real photograph | 193 | As the row of the stores above, and `c.check()` |
 | Planted a full disk | 13 | None: a test holds it now |
 | Walked through the new calls once | 48 | None: it is a walk |
 | Found out which words of a new page tip a tie between two other calls | 76 | `asked.py taken` says "not by one line, but by 70 of the new ones together" and stops there. It could try each word of them |
