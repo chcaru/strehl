@@ -1,0 +1,584 @@
+# How likely the search held the right answer of each kept question to be when its weights were settled last.
+# Written by checks/keep-chances.py, anew only with the weights. `python scripts/asked.py taken` reads it.
+0.469 | the wing case has gone plasticky in one patch and I want to know why
+0.057 | there is a bit of fluff on the antenna, get rid of it
+0.998 | one leg is bent under, can I straighten it
+0.988 | I messed up, go back to how it was before
+0.712 | show me the left eye as big as it gets
+0.995 | merge only the front half of the frames
+0.947 | a grey milky glow round the bright edges
+0.995 | I want arrows with the names of the body parts
+0.941 | did the camera even catch the hairs on the foot
+0.973 | save this version so I can compare it tomorrow
+0.910 | which frames saw grain in the pit
+0.742 | soft: frames, placement or merge
+0.007 | grain or noise
+0.458 | how much of the fine grain is real and how much is noise
+0.994 | use only some planes
+0.698 | delete the shots
+0.298 | delete the shots to free the disk
+0.982 | two wings overlap, keep only the front one, use only some frames
+0.999 | take a crumb off and prove nothing else changed
+0.996 | undo what another agent did
+0.987 | scale bar how big is it
+0.889 | grey dirty collar around a dark pit on a bright patch
+0.010 | the legs look like wax
+0.000 | make a short film that goes through the focus
+0.804 | there is a cat hair lying across the thorax
+0.733 | put the two versions next to each other so I can see which is better
+0.490 | how many millimetres long is it
+0.762 | was this claw ever in focus
+0.957 | I do not want anybody to touch the eyes any more
+0.997 | the back is far too dark, lift the shadows
+0.989 | is there already a tool for glittery scales
+0.995 | give me the depth map as an array
+0.867 | what happens if I leave the clamp out
+0.694 | roll back yesterday's edit
+0.915 | I want to start with the beetle I shot yesterday
+0.845 | which way up is it
+0.762 | straighten the horizon and crop it
+0.812 | what is there to work on
+0.907 | list all my animals
+0.965 | names of the photographs
+0.911 | is it sharp at full size
+0.030 | hide some faults and see whether I find them
+0.977 | which of these four tiffs is the newest merge
+0.949 | how was this file made
+0.813 | which switches were used for the old render
+0.742 | give the claw a name
+0.993 | select only the wings
+0.971 | the raw numbers for my own program
+0.965 | write a jpeg for the web
+0.717 | make it a bit brighter
+0.986 | more contrast and less colour
+0.999 | let him pick his favourite of three
+0.036 | a blind test between two versions
+0.960 | ask my wife which one she likes
+1.000 | did he answer yet
+0.984 | which questions are still open
+0.999 | what did she choose last week
+0.825 | where does this grey light in the hole come from
+0.991 | which planes went into this pixel
+0.983 | explain this pixel to me
+0.771 | did the clamp paint this patch
+0.998 | how much was the value cut off
+0.993 | was this written by an average of everything
+0.972 | did anything go wrong without telling me
+0.960 | some planes could not be placed
+0.232 | the graphics card fell back to the processor
+0.996 | show me the stack from the side
+0.999 | a cross section through the eye
+0.998 | how does the glint spread through the focus
+0.889 | was the eye sharp in any of the shots
+0.992 | must I shoot the claw again
+0.994 | does every leg lie inside the frame before the long capture
+0.941 | is an antenna missing on one side
+0.922 | is the white fluff its own or dirt
+0.904 | he wants to paint it with a finger on his phone
+0.771 | take what he answered in the chat
+0.799 | did the camera catch the bristles
+0.697 | at which scale did the detail go missing
+0.849 | take this dark patch apart
+0.993 | which planes feed this area and how much
+0.980 | I want to write my own rule for picking planes
+0.579 | try a cure without building anything
+0.458 | what if only the sharp planes had a vote
+0.998 | is the skin texture still there
+0.725 | has it been over-sharpened
+0.176 | how sharp is this against the best shot
+0.978 | light that comes from another plane
+0.999 | a blurred glint smeared on the skin
+0.458 | did my change bring in a veil
+0.423 | is my version noisier
+0.547 | did the noise go up
+0.992 | is that noise or detail
+0.987 | can you see the edge of my mask
+0.995 | does the patch show a border
+0.959 | is there a line where the repair begins
+0.976 | blind test of two versions
+0.964 | would anybody prefer mine
+0.982 | let a judge choose without knowing
+0.999 | what will this merge look like after the restoration
+0.759 | try a switch of the glint layer at one place
+0.806 | fold only planes 90 to 115
+0.960 | do the far away planes spoil it
+0.940 | where did the hairs go in the merge
+0.995 | a map of the detail that the merge lost
+0.555 | how much of the picture did the merge lose
+0.992 | what does my cure cost elsewhere
+0.987 | what got worse with the new merge
+0.873 | is the black ground still black
+0.900 | did I dim the glints
+0.994 | a picture for his phone with before and after
+0.998 | several places in one picture with titles
+0.988 | single shot, today and the cure side by side
+1.000 | several questions at once and there is no master yet
+0.963 | put four questions to him
+0.993 | picture for whatsapp
+0.876 | compare three versions side by side for his mobile
+0.992 | exclude the back planes
+0.990 | merge just the front planes
+0.874 | which light value is white after develop
+0.992 | cut the beetle out with all its hairs
+0.918 | a mask of the whole animal with its legs
+0.980 | where is the edge of the animal
+0.967 | separate it from the black ground
+0.956 | is there dust on the black ground
+0.996 | which specks beside the animal are dirt
+0.993 | find the fibres on the background
+0.954 | take that speck off the wing case
+0.978 | hide a scratch with skin from beside it
+0.716 | patch over a stain in the finished file
+0.985 | judge two whole renders blind beside the single shots
+0.957 | is the new render nearer to the shots than the old one
+0.978 | review a cure with hidden checks
+0.998 | compare two masters at places drawn by lot
+0.958 | count places nearer, alike and farther
+0.977 | the answer key of a blind read
+0.996 | what does an arm cost
+0.987 | what else moved between two arms
+0.999 | leave out planes
+0.992 | merge without some planes
+0.997 | crops of planes and merges in one light
+0.998 | crops of the single shots beside the arms
+0.994 | grain in dark plain skin
+0.997 | is the arm noisier than today
+0.997 | which of two arms is nearer to the shots
+0.999 | fold several sets of switches
+0.987 | how strongly the merge draws
+0.995 | modulation by band
+0.999 | restoration off
+0.999 | render a whole stack with a switch
+0.913 | did my render come out right
+0.982 | check a new master before I use it
+0.803 | does the record belong to this file
+0.975 | are there nan in the render
+0.916 | which switches differ between two masters
+0.794 | is this master really the merge I think it is
+0.973 | hold a whole render against a kept window
+0.956 | is the switch in the master or was it forgotten
+0.991 | was the render shifted by a part of a pixel
+0.995 | glints from one render and skin from another
+0.997 | blend two masters with a mask
+0.985 | combine two merges
+0.996 | show me every piece of my mask
+0.991 | how much of the picture does my mask cover
+0.998 | places by lot inside a mask
+0.960 | give one piece of the mask back
+0.945 | mend a torn glint
+0.762 | fold only the sharp planes near a place
+0.558 | bring one hair back into the merge
+0.808 | where are hairs of the shots missing in the whole window
+0.986 | name all places where the merge lost detail
+1.000 | take a single shot through the finish of the finished picture
+0.999 | lay one shot beside the finished picture
+0.996 | is the finished picture still true to the shot
+0.981 | every light that fell between two pictures
+0.995 | did the new file lose a speck
+0.998 | small lights that are gone in the new version
+0.997 | is every mended place nearer its sharp shot
+0.996 | how many of my mends came nearer to the shot
+1.000 | which places of this animal were opened before
+0.958 | how much of the animal do the opened places cover
+0.996 | was this smudge ever in focus in any frame
+0.980 | the best frame for this spot
+0.823 | is it a blurred thing or a hair
+0.794 | a sheet of the lost places before and after
+0.983 | the TIFF and the JPGs of the mended picture
+0.471 | find out why a glint is torn and mend it
+0.253 | show where a picture loses most against its single shots, and why
+0.870 | open a window that is kept already, by its folder
+0.934 | open a window that lies on disk, without the capture
+0.993 | disk is filling up, which files may I delete
+0.956 | delete kept windows and free disk space
+1.000 | take the card lock, wait my turn for the graphics card
+1.000 | is the graphics card free
+0.978 | who changed what since yesterday
+0.963 | take it all back to how it was
+0.958 | can I start the long capture, trial shots of a new beetle
+0.956 | which master do I work on and how was each made
+0.999 | charge the battery of my camera
+0.987 | what does this beetle eat
+0.985 | print an invoice
+0.714 | play music while I wait
+1.000 | which lens should I buy
+0.978 | book a train to Bristol
+0.975 | what is the capital of Peru
+0.765 | my printer is out of toner
+0.914 | write a poem about autumn
+0.700 | fix the leaking tap
+0.974 | order a pizza
+0.861 | how warm is it in Oslo
+0.982 | translate this letter
+0.822 | when is Easter
+0.930 | what time is lunch
+0.621 | renew my passport
+0.720 | the car needs new tyres
+0.958 | water the plants
+0.949 | how old is the moon
+0.746 | is there milk in the fridge
+0.593 | how tall is the Eiffel tower
+0.976 | book a table for two
+0.794 | how do I tie a tie
+0.585 | renew the insurance
+0.763 | who won the lottery
+0.850 | boil an egg
+0.970 | who won the football
+0.987 | fetch the parcel
+0.920 | when does the train leave
+0.830 | mow the lawn
+0.437 | how deep is the lake
+0.645 | sharpen the kitchen knife
+0.728 | who painted the ceiling
+0.936 | feed the goldfish
+0.609 | where did I park the bicycle
+0.048 | where did this image come from
+0.089 | walk me through each area that is different
+0.900 | the big merge crashed last night, is what it left usable
+0.621 | there are holes of nothing in the output
+0.740 | my test at one spot looked right, does the final one agree
+0.378 | did it ignore my setting
+0.341 | is the full size result a hair to the left
+0.533 | two good halves, how do I join them
+0.938 | swap the shiny parts for those of another version
+0.838 | my selection grabbed things it should not have
+0.953 | a new render came back, can I trust it
+0.738 | someone handed me a master, what was it made with
+0.846 | did the render really use the flag I set
+0.198 | two masters look almost alike, why do they differ
+0.928 | prove that this file is what its label says
+0.994 | put the highlights of render B onto render A
+0.972 | use the glints of the second render in the first
+0.998 | which areas did my mask touch
+0.947 | pick random spots inside the masked area
+0.997 | is the master shifted against the window
+0.987 | is this render finished or did it break halfway
+0.974 | are there broken pixels in the big file
+0.882 | which program made this master
+0.410 | I have a tiff from last week and no notes
+0.999 | is the whole picture the same as my small trial
+0.612 | the full render does not match what fold gave me
+0.967 | take the eyes from one render and leave the rest
+0.407 | replace a bad area in a master with another render
+0.998 | how many separate spots did I change
+0.674 | show me everything I altered, one by one
+0.977 | drop parts of a change that touch the outline
+0.941 | try three sets of switches at one place
+0.644 | which switch does what
+0.848 | how strongly is it drawn
+0.288 | put a merge next to the shots
+0.991 | is one merge noisier
+0.986 | compare two merges without knowing which is which
+0.850 | does the new flag change anything here
+0.979 | is the picture softer than the frames it was made from
+0.977 | torn glint
+0.986 | glint layer
+0.120 | the merge drew a bright glint darker than every plane
+0.937 | the last clamp wrote the darkest plane
+0.029 | a window that an older build filled
+0.721 | how do I open a window folder that lies on disk
+0.602 | show before and after as the finished photograph
+0.538 | show me before and after
+0.799 | lay many planes side by side
+0.976 | do I have to shoot again
+0.909 | where should I look first, which places are weak
+0.350 | pale grey dust and crumbs on the legs and in the pits, like chalk
+0.541 | there is white dust all over its legs
+0.613 | which light comes out white
+0.776 | make one small tool and put it where the next one finds it
+0.986 | a page for the phone with three versions to choose from
+0.864 | make the picture a little darker
+0.900 | what changed since yesterday
+0.015 | log of what was done
+0.192 | how dark did the picture come out
+0.448 | try sliders on a small copy
+0.466 | several masters beside one shot
+0.958 | may the long capture begin
+0.967 | which of these files may go and which must never
+0.509 | which switches made the master differ, black pixels in glints
+0.001 | is there room round the animal
+0.276 | which plane is sharp at a pit's floor
+0.194 | plane for each cell from the shots, not from a merge
+0.095 | fold many places each with its own planes
+0.744 | a placebo with other planes
+0.202 | mix two folds with a soft mask at many places
+0.662 | lay a patch into a whole master
+0.608 | how much noise does a fold of fewer planes add
+0.708 | blind choice between two finished pictures with the sharp shot beside
+0.462 | sharpest single shot beside the picture
+0.880 | grain, ground, rims and glints of one merge against another
+0.579 | grain alone
+0.963 | only the planes near the sharp one
+0.908 | shots and arms in one display
+0.678 | a smaller place out of a kept window
+0.993 | one turn on the card for a test program
+0.292 | planes 116 to 168 beside the merge
+0.003 | comparing all pairs of masters and a crop sheet
+0.204 | reading the records beside four masters
+0.957 | mix two masters by a mask in strips with a record of both
+0.882 | hold a whole master against a window's own fold
+0.978 | crops of one shot and several merges in one framing
+0.995 | every piece of a mask on sheets with its edge
+0.175 | a net of two pixels beside glints
+0.841 | two whole masters held against each other for a shift
+0.852 | keep engine merges as arrays to use again
+0.565 | where did the hairs go, a map with a count
+0.001 | leave one crumb as it was
+0.994 | make the chosen picture again on the newer merge
+0.001 | where is the animal sharpest
+0.911 | a plate with names
+0.997 | there is a milky veil over the dark parts between the legs
+0.295 | the shiny back is one big white patch with no colour left in it
+0.781 | the background is dark grey, not black
+0.060 | the hairs have bright outlines round them
+0.046 | the whole beetle looks flat, like a cardboard cut-out
+0.076 | everything is a bit soft when I zoom right in
+0.081 | there are little specks of dust all over the wing cases
+0.910 | I want names and thin lines pointing at the parts, like in an old museum book
+0.418 | the greens are so strong they look fake
+0.669 | the file is too big to send by e-mail
+0.722 | my camera battery runs out before the stack is done
+0.365 | I want to hear the wings buzz
+0.998 | which species is this
+0.463 | the horizon behind the ship is crooked
+0.985 | is the lens cap still on
+0.999 | how much does a second lens cost
+0.762 | my beetle fell off its pin
+0.993 | where can I buy a rare butterfly
+0.999 | the lamp flickers
+0.999 | clean the sensor of the camera
+0.997 | how do I dry a wet insect
+0.876 | can I sell this photograph
+0.961 | what is the weather for the weekend
+0.993 | remind me to call the dentist
+0.800 | my keyboard is broken
+0.646 | write a letter to my landlord
+0.398 | why is there a glowing outline around the legs?
+0.747 | the background isn't really black, make it black
+0.918 | the green looks wrong, it was much more blue in real life
+0.127 | hairs are crossing each other and look see-through where they overlap
+0.591 | how long will it take to put 180 photos together?
+0.088 | did the bug move while I was shooting?
+0.990 | show me before and after side by side, zoomed in
+0.212 | how big can I print this before it looks soft?
+0.283 | bring out the detail in the dark underside without blowing out the shiny bits
+0.025 | i think a few photos in the middle are missing, can you check
+0.249 | write down what I did to this picture so I can repeat it later
+0.698 | post this to my instagram with some hashtags
+0.467 | there's a speck of dust on the wing, get rid of it
+0.687 | the background isn't really black, i can see grey blotches
+0.960 | put the old and the new one next to each other, zoomed in
+0.760 | bright glare spots on the shell are burnt out, can i get anything back
+0.223 | there's a glowing edge all around the antenna
+0.908 | which photo is the sharpest one for the eye
+0.073 | did the insect move while i was shooting?
+0.676 | how many millimetres long is this claw in the picture
+0.905 | too much grain in the dark parts underneath
+0.620 | save it big enough for a poster and a small one for the web
+0.724 | i'm running out of disk space, what can i throw away
+0.217 | write a nice caption for instagram
+0.914 | is the foot blurry in every photo or did one of them get it sharp?
+0.844 | let me flip through all the photos of just this little patch
+0.467 | there's a piece of fluff on the eye, get rid of it
+0.986 | send my client three versions to choose from on their phone
+0.958 | blind test old vs new picture, which one is truer to the real photos
+0.950 | does the whole bug fit in the frame or are the legs cut off?
+0.897 | running out of disk space, what can I safely delete?
+0.997 | i made it worse, go back to how it was this morning
+0.853 | show me a side view through all the photos at this glaring spot
+0.992 | which of these files is the latest good one?
+0.923 | redo this bit but leave out the last few photos
+0.866 | brighten it up and save as jpeg
+0.908 | make an old-fashioned labelled plate with a scale bar
+0.983 | can you see the edge of the patch I put in?
+0.992 | take the eyes from this one and the legs from that one
+0.765 | something else is hogging the gpu, how do I wait for it
+0.985 | is this grain real texture or just noise?
+0.987 | put all my questions to the client in one message
+0.799 | has anyone fixed this kind of problem before?
+0.827 | did last night's run finish ok and with the right settings?
+0.995 | what species is this beetle
+0.894 | camera keeps dying halfway through, battery won't last
+0.984 | where can i get insect pins
+0.992 | weather tomorrow
+0.997 | how do I clean a fingerprint off my lens
+0.980 | what should I charge for a framed print?
+0.764 | how to relax a dried beetle so I can move the legs
+0.892 | make an invoice for a client
+0.998 | why is this one pixel bright green, where did that come from
+0.629 | this bit has gone flat, did it lose the shading or the fine texture, and which photos is it from
+0.782 | can i write my own little rule for which photo wins here and try it out
+0.040 | show me everywhere the final picture lost hairs that were there in the photos
+0.981 | looks like plastic, how much of the real texture is left?
+0.896 | milky coloured fog over the leg, i think it's out of focus stuff from behind
+0.893 | my fix got the hairs back but did it wreck anything elsewhere
+0.755 | make me something for my phone, 4 places, photo / before / after side by side
+0.988 | give me the depth of every pixel as numbers i can load in my script
+0.464 | how will this redone patch look once it's brightened and coloured like the final
+0.832 | try these five settings on the same little piece and label each one
+0.838 | step me through all these tiny selected bits one at a time
+0.730 | did the setting i tested actually get used in the big picture?
+0.876 | keep this version safe so nobody can change it and i can go back
+0.493 | make a little video where the focus moves from the head to the tail
+0.993 | run this overnight when the pc is idle and tell me in the morning if it worked
+0.946 | new pc, it won't start, says module not found
+0.592 | what can i break here for good? anything without an undo?
+0.822 | please ask someone to reshoot this beetle with the light from the other side
+0.942 | do all the same finishing on the new version of the green beetle, including what i did by hand
+0.994 | how heavy is this beetle in grams
+0.941 | translate this museum letter to french
+0.873 | something is eating my beetles, how do i get rid of the little bugs
+0.999 | which tripod should i buy
+0.992 | where can i get a photo printed on canvas
+0.252 | why is my computer fan so noisy
+0.729 | find me some nice music
+0.881 | what did this beetle eat when it was alive
+0.745 | there's a bit of fluff on its back, get rid of it
+0.941 | which photo is the sharpest for the tip of the horn?
+0.897 | the green looks too yellow compared to the real thing
+0.102 | why do the hairs have a double edge where they cross over each other
+0.438 | how long will it take to put 180 shots together
+0.505 | looks too grainy in the shadows, can that be smoothed without losing detail
+0.480 | shiny spots on the shell are blown out, can i get anything back?
+0.995 | i messed it up, go back to how it was this morning
+0.126 | make a big version for printing at a2
+0.269 | did i miss a slice, there's a blurry band across the middle
+0.844 | am i running out of disk space, what can i safely delete
+0.956 | what should i feed a live stag beetle
+0.092 | remove a bit of dust from the wing case
+0.457 | there's a blurry glow around the legs where they cross the body
+0.978 | show me before and after side by side
+0.863 | the head is too dark, brighten only that
+0.073 | did the insect move while I was shooting?
+0.864 | get rid of the pin sticking out of its back
+0.275 | save a version big enough for a poster print
+0.765 | are any parts blown out to plain white?
+0.573 | how many millimetres long is this claw
+0.969 | what kind of beetle is this
+0.251 | can I throw away the original shots now or do I still need them
+0.989 | zoom right in on the eye, before and after side by side
+0.826 | pick up where i left off with yesterday's beetle
+0.440 | what bugs do i have here?
+0.932 | did she write back about the pictures i sent her last week?
+0.865 | this bit looks completely flat, is that real or did the software make it up?
+0.516 | did anything go wrong with that spot i got ready earlier
+0.983 | blind test between my version and the old one, shuffle the sides
+0.977 | save my little dust shine script so i can use it again next time
+0.841 | copy this existing fix so i can tweak it for my bug
+0.776 | make something wild and arty from the finished photo
+0.842 | redo the whole stack but with that one setting on
+0.234 | what settings can i even change when it combines the photos?
+0.914 | make just the wings blacker, but so i can undo it later
+0.987 | write a caption saying what's real and what was retouched
+0.266 | put this online so anyone can see it
+0.800 | can't see the little hairs on the foot, were they ever in any of the photos?
+0.844 | why is there a foggy haze next to the bright edge, where does it come from
+0.632 | one antenna looks shorter in the test shots, is it cut off or just pointing away?
+0.811 | add a little ruler thing showing how many mm it is
+0.711 | background is grey, i want it pure black
+0.397 | turn the heating up a bit
+0.431 | find me somewhere to stay for the insect fair
+0.890 | how do i glue a leg back on a dried beetle
+0.473 | camera is making a loud clacking noise every shot, is it going to break?
+0.947 | how old is this fossil
+0.861 | my phone won't charge
+0.993 | who discovered this species?
+0.802 | insurance for my bug collection
+0.647 | the beetle is missing a foot, can I copy it from the opposite leg
+0.998 | straighten a bent antenna
+0.938 | what settings did I use to make this picture back then?
+0.682 | pick 40 random places and tell me which of these two pictures is truer to the photos
+0.569 | how sharp is my final picture compared to the original photos, fine and coarse detail
+0.550 | take only the glittery bits from picture B and paste them into picture A
+0.201 | it picked too many patches, I want to throw out these 12 and keep the rest
+0.571 | what would this bit look like if I turned off one part of the stacking
+0.648 | there's a tiny checkerboard around the shiny dots, is it worse than before?
+0.972 | make one long image with a few close-ups under each other and titles, to send on whatsapp
+0.159 | cut out the left wing so I can edit just that
+0.915 | is something else hogging the gpu right now
+0.845 | delete old stuff I looked at weeks ago, it's eating my disk
+0.336 | I restacked the beetle and now my old edits won't load
+0.954 | undo just the colour changes the other guy made yesterday
+0.146 | why do these two pictures look different, what was set differently?
+0.430 | which photo is in focus right here on the back
+0.975 | is this texture in the dark area real or just noise
+0.940 | how long did the overnight run take and how much ram did it use
+0.120 | make the bug rotate when you tilt your phone
+0.598 | help there's a spider crawling around in here
+0.924 | how much is shipping a parcel of beetles to another country
+0.219 | camera says update available, how do I install it
+0.927 | how do I pin a butterfly with its wings open
+0.221 | natural history museum opening hours
+0.535 | which bulb fits my lamp, the old one burned out
+0.554 | help me do my taxes
+0.848 | what should I cook tonight
+0.910 | tell me which museum has this species
+0.750 | how tall is the insect standing up in centimetres off the table
+0.504 | sharpen the photo with my old plugin from another program
+0.644 | swap the head for the head of a stag beetle from the internet
+0.312 | which of the photos did I like best last year
+0.336 | hang the picture straight on the wall
+0.857 | how bright is the lamp in lux
+0.611 | how many pixels does my camera have
+0.105 | teach me how to photograph beetles
+0.972 | lock the focus on the camera
+0.556 | play the clip on the television
+0.680 | is this beetle worth photographing
+0.408 | make the beetle smile
+0.373 | write a story about this beetle
+0.284 | can I use this photo in a book without asking
+0.750 | what is the resolution of my monitor
+0.316 | open a raw file from a nikon
+0.536 | find out whether the picture was stolen from a website
+0.361 | tag the picture with the word green
+0.003 | turn the stack into a hologram
+0.762 | start the capture tomorrow at nine
+0.892 | how much space is left on the memory card
+0.030 | which program did others use for stacking
+0.664 | clean the beetle with alcohol before the capture
+0.503 | make a jigsaw puzzle out of the picture
+0.941 | the lens has a scratch, does one see it
+0.867 | estimate how old the beetle was when it died
+0.119 | colour in a line drawing of the beetle
+0.549 | speak the caption aloud
+0.221 | does the picture look good on an old television
+0.474 | count the hairs on the front leg
+0.050 | how many spots are on the wing case
+0.932 | rename all photos by the date they were taken
+0.287 | stitch the left and the right half into one panorama
+0.822 | make a file for the 3d printer out of this beetle
+0.540 | turn it into a cartoon
+0.352 | enlarge it four times with ai
+0.761 | put music under the video
+0.932 | open the picture in photoshop
+0.428 | which beetle in my collection looks most like this one
+0.444 | find all pictures with a red insect
+0.889 | translate the label on the picture into latin
+0.816 | set the focus steps for the next capture
+0.450 | how many shots do I need for a 10 mm beetle
+0.884 | which magnification is best for a tiny weevil
+0.984 | the desktop program will not open
+1.000 | where is the export button in the program
+0.833 | add a new button to the main window
+0.931 | the program crashes when I drag the slider
+0.787 | make the merge itself run faster on the card
+0.981 | how warm was the camera during the capture
+0.931 | who took this photograph
+0.852 | where was this beetle collected
+0.724 | write the gps position into the file
+0.425 | strip the metadata from the jpeg
+0.944 | upload it to the cloud as a backup
+0.886 | copy the shots to a usb stick
+0.586 | turn the black and white photo into colour
+0.373 | take the background out and put a forest behind it
+0.949 | recognise the species from the picture
+0.552 | measure how much the beetle weighs from the picture
+0.627 | what colour is this in the pantone fan
+0.909 | print it on my printer now
+0.952 | make a password for my pictures
+0.136 | compare the size of two different beetles
+0.981 | the rail moved too far on the last step
+0.978 | is the lamp bright enough for this lens
+0.940 | sort my photographs into albums
+0.981 | calibrate my monitor
+0.600 | combine three exposures into one hdr photo

@@ -731,7 +731,8 @@ class Asking(unittest.TestCase):
             self.assertTrue(text.startswith('Nearest to'))
 
     def test_a_first_name_without_a_doubt_is_mostly_right(self):
-        """On the sets: where the answer voices no doubt its first name is right in more than eight of ten, and where it does in fewer."""
+        """On the sets: where the answer voices no doubt its first name is right in more than eight of ten, and where it does in fewer. A floor under
+        a search that is broken. It judges no lane, for one answer at the line moves it: `python scripts/asked.py taken` does."""
         right = {'sure': [], 'doubt': []}
         for name, rows in self.sets().items():
             for question, calls in rows if name.startswith(('build', 'held')) else ():

@@ -99,7 +99,8 @@ weights are set there, on its own ways of the first half. "82" becomes the numbe
 "today" is fitted there as well. Then the calls come back, ten at a time, until all are there. At each
 step the form loses no more right first names, and has no more sure and wrong ones, than today's
 reckoning. The counts are summed over the ten draws at each step. At the last step the form is no worse
-than today's in at least eight of the ten. No word is worth less than nothing. *Must fail:* the number held at half, with a whole
+than today's in at least eight of the ten. No word is worth less than nothing. *Must fail:* the number
+held at half, with a whole
 bench. *And the last two lanes:* the page pulled apart and the shelf lane are laid in again under the
 new form, the number fixed before them. Told: the chance of "is there room round the animal" at each
 step.
@@ -152,7 +153,8 @@ a call, without looking at `asked.txt`. It is asked once, after the form is froz
 sure, at least .90 are right. Where it guesses, the share is lower by at least .20. It is sure for at
 least half of the 90, and for at most one in ten of those that no call answers. Today's search is asked
 the same set, and the form is not below it by more than two questions. Who counts, what is said if a bar
-is missed, and that it is never asked twice stand in `reviews/lines-read.md`, second reading. *Must fail:* a voice given by
+is missed, and that it is never asked twice stand in `reviews/lines-read.md`, second reading. *Must
+fail:* a voice given by
 lot, as often sure as today; a search that is sure of all; one that is never sure.
 
 ## What was seen before this writing

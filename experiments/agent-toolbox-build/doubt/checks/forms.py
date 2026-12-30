@@ -1,7 +1,8 @@
 """The forms of the search that were weighed, each as the text of another asked.py with a few lines changed. `form(name)` gives its module.
 
 FORMS: today; worth, usual: one of the two places where the number of calls enters, held at a fixed number; both; sharing: the usual share of a
-word counted over the calls that share a word with the question alone. BASE names a tree with the asked.py that they start from."""
+word counted over the calls that share a word with the question alone; spoken: the number of calls that have the commonest word in place of
+the number of calls; most: a fixed number, less by the share of the spoken calls that have the word. BASE names a tree with the asked.py that they start from."""
 import os
 import pathlib
 import types
@@ -17,6 +18,9 @@ FORMS = {
     'worth': {WORTH: FIXED_WORTH},
     'usual': {USUAL: 'usual = often.sum(0) / MANY'},
     'both': {WORTH: FIXED_WORTH, USUAL: 'usual = often.sum(0) / MANY'},
+    'spoken': {WORTH: 'spoken = self.spoken = int(with_it.max(initial=1))\n        self.worth = np.log((spoken + 1) / (with_it + 0.5)) / math.log(2 * spoken + 2)',
+               USUAL: 'usual = often.sum(0) / self.spoken'},
+    'most': {WORTH: FIXED_WORTH + ' * (1 - with_it / (with_it.max(initial=1) + 1))', USUAL: 'usual = often.sum(0) / MANY'},
     'sharing': {WORTH: FIXED_WORTH, USUAL: 'usual = often.sum(0) / max((often > 0).any(1).sum(), 1)'},
 }
 

@@ -2,7 +2,11 @@
 
 It holds two trees side by side, the lane's and the one that it began from, asks both every kept question, and goes back from each question
 that was lost to the lines that are new: a way of asking in asked.txt, a phrase of a page, a line of same-words.txt. A line is named because
-the question comes back when that line alone is taken out and everything is made anew, or, where no line does it alone, the fewest that do."""
+the question comes back when that line alone is taken out and everything is made anew, or, where no line does it alone, the fewest that do.
+
+An answer can also change its voice: sure of a wrong name now, or no longer sure of a right one. And a search can move because there is more in
+it, whatever that says. So each such answer is asked once more of a control: the tree before, with as many new lines and calls in words that
+nobody has (`Lines.foreign`). What the control does not do was done by the lane's own words, and by what it took out."""
 import argparse
 import ast
 import contextlib
@@ -30,8 +34,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SETS = 'experiments/agent-toolbox-build/find'
 TEST = 'scripts/test-help.py'
 WANTED = ('scripts/bench', TEST, held.LIST, SETS, 'shelf', 'studies', 'finishes', 'docs/proposals/agent-toolbox-4', 'crates/strehl-cli/src/switches.toml')
-FELL = 0.1                              # so much less likely than before, and a question that is still answered is named as nearly taken
-CLOSE = 0.6                             # a new way as like as this to a kept question of another call is named, whatever it takes
+FELL = 0.1                              # so much less likely than before, and a question that is still answered is named as nearly taken. And an answer
+                                        # that became sure and wrong, or a guess, holds a lane where its own words did so much of it: a smaller step
+                                        # over the line at one half is told. Whoever is held by it does not change it
+NOUGHT = 5e-4                           # a push of a chance under this is none
+CHANCES = 'experiments/agent-toolbox-build/doubt/chances.txt'       # how likely each right answer was when the weights were fitted last
+CLOSE = 0.6                             # a new way as like as this to a kept question is named, whatever it takes
 ROOM_GB = 2.0                           # of memory, for this and the programs that it starts. Windows gives them no more, and it ends in words
 BUILDS = 500                            # so often the search is made anew to find a line. What is left then is named without its line
 WEIGHED = 40                            # new lines that are tried one by one for a question: those that share the most with it
@@ -190,6 +198,30 @@ class Lines:
         same = [l for l in self.new.same.splitlines() if ('group', '', l) not in out] + [t for kind, _, t in out if kind == 'gone group']
         return cards, asked, '\n'.join(same)
 
+    @functools.cached_property
+    def foreign(self):
+        """The control: the tree before, with all that is new in the lane laid in as words that nobody has. A word gets the same strange word
+        wherever it stands, so that the lines are as many, as long and as like each other. Small words too: "around the" can draw a question as well
+        as any other, and it was the lane that wrote it. What the lane took out is there again."""
+        strange, old = {}, {name: (much, little) for name, much, little in self.old.cards}
+
+        def put(text):
+            if text.startswith('say: '):
+                return text
+            if text.startswith(OUTSIDE_IS):
+                return OUTSIDE_IS + put(text.removeprefix(OUTSIDE_IS))
+            return ' '.join(strange.setdefault(w, _strange(len(strange))) for w in re.findall(r'[^\W_]+', text.lower()))
+        blocks, new = _blocks(self.old.asked), {}
+        for kind, name, text in self.all:
+            if kind == 'way':
+                blocks.setdefault(name if name in blocks or name in old else put(name), []).append(put(text))
+            elif kind == 'phrase':
+                new.setdefault(name, []).append(put(text))
+        cards = [(name, ', '.join([much, *new.get(name, ())]), little) for name, (much, little) in old.items()]
+        cards += [(put(name), ', '.join(new.get(name, ())), put(little)) for name, _, little in self.new.cards if name not in old]
+        self.built += 1
+        return Asked(cards, '\n'.join(line for name, some in blocks.items() for line in (f'[{name}]', *some)), self.old.same)
+
     def reworded(self, line, other):
         return self._make((), {line: other})
 
@@ -221,6 +253,15 @@ class Lines:
                 'gone group': f'{self.where(line)} of the tree before, words that counted as the same and no longer do: "{text}"'}[kind]
 
 
+def _strange(k):
+    """The word number `k` of those that nobody has: no word of a language begins so, none is a slip of one, and none has an ending."""
+    out = 'zq'
+    for n in range(6):
+        out += ('bdfgkm', 'pvwxtn')[n % 2][k % 6]
+        k //= 6
+    return out
+
+
 def _blocks(text):
     """{name: its lines} of an asked.txt, what is said among them. Unlike `ways`, a new list each time."""
     out, name = {}, None
@@ -239,6 +280,25 @@ def _state(answer, right):
     none = how in ('nothing', 'outside')
     first = 'that nothing fits' if none else names[0]
     return (none, none, first) if not right else (not none and names[0] in right, not none and bool(set(names) & set(right)), first)
+
+
+def _voice(answer, right):
+    """What an answer claims of its first name: 'wrong', it is sure of a wrong one; 'right', it is sure of a right one; '', it claims nothing."""
+    how, names, _ = answer
+    return '' if how != 'sure' else 'right' if names[0] in right else 'wrong'
+
+
+def pushes(before, control, now):
+    """(how far the number of the new lines moves a chance, how far the lane's own words do, in the way that it went from before to now)."""
+    way = 1 if now >= before else -1
+    return way * (control - before), way * (now - control)
+
+
+def crept(tree, asker, right):
+    """[(question, how likely its right answer was held when the weights were fitted last, and now)], where that is `FELL` or more apart."""
+    there = pathlib.Path(tree) / CHANCES
+    rows = [l.partition(' | ') for l in there.read_text(encoding='utf-8').splitlines() if l and l[0] != '#'] if there.is_file() else []
+    return [(q, float(was), now) for was, _, q in rows if q in right and abs((now := _chance(asker, q, right[q])) - float(was)) >= FELL]
 
 
 def _answer(asker, question, without=()):
@@ -336,7 +396,8 @@ def figure(sets, answers):
 
 
 def compare(tree=ROOT, against=None):
-    """(the lines to print, how many questions are lost or stand on no list) of a lane's tree against the one that it began from."""
+    """(the lines to print, how many answers hold the lane) of a lane's tree against the one that it began from: a question that is lost, or
+    that stands on no list; one that is answered sure and wrong now; one that is no longer sure and was right."""
     tree = pathlib.Path(tree).resolve()
     with before(tree, against) as (folder, called):
         sets = kept(folder)
@@ -352,10 +413,11 @@ def compare(tree=ROOT, against=None):
                + ('' if old.code == new.code else ', and asked.py itself') + '.']
         for what, some in (('before', was), ('after', now)):
             a, b = figure(sets, some)
-            good = [_state(some[q], r) for q, r in right.items()]
+            good, voices = ([f(some[q], r) for q, r in right.items()] for f in (_state, _voice))
             out.append(f'The figure {what}: ' + (f'{a} of {b}, {a / b:.3f}. ' if b else 'no set of the measurement here. ')
-                       + f'First name right or rightly told that nothing fits: {sum(g[0] for g in good)}; one of three right: {sum(g[1] for g in good)}.')
-        out.append('(The figure: where the search voices no doubt, how often its first name is right. scripts/test-help.py holds it above 0.82.)')
+                       + f'First name right or rightly told that nothing fits: {sum(g[0] for g in good)}; one of three right: {sum(g[1] for g in good)}. '
+                       f'Sure and wrong, over all kept questions: {voices.count("wrong")}.')
+        out.append('(The figure: where the search voices no doubt, how often its first name is right. It holds no lane: the lists below do.)')
         lost, gained, moved, nearly, itself, by = [], [], [], [], [], {}
         new_ = set(lines.all)
         early, late = Asked(old.cards, old.asked, old.same), lines.without()
@@ -395,6 +457,15 @@ def compare(tree=ROOT, against=None):
         for q in nearly:
             stood = _chance(early, q, right[q])
             by[q] = look(q, lambda asker: stood - _chance(asker, q, right[q]) < FELL / 2)
+        voiced = {'wrong': [], 'shy': []}                   # an answer that is not lost and claims too much now, or no longer what it rightly did
+        for q, r in right.items():
+            a, b = _voice(was[q], r), _voice(now[q], r)
+            if kind := '' if q in lost else 'wrong' if b == 'wrong' != a else 'shy' if a == 'right' and now[q][0] == 'doubt' else '':
+                voiced[kind].append(q)
+        of_voice = {q: kind for kind, qs in voiced.items() for q in qs}
+        ill = lambda asker, q: _voice(_answer(asker, q), right[q]) == 'wrong' if of_voice[q] == 'wrong' else _voice(_answer(asker, q), right[q]) != 'right'
+        own_voice = {q for q in of_voice if old.code != new.code and ill(early, q)}
+        by_voice = {q: look(q, lambda asker: not ill(asker, q)) for q in of_voice if q not in own_voice}
         gone = {}                                           # {a question of a test set: what its answer no longer holds}
         for k, (q, (names, _)) in enumerate(of_tests.items()):
             if (lacks := held.missing(names, new.texts[k])) and not held.missing(names, old.texts[k]):
@@ -413,12 +484,30 @@ def compare(tree=ROOT, against=None):
                 took.setdefault(line, []).append(q)
         advice = {line: advise(line, qs) for line, qs in took.items() if all(len(by[q]) == 1 for q in qs)}
 
+        def excused(q):
+            """Is a question lost to as many lines in strange words as well, and did the lane's own words do nothing toward it? Then no line of the
+            lane can win it back."""
+            if q in itself or _good(_answer(lines.foreign, q), right[q], _state(was[q], right[q])):
+                return False
+            (there, here), first = (dict((n, s) for s, n in x.ask(q)) for x in (lines.foreign, late)), now[q][1][:1]
+            return _chance(lines.foreign, q, right[q]) - _chance(late, q, right[q]) <= NOUGHT and all(here.get(n, 0) - there.get(n, 0) <= NOUGHT for n in first if n not in right[q])
+        free = [q for q in lost if excused(q)]
+
+        def control(q, names):
+            """Tell what the same number of lines does in words that nobody has. Gives what the lane's own words did beside it."""
+            chances = [sum(s for s, n in x.ask(q) if n in names) for x in (early, lines.foreign, late)]
+            number, own = pushes(*chances)
+            out.append(f'      {chances[0]:.3f} before, {chances[1]:.3f} with as many new lines in words that nobody has, {chances[2]:.3f} now: '
+                       + ('by the number of the lines alone.' if own <= NOUGHT < number else 'by your own words alone.' if abs(number) <= NOUGHT else 'by your own words, against the pull of their number.' if number < 0 else f'{number:+.3f} of that way by their number, {own:+.3f} by your own words.'))
+            return own
+
         def tell(q):
             a, b = _state(was[q], right[q]), _state(now[q], right[q])
             out.append(f'  "{q}"')
             out.append(f'      right: {" ".join(right[q]) or "that nothing fits"}. It had {a[2]}, and has {b[2]}'
                        + (', and no right one among three' if a[1] and not b[1] and right[q] else '')
                        + f'. The right one was held for {_chance(early, q, right[q]):.2f} likely, and is for {_chance(late, q, right[q]):.2f}.')
+            control(q, right[q] or [n for n in early.names if n.startswith(OUTSIDE_IS)])
             if len(by[q]) > MOST:
                 out.append(f'      not by one line, but by {len(by[q])} of the new ones together. Where the two likelihoods are near each other it was a tie before.')
                 return
@@ -431,6 +520,9 @@ def compare(tree=ROOT, against=None):
             elif not by[q]:
                 out.append('      no few of the new lines did it: the two lay close, and all that is new together turned it.')
         out += ['', f'LOST: {len(lost) + len(gone)}.' if lost or gone else 'None lost.']
+        if free:
+            out.append(f'{len(free)} of them by the mere number of your lines. That is not yours to mend and holds nobody: name them to whoever keeps the search. ' + '; '.join(f'"{q}"' for q in free))
+        held_ = []
         for q in lost:
             tell(q) if q in by else None
         for q, (lacks, had, has) in gone.items():
@@ -442,6 +534,26 @@ def compare(tree=ROOT, against=None):
                 out.append('      its line was not looked for: too much is new here.' if q in unlooked else '      by no few of the new lines: the form of the answer, help.py, or all that is new together')
             for line in by.get(q, ())[:MOST]:
                 out.append(f'      taken by {lines.said(line)}')
+        for kind, what in (('wrong', 'SURE AND WRONG NOW, and not before'), ('shy', 'NO LONGER SURE, and right')):
+            if not voiced[kind]:
+                continue
+            at = len(out)
+            for q in voiced[kind]:
+                name = now[q][1][0]
+                out += [f'  "{q}"', f'      right: {" ".join(right[q]) or "that nothing fits"}. First stands {name}, for {now[q][2]:.3f} likely; before, {_state(was[q], right[q])[2]} for {was[q][2]:.3f}.']
+                if q in own_voice:
+                    own = abs(now[q][2] - was[q][2]) if was[q][1][:1] == [name] else 1
+                    out.append('      by the search itself, asked.py, which answers so with the words of the tree before too')
+                else:
+                    own = control(q, [name])
+                    out += [f'      {"by" if len(by_voice[q]) == 1 else "together by" if not k else "        and"} {lines.said(line)}' for k, line in enumerate(by_voice[q][:MOST])]
+                    if not by_voice[q]:
+                        out.append('      its line was not looked for: too much is new here.' if q in unlooked else '      by no few of the new lines, but by all that is new together')
+                if own >= FELL:
+                    held_.append(q)
+                else:
+                    out.append(f'      A step of less than {FELL:g} over the line at one half: told, and it holds nobody.')
+            out[at:at] = ['', f'{what}: {len(voiced[kind])}, and {sum(q in held_ for q in voiced[kind])} of them {"holds" if sum(q in held_ for q in voiced[kind]) == 1 else "hold"} you.']
         if stray:
             out += ['', f'NOT LOOKED AT: {len(stray)}. A test asks it, and it stands on no list. Give it a line in {held.LIST}, with the names that its answer must hold.']
             out += [f'  scripts/{name}:{line}  "{" ".join(q.split())}"' for name, line, q in stray]
@@ -462,20 +574,28 @@ def compare(tree=ROOT, against=None):
                 out.append(f'  "{q}"')
                 out.append(f'      {" ".join(right[q]) or "that nothing fits"}: {_chance(early, q, right[q]):.2f} before, {_chance(late, q, right[q]):.2f} now')
                 out += [f'      by {lines.said(line)}' for line in by[q][:3]]
-        close = {}
+        close, near = {}, {}
         for q, r in right.items():
             like = late.nearness(q)
             for k in (like >= CLOSE).nonzero()[0]:
                 name, way = late.ways[k]
                 line = next((l for l in (('way', name, way), ('phrase', name, way)) if l in new_), None)
-                if line and name not in r and not (name.startswith(OUTSIDE_IS) and not r) and like[k] > close.get(line, (0,))[0]:
-                    close[line] = float(like[k]), q
+                some = near if name in r or name.startswith(OUTSIDE_IS) and not r else close
+                if line and like[k] > some.get(line, (0,))[0]:
+                    some[line] = float(like[k]), q
         close = sorted(((s, q, line) for line, (s, q) in close.items() if not any(line in some for some in by.values())), reverse=True)
         if close:
             out += ['', f'New lines as good as a kept question of another call, which take nothing yet: {len(close)}.']
             for _, q, line in close[:12]:
                 out += [f'  {lines.said(line)}', f'      lies near "{q}", which is for {" ".join(right[q]) or "nothing here"}']
-        return out, len(lost) + len(gone) + len(stray)
+        if near:
+            out += ['', f'New lines close to a kept question of their own call: {len(near)}. They make that question surer and say nothing of any other: write no line for a kept question.']
+            for line, (_, q) in sorted(near.items(), key=lambda i: -i[1][0])[:12]:
+                out += [f'  {lines.said(line)}', f'      lies near "{q}"']
+        if some := crept(tree, late, right):
+            out += ['', f'Since the weights were fitted last, {len(some)} kept questions moved by {FELL:g} or more, whoever did it. It holds nobody; tell whoever keeps the search.']
+            out += [f'  "{q}": {a:.2f} then, {b:.2f} now' for q, a, b in some]
+        return out, len(lost) - len(free) + len(gone) + len(stray) + len(held_)
 
 
 def _bounded(gb):
