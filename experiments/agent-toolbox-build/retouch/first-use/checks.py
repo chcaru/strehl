@@ -1,7 +1,11 @@
-"""Lines 1 to 10 of ../pass-lines-b.md, but for the eye, and Gate 0: the checks tried on the present finals and on plants, before a candidate exists.
+"""Lines 1 to 7, 11 and 12 of ../pass-lines-b.md, but for the eye, and Gate 0: the checks tried on the present finals and on plants, before a candidate exists.
 
     python -B checks.py gate scarab|beetle PLACE.npz NUMBERS.json [LOT]       LOT: 0, or 100 for the second lots
-    python -B checks.py ask scarab|beetle PLACE.npz NUMBERS.json CANDIDATE.tif FINAL.tif E_PX W.npy
+    python -B checks.py plants scarab PLACE.npz                               the masks and the three plants of the cards, as files beside this one, with their hashes
+    python -B checks.py steps scarab PLACE.npz                                the must-fails that are new, or whose masks changed after Gate 0
+    python -B checks.py light 2|4|all|none MIXED_FOLDER KEPT_FOLDER MERGE.tiff  line 12, the light under W computed once more
+    python -B checks.py same A.npy B.npy                                      px that differ, over the whole picture
+    python -B checks.py ask scarab|beetle PLACE.npz CANDIDATE.tif FINAL.tif E_PX W.npy
 
 PLACE.npz is what open-scarab.py or open-beetle.py cut out: final, open, one and two, the sharp shots, all through one finish; hole; busy. x, y are of the file that the page names. Every picture here is in steps of 255.
 A clean place is the same masks over the same pictures moved by (dx, dy): so each figure of a place is made as the candidate's is.
@@ -28,6 +32,9 @@ KEPT = {'scarab': [(1975, 1867), (1964, 1890)], 'beetle': []}
 REACH, FRAME = {'scarab': 3, 'beetle': 7}, {'scarab': 44, 'beetle': 0}          # A; x of the file less x of the cut's own frame
 STEM = {'beetle': [(4475, 3202), (4479, 3202), (4481, 3214), (4478, 3222), (4476, 3230), (4469, 3233), (4467, 3227), (4471, 3220), (4473, 3213), (4474, 3207)]}      # drawn by hand on the final, of the file, before line 7 has run
 HAIR = {'beetle': [(4446, 3207), (4450, 3208), (4454, 3210), (4460, 3211), (4464, 3213)]}      # T, a pale hair at the fibre's end: a line of 4 px drawn by hand on O, of the file; it stays covered, by choice
+OUTLINE = {'scarab': [(1938, 1872), (1946, 1870), (1953, 1866), (1958, 1861), (1968, 1858), (1978, 1857), (1984, 1853), (1982, 1850), (1960, 1848), (1940, 1858)]}      # P, the crumb's foot and its shadow, drawn by hand
+HELD = {(1921, 1832), (1919, 1836), (1944, 1883)}                               # of the ten other lights those that O itself holds at under .8 of the lower shot
+BESIDE = pathlib.Path(__file__).resolve().parent
 
 
 class Place:
@@ -51,7 +58,10 @@ class Place:
         else:
             self.K = self.H & (np.min([v[..., :2].min(-1) - v[..., 2] for v in (self.one, self.two)], 0) >= 40)
             self.thing = (self.one + self.two) / 2
-        self.K3, self.K5 = grow(self.K, 3), grow(self.K, 5) & ~self.discs
+        self.P = np.zeros((h, w), bool)
+        if OUTLINE.get(animal):
+            self.P = (cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32(OUTLINE[animal]) - (FRAME[animal] + self.box[0], self.box[1])], 1) > 0) & ~self.discs
+        self.K3, self.K5 = (grow(self.K, 3) | grow(self.P, 3)) & ~(self.discs & self.P.any()), grow(self.K, 5) & ~self.discs
         self.T = np.zeros((h, w), bool)
         if HAIR.get(animal):
             self.T = (cv2.polylines(np.zeros((h, w), np.uint8), [np.int32(HAIR[animal]) - (FRAME[animal] + self.box[0], self.box[1])], False, 1, 4) > 0) & self.A
@@ -65,8 +75,8 @@ class Place:
         return np.min([np.hypot(self.X - x, self.Y - y) for x, y in self.lights], 0) <= r
 
     def edge(self, px):
-        """What stays covered, from 0 to 1: K, and T with it, grown by px, less 4 px round each light, with a soft edge of 1.5 that is led to 0 within 3 px of a light."""
-        soft = g(grow(self.K | self.T, px) & ~self.round(4), 1.5)
+        """What stays covered, from 0 to 1: K, with T and P, grown by px, less 4 px round each light, with a soft edge of 1.5 that is led to 0 within 3 px of a light."""
+        soft = g(grow(self.K | self.T | self.P, px) & ~self.round(4), 1.5)
         far = np.min([np.hypot(self.X - x, self.Y - y) for x, y in self.lights], 0)
         return np.where(soft < 1 / 64, 0, soft) * np.clip((far - 3) / 2, 0, 1)
 
@@ -135,7 +145,7 @@ def small_lights(p):
     return out
 
 
-def line_2(p, c, c16=None, w16=None):
+def line_2(p, c, c16=None, w16=None, E=None):
     if p.animal != 'scarab':
         return True, 'not asked'
     told, ok = {}, True
@@ -149,10 +159,15 @@ def line_2(p, c, c16=None, w16=None):
     if c16 is not None:
         off = int(((c16 != (p.sixteen['open'] if w16 is None else w16)).any(-1) & p.round(3)).sum())
         told['px within 3 that are not that picture'], ok = off, ok and not off
+    E = p.E if E is None else E
     for x, y, k in small_lights(p):
-        share = high(c, x, y, k) / min(high(p.one, x, y, k), high(p.two, x, y, k))
-        told[f'also {x + p.box[0] + 44},{y + p.box[1]} {"rgb"[k]}'] = round(share, 3)
-        ok &= share >= .8
+        name, at = f'also {x + p.box[0] + 44},{y + p.box[1]} {"rgb"[k]}', (x + p.box[0] + 44, y + p.box[1])
+        of_O, of_shot = high(c, x, y, k) / high(p.open, x, y, k), high(c, x, y, k) / min(high(p.one, x, y, k), high(p.two, x, y, k))
+        if E[y, x] > 0:
+            told[name] = f'under E, not asked ({of_O:.2f} of O)'
+            continue
+        told[name] = [round(of_O, 3), round(of_shot, 3)] + ['told'] * (at in HELD)
+        ok &= of_O >= .9 and (at in HELD or of_shot >= .8)
     for x, y in p.kept:
         share = high(c, x, y, 1) / high(p.final, x, y, 1)
         told[f'kept {x + p.box[0] + 44},{y + p.box[1]}'] = round(share, 2)
@@ -172,7 +187,10 @@ def line_3(p, c):
     if p.T.any():
         on = p.T & (p.open[..., 1] - q[..., 1] >= 15)
         told |= dict(hair_px=int(on.sum()), hair_of_100=round(100 * float((np.abs(c - p.open).sum(-1) < np.abs(c - q).sum(-1))[on].mean()), 1))
-    return share <= 2 and abs(ghost) <= .05 and told.get('hair_of_100', 0) <= 2, told
+    if p.P.any():
+        on = p.P & (np.abs(p.open - p.final).max(-1) >= 15)
+        told |= dict(foot_px=int(on.sum()), foot_of_100=round(100 * float((np.abs(c - p.open).sum(-1) < np.abs(c - p.final).sum(-1))[on].mean()), 1))
+    return share <= 2 and abs(ghost) <= .05 and told.get('hair_of_100', 0) <= 2 and told.get('foot_of_100', 0) <= 2, told
 
 
 def _search(new, old, refs, moved):
@@ -199,7 +217,7 @@ def failing_5(p, c):
         return 0, 0
     s = np.concatenate([q[0] for q in chains])
     given = [p.open[b]] if p.animal == 'scarab' else [p.one[b], p.two[b]]
-    far = cv2.distanceTransform(np.uint8(~p.K[b]), cv2.DIST_L2, 5)
+    far = cv2.distanceTransform(np.uint8(~(p.K | p.P)[b]), cv2.DIST_L2, 5)
     place = p.discs[b] | (far >= 4)
     ok = np.zeros(len(s), bool)
     for down, axis in ((0, 1), (1, 0)):
@@ -261,9 +279,10 @@ def split_7(some):
     return dict(in_K=len(size), largest_in_K=max(size, default=0), beside_K=len(some) - len(size), largest_beside=max((q[0] for q in some if not q[1]), default=0))
 
 
-def line_7(p, c, bars):
+def line_7(p, c):
+    """Beside K and P alone. Inside them the line was struck after Gate 0, and what it says there is told and carries no weight."""
     n = split_7(things(p, c))
-    return n['in_K'] <= bars['7: things in K'] and n['largest_in_K'] <= bars['7: px in K'] and not n['beside_K'], n
+    return not n['beside_K'], n
 
 
 def seam(p, c, E=None):
@@ -307,8 +326,8 @@ def patches(p, shape, seed, many, low, top=999):
 def gate(animal, file, to, lot=0):
     p, told, bars = Place(animal, file), {}, {}
     f, tell = p.final, lambda k, v: (told.__setitem__(k, v), print(f'{k}: {v}', flush=True))
-    tell('px', {k: int((getattr(p, k) > .5).sum()) for k in ('H', 'A', 'K', 'E', 'discs', 'T')} | ({} if p.stem is None else {'stem': int(p.stem.sum()), 'stem in K grown by 3': int((p.stem & p.K3).sum())}))
-    tell('masks', hashlib.sha256(b''.join(np.packbits(v).tobytes() for v in (p.H, p.A, p.K, p.E > .5, p.discs, p.T, p.R > .8, *([] if p.stem is None else [p.stem])))).hexdigest()[:16])
+    tell('px', {k: int((getattr(p, k) > .5).sum()) for k in ('H', 'A', 'K', 'E', 'discs', 'T', 'P')} | ({} if p.stem is None else {'stem': int(p.stem.sum()), 'stem in K grown by 3': int((p.stem & p.K3).sum())}))
+    tell('masks', hashlib.sha256(b''.join(np.packbits(v).tobytes() for v in (p.H, p.A, p.K, p.E > .5, p.discs, p.T, p.P, p.R > .8, *([] if p.stem is None else [p.stem])))).hexdigest()[:16])
     hard = lambda m, v: np.where(m[..., None], v, f)                            # noqa: E731
     clean = p.places(44 + lot, 20, 100, 400)
     tell('clean places', [q.moved for q in clean])
@@ -320,7 +339,7 @@ def gate(animal, file, to, lot=0):
     tell('the bar of 7', [bars['7: things in K'], bars['7: px in K']])
     tell('its 20 values', [(q['in_K'], q['largest_in_K'], q['beside_K'], q['largest_beside']) for q in at])
     some = things(p, f)
-    tell('point 3, line 7 on the final', [bool(v) if k == 0 else v for k, v in enumerate(line_7(p, f, bars))])
+    tell('point 3, line 7 on the final', [bool(v) if k == 0 else v for k, v in enumerate(line_7(p, f))])
     if animal == 'scarab':
         tell('point 3, a darker thing within 3 px of each light', [any(q[2] and np.hypot(*(np.argwhere(q[3]) - (y, x)).T).min() <= 3 for q in some) for x, y in p.lights])
     if p.stem is not None:
@@ -329,7 +348,7 @@ def gate(animal, file, to, lot=0):
         w, rows = g(grow(p.stem, 1), 1.5)[..., None], []
         for q in p.places(45 + lot, 10, 100, 400):
             c = [q.final * (1 - s * w) + f * s * w for s in (1, .5)]
-            rows.append([round(cover(q, q.final), 2), *(round(cover(q, v), 2) for v in c), not line_7(q, c[0], bars)[0], not line_7(q, c[1], bars)[0]])
+            rows.append([round(cover(q, q.final), 2), *(round(cover(q, v), 2) for v in c), not line_7(q, c[0])[0], not line_7(q, c[1])[0]])
         tell('point 4, the stem planted: share named without it, with it, at half; line 7 missed with it, at half', rows)
         tell('point 4, named', [sum(r[1] >= .5 for r in rows), sum(r[2] >= .5 for r in rows)])
     # the other bars
@@ -373,9 +392,99 @@ def gate(animal, file, to, lot=0):
     pathlib.Path(to).write_text(json.dumps(dict(bars=bars, told=told), indent=1, default=str), 'utf-8')
 
 
-def ask(animal, file, numbers, candidate, final, px, w):
+def plants(animal, file):
+    """The masks as they are used, and the coin, the ring and the leftover, cut to A and 24 px round it."""
+    p = Place(animal, file)
+    i, j = np.nonzero(p.A)
+    s = np.s_[i.min() - 24:i.max() + 25, j.min() - 24:j.max() + 25]
+    corner = [int(s[1].start + p.box[0] + FRAME[animal]), int(s[0].start + p.box[1])]
+    E, f = p.E[..., None], p.final
+    laid = g(shrink(p.K, 2), 1.5)[..., None]
+    some = dict(coin=f + 16 * E, ring=f + 8 * (grow(p.E > .5, 4) & ~(p.E > .5))[..., None], leftover=np.where(p.A[..., None], p.open * (1 - laid) + f * laid, f))
+    sixteen = lambda v: np.uint16(np.clip(np.rint(v * 257), 0, 65535))          # noqa: E731
+    masks = dict(H=p.H, A=p.A, K=p.K, P=p.P, discs=p.discs, R=p.R, E2=p.E, E4=p.edge(4))
+    np.savez_compressed(BESIDE / f'{animal}-masks.npz', corner=corner, **{k: v[s] for k, v in masks.items()})
+    np.savez_compressed(BESIDE / f'{animal}-plants.npz', corner=corner, **{k: sixteen(v)[s] for k, v in some.items()})
+    cv2.imwrite(str(BESIDE / f'{animal}-foot-and-shadow.png'), np.uint8(p.P[s]) * 255)
+    print('corner', corner, 'px', {k: int((v > 0).sum()) for k, v in masks.items()}, 'P with E over 0 near the lights:', float(p.E[p.round(3)].max()))
+    for k, v in (masks | {k: sixteen(v)[s] for k, v in some.items()}).items():
+        print(k, hashlib.sha256(np.ascontiguousarray(v[s] if k in masks else v).tobytes()).hexdigest()[:16])
+    for n in ('masks.npz', 'plants.npz', 'foot-and-shadow.png'):
+        print(f'{animal}-{n}', hashlib.sha256((BESIDE / f'{animal}-{n}').read_bytes()).hexdigest())
+
+
+def same_masks(p):
+    """The masks are those that were committed before W, or it ends here."""
+    with np.load(BESIDE / f'{p.animal}-masks.npz') as z:
+        (x, y), (h, w) = z['corner'].tolist(), z['A'].shape
+        x, y = x - FRAME[p.animal] - p.box[0], y - p.box[1]
+        for k, v in dict(H=p.H, A=p.A, K=p.K, P=p.P, discs=p.discs, R=p.R, E2=p.E, E4=p.edge(4)).items():
+            assert (z[k] == v[y:y + h, x:x + w]).all() and not (v > 0)[~grow(p.A, 24)].any(), f'the mask {k} is not the one that was committed'
+
+
+def light(word, folder, kept, merge):
+    """Line 12, for the scarab. It reads the kept light, the merge and the committed masks, and nothing of the maker of W but what it wrote."""
     import tifffile
-    p, bars = Place(animal, file), json.loads(pathlib.Path(numbers).read_text('utf-8'))['bars']
+    folder, kept = pathlib.Path(folder), pathlib.Path(kept)
+    with np.load(BESIDE / 'scarab-masks.npz') as z:
+        (x, y), A, E = z['corner'].tolist(), z['A'], dict(all=np.ones(z['A'].shape), none=np.zeros(z['A'].shape)).get(word)
+        E = np.float64(z[f'E{word}'] if E is None else E)[..., None]
+    name = json.loads((kept / 'told.json').read_text('utf-8'))['light']
+    was, new = np.load(kept / name, mmap_mode='r'), np.load(folder / name, mmap_mode='r')
+    x, y = x - FRAME['scarab'], y + 181                                         # the upright merge
+    cut = np.s_[y:y + A.shape[0], x:x + A.shape[1]]
+    m, k = (np.float64(v[cut]) for v in (np.rot90(tifffile.memmap(merge, mode='r'), 1), was))
+    want, got = np.where(A[..., None], m * (1 - E) + k * E, k), np.float64(new[cut])
+
+    def ask(got):
+        by = np.abs(got - want).max(-1) / np.maximum(np.abs(want).max(-1), 1e-12)
+        return int((got != k).any(-1)[~A].sum()), int((by > 1e-5).sum()), float(by.max())
+    beyond = 0
+    for i in range(0, len(was), 256):
+        d = (np.asarray(was[i:i + 256]) != new[i:i + 256]).any(-1)
+        a, b = max(y, i), min(y + A.shape[0], i + 256)
+        if b > a:
+            d[a - i:b - i, x:x + A.shape[1]] = False
+        beyond += int(d.sum())
+    a = ask(got)
+    print(f'12, {word}: px outside A that are not the kept light {a[0] + beyond}; px that are off by over 1 in 100,000 {a[1]}, the most {a[2]:.2g}; {"met" if not (a[0] or a[1] or beyond) else "MISSED"}')
+    for where in (A & (E[..., 0] == 0), A & (E[..., 0] > 0), ~A):
+        if where.any():
+            v, (i, j) = got.copy(), np.argwhere(where)[len(np.argwhere(where)) // 2]
+            v[i, j] *= 1.01
+            print('   must fail, one px by 1 in 100:', ask(v))
+    print('the account: px drawn, as in the final', int((A & (E[..., 0] > 0)).sum()), '; chosen, the merge\'s own', int((A & (E[..., 0] == 0)).sum()))
+
+
+def same(a, b):
+    a, b = np.load(a, mmap_mode='r'), np.load(b, mmap_mode='r')
+    off, most, at = 0, 0, None
+    for i in range(0, len(a), 256):
+        d = np.abs(np.int64(a[i:i + 256]) - np.int64(b[i:i + 256])).max(-1)
+        off += int((d > 0).sum())
+        if d.max() > most:
+            most, at = int(d.max()), [int(v) for v in np.unravel_index(d.argmax(), d.shape)[::-1]]
+            at[1] += i
+    print(f'{a.shape} {a.dtype} and {b.shape} {b.dtype}: {off} px off, the most {most} at {at}')
+
+
+def steps(animal, file):
+    p = Place(animal, file)
+    f, hard = p.final, lambda m, v: np.where(m[..., None], v, p.final)
+    print('must pass, the final: 3', line_3(p, f), '4', line_4(p, f), '5', line_5(p, f))
+    print('must fail, O: 3', line_3(p, p.open))
+    for name, v in {'5a': hard(p.K, p.one), '5b': f + 16 * p.K[..., None], '5c': hard(p.K & ~shrink(p.K, 2), p.one)}.items():
+        print('must fail', name, line_5(p, v), 'and line 4', line_4(p, v)[0])
+    some = things(p, f)
+    print('must fail, the final: 7', line_7(p, f), 'darker beside, within 3 px of each light:', [any(q[2] and not q[1] and np.hypot(*(np.argwhere(q[3]) - (y, x)).T).min() <= 3 for q in some) for x, y in p.lights])
+    print('must fail, the final: 2', line_2(p, f))
+    print('S1, line 2 of O', line_2(p, p.open), '\nS3, line 2 of O', line_2(p, p.open, E=p.edge(4)))
+
+
+def ask(animal, file, candidate, final, px, w):
+    import tifffile
+    p = Place(animal, file)
+    same_masks(p)
     x, y, w_, h = p.box
     cut = np.s_[y:y + h, x + FRAME[animal]:x + FRAME[animal] + w_]
     a, b = tifffile.imread(final), tifffile.imread(candidate)
@@ -390,13 +499,12 @@ def ask(animal, file, numbers, candidate, final, px, w):
              if t.name in ('ImageWidth', 'ImageLength', 'BitsPerSample', 'InterColorProfile', 'SamplesPerPixel', 'PhotometricInterpretation')] for n in (final, candidate)]
     c16 = b[cut]
     c, E = np.float32(c16) / 257, p.edge(int(px))
-    lo, hi = bars['10']
-    out = {'1': (not off.any() and tags[0] == tags[1] and same, dict(px_outside_A=int(off.sum()))), '2': line_2(p, c, c16, w16[y:y + h, x:x + w_]), '3': line_3(p, c), '4': line_4(p, c), '5': line_5(p, c), '7': line_7(p, c, bars), '11': fit}
-    out['9'], out['10'] = ((v := seam(p, c, E)) <= bars['9'], round(v, 1)), (lo <= (v := grain(p, c, E)) <= hi, round(v, 2))
+    out = {'1': (not off.any() and tags[0] == tags[1] and same, dict(px_outside_A=int(off.sum()))), '2': line_2(p, c, c16, w16[y:y + h, x:x + w_], E), '3': line_3(p, c), '4': line_4(p, c), '5': line_5(p, c), '7': line_7(p, c), '11': fit}
     for k, (ok, v) in out.items():
         print(f'{k}: {"met" if ok else "MISSED"} {v}', flush=True)
+    print(f'struck, told only: 9: {seam(p, c, E):.1f}, 10: {grain(p, c, E):.2f}')
 
 
 if __name__ == '__main__':
     what, *rest = sys.argv[1:]
-    gate(*rest[:3], *map(int, rest[3:])) if what == 'gate' else ask(*rest)
+    gate(*rest[:3], *map(int, rest[3:])) if what == 'gate' else dict(plants=plants, steps=steps, light=light, same=same, ask=ask)[what](*rest)

@@ -2,7 +2,8 @@
 
     python -B open-scarab.py SCRATCH merge     once, before: the merge under the final, whose file is gone, made again by the program that made it
     python -B open-scarab.py SCRATCH
-    python -B open-scarab.py SCRATCH look 2|4   W, for the tries: the merge's light in A outside E, before the look; E is K grown by 2 or by 4 px. Not before the lines have the reader's word
+    python -B open-scarab.py SCRATCH look 2|4   W, for the tries: the merge's light in A outside E, before the look; E is K grown by 2 or by 4 px
+    python -B open-scarab.py SCRATCH look all|none   the two controls of that maker, over the whole picture
 
 It runs `lay` of qf-mends2/scarab-discs.py, the program that made the final, as it stands there. Only its folders are others, so that it writes into SCRATCH and nowhere else, and it is stopped from writing its own result.
 Line 0 first: the unchanged run against the kept array and against the TIFF. If a px differs, it ends there. Then once more with the merge's own light in crumb 5, which `lay` of the bench cannot do: it frees all fills or none.
@@ -46,9 +47,6 @@ if word == ['merge']:
     discs.merge()
     sys.exit()
 sys.path.insert(0, str(OLD / 'qf-mends'))
-import both                                                                     # noqa: E402
-import choose                                                                   # noqa: E402
-
 import both                                                                     # noqa: E402
 import choose                                                                   # noqa: E402
 import opening                                                                  # noqa: E402
@@ -105,7 +103,7 @@ def laid_over(opened):
 
 
 if word[:1] == ['look']:
-    opening.look(laid_over, 'scarab', t, merge, (BOX[0], BOX[1] + 181), TO, int(word[1]))
+    opening.look(laid_over, 'scarab', t, merge, (BOX[0], BOX[1] + 181), TO, word[1])
     sys.exit()
 control = laid(t)
 np.save(TO / 'control.npy', control)

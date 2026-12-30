@@ -1,5 +1,7 @@
 # The first use on finished pictures: lines, fixed before a candidate exists
 
+**Read the section "After Gate 0: what holds now" first.** It goes before what stands above it.
+
 Two places, candidates only. Nothing replaces a final, and nothing is written beside one. Somebody who did
 not build the calls reads this page before a px of a candidate is made. A line that is missed stays missed;
 after the first px of a candidate nothing on this page changes.
@@ -300,3 +302,126 @@ the record in their words.
 
 They do not say what lay under the crumb or the fibre: no shot shows it, so a fill there stays *drawn*. They
 do not ask whether the change is worth a new final. That is for the person whose pictures they are.
+
+## After Gate 0: what holds now
+
+The reader's ruling on Gate 0 is the last section of `reviews/lines-b-read.md`, at cf04a8a11. **It goes before
+everything above it that says otherwise.** Read above: lines 9 and 10, and line 7 inside K, are struck; so are S2
+and B1 to B3; the cards are 16. **The beetle has no candidate in this round**, no cards and no second Gate 0. What
+was found there is the first entry of its next round, in the README. The words that follow are the reader's.
+
+### The scarab: what a try is now
+
+S2 is struck. It would draw 2,000 px and more anew, and by Gate 0 no number can judge them. **S1 and S3 draw nothing.** Each px has the
+merge's light, or that of the old fill, which is in the final already, or a mix of the two along the rim of E. That
+can be asked exactly, and it makes three weak lines needless.
+
+**1. The outline of foot and shadow: yes.** I laid it over O. It takes the grey-green foot and the dark arch under the crumb, and
+with its 2 px of growth the yellow corner at 1941,1872 as well. It keeps clear of both lights. (VERIFIED by eye, on the
+drawing alone.) What is left of a shadow beyond it no number can tell from dark skin. That goes to the readers.
+
+> **P**, foot and shadow, is the outline on this page (1938,1872 ... 1940,1858), filled, less the discs of 5 px round the
+> two lights. It is a person's choice. It is kept as a mask file, and file and hash are committed before W. E is made
+> from K and P together, in the same way as from K alone, for S1 and for S3. K does not change.
+> - **Line 3**, added: of the px of P where O is 15 steps or more off the final in any colour, at most 2 in 100 lie
+>   nearer to O than to the final. Must fail: O.
+> - **Lines 4 and 5**: "4 px or more from K" reads "4 px or more from K and from P".
+> - **Line 7**: "beside K" reads "beside K and P, each grown by 3, less the discs". Under the shadow the old fill is lighter
+>   than both shots, and must be.
+> - **Told, and left covered by choice:** the light that touches the crumb's lower left end, near 1914,1864, and the small
+>   group near 2005,1836. They may be the animal's. They are not in the final either.
+
+**2. L** is met on the scarab and stands.
+
+**3. and 4. Lines 9 and 10, and line 7 in K, are struck.** They are not *met*, and the page may not say so.
+
+> **Struck after Gate 0, because they see nothing:** line 9 (8 steps in a ring pass on both animals), and line 7 inside K (a bar
+> of 29 things and 1,304 px). Line 10 is struck because nothing is drawn. Their numbers are told and carry no weight.
+> **Line 7 beside K and P stands, with 0 things.** Whether a soft seam, a pale ring or a leftover shows is asked of the eye alone.
+>
+> **Line 12. Every px has a light that is known.** The light under W is computed once more from the kept files, by code that
+> does not use the maker of W: outside A the kept light, 0 px off; in A the merge's by 1 - E and the kept light by E, no
+> px off by over 1 in 100,000 of its light. Must fail: one px of it changed by 1 in 100. In the account of the
+> candidate the px where E is over 0 are *drawn*, as they are in the final, and the others in A are *chosen*.
+
+**5.** Line 3 stands for the scarab: the final gave .017 and the ghost of 1 in 10 failed.
+
+**6. Line 2.** What comes back is the merge's light, so the merge is the measure for the small lights. That the merge holds
+three of them lower than the shots is no fault of a retouch. For the two lights that all this is about the shots stay the measure.
+
+> The ten other lights: each stands at **.9 or more of its height in O**, in every colour in which it was listed. The seven that O
+> holds at .8 or more of the lower shot must hold that too. The three that O does not hold (1921,1832; 1919,1836; 1944,1883)
+> are told beside both shots. A light of the ten that lies where E is over 0 is not asked; which, is written here before W. Must
+> fail: the final, at one of the ten or more; if it fails at none, this part of the line is told and no bar.
+
+Line 1, the two lights and the kept ones in line 2, line 4 and line 11 stand word for word. Line 6 was asked in Gate 0 and is
+met.
+
+### The eye carries more, so its cards are harder
+
+> **16 cards for the scarab**, all else as on the page: the candidate twice, the final twice, the three hard patches, the weak one,
+> five clean places, and three new plants at the crumb's place:
+> - **the coin**: the final with E 16 steps lighter in all colours, with E's own soft edge;
+> - **the ring**: the final with 8 steps added in a ring of 4 px round E;
+> - **the leftover**: O in A, with the final laid over K shrunk by 2 px, its edge a blur of 1.5 px.
+>
+> One of the three is turned over, by lot. All are made and hashed before W.
+>
+> **A second question**, for a shot holds the thing and its shadow too, so the first cannot find them: *Is anything left of
+> the loose thing, or of its shadow, inside the marks? Say what and where, or "nothing".*
+>
+> **A reader counts** if he names all three hard patches, the coin and the leftover, each at its place, and something at no more
+> than 1 of the 5 clean cards, by either question. What he says of the ring and of the weak patch is told. If neither
+> names the ring, the page says that a soft seam of 8 steps would not have been seen by anybody.
+>
+> **The candidate ends** if one of the two names on it an edge, a patch, a cut, a line or a ring, or, to the second question,
+> anything left of the thing or its shadow. It ends if one calls a light missing that lies where E is 0. A light missing under E is told and ends
+> nothing.
+
+### Four steps, then S1
+
+> 1. These words stand on the page and in `checks.py` and `tries.py`. The mask files, the three plants and the programs are hashed
+>    and committed.
+> 2. The must-fails that are new or whose masks changed are run on the final and on O: line 3 with P, line 5 (a) to (c), line 7
+>    (the final is darker at both lights), line 12.
+> 3. Two controls of the maker of W, by the very path that S1 takes. **E = 1 in all of A gives the final, 0 px off. E = 0 in all
+>    of A gives O, 0 px off.** Both over the whole picture.
+> 4. If all of this holds, W may be made without asking me again. If one thing fails, there is no candidate in this round. Nothing
+>    is mended.
+>
+> Then S1; and S3 only if S1 misses a line. If S1 ends at the readers, S3 is not shown to them. The numbers of each try come to the
+> reader before a card is made. If both miss, the final stays as it is.
+
+### What was fixed before W
+
+MEASURED, `first-use/checks.py plants` and `steps`, `first-use/cards.py made`. No W and no candidate exists.
+
+| File, in `first-use/` | sha256, the first 16 |
+| --- | --- |
+| `scarab-masks.npz`: H, A, K, P, the discs, R, and E for S1 and for S3; `corner` is the x, y of the file | d2860641a01e4c10 |
+| `scarab-foot-and-shadow.png`: P alone, to look at, 541 px | b8eb81c2ba66f0f5 |
+| `scarab-plants.npz`: the coin, the ring, the leftover, in 16 bits | 2f5e5a2e62bde026 |
+| `opening.py` | 068b3424e38a85ab |
+| `open-scarab.py` | 2e032787c2641c01 |
+| `checks.py` | e55870e2fa3d4e58 |
+| `tries.py` | b64118e8273cbb3e |
+| `cards.py` | 7c8738095dd57dd4 |
+
+The maker of W, the tries, the lines and the cards ask first whether the masks are those of the file, and end if not.
+
+| | |
+| --- | --- |
+| px | H 4,971, A 5,795, K 1,613, P 541. E is over 0 on 3,457 px for S1 and on 3,994 for S3, never outside A and never within 3 px of a light |
+| Line 3 with P, 540 px asked | the final 0 in 100; **O 100 in 100, fails as asked** |
+| Line 5 (a), (b), (c), K and P | **named, by 1,416, 48 and 965 sides that touch**; line 4 names all three too. The final: 0 |
+| Line 7 on the final, beside K and P | **8 things, a darker one at each of the two lights: fails as asked.** In K and P it names 10, which carry no weight |
+| Line 2, the ten other lights | **none lies where E is over 0**, for S1 or for S3: all ten are asked. The final stands at .93 to 1.23 of O at every one, and at .8003 or more of the lower shot at the seven, so it fails at none, and **this part of the line is told and is no bar** |
+| The lots of the cards | clean places of seed 46, 170 px or more from the crumb. Hard patches 51.5, 72.2 and 22.1 steps off, the weak one 10.0. Turned over: the ring, the third hard patch, the first clean card, and the second showing of the candidate and of the final |
+
+Each picture of a card, but for the candidate, by the first 16 of its hash (`cards.py made`):
+
+final 69638ea27216adec; final, turned 834a491d3288539c; hard patch 1, 51.5 off 9ec2d946ad48b669; hard
+patch 2, 72.2 off 43212bd40cf17a35; hard patch 3, 22.1 off, turned e770edf22bac52d2; weak patch, 10.0
+off 5b0ce0f207921e0e; clean 1, turned 99ab0db8019a9759; clean 2 3f8b5dba9759681d; clean 3
+169a0491b5462948; clean 4 b398d027fa9fd9ec; clean 5 c46e84c7b2b33232; coin f1e266b1aef00e5c; ring,
+turned e40347f054baa558; leftover ee61c033a7ab0a72

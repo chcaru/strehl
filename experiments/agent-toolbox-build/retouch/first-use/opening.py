@@ -83,13 +83,14 @@ def place(file, box, **whole):
     np.savez(file, box=box, **cut)
 
 
-def look(run, animal, t, merge, corner, to, px):
-    """W: the last row once more over the kept light, with the merge's in A outside E and the old fill's under E, mixed as light. `corner`: where the cut of place.npz begins in the upright merge. What is held stays held, so that no mend is laid over it."""
+def look(run, animal, t, merge, corner, to, word):
+    """`word` 2 or 4: W, K grown by so many px. `word` all or none, the two controls: E is 1, or 0, in all of A, and the final, or O, must come out. W: the last row once more over the kept light, with the merge's in A outside E and the old fill's under E, mixed as light. `corner`: where the cut of place.npz begins in the upright merge. What is held stays held, so that no mend is laid over it."""
     import checks
-    T, folder, out = sys.modules['bench.through'], to / f'mixed-{px}', to / f'W-{px}.npy'
+    T, folder, out = sys.modules['bench.through'], to / f'mixed-{word}', to / f'W-{word}.npy'
     assert not out.exists(), 'W is made once'
     p = checks.Place(animal, to / 'place.npz')
-    E = p.edge(px)[..., None] if px else np.ones((*p.H.shape, 1), np.float32)      # 0: nothing is laid, and W must be the final itself
+    checks.same_masks(p)
+    E = (np.full(p.H.shape, float(word == 'all'), np.float32) if word in ('all', 'none') else p.edge(int(word)))[..., None]
     folder.mkdir()
     for f in t._folder.iterdir():
         (shutil.copyfile if f.name == t._told['light'] else os.link)(f, folder / f.name)

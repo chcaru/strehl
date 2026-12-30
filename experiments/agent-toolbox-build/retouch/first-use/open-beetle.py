@@ -1,7 +1,7 @@
 """The black jewel beetle's final made again from its kept files, first unchanged and then without the third fill, a fibre. No fold, no render, no engine. For this photograph only.
 
     python -B open-beetle.py SCRATCH
-    python -B open-beetle.py SCRATCH look 2     W, for the tries, as open-scarab.py makes it. Not before the lines have the reader's word
+    python -B open-beetle.py SCRATCH look 2     W, as open-scarab.py makes it. Not run: the beetle has no candidate in this round
 
 `through` of the bench over the run that qf-mends2 kept: the last row of the finish alone. Line 0 first, against the final's TIFF. If a px differs, it ends there.
 Written: control.npy, open.npy, hole.npy, place.npz, told.json, as open-scarab.py writes them."""

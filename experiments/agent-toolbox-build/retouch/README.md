@@ -375,6 +375,36 @@ its own launcher, while the quiet flag stood that forbids all Python; the flag w
 which looks before each start, refused the job after them. And once it ran `git fetch`, though the network is
 closed to it. Nothing came of that. Texts are edited without Python since.
 
+## The first use on finished pictures
+
+The page is [pass-lines-b.md](pass-lines-b.md), its programs stand in `first-use/`. The final of each animal was
+made again from its kept files, 0 px off, and once more without the one fill that is asked about.
+
+### The black jewel beetle, stroke 3: the first entry of its next round
+
+It has no candidate in the first round, by the word of the reader (`reviews/lines-b-read.md`, at cf04a8a11). Every
+try would have drawn new skin over some 1,000 px, and the lines that were to judge new skin do not work at that
+place. The values are those of Gate 0 (MEASURED, `first-use/checks.py gate`, at 6ef543d2f), and none was loosened:
+
+| Line | What it gave |
+| --- | --- |
+| The light that the fill changed, outside A | 71 px, up to 8.4 px from the hole; 0 were asked |
+| 7, things of its own in K | the bar is 18 things and 536 px, and it lets the green stem through (10 things, 235 px) |
+| 7, beside K at clean places | a thing at 4 of 20; 2 were let |
+| 3, the ghost of the fibre in the final itself | .083; .05 was let |
+| 4, its own hidden blocks | 28 of 32 on the final, 26 of 33 on O: under four in five it does not know what it sees |
+| 9, a ring of 8 steps round K | 30.3, as the final itself, under a bar of 56.3: it sees nothing |
+| 10, the calm light laid on E | .41 between bars of .32 and 2.68: it passes, and should not |
+| 5, blocks that neither line names | 2 of 40, at 4457,3209 and 4507,3263 |
+
+Findings for whoever begins there, and not rules:
+
+- A must follow the square reach of the fill's own edge, 7 px to each side, and not a round one.
+- The whole thing is outlined by hand, its pale middle too, which K does not hold. The outline on the page is a
+  fair start, but it cuts the fibre's upper end, which only K holds.
+- The calm light, on which three lines stand, is spoilt by the glints round the place.
+- The small blue lights touch what stays covered.
+
 ## Open
 
 - The bones over 15 degrees (R11), and all that stands under *What no test asks*.
