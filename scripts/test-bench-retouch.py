@@ -1,4 +1,6 @@
 """`new_edges`, the judge of hard edges, and `retouch` with the body: parts that turn, are drawn or covered. On made skin and a made animal, with faults put in on purpose. No engine and no card. Run: python scripts/test-bench-retouch.py"""
+import hashlib
+import html
 import json
 import os
 from pathlib import Path
@@ -7,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+import zlib
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
@@ -17,7 +20,7 @@ import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench                                            # noqa: E402
-from bench import new_edges, retouch                    # noqa: E402
+from bench import history, new_edges, retouch                    # noqa: E402
 
 ED, JO, RT = (sys.modules['bench.' + n] for n in ('edges', 'joints', 'retouch'))
 
@@ -1256,6 +1259,106 @@ class SoftRims(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'another rule'):
             retouch(r.file, (300, 300, 7), out=self.to / 'no.tif', why='x')
         self.assertEqual(len(sure(two.file, (124, 200, 5), out=self.to / 'yes.tif', why='x').steps), 2)
+
+
+class CarriedMarks(unittest.TestCase):
+    """What a picture says of its light goes along into the mended file: in the file's own words, in .retouch.json, and in the record that marks_of reads."""
+    LAYERS = ['captured', 'chosen', 'toned', 'cut to black', 'mixed', 'moved', 'parted', 'added', 'drawn', 'not declared']      # every word of a layer
+    RUNS = ['EXPERIMENT', 'NOT CLEARED', 'NOT TIMED', 'REFUSED AS A DEFAULT', "NO CAMERA'S PICTURE"]      # every mark of a render, and one that is not on main yet
+    HANDED = ['a merge by a rule, bounds abababababab, a placebo 3 planes on', 'a merge with 2 places of a few planes each', 'for this photograph only', 'not timed', 'not cleared', 'a merge handed in']
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.to, cls.n, cls.a = Path(folder.name), 0, bits(animal()[0])
+
+    def first(self, end, words='a picture', record=''):
+        CarriedMarks.n += 1
+        file = self.to / f'first{self.n}{end}'
+        if end == '.png':
+            cv2.imwrite(str(file), self.a[..., ::-1])
+            raw = file.read_bytes()
+            for kind, body in ((b'iTXt', b'Description\0\0\0\0\0' + words.encode()), (b'gAMA', (45455).to_bytes(4, 'big'))):
+                raw = raw[:33] + len(body).to_bytes(4, 'big') + kind + body + zlib.crc32(kind + body).to_bytes(4, 'big') + raw[33:]
+            file.write_bytes(raw)
+        else:
+            tifffile.imwrite(file, self.a, photometric='rgb', metadata=None, description=words)
+        if record:
+            sha = hashlib.sha256(file.read_bytes()).hexdigest()
+            file.with_name(file.name + '.made.toml').write_text(record.replace('NAME', file.name).replace('SHA', sha), 'utf-8')
+        return file
+
+    def out(self, end):
+        CarriedMarks.n += 1
+        return self.to / f'out{self.n}{end}'
+
+    def words(self, file):
+        if file.suffix == '.png':
+            raw = file.read_bytes()
+            return html.unescape(raw[:raw.index(b'IDAT')].decode('utf-8', 'replace'))
+        with tifffile.TiffFile(file) as t:
+            return t.pages[0].tags['ImageDescription'].value
+
+    RECORD = (f'handed = {json.dumps(HANDED)}\npicture = "NAME"\npicture_sha256 = "SHA"\nlayers = {json.dumps(LAYERS)}\nmarks = {json.dumps(RUNS)}\nowed = ["look at the claws"]\nlayers_left_out = ["glow"]\n'
+              '\n[[switch]]\nname = "STREHL_SOMETHING"\npicture = "of the table"\nmarks = ["A SWITCH OF ITS OWN"]\n')
+
+    def test_a_marked_picture_keeps_each_of_its_marks(self):
+        ask = history.marks_of
+        every = {*self.LAYERS, *self.RUNS, *self.HANDED, 'A SWITCH OF ITS OWN'}
+        for end in ('.tiff', '.png'):
+            for words in ('a picture, drawn by nobody', 'a picture\nMarked by Strehl: toned, mixed'):
+                with self.subTest(end=end, words=words):
+                    file = self.first(end, words, self.RECORD)
+                    was = ask(file)
+                    self.assertEqual(set(was), every)
+                    one = retouch(file, (360, 260, 7), out=self.out(end), why='a crumb')
+                    two = retouch(one, (360, 300, 7), out=self.out(end), why='one more')
+                    back = two.without(1, out=self.out(end))
+                    for r in (one, two, back):
+                        new, note = Path(r.file), json.loads(Path(r.record).read_text('utf-8'))
+                        said = ask(new)
+                        self.assertEqual((list(said), said.owed, said.not_in_hdr), (list(was), was.owed, was.not_in_hdr))
+                        self.assertEqual(note['first']['marks'], list(was))
+                        self.assertEqual(note['first']['owed'], was.owed)
+                        self.assertIn(words.split('\n')[0], self.words(new))
+                        self.assertEqual([m for m in every if m not in ' '.join(self.words(new).split('Marked by Strehl: ')[1:])], [])
+                        self.assertTrue(any('drawn' in w and Path(r.record).name in w for w in said.unknown), said.unknown)      # its own px are no mark of the first picture, and are not hushed up
+                        self.assertIn('It carries', repr(r))
+                        self.assertIn('picture = "of the table"', new.with_name(new.name + '.made.toml').read_text('utf-8'))
+
+    def test_an_unmarked_picture_gains_no_mark(self):
+        ask = history.marks_of
+        for end in ('.tiff', '.png'):
+            for record in ('', 'picture = "NAME"\npicture_sha256 = "SHA"\n'):
+                with self.subTest(end=end, record=record):
+                    file = self.first(end, record=record)
+                    r = retouch(file, (360, 260, 7), out=self.out(end), why='a crumb')
+                    self.assertEqual(list(ask(Path(r.file))), [])
+                    self.assertEqual(json.loads(Path(r.record).read_text('utf-8'))['first']['marks'], [])
+                    self.assertNotIn('Marked by', self.words(Path(r.file)))
+                    self.assertEqual(Path(r.file + '.made.toml').is_file(), bool(record))
+                    self.assertNotIn('It carries', repr(r))
+                    self.assertEqual(any('no record' in w for w in ask(Path(r.file)).unknown), not record)
+
+    def test_a_record_of_other_pixels_is_not_made_true(self):
+        """The record beside the first picture is of another picture, or cannot be read. Then nobody knows its marks, and the mended file says that too, and does not get a record that fits."""
+        ask = history.marks_of
+        for record in ('layers = ["toned"]\npicture_sha256 = "0"\n', 'layers = [\n'):
+            r = retouch(self.first('.tiff', record=record), (360, 260, 7), out=self.out('.tiff'), why='a crumb')
+            said = ask(Path(r.file))
+            self.assertEqual(list(said), ['NOT CLEARED'])
+            self.assertIn('what was done to its light', ' '.join(said.owed))
+
+    def test_a_png_keeps_what_it_says_of_its_colours(self):
+        r = retouch(self.first('.png'), (360, 260, 7), out=self.out('.png'), why='a crumb')
+        self.assertIn(b'gAMA', Path(r.file).read_bytes()[:400])
+
+    def test_a_record_that_lies_there_already_is_not_written_over(self):
+        out = self.out('.tiff')
+        out.with_name(out.name + '.made.toml').write_text('x', 'utf-8')
+        with self.assertRaises(FileExistsError):
+            retouch(self.first('.tiff'), (360, 260, 7), out=out, why='a crumb')
 
 
 if __name__ == '__main__':

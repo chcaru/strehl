@@ -287,7 +287,16 @@ def marks_of(what):
 
 
 def _marks_beside(file):
-    """The same of a finished file."""
+    """The same of a finished file. What a retouch laid is no mark of the picture that it began with; it is said among what nobody says, so that no answer hushes it up."""
+    from . import photograph as ph
+    said, note = _record_beside(file), file.with_name(file.stem + '.retouch.json')
+    its = ph.read(note, {}) if note.is_file() else {}
+    if its.get('px') and its.get('sha256') == ph.fingerprint(file):
+        said.unknown.append(f'whether what was retouched counts as a mark: {", ".join(f"{n} px {word}" for word, n in its["px"].items())}, named in {note.name}')
+    return said
+
+
+def _record_beside(file):
     import hashlib
     import tomllib
     from .develop import run_marks

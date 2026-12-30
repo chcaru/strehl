@@ -76,6 +76,12 @@ M = [
  ('given ground is told', "        if step['by'] == 'given':\n", "        if False:\n", ['test_given_light_that_is_ground_is_told']),
  ('the older rule', " and not (note.get('rule') == 'arcs 1' and all(", " and not (False and all(", ['test_the_older_rule_is_taken_where_it_drew_the_same']),
  ('the older rule, lent light', "all(s['kind'] == 'cover' or s['by'] == 'itself' for s in note['steps'])", "True", ['test_the_older_rule_is_taken_where_it_drew_the_same']),
+ ('marks, the record', "            _say_record(base['path'], part, was)\n", "", ['test_a_marked_picture_keeps_each_of_its_marks', 'test_a_record_of_other_pixels_is_not_made_true']),
+ ('marks, the file\'s words', "            _say_words(base['path'], part, a, was, tiff)\n", "", ['test_a_marked_picture_keeps_each_of_its_marks', 'test_a_png_keeps_what_it_says_of_its_colours']),
+ ('marks, a record that does not fit', "    if was.unknown:\n", "    if False:\n", ['test_a_record_of_other_pixels_is_not_made_true']),
+ ('marks, a table of its own', "maxsplit=1, flags=re.M)", "maxsplit=0, flags=0) if False else (old.read_text('utf-8-sig'), '', '')", ['test_a_marked_picture_keeps_each_of_its_marks']),
+ ('marks, a word in a sentence', "return [m for m in marks if m not in said]", "return [m for m in marks if m not in words]", ['test_a_marked_picture_keeps_each_of_its_marks']),
+ ('marks, a record is there', ", out.with_name(out.name + '.made.toml')):", "):", ['test_a_record_that_lies_there_already_is_not_written_over']),
  ('a pattern is measured', "bool(said['kind'] == 'skin' and band.std() > PATTERN)", "False", ['test_a_pattern_is_seen_without_being_told']),
  ('a ground of its own', "if (mid == 0).all() and not v[bare].any():", "if True:", ['test_a_ground_that_is_not_black_is_laid_again_with_its_own_grain']),
  *[(name, a, b, ['test_words_that_mean_nothing_are_refused']) for name, a, b in (
@@ -93,7 +99,7 @@ def run(text, tests):
     T.retouch = T.bench.retouch = ns['retouch']
     out = io.StringIO()
     with contextlib.redirect_stdout(io.StringIO()):
-        r = unittest.TextTestRunner(out).run(unittest.TestSuite((T.Moves if hasattr(T.Moves, t) else T.SoftRims)(t) for t in tests))
+        r = unittest.TextTestRunner(out).run(unittest.TestSuite(next(c for c in (T.Moves, T.SoftRims, T.CarriedMarks) if hasattr(c, t))(t) for t in tests))
     return r, [e[1].strip().splitlines()[-1][:170] for e in r.failures + r.errors]
 for name, a, b, tests in M:
     assert good.count(a) == 1, (name, good.count(a))

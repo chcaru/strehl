@@ -1,11 +1,15 @@
 """Straighten, complete or cover a part of a finished picture, mark what was moved and what was drawn, and take any step out again."""
+import html
 import json
 import os
 import pathlib
+import re
 from typing import NamedTuple
+import zlib
 
 import cv2
 import numpy as np
+import tifffile
 
 from . import closed
 from . import joints as J
@@ -14,6 +18,7 @@ from .cover import FAR, ROUND, STRANGE, UNLIKE, Covering
 from .crumbs import Crumb
 from .edges import Unjudged, new_edges
 from .help import call
+from .history import marks_of
 from .outline import disc
 
 MARKS = ('captured', 'chosen', 'moved', 'drawn', 'drawn over pattern', 'ground')       # as the picture of the marks counts them
@@ -24,6 +29,8 @@ NEW = .27                       # how far a patch's own detail may stand off the
 NOISE = 12.                     # steps of 255: a frame whose px differ by more than this is skin, and no ground with its grain
 SQUEEZE = 45                    # degrees that a joint bends more, from which on the skin on its inner side is squeezed so much that it is told
 KEEPS = 1.                      # px: so far a typed bone may miss its length and still keep it
+MARKED = 'Marked by Strehl: '   # as an export heads the marks in a file's own words
+SAID = b'iCCP', b'sRGB', b'gAMA', b'cHRM', b'cICP', b'tEXt', b'iTXt', b'zTXt', b'eXIf', b'pHYs', b'tIME'      # what a PNG says of itself, beside its px
 
 
 class By(NamedTuple):
@@ -80,8 +87,8 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
     """Turns, completes or covers a part of a finished picture, and marks what was drawn.
 
     When: A leg lies crooked. A foot is torn off, and the other side still has its own. A fibre runs over the band. It may be mended, if it is told what was drawn.
-    Changes: nothing of the picture that you give. It writes a new one, and beside it <name>.retouch.json and .npz, the steps, and <name>.marks.png, what each px is. Never over an old file, beside a
-        master, into a capture, or into what Strehl's desktop keeps. Delete the four files if you do not want them: nothing else knows of them. It never asks. `.without(step, out=...)` writes the picture without one step.
+    Changes: nothing of the picture that you give. It writes a new one, and beside it <name>.retouch.json and .npz, the steps, and <name>.marks.png, what each px is. What the first picture says of its light, in its own words and in a record beside it, goes along. Never over an old file, beside a
+        master, into a capture, or into what Strehl's desktop keeps. Delete them all if you do not want them: nothing else knows of them. It never asks. `.without(step, out=...)` writes the picture without one step.
     Group: Beside the calls
     Asked as: a crumb, crumbs in a pit, missing leg, broken, torn, foot, complete, repair, straighten, crooked, pose, bend a leg, turn a joint, symmetry, symmetrical, mirror a leg, a hair drawn, finish a claw,
         move a part, lay one leg over another, take a step out again, what was laid
@@ -701,11 +708,14 @@ class Retouched:
         self.marks[~differs] = 0
         self.shares = {w_: int((self.marks == k).sum()) for k, w_ in enumerate(MARKS) if k and (self.marks == k).any()}
         tiff = out.suffix.lower() != '.png'
+        was = marks_of(base['path'])                                            # what the first picture says of its light goes along
         with closed.new(out) as part:
             part = pathlib.Path(part)
             Covering._write(base['path'], part, a, tiff)
+            _say_words(base['path'], part, a, was, tiff)
             if (np.asarray(Covering._read(part, tiff)) != a).any():
                 raise RuntimeError('the file does not hold what was made, so nothing was written')
+            _say_record(base['path'], part, was)
             sha = ph.fingerprint(part)
             cv2.imencode('.png', self.marks)[1].tofile(part.with_name(out.stem + '.marks.png'))
             arrays = {}
@@ -713,7 +723,8 @@ class Retouched:
             with open(part.with_name(out.stem + '.retouch.npz'), 'wb') as f:
                 np.savez_compressed(f, **arrays)
             part.with_name(out.stem + '.retouch.json').write_text(json.dumps(dict(
-                file=out.name, sha256=sha, first=dict(file=_seen_from(base['path'], out.parent), sha256=base['sha256']), rule=RULE, px=self.shares, steps=said), indent=1), 'utf-8')
+                file=out.name, sha256=sha, first=dict(file=_seen_from(base['path'], out.parent), sha256=base['sha256'], marks=list(was), owed=was.owed, unknown=was.unknown), rule=RULE, px=self.shares, steps=said), indent=1), 'utf-8')
+        self.carried = was
         self.file, self.record = str(out), str(out.with_name(out.stem + '.retouch.json'))
 
     # ---- asked afterwards
@@ -782,6 +793,8 @@ class Retouched:
     def __repr__(self):
         W, H = self._size
         out = [f'{pathlib.Path(self.file).name}: {len(self.steps)} step{"s" * (len(self.steps) != 1)}; ' + (', '.join(f'{n} px {w} ({100 * n / W / H:.2f} %)' for w, n in self.shares.items()) or 'nothing differs from the first picture')]
+        if self.carried:
+            out.append(f'  It carries what the first picture says of its light: {", ".join(self.carried)}' + (f'; owes {len(self.carried.owed)}' if self.carried.owed else ''))
         for s, ask in zip(self.steps, self._asked):
             told = f'  {s["n"]}. {s["name"]}: {s["mark"]}' + (f', {s["from"]}' if s.get('from') else '') + f'. {s["why"]}'
             for more in s.get('told', []):
@@ -1161,10 +1174,64 @@ def _target(base, out):
     closed.refuse(out)
     if out.parent.is_dir() and any(p.suffix.lower() in ('.tif', '.tiff') and ph.is_master(p) for p in out.parent.iterdir()):
         raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
-    for p in (out, *(out.with_name(out.stem + e) for e in ('.retouch.json', '.retouch.npz', '.marks.png'))):
+    for p in (out, *(out.with_name(out.stem + e) for e in ('.retouch.json', '.retouch.npz', '.marks.png')), out.with_name(out.name + '.made.toml')):
         if p.exists():
             raise FileExistsError(f'{p} is there already. Name a new file')
     return out
+
+
+def _say_words(first, part, a, was, tiff):
+    """The new file says of itself what the first one said, and each mark that only stood in the record beside that one."""
+    if tiff:                                                                    # its tags are the first one's, to the byte
+        with tifffile.TiffFile(part) as t:
+            its = t.pages[0].tags
+            words, icc = (its[k].value if k in its else None for k in ('ImageDescription', 34675))
+        if missing := _missing(was, words or ''):
+            words = '\n'.join(filter(None, [words, MARKED + ', '.join(missing)]))
+            if its.get('ImageDescription') is None:                              # a file that says nothing has no place for words, so it is written afresh
+                tifffile.imwrite(part, a, photometric='rgb', iccprofile=icc, description=words.encode(), metadata=None, rowsperstrip=64)
+            else:
+                with tifffile.TiffFile(part, mode='r+') as t:
+                    t.pages[0].tags['ImageDescription'].overwrite(words.encode())
+        return
+    raw, new = first.read_bytes(), part.read_bytes()
+    there = [kind for kind, _ in _chunks(new)]
+    kept = [c for kind, c in _chunks(raw) if kind in SAID and kind not in there]
+    words = html.unescape(b''.join(c for kind, c in _chunks(raw) if kind in (b'tEXt', b'iTXt')).decode('utf-8', 'replace'))
+    if missing := _missing(was, words):
+        body = b'iTXtDescription\0\0\0\0\0' + (MARKED + ', '.join(missing)).encode()
+        kept.append((len(body) - 4).to_bytes(4, 'big') + body + zlib.crc32(body).to_bytes(4, 'big'))
+    part.write_bytes(new[:33] + b''.join(kept) + new[33:])                      # after the header, whose length is fixed
+
+
+def _missing(marks, words):
+    """The marks that no line headed MARKED names. The word 'drawn' in a sentence of the file is no mark."""
+    said = '\n'.join(piece.split('\n')[0] for piece in words.split(MARKED)[1:])
+    return [m for m in marks if m not in said]
+
+
+def _chunks(raw):
+    """(kind, the whole chunk) of each piece of a PNG."""
+    at, out = 8, []
+    while at + 12 <= len(raw):
+        n = int.from_bytes(raw[at:at + 4], 'big') + 12
+        out.append((raw[at + 4:at + 8], raw[at:at + n]))
+        at += n
+    return out
+
+
+def _say_record(first, part, was):
+    """The record beside the first picture goes along, line for line, and names the new file and its pixels. One that is not of the first picture's pixels, or cannot be read, is not made to fit: then the new record says that nobody knows."""
+    old, new = (p.with_name(p.name + '.made.toml') for p in (first, part))
+    if not old.is_file():
+        return
+    its = {'picture': json.dumps(part.name), 'picture_sha256': f'"{closed.sha(part)}"'}
+    if was.unknown:
+        text = ''.join(f'{k} = {json.dumps(v)}\n' for k, v in dict(marks=list(was), owed=[*was.owed, *was.unknown]).items())
+    else:
+        top, table, rest = re.split(r'(^\[|\Z)', old.read_text('utf-8-sig'), maxsplit=1, flags=re.M)     # a table may have a picture of its own
+        text = re.sub(r'^picture(_sha256)? *=.*\n?', '', top, flags=re.M) + table + rest
+    new.write_text(''.join(f'{k} = {v}\n' for k, v in its.items()) + text, 'utf-8')        # in front: what Strehl wrote may end in a table
 
 
 def _seen_from(path, folder):

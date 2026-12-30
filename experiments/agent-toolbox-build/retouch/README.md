@@ -447,6 +447,35 @@ gone under the rim, it names 3 in the file of S1 and 2 in the picture made by th
 and one that is wrongly lost look the same to it. So no: a judge of edges cannot be made to see this. What sees it is
 the formula, px for px, and the tests ask that. (MEASURED, `first-use/where-it-missed.py`)
 
+### The mend: a mended file keeps the marks of its picture
+
+Found by the review of a stack from arrays: a retouched file did not say what its picture had said of its light, and `marks_of`
+answered that no record lies beside it. That was so for every mark, a camera's picture too.
+
+**The marks that exist today** (VERIFIED, by reading `history-place.rs`, `develop.py`, `rule.py`, `near.py` and `through.py`):
+
+| Kind | The words | Where they stand |
+| --- | --- | --- |
+| Of a layer | captured, chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared | `layers` in the record beside the file; an export of Strehl's says them in the file's own words too |
+| Of a render | EXPERIMENT, NOT CLEARED, NOT TIMED, REFUSED AS A DEFAULT; the capitals of a switch's own | `marks`, and in each `[[switch]]` |
+| Of light that was handed in | a merge by a rule, with its number and its placebo; a merge with places of a few planes each; a merge handed in; what a bare shot or merge lacks; for this photograph only, not timed, not cleared | `handed` |
+| What is still owed, and which layers were left out | sentences and names | `owed`, `layers_left_out`, `layers_only_in_sdr` |
+
+The mark of a stack from arrays, that it is no camera's, comes with that lane and stands in `marks`.
+
+**Each is carried** (MEASURED, `test-bench-retouch.py CarriedMarks`), and by its record and not by a list, so a mark that is invented later goes
+along too. The record beside the first picture is taken over line for line and names the new file and its pixels. The words in the file stay
+to the byte, and a mark that stood in the record alone is added there, after *Marked by Strehl:*. `.retouch.json` names them under
+`first`, and the answer of the call says what it carries. A second step and `.without` keep them.
+
+- An unmarked picture gains no mark, and one without a record gets none.
+- A record that is not of the first picture's pixels, or does not read, is not made to fit. The mended file then says NOT CLEARED, and why.
+- What `retouch` itself laid is no mark of the first picture. But a list that says *toned* and is silent about a drawn foot would mislead,
+  so `marks_of` tells those px in its line of what nobody says, with the name of the record. Whether they should be marks of their own is
+  not decided here.
+- A PNG lost its colour profile and all that it said of itself. Those pieces go along now.
+- `cover` writes its files in the same way and loses the marks too (by reading, not mended here).
+
 ### The black jewel beetle, stroke 3: the first entry of its next round
 
 It has no candidate in the first round, by the word of the reader (`reviews/lines-b-read.md`, at cf04a8a11). Every
