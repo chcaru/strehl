@@ -654,6 +654,8 @@ class Retouched:
     @classmethod
     def _again(cls, base, asked, out):
         """The picture made once more from the first one and what is left of the steps."""
+        if not base['path'].is_file() or ph.fingerprint(base['path']) != base['sha256']:
+            raise FileNotFoundError(f'the first picture, {base["path"].name}, is gone or was changed since. Without it no step can be taken out. Nothing was written')
         self = cls.__new__(cls)
         self._write(base, _read(base), asked, out, None, False)
         return self
@@ -1063,7 +1065,7 @@ def _made(ask, steps, size):
             to = J.posed(here, to, ask['strength'], True)
         pieces = [_piece((got, m[1]), p, to, mirror=ask['by'] == 'twin', took=way)]
     under = above if ask['under'] is None else tops(ask['under'], place)
-    return out | dict(by=ask['by'], mark=ask['mark'], names=names, clear=clear, pieces=pieces, giver=ask['giver'], under=under, others=[u for u in others if not u[2]], stays=[u[:2] for u in others], told=told, **{'from': said})
+    return out | dict(by=ask['by'], mark=ask['mark'], names=names, clear=clear, pieces=pieces, giver=ask['giver'], under=under, others=[u for u in others if not u[2]], stays=[u[:2] for u in others or above], told=told, **{'from': said})
 
 
 def _piece(m, p, q, bone=None, mirror=False, took=None):

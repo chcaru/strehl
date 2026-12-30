@@ -53,6 +53,32 @@ M = [
  ('cut ends', "    return [e for e in made if beside(e.box)]", "    return []", ['test_a_cut_end_in_the_open_is_named']),
  ('cut ends, all', "    return [e for e in made if beside(e.box)]", "    return made", ['test_a_cut_end_in_the_open_is_named']),
  ('proof', "after[r.marks == 0])", "after[r.marks >= 0])", ['test_what_is_drawn_stays_inside_its_mask_and_the_page_says_how_to_prove_it']),
+ # what the review found that no test held, and a second door
+ ('gate, each edge', "if some := [e for e in made if not any(at(e, p) for p in places)]:", "if some := [e for e in made if not places]:", ['test_each_made_edge_must_be_named']),
+ ('first picture, without', "        if not base['path'].is_file() or ph.fingerprint(base['path']) != base['sha256']:", "        if False:", ['test_a_first_picture_that_changed_is_refused_at_every_door']),
+ ('first picture, a step more', "if not first.is_file() or ph.fingerprint(first) != note['first']['sha256']:", "if False:", ['test_a_first_picture_that_changed_is_refused_at_every_door']),
+ ('changed by a hand', "if not note or note.get('sha256') != sha:", "if not note:", ['test_a_file_that_a_hand_changed_is_a_first_picture']),
+ ('read again', "if (np.asarray(Covering._read(part, tiff)) != a).any():", "if False:", ['test_nothing_is_written_over_and_what_was_written_is_read_again']),
+ ('a master itself', "if _kind(path) and ph.is_master(path):", "if False:", ['test_nothing_is_written_over_and_what_was_written_is_read_again']),
+ ('another rule', "if note.get('rule') != RULE:", "if False:", ['test_steps_of_another_rule_are_refused']),
+ ('masks go through steps', "big[at[1] - t:", "return m, at\n        big[at[1] - t:", ['test_a_fault_is_covered_where_an_earlier_step_took_it']),
+ ('the shot goes along', "    out = np.array(shot[c])\n", "    return here\n", ['test_the_shot_goes_along_with_the_light']),
+ ('earlier steps move the shot', "shot = _along(s, shot, (0, 0))", "pass", ['test_the_shot_goes_along_with_the_light']),
+ ('marks that came back', "self.marks[~differs] = 0", "pass", ['test_px_that_came_back_carry_no_mark']),
+ ('wholly hidden', "if not got.any() and not k:", "if False:", ['test_what_lies_wholly_under_another_part_has_no_light']),
+ ('a hidden lender', "        if not got.any():\n            raise ValueError(f'{lender[\"name\"]!r}", "        if False:\n            raise ValueError(f'{lender[\"name\"]!r}", ['test_what_lies_wholly_under_another_part_has_no_light']),
+ ('a lender brings its own', "got, way = _took(*m, ups, p)", "got, way = m[0], None", ['test_a_lender_brings_nothing_of_what_lies_on_it']),
+ ('under=, no body', "if not others and ask['under']:", "if False:", ['test_an_upper_part_of_no_body_keeps_its_skin']),
+ ('under=, no body, ends where it is named', "for u in others or above]", "for u in others]", ['test_an_upper_part_of_no_body_keeps_its_skin']),
+ ('light=place', "if step['light'] == 'place':", "if False:", ['test_light_place_brings_the_part_to_the_light_that_stands_there']),
+ ('a pattern is measured', "bool(said['kind'] == 'skin' and band.std() > PATTERN)", "False", ['test_a_pattern_is_seen_without_being_told']),
+ ('a ground of its own', "if (mid == 0).all() and not v[bare].any():", "if True:", ['test_a_ground_that_is_not_black_is_laid_again_with_its_own_grain']),
+ *[(name, a, b, ['test_words_that_mean_nothing_are_refused']) for name, a, b in (
+     ('another size, part', "if part.S is not None and tuple(part.S.size) != (W, H):", "if False:"), ('another size, shot', "if a.shape[1::-1] != size:", "if False:"),
+     ('three colours', "if by.light.ndim != 3 or by.light.shape[2] != 3:", "if False:"), ('strength', "if not 0 < strength <= 1:", "if False:"),
+     ('as many joints', "if len(lender.joints) != len(joints if joints is not None else where.joints):", "if False:"), ('a lender without joints', "if getattr(lender, 'joints', None) is None:", "if False:"),
+     ('one colour', "if a.dtype not in (np.uint8, np.uint16) or a.ndim != 3:", "if False:"), ('who', "    if not str(who).strip():", "    if False:"), ('another mark', "if mark not in ('drawn', 'chosen'):", "if False:"),
+     ('no part there', "raise LookupError(f'no part {part!r} lies at ({x}, {y}) by any step')", "pass"))],
 ]
 def run(text, tests):
     # the module is run anew in place, and the call registry keeps its page
