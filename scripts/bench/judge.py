@@ -642,6 +642,7 @@ class Counts:
 
     def __init__(self, key, answers, by, before=None):
         self.before = before
+        self.origin = key.get('origin', [])
         self.names, self.by, self.late, self.held = key['names'], by, bool(key.get('opened')), key.get('held', '')
         self.covered, self.where = key.get('covered', 1.), key.get('where', '')
         self.whom = 'part named' if key.get('animal') == NAMED else 'animal'    # a mask may name a part, and nobody knows whether it does
@@ -688,6 +689,7 @@ class Counts:
     def __repr__(self):
         old, new = self.names
         out = ['LATE: the key of this deck was open before its answers were filed. No reader was blind, and no count here is one.'] * self.late
+        out += [f'What is called a single shot here is none: {m}.' for m in self.origin]
         if not self.passed:
             return '\n'.join([*out, f'REFUSED, no counts: {self.by} failed the hidden checks. {self._checked()}. Whoever misses these misses '
                               'the real differences too, or sees some that are not there. Let somebody else read a new deck.'])
@@ -1267,6 +1269,7 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         if windows and not merges and pair.base is None:
             raise ValueError('single shots go through the settings of the finished picture, and of a bare file nobody knows them: name the picture '
                              'that develop gave, like=develop(S, settings). Without shots= the places are judged by form')
+        pair.origin = sorted({m for w in windows for m in w.about.get('not_a_cameras', {}).get('marks', [])[:1]})
         parts = _deck(pair, windows, picked, seen, animal, many, checks, size, np.random.default_rng(secret), room, merges)
         return _write(file, parts, secret, mb)
     finally:
@@ -1468,6 +1471,7 @@ def _write(file, parts, secret, mb):
             rows.append({'n': q.get('n')} | row | ({'of': q['twice']['n']} if 'twice' in q else {}))
         key = {'names': pair.names, 'lot': str(secret), 'size': list(pair.size), 'rows': rows, 'numbers': figures, 'held': pair.held, 'where': pair.where, 'one light': pair.one_light, 'said': pair.said,
                'of': pair.of, 'animal': how, 'covered': round(float((_on(mask, *good.shape) & good).sum() / max(_on(mask, *good.shape).sum(), 1)), 3) if pair.knows else None}
+        key |= {'origin': pair.origin} if pair.origin else {}                     # its "single shots" are no camera's
         _put_key(made / 'key.sealed', mark, key, cuts)
         (made / 'deck.json').write_text(json.dumps({'kind': 'deck', 'form': 2, 'cards': len(cards), 'mark': mark, 'asks before': True}), 'utf-8')
         os.rename(made, file)

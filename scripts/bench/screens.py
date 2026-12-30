@@ -10,7 +10,7 @@ A call that stands in no list is still shown, by its name, at the end: so a new 
 
 # What people want, and the calls for it. Without a hint where the line itself says it.
 TASKS = (
-    ('Begin', (('stacks', 'which photographs there are'), ('stack', "open one; author='...' signs"), ('made_stack', 'practise'))),
+    ('Begin', (('stacks', 'which photographs there are'), ('stack', "open one; author='...' signs"), ('made_stack', 'practise'), ('stack_from', 'from arrays'))),
     ('Which render is this', (('renders', 'all masters'), ('first_look', 'is a new one sound'), ('lies_on', 'two the same, or shifted'))),
     ('See it', (('look', 'a place or the whole, versions side by side'), ('sheet', 'many places in rows, for a phone'))),
     ('Open one place of a stack', (('window', 'every shot there'), ('windows', 'those already kept'), ('refused', 'what went wrong on the way'))),
@@ -34,7 +34,7 @@ TASKS = (
 )
 
 SHORT = {                                       # at most forty letters
-    'stack': "open a photograph (author='...' signs)", 'stacks': 'which photographs there are', 'made_stack': 'a small made beetle to practise on',
+    'stack': "open a photograph (author='...' signs)", 'stacks': 'which photographs there are', 'made_stack': 'a small made beetle to practise on', 'stack_from': 'a stack of arrays of your own',
     'renders': 'every master, and which to begin with', 'first_look': 'is a new render sound, what made it', 'lies_on': 'are two masters the same merge, shifted',
     'look': 'a place or the whole, versions beside', 'sheet': 'many places in rows, for a phone', 'window': 'every shot of one place',
     'windows': 'the places that are already opened', 'sharpest': 'the one sharpest shot of a place',

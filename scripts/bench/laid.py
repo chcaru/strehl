@@ -7,7 +7,7 @@ from typing import NamedTuple
 import numpy as np
 
 from . import draw, faces, scale
-from . import marks as mk
+from . import arrays, marks as mk
 from . import photograph as ph
 
 AIR = 1.5                                           # mm between a word and its line
@@ -119,6 +119,8 @@ class Source:
                 f'{of["name"]!r}, which stays as it was kept' if of['of'] == 'kept' else f'the file {p.path.name}' + (
                     '' if self.master else ', taken for the whole picture because it has its size' if p.frame else
                     ", and nobody knows its frame: its places are its own x, y, and not the master's")
+        origin = arrays.of_files([of['path']]) if of['of'] == 'file' else S.marks
+        self.said += f' ({", ".join(origin)})' * bool(origin)               # no camera's picture is called one wherever it is laid
         self.high, self.wide = self.a.shape[:2]
         self._cut = None
 

@@ -22,7 +22,7 @@ RIM = 48                        # pixels read round the place, for the blurs and
 
 
 @call
-def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
+def lost(where, at, *, size=None, most=20, plane=None, shots=None, stack=None, master=None, map=None, switches=None, turn=None,
          program=None):
     """Lays the sharpest shot beside the master, or names all places that lost detail.
 
@@ -45,7 +45,7 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
             plane with the most fine detail, which beside something bright may be the blurred rim of a glint: go through
             w.planes, or along(...), find the plane that shows the skin, and name it. A blurred plane that you name
             reads IN THE SHOTS ONLY as well: that a plane is the sharp one, your eye must say.
-        shots (yes or no): False asks the window alone, where the shots are not at hand: its placed planes
+        shots (yes or no): yes without it, and no for a stack from arrays, which has none. False asks the window alone, where the shots are not at hand: its placed planes
             stand in for them, and no engine runs. It takes at, size, plane= and master= only.
         stack (a folder): the shots, for a window that was opened by its folder.
         master (a float TIFF as it lies on disk): needed for a folder. With a window it takes the
@@ -114,7 +114,7 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
                 f' and takes no {", ".join(n + "=" for n in named)}' if named else ''))
         if most is not None and (isinstance(most, bool) or not isinstance(most, (int, np.integer)) or most < 1):
             raise ValueError(f'most={most!r} is how many places are named, from 1 on, or None for all')
-        if not shots:
+        if shots is not None and not shots:
             raise ValueError('at=\'grid\' reads the placed planes and never the shots: leave shots= out')
         from .grid import CELL, Grid
         cell = CELL if size is None else int(size)
@@ -128,6 +128,8 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
     size = 200 if size is None else size
     if w is None and (master is None or map is None):
         raise ValueError('lost needs master= and map= for a folder, or a window: window(stack, at=...)')
+    if shots is None:
+        shots = not (w is not None and getattr(w, 'marks', ()) and stack is None)
     if not shots:
         named = [n for n, v in dict(stack=stack, map=map, switches=switches, turn=turn, program=program).items()
                  if v is not None]
@@ -135,6 +137,8 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
             raise ValueError('shots=False asks an opened window and nothing else'
                              + (', not a folder' if w is None else f': leave out {", ".join(n + "=" for n in named)}'))
     else:
+        if w is not None and getattr(w, 'marks', ()):
+            raise ValueError(f'this stack has no shots: {w.marks[0]}. Leave shots= and stack= out, and its planes are asked')
         stack = pathlib.Path(stack or (w.stack if w else where) or 'none given')
         if not stack.is_dir():
             raise FileNotFoundError(f'{stack}: name the folder of the shots, stack=...'

@@ -619,6 +619,22 @@ what can I open
 the names of the stacks on this computer
 which beetles have been shot
 
+[stack_from]
+no camera made these planes, can they be merged all the same
+my simulation hands out numpy arrays and no RAW files
+turn a list of numpy planes into a stack
+a rendered insect with known depth, run it through the merge
+the slices come out of a microscope as TIFFs
+another program has aligned and decoded the frames already
+run synthetic planes through the engine
+a stack out of a generator, one plane at a time
+stack the depth of field passes I rendered in Blender
+drawn planes where I know which one is sharp where
+merge float images that hold linear light
+there is no RAW file, only arrays
+how does the merge treat a texture that I made up
+build a stack in memory and fold it
+
 [stack]
 open my beetle
 load the photograph from yesterday

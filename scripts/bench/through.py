@@ -155,6 +155,7 @@ class Through:
             size = tuple(w._size[::-1] if w.turn % 2 else w._size)
             if size != tuple(self.S.size):
                 raise ValueError(f'the window is of a picture of {size}, and this photograph is {tuple(self.S.size)}')
+            marks += getattr(w, 'marks', ())
             for known in (light, inside):                                       # two places of one size have one shape
                 _same_place(w, known)
             if isinstance(light, (int, np.integer)):
