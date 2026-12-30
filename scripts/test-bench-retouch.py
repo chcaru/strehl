@@ -1159,28 +1159,103 @@ class Moves(unittest.TestCase):
 
 
 class SoftRims(unittest.TestCase):
-    """Light from elsewhere, laid over skin that fills the frame, by a mask whose rim is soft."""
+    """Light from elsewhere comes over the old picture by its mask, px for px. Found on a finished picture on 2026-12-29: under a soft rim smooth skin stood in the place of the old picture, and small lights fell to seven tenths."""
 
-    @unittest.expectedFailure
-    def test_under_a_soft_rim_the_old_picture_stays(self):
-        """Found on a finished picture on 2026-12-29: under the rim smooth skin stood in the place of the old picture, so small lights fell to seven tenths. Half of the light laid must leave half of what was there."""
-        with tempfile.TemporaryDirectory() as folder:
-            file, far, m = (Path(folder) / n for n in ('old.tif', 'far.tif', 'm'))
-            old, light = bits(skin(400, 400)), bits(skin(400, 400, seed=5))
-            tifffile.imwrite(file, old)
-            tifffile.imwrite(far, light)
-            y, x = np.mgrid[:400, :400]
-            m = np.float32(np.clip(np.ceil(31 - np.hypot(x - 200, y - 200)) / 4, 0, 1))      # a quarter, a half, three quarters, all
-            part = lambda f: bench.field(f, 'a spot', m, joints=[(200, 200), (210, 200)])      # noqa: E731
-            want = old * (1 - m[..., None].astype(float)) + light * m[..., None].astype(float)
-            most = {}
-            for name, by in (('given', retouch.given(light, 'the test', at=(0, 0))), ('other', retouch.other(far, part(far), animal='a second one'))):
-                got = tifffile.imread(retouch(file, part(file), by=by, out=Path(folder) / f'{name}.tif', why='the test', sharp=file).file)
-                off = np.abs(got - want).max(-1) / 257
-                self.assertLessEqual(off[m == 1].max(), .01, name)
-                most[name] = round(float(off[(m > 0) & (m < 1)].max()), 1)
-            print('most steps off under the rim:', most)
-            self.assertLessEqual(max(most.values()), .01)
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.to, cls.n = Path(folder.name), 0
+        y, x = np.mgrid[:400, :400]
+        cls.far = np.hypot(x - 200, y - 200)
+        hard = np.float32(cls.far <= 30)
+        cls.rims = dict(quarters=np.float32(np.clip(np.ceil(31 - cls.far) / 4, 0, 1)), blur=cv2.GaussianBlur(hard, (0, 0), 1.5), hard=hard)
+        cls.rims = {k: np.where(m < 1 / 64, 0, m) for k, m in cls.rims.items()}      # so little of a mask counts as none
+        cls.lights = [(int(round(200 + r * np.cos(a))), int(round(200 + r * np.sin(a)))) for a, r in zip(np.arange(12) * np.pi / 6, [27, 28, 29, 30] * 3)]      # x, y: on the rim
+        cls.dots = sum(np.exp(-((x - a) ** 2 + (y - b) ** 2) / 2.) for a, b in cls.lights)[..., None]
+        cls.old, cls.light = bits(skin(400, 400) * .6 + 90 * cls.dots), bits(skin(400, 400, seed=5) * .6 + 90 * cls.dots)
+        cls.file, cls.other = cls.to / 'old.tif', cls.to / 'far.tif'
+        tifffile.imwrite(cls.file, cls.old, photometric='rgb')
+        tifffile.imwrite(cls.other, cls.light, photometric='rgb')
+
+    def lay(self, how, m):
+        SoftRims.n += 1
+        part = lambda f: bench.field(f, 'a spot', m, joints=[(200, 200), (210, 200)])      # noqa: E731
+        by = retouch.given(self.light, 'the test', at=(0, 0)) if how == 'given' else retouch.other(self.other, part(self.other), animal='a second one')
+        r = sure(self.file, part(self.file), by=by, out=self.to / f'{self.n}.tif', why='the test', sharp=self.file)      # a hard mask cuts skin, and the gate rightly asks
+        return r, tifffile.imread(r.file)
+
+    ways = [(how, rim) for how in ('given', 'other') for rim in ('quarters', 'blur', 'hard')]
+
+    def test_every_px_is_the_mix_that_the_mask_says(self):
+        for how, rim in self.ways:
+            with self.subTest(how=how, rim=rim):
+                m, (r, got) = self.rims[rim], self.lay(how, self.rims[rim])
+                m = m[..., None].astype(float)
+                off = np.abs(got - (self.old + m * (self.light.astype(float) - self.old))).max(-1)
+                self.assertLessEqual(off.max(), 1, f'{int((off > 1).sum())} px off, {int((off[(m[..., 0] > 0) & (m[..., 0] < 1)] > 1).sum())} of them under the rim, by up to {off.max() / 257:.1f} steps')
+                self.assertEqual(int((got != self.old).any(-1)[m[..., 0] == 0].sum()), 0)
+
+    def test_a_small_light_under_the_rim_keeps_its_height(self):
+        high = lambda v, x, y: np.float32(v[y - 3:y + 4, x - 3:x + 4, 1]).max()      # noqa: E731
+        for how, rim in self.ways:
+            with self.subTest(how=how, rim=rim):
+                m, (r, got) = self.rims[rim], self.lay(how, self.rims[rim])
+                low = min(high(got, *p) / min(high(self.old, *p), high(self.light, *p)) for p in self.lights)
+                self.assertGreater(low, .97)
+
+    def test_the_call_says_nothing_that_nobody_expected(self):
+        for how, rim in self.ways:
+            with self.subTest(how=how, rim=rim):
+                m, (r, got) = self.rims[rim], self.lay(how, self.rims[rim])
+                self.assertEqual(r.steps[-1]['told'], [])
+                self.assertEqual(set(np.unique(r.marks).tolist()), {0, RT.MARKS.index('drawn')})
+
+    def leg(self, wide, light=None):
+        """A bar on black ground, `wide` px to each side, and its part with a rim of 4 px that ends on the ground."""
+        y, x = np.mgrid[:400, :400]
+        d = np.maximum(abs(x - 120) - wide, abs(y - 200) - 90)
+        SoftRims.n += 1
+        file = self.to / f'bar{self.n}.tif'
+        tifffile.imwrite(file, np.where((d <= 0)[..., None], self.old if light is None else light, 0).astype(np.uint16), photometric='rgb')
+        return file, d, bench.field(file, 'bar', np.float32(np.clip((5 - d) / 5, 0, 1)), joints=[(120, 120), (120, 280)])
+
+    def test_what_moved_leaves_filled_ground_behind_it_under_its_rim_too(self):
+        file, d, part = self.leg(14)
+        r = sure(file, part, joints=[(260, 120), (260, 280)], out=self.to / 'moved.tif', why='the test')
+        got = tifffile.imread(r.file)
+        self.assertEqual(int(got[d < 5].max()), 0)
+        self.assertGreater(np.median(got[130:270, 250:270]), 30 * 257)
+
+    def test_a_slim_part_leaves_nothing_of_the_broad_one_that_it_replaces(self):
+        file, d, part = self.leg(20)
+        slim, near, lent = self.leg(9, self.light)
+        got = tifffile.imread(sure(file, part, by=retouch.other(slim, lent, animal='a second one'), out=self.to / 'slim.tif', why='the test').file)
+        self.assertEqual(int(got[near >= 5].max()), 0)
+        self.assertLess(np.abs(got[near <= 0].astype(int) - self.light[near <= 0]).max(), 2)
+        old = np.float32(got[(near > 2) & (near < 5) & (d <= 0)]).mean() / np.float32(self.old[d <= 0]).mean()
+        self.assertLess(old, .1)
+
+    def test_given_light_that_is_ground_is_told(self):
+        """Light as dark as the ground beside an animal is not laid over its skin. Then the picture is not the mix that was asked for, and the call says so."""
+        file, d, _ = self.leg(60)
+        light = self.light.copy()
+        light[:, :120] = 0
+        spot = bench.field(file, 'a spot', np.float32(np.hypot(*(np.mgrid[:400, :400] - np.array([200, 120])[:, None, None])) <= 20), joints=[(120, 200), (130, 200)])
+        r = sure(file, spot, by=retouch.given(light, 'the test', at=(0, 0)), out=self.to / 'dark.tif', why='the test')
+        self.assertIn('px of the given light are as dark as the ground', ' '.join(r.steps[-1]['told']))
+
+    def test_the_older_rule_is_taken_where_it_drew_the_same(self):
+        """A step that moved a part or covered a fault is the same by both rules. One that laid light from elsewhere is not, and its picture would come out as another."""
+        r, _ = self.lay('given', self.rims['hard'])
+        file, d, part = self.leg(14)
+        two = sure(file, part, joints=[(260, 120), (260, 280)], out=self.to / 'older.tif', why='the test')
+        for one in (r, two):
+            note = json.loads(Path(one.record).read_text('utf-8'))
+            Path(one.record).write_text(json.dumps(note | {'rule': 'arcs 1'}), 'utf-8')
+        with self.assertRaisesRegex(ValueError, 'another rule'):
+            retouch(r.file, (300, 300, 7), out=self.to / 'no.tif', why='x')
+        self.assertEqual(len(sure(two.file, (124, 200, 5), out=self.to / 'yes.tif', why='x').steps), 2)
 
 
 if __name__ == '__main__':

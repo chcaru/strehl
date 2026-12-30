@@ -60,7 +60,7 @@ M = [
  ('changed by a hand', "if not note or note.get('sha256') != sha:", "if not note:", ['test_a_file_that_a_hand_changed_is_a_first_picture']),
  ('read again', "if (np.asarray(Covering._read(part, tiff)) != a).any():", "if False:", ['test_nothing_is_written_over_and_what_was_written_is_read_again']),
  ('a master itself', "if _kind(path) and ph.is_master(path):", "if False:", ['test_nothing_is_written_over_and_what_was_written_is_read_again']),
- ('another rule', "if note.get('rule') != RULE:", "if False:", ['test_steps_of_another_rule_are_refused']),
+ ('another rule', "if note.get('rule') != RULE and not (", "if False and not (", ['test_steps_of_another_rule_are_refused']),
  ('masks go through steps', "big[at[1] - t:", "return m, at\n        big[at[1] - t:", ['test_a_fault_is_covered_where_an_earlier_step_took_it']),
  ('the shot goes along', "    out = np.array(shot[c])\n", "    return here\n", ['test_the_shot_goes_along_with_the_light']),
  ('earlier steps move the shot', "shot = _along(s, shot, (0, 0))", "pass", ['test_the_shot_goes_along_with_the_light']),
@@ -71,6 +71,11 @@ M = [
  ('under=, no body', "if not others and ask['under']:", "if False:", ['test_an_upper_part_of_no_body_keeps_its_skin']),
  ('under=, no body, ends where it is named', "for u in others or above]", "for u in others]", ['test_an_upper_part_of_no_body_keeps_its_skin']),
  ('light=place', "if step['light'] == 'place':", "if False:", ['test_light_place_brings_the_part_to_the_light_that_stands_there']),
+ ('light from elsewhere over the old picture', "    if step['by'] != 'itself':  ", "    if False:  ", ['test_every_px_is_the_mix_that_the_mask_says', 'test_a_small_light_under_the_rim_keeps_its_height', 'test_the_call_says_nothing_that_nobody_expected']),
+ ('what is replaced goes', "keep = np.clip(2 * (show + 1 / 64) / np.maximum(left, 1 / 64) - 1, 0, 1)", "keep = np.ones_like(show)", ['test_a_slim_part_leaves_nothing_of_the_broad_one_that_it_replaces']),
+ ('given ground is told', "        if step['by'] == 'given':\n", "        if False:\n", ['test_given_light_that_is_ground_is_told']),
+ ('the older rule', " and not (note.get('rule') == 'arcs 1' and all(", " and not (False and all(", ['test_the_older_rule_is_taken_where_it_drew_the_same']),
+ ('the older rule, lent light', "all(s['kind'] == 'cover' or s['by'] == 'itself' for s in note['steps'])", "True", ['test_the_older_rule_is_taken_where_it_drew_the_same']),
  ('a pattern is measured', "bool(said['kind'] == 'skin' and band.std() > PATTERN)", "False", ['test_a_pattern_is_seen_without_being_told']),
  ('a ground of its own', "if (mid == 0).all() and not v[bare].any():", "if True:", ['test_a_ground_that_is_not_black_is_laid_again_with_its_own_grain']),
  *[(name, a, b, ['test_words_that_mean_nothing_are_refused']) for name, a, b in (
@@ -88,7 +93,7 @@ def run(text, tests):
     T.retouch = T.bench.retouch = ns['retouch']
     out = io.StringIO()
     with contextlib.redirect_stdout(io.StringIO()):
-        r = unittest.TextTestRunner(out).run(unittest.TestSuite(T.Moves(t) for t in tests))
+        r = unittest.TextTestRunner(out).run(unittest.TestSuite((T.Moves if hasattr(T.Moves, t) else T.SoftRims)(t) for t in tests))
     return r, [e[1].strip().splitlines()[-1][:170] for e in r.failures + r.errors]
 for name, a, b, tests in M:
     assert good.count(a) == 1, (name, good.count(a))

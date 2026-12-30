@@ -438,3 +438,71 @@ MEASURED, with the programs of the table above, at 925a0155e, before W.
 | 3. E = 0 in all of A (`look none`) | **O, 0 px off** of 57,930,048; W df0d0c6d078cacca. So no mend of the finish touches this place |
 | Line 12 on the light of both controls | 0 px outside A, 0 px off in A. Met |
 | 4. | **all of it holds: W may be made** |
+
+## After S1: the round is closed (the reader, at ada6887d7)
+
+Read: the README and the programs at 13efdeef6, and the red test at fe650d8ab. The numbers of S1 are the author's. I
+measured one thing myself, on the author's drawing `see4` (8 bits, the final and O at the place) and on no other picture.
+
+**The round for the scarab ends here. S1 is missed, S3 is not made, the final stays.** No line was wrong enough to
+save S1. Line 5 did what it is there for.
+
+**The rim fault is one that my review of the call did not find.** It is on main. I had asked whether px *outside* a part stay, and never
+whether half of a light leaves half of what was there.
+
+### Why no S3, not even as a try that is no candidate
+
+Through the call it misses line 2 for a known reason, and its rim would trouble lines 4 and 5 as well. It would cost a run of the
+look and answer whether a *wider* E is better. The next round should not ask that at all. What was wrong with this
+picture is two lights, and S1 gave back some 3,000 px round them: the skin along the crumb, a light cut by the rim of E, ten small
+lights that nobody had missed. That was my ruling as much as the author's plan, and it was too much.
+
+One thing may be told, for it costs no run: S1 put together by the page's formula from the W that is there, held against lines 2, 4
+and 5. It tests the sentence "mending the call alone would not save S1", which is DERIVED so far. It is no candidate, it
+is shown to nobody, and no bar is moved by it.
+
+### Can the merge's light meet the old fill at all, without new skin?
+
+**Where the two are the same skin, yes.** Over a soft edge of 1.5 px at most 27 in 100 of the difference falls between two px that touch.
+Line 5 begins at 10 steps, so it speaks only where the two differ by some 38 steps or more. (DERIVED) That is no
+seam between skin and skin. There something else is cut: a rest of the crumb, or a light. Round the two lights it looks better:
+
+| Distance from the nearer light | O less the final, middle px, red, green, blue | 90 px of 100 are within |
+| --- | --- | --- |
+| 5 px | -13, 1, 37 | 50 steps |
+| 7 px | -4, 2, 15 | 37 |
+| **9 px** | **1, -1, 1** | 38 |
+| 10 px | 0, -.5, 0 | 42 |
+
+(MEASURED on the drawing, 3 px or more from the outline of foot and shadow.) From 9 px on the two agree in the middle px. The blue nearer
+in is the light's own fringe. The tenth that differs by up to 40 is not explained: a rest of shadow, or grain. So it can work and is not sure to.
+
+### The next round: one try, and then an end
+
+> **N1. The two lights alone.** Weight 1 within 7 px of the middle of either light, falling smoothly to 0 at 11 px, and
+> multiplied by 1 less the soft mask of K and P. The merge's light comes in by that weight, before the look. A is where the weight
+> is over 0, grown by 3 for the ramp R. Everything else in the old fill stays. No other light is given back, and none is
+> asked. **There is no second try.** If N1 misses a line or ends at the readers, the record says: *the two lights
+> cannot be brought back by these means without a fault that shows; the final stays.* Crumb 5 is then closed.
+>
+> The lines are those that stood at the end of this round, with these changes:
+> - **Before any real picture: the formula, px for px.** On made skin with small lights, `old + m * (light - old)` under a mask with
+>   quarters, one with a blur of 1.5 px, and a hard one, by `given` and by `other`: 0 px off by over 1 of 65535, under the rim as
+>   well. Must fail: the call as it is on main.
+> - **On the real picture, before any other line:** the candidate against the same formula, by code that does not use the call. Line 12
+>   asked this of the light under W. It must be asked of the file that comes out as well.
+> - **A sentence of the call stops the try.** The call had said that smooth light without any detail stands there, and nobody was
+>   bound to listen. Any sentence that the page does not name beforehand is a miss.
+> - **No light is cut.** Every light that stands 20 steps or more in both shots lies with all px within 3 px of its middle where the weight is 0, or
+>   where it is 1. Asked of the mask, before W.
+> - **Line 2:** the two lights as before; the two kept ones at .9 to 1.1 of the final; the ten others are not asked.
+> - **Line 4, the second clause.** "With no more sides" counted 16 against 15 as a fault. It becomes: the sides that lie over 2 px from every
+>   side the final has there form no chain of 8. This is changed after a look, and the page says so. It must fail on a plant: an edge
+>   that the final has, made longer by 8 sides.
+> - **Line 5 and its 8 sides stay.** So do lines 1, 3, 7 beside K and P, 11 and 12, and the 16 cards. The coin, the ring and the leftover are
+>   made again for the new, smaller place.
+>
+> Lines, masks and plants come to the reader once more before W. What was seen in this round is written on that page: S1, its misses, and the table
+> above.
+
+The S1 file is shown to no reader of the next round, and nobody who has read this page can be one.

@@ -18,7 +18,7 @@ from .outline import disc
 
 MARKS = ('captured', 'chosen', 'moved', 'drawn', 'drawn over pattern', 'ground')       # as the picture of the marks counts them
 ROOM, GLOW, DIM = 24, 16, 40    # px round what moves that are read; how far the glow of a part is taken away with it, and how light, of 255, it may be over the ground
-RULE = 'arcs 1'                 # the rule of the way back, joints.py. Whoever changes that rule gives it a new number
+RULE = 'arcs 1, rims 2'         # the rule of the way back, joints.py, and how light from elsewhere meets the old picture. Whoever changes one of them gives it a new number
 PATTERN = 9.                    # steps of 255: the detail round a cover, 2 to 8 px wide, from which on it lies over a pattern
 NEW = .27                       # how far a patch's own detail may stand off the light that is led in from round the fault, in roots of the shown light
 NOISE = 12.                     # steps of 255: a frame whose px differ by more than this is skin, and no ground with its grain
@@ -93,7 +93,7 @@ def retouch(what, where, *, out, why, by=None, joints=None, strength=1.0, under=
         why (words): what was wrong. It stands in the record.
         by (where the light comes from): nothing, for a part with joints=, the part itself, which is *moved*; for a fault, skin from near by. retouch.twin(part), the other side, mirrored; another part;
             retouch.other(file, part, animal='...'); retouch.given(array, who='...', at=(x, y)). All these are *drawn*, but for given(mark='chosen'), another plane of the same capture.
-            Light of 8 bits is brought to a picture of 16, or the other way round, and the answer says so. Given light is laid as it is: no joints=, strength= or light= goes with it.
+            Light of 8 bits is brought to a picture of 16, or the other way round, and the answer says so. Given light is laid as it is: no joints=, strength= or light= goes with it. Under a soft rim light from elsewhere meets the old picture: old + mask * (light - old).
         joints (a list of x, y): where the joints of the part shall lie, as many as it has; without it, its own. retouch.flipped(part, line) turns them over the animal's middle line.
         strength (0 to 1): how far the joints go, from as they lie to joints=. Never two legs at once.
         under (a part, or a list): what stays on top of the part that is laid. For a part of no body it lay on top before, too. Without it the order of the body says that, in which the later named lie on top; [] lays it over all.
@@ -338,9 +338,8 @@ def _do(a, step, ground):
     _stays_on_the_page(a, step, ground)
     X, Y = _grid(box)
     named = _crisp(np.max([_at(m, at, X, Y, cv2.INTER_LINEAR) for m, at in step['stays']], 0)) if step['stays'] else None        # what the parts that stay cover
-    base, skin, gone, smooth = _filled(v, _cleared(step, X, Y) > 0, ground, top, named)
-    if smooth:
-        step['told'].append('where it lay no skin near by fits, so smooth light without any detail stands there: look, and cover it')
+    left = _cleared(step, X, Y)
+    base, skin, gone, smooth = _filled(v, left > 0, ground, top, named)
     lies = [_crisp(_at(m, at, X, Y, cv2.INTER_LINEAR)) for m, at, _, _ in step['under']]
     step['under'] = [(m * _off_ground(base, m, ground), (x, y), *u[2:]) for m, u in zip(lies, step['under'])]        # the ground that was named with an upper part hides nothing
     each, show = _masks(step, X, Y)
@@ -384,6 +383,16 @@ def _do(a, step, ground):
     if (lets < 1).any():
         step['lets'] = lets, (x, y)
         show = show * lets
+        if step['by'] == 'given':
+            step['told'].append(f'{int((lets < 1).sum())} px of the given light are as dark as the ground beside the picture, so they were not laid over skin, or not wholly')
+    if step['by'] != 'itself':                                                  # light from elsewhere comes over the old picture by its mask. Only what is taken away and not laid again is filled
+        keep = np.clip(2 * (show + 1 / 64) / np.maximum(left, 1 / 64) - 1, 0, 1)      # all of the old px stays under a rim as soft as the part's own, and none where the new part lies under half of what the old one did
+        if (keep[left > 0] >= 1).all():
+            gone = np.zeros_like(gone)
+        gone = gone & ((left <= 0) | (keep < 1))
+        base = np.where(gone[..., None], v * (keep * (left > 0))[..., None] + base * (1 - keep * (left > 0))[..., None], v)
+    if smooth and (skin & gone).any():
+        step['told'].append('where it lay no skin near by fits, so smooth light without any detail stands there: look, and cover it')
     new = np.clip(np.rint(base * (1 - show[..., None]) + laid * show[..., None]), 0, top).astype(a.dtype)
     new = np.where(((gone | (show > 0)) & ~still)[..., None], new, before[..., :3])
     a[c][..., :3] = new
@@ -1135,8 +1144,8 @@ def _opened(what):
     note, sha = ph.read(path.with_name(path.stem + '.retouch.json'), {}), ph.fingerprint(path)
     if not note or note.get('sha256') != sha:                                   # a bare picture, or one that somebody changed since: it is a first picture itself
         return dict(path=path, sha256=sha), []
-    if note.get('rule') != RULE:
-        raise ValueError(f'{path.name} was made by another rule of the bones, {note.get("rule")!r}, and this bench has {RULE!r}: take the file as a bare picture, under another name')
+    if note.get('rule') != RULE and not (note.get('rule') == 'arcs 1' and all(s['kind'] == 'cover' or s['by'] == 'itself' for s in note['steps'])):
+        raise ValueError(f'{path.name} was made by another rule, {note.get("rule")!r}, and this bench has {RULE!r}: take the file as a bare picture, under another name')
     first = pathlib.Path(os.path.normpath(path.parent / note['first']['file']))
     if not first.is_file() or ph.fingerprint(first) != note['first']['sha256']:
         raise FileNotFoundError(f'the first picture of {path.name}, {first.name}, is not where it lay, or was changed. Without it no step can be done again. Put it back, or take a copy of {path.name} under another name as a bare picture')

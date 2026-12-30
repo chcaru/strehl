@@ -409,6 +409,44 @@ and 5, and it stays missed.** No card was made. MEASURED, `first-use/checks.py a
 - *Lines 4 and 5 fell where the call did as asked.* All their sides lie where R is 1, on the soft edge of E, where
   the merge's light meets the old fill. A picture made by the formula has the same px there (DERIVED).
 
+**By the page's formula** (told after the round was closed, no candidate, shown to nobody; the same program). Put together
+from the same W, S1 meets line 2: all ten lights stand at .99 of O or more. **Lines 4 and 5 are missed as before, by the
+same edge and the same chain of 10.** So mending the call alone would not have saved S1 (MEASURED now).
+
+**The round is closed** by the reader (`reviews/lines-b-read.md`, at ada6887d7): S1 stays missed, S3 is not made, the
+final stays. The next round has one try, the two lights alone.
+
+### The mend: light from elsewhere comes over the old picture
+
+`retouch` took the whole of a named part away, filled its place, and laid the light over that. For a part that moves
+away this is right. For light that comes to the part's own place it is not. Now, for `given`, `other`, `twin` and another
+part, a px is `old + mask * (light - old)`. Only what is taken away and not laid again is filled: all of the old px
+stays where the new light lies as thick as the old part did, none where it lies under half as thick, and in between a
+share. So a slim foot leaves nothing of the broad one that it replaces. `twin` and another part were not asked for; they go
+the same way through the call and had the same fault.
+
+MEASURED, on made skin with small lights, `scripts/test-bench-retouch.py SoftRims`, each by `given` and by `other`:
+
+| Mask | The call as it was on main | With the mend |
+| --- | --- | --- |
+| a rim in quarters | 548 px off, all of them under the rim, up to 70 steps; the lowest light at .61 | 0 px off by over 1 of 65535; every light over .97 |
+| a rim with a blur of 1.5 px | 1,532 px off, up to 62.5 steps; the lowest light at .65 | the same |
+| a hard rim | the px are right; but it says that smooth light stands there, which is not so | the px are right, and it says nothing |
+
+- A sentence that nobody expected fails a test now.
+- Light as dark as the ground is not laid over skin, as before, so there the picture is not the formula. The call was
+  silent about it and tells it now, for `given`.
+- The rule of the steps is `arcs 1, rims 2`. A file of the older rule is taken on if its steps moved or covered, for they
+  draw the same. If one laid light from elsewhere it is refused, in words.
+- The tests of soft rims are 7. Run on main's call, 5 of them fail; the two that pass ask what was right before, and
+  must stay so.
+
+**Why the gate for hard edges did not see it, and whether it can.** It looks for steps that the new picture has and the
+old one and the shot have not. The fault took steps away and made none. Turned round, to ask which edges of the old picture are
+gone under the rim, it names 3 in the file of S1 and 2 in the picture made by the formula: a light that rightly gives way
+and one that is wrongly lost look the same to it. So no: a judge of edges cannot be made to see this. What sees it is
+the formula, px for px, and the tests ask that. (MEASURED, `first-use/where-it-missed.py`)
+
 ### The black jewel beetle, stroke 3: the first entry of its next round
 
 It has no candidate in the first round, by the word of the reader (`reviews/lines-b-read.md`, at cf04a8a11). Every
@@ -455,11 +493,15 @@ start of the lane to the first result that repeats, the beetle's control with 0 
 other half of the lane and the wait for the reader. (MEASURED, by the times of the files; the work alone was not
 timed.)
 
+## Owed by this lane, in this order
+
+1. The next round of crumb 5, once the mend is on main and the reader has seen its lines, masks and plants.
+2. The older order, as a round of its own: what a finish holds, told in every answer (step 4 of the build order); the
+   third round of `outline`; `crumbs` and `cover` as calls; R15; the decks for R6, O1, O2 and O5; the gate's rule for a
+   meeting line; the lines on real animals.
+
 ## Open
 
-- **Light from elsewhere under a soft rim.** `given` and `other` lay it over smooth skin and not over the picture that was
-  there: up to 26.5 steps off on made skin. `test_under_a_soft_rim_the_old_picture_stays` is red on it, and
-  stands as an expected failure until the mend.
 - The bones over 15 degrees (R11), and all that stands under *What no test asks*.
 - A part of no body that lies under another one: only `under=` can say so, and nobody asks for it.
 - Light that is handed in from another file keeps its own colour profile, and the answer does not say so.
