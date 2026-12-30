@@ -116,17 +116,18 @@ a little under what the search did on that day:
 | sure and right | 72 of 79 | 69 | 71 of 77 |
 | told that nothing fits, of 34 | 19 | 16 | 19 |
 
-With the mend for what is sent out, below, it is 101, 121 and 72 of 77.
+With the mend for what is sent out, below, with main 3a61e3c06 joined and one way of asking taken out
+again (it tipped a tie), it is 101, 122, 72 of 78 and 19.
 
 **The last column is no clean measure.** The ways were written by this lane after it had read the
 questions and the eight misses, and some were reworded or dropped until `taken` named no loss.
 
-**The eight misses from jobs.** Their ten calls got 21 ways of asking, worded from what each call does.
-Now two of the eight have the right call among three: the worst smeared spots (`lost`, first) and the
-place of a crop in the master (`stack`). For the dark blotches and for the named sets of switches the
-right call now stands first, under the words that the question lies outside. The kept count holds that
-for a miss. Not reached: the switches of three masters, the pale veil, the share that is opened, the
-next square.
+**The eight misses from jobs.** Their ten calls got 20 ways of asking, worded from what each call does.
+Now three of the eight have the right call among three: the worst smeared spots (`lost`, first), the
+place of a crop in the master (`stack`) and, since the join, the share that is opened (`windows`). For
+the dark blotches and for the named sets of switches the right call now stands first, under the words
+that the question lies outside. The kept count holds that for a miss. Not reached: the switches of three
+masters, the pale veil, the next square.
 
 **Why a call is named for what no call does.** MEASURED with `checks/nothing-fits.py`, on the tree with
 the new ways, where 15 of the 34 are led to a call: neither number is the place to look. With `OUTSIDE`
@@ -236,7 +237,7 @@ nonsense off. The reader did: all 11 lanes remain (DERIVED).
 | `taken.py`, `help.py`, the text in `asked.py` | 155 |
 | tests | 138 |
 | checks of this record | 693 |
-| ways of asking | 21 |
+| ways of asking | 20 |
 
 Bench calls used: 2, a question asked and `taken`. The first result that a reviewer could repeat, the
 drift table, needs one command and 43 s.

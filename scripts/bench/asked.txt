@@ -1971,7 +1971,6 @@ show the layers of the pyramid for this place
 which plane won at each level of detail
 a blurred plane has too much weight in the large sizes of detail
 name the plane that dominates at each scale
-a shot that is not sharp here puts haze into the coarse scales
 
 [price]
 what are the side effects of my fix
