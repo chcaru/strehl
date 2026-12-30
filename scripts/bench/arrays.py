@@ -22,6 +22,7 @@ F = np.float32
 MARK = 'not_a_cameras'                          # its name in window.json
 SAYS = "planes from arrays, not a camera's"     # and in words: in every print, record and foot
 FILE = 'not-a-cameras.tiff'                     # its master: the name says it too, should the record beside it be lost
+ONE = 'The one channel stands for all three colours'
 STEPS = 14848                                   # white over black, for light that comes in another measure than steps
 OWN = 4096, 65535                               # white over black in steps of the caller's own that are kept as they are
 BANDS, LEAST = 7, 8                             # the engine's sizes of detail, and the smallest side of one: `level_sizes` in pyramid.rs
@@ -75,6 +76,22 @@ def told(w):
         return [f'{w.marks[0][0].upper()}{w.marks[0][1:]}.']
     return [f'THIS IS NO CAMERA\'S STACK: {SAYS}. {"Its maker says: " + m["what"].rstrip(".") if m["what"] else "Nobody said where they came from"}.', f'{m["noise"]}. {m["gate"]}. {m["placed"]}.', f'{m["colours"]}.',
             *([f'{m["step_um"]:g} micrometres from plane to plane, as its maker says.'] if m.get('step_um') else []), *(f'{t}.' for t in w.refused or ())]
+
+
+def smoothed(about):
+    """[a sentence] where a finish of this stack blurs its red and blue: where it has three colours. A mosaic goes without that step, and one channel is not changed by it."""
+    its = about.get(MARK)
+    return ['Its red and blue are smoothed: each is green and its difference from green, blurred at 1 px, and lay up to .028 of white off the merge in a drawn scene. '
+            'Measure them on w.whole of the window'] if its and about['planes'] > 4 and ONE not in its['colours'] else []
+
+
+def smoothed_in(master):
+    """The same for a master, by the list beside it; one that lies alone may have three colours, so it says it."""
+    try:
+        about = json.loads((pathlib.Path(master).parent / 'window.json').read_bytes())
+    except (OSError, ValueError):
+        about = {}
+    return smoothed(about if about.get(MARK) else {MARK: {'colours': ''}, 'planes': 12})
 
 
 def _mark_in(folder):
@@ -591,6 +608,7 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
         The same arrays with the same words give the same stack again. The same values in another kind of number are another stack with the same light.
         THAT IT IS NO CAMERA'S goes with it: into every print, every merge and finish of it, the record beside every file that develop writes, and the name and the description of its
         master. A picture without its record whose description another program took away says it no more. Somebody who writes false names of shots into the list is not stopped.
+        retouch drops it as yet: neither the picture that it writes nor the record beside that says it, so say it yourself.
         The noise of drawn stacks, over that of the average of all planes: 1.03 to 1.14 on flat ground, up to 1.23 near a texture, up to 1.27 where neighbours share their noise.
         That is so with .999 of the sharp plane's detail kept in green: the plain average is quieter and keeps none. Where all planes hold one broad shape the engine's merge
         is far less quiet: 2.0 with waves of 250 pixels, half as strong as the light, and 5.2, one plane's own noise, with waves of 60 pixels, a tenth as strong.
@@ -810,7 +828,7 @@ class _Colours:
         """(a sentence, whether it is a warning)."""
         plain = 'Which planes are sharp is looked for in green alone'
         if self.most is None:
-            return plain if mosaic else 'The one channel stands for all three colours', False
+            return plain if mosaic else ONE, False
         over = self.most / np.maximum((self.all - self.most) / max(self.n - 1, 1), 1e-12)
         other, green = np.maximum(over[0], over[2]) > 2, over[1] > 1.5
         some, lost = int((other | (over[1] > 2)).sum()), int((other & ~green).sum())

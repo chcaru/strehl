@@ -83,7 +83,7 @@ class Finish:
         # A file says itself how its numbers were found, such as by a fit: no whole render's bits then.
         says = f', which says: {self.about["measured_from"]}' if self.measured == 'a file handed in' else ''
         return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from '
-                f'{self.measured}{says}. {self.marks and "Of " + ", ".join(self.marks) + ". " or ""}'
+                f'{self.measured}{says}. {self.marks and "Of " + ", ".join(self.marks) + ". " or ""}{"".join(f"{t}. " for t in _arrays.smoothed(getattr(self._w, "about", {})))}'
                 'look([S, this], at=...) shows it as the photograph would')
 
 

@@ -477,7 +477,9 @@ class Stack:
                  f'{self._begun}, {age(self._master.stat().st_mtime)}.']
         if len(self.renders) > 1:
             lines.append('  renders(S) shows them side by side and what each was made from. Do that first.')
-        lines += [f'  THIS IS NO CAMERA\'S PICTURE: {m}.' for m in self.marks]
+        if self.marks:
+            from .arrays import smoothed_in
+            lines += [f'  THIS IS NO CAMERA\'S PICTURE: {m}.' for m in self.marks] + [f'  {t}.' for t in smoothed_in(self._master)]
         if self.upright == 'guessed':
             lines.append('  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.')
         lines.append('  Settings: ' + ("its person's own" if self.entry.get('settings') else

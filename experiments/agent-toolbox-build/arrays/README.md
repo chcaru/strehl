@@ -308,15 +308,11 @@ red and blue are to be read as they were made.
 4. Must fail: the same three with the switch named and not read, which is today's engine.
 5. A finished picture of the drawn scene at its own size, with the step and without, for the eye.
 
-**What a made stack must say meanwhile.** Today the page of `stack_from`, the print of the stack and the record
-beside its master say it. `finish(w)`, `stack(w.folder)`, `look` and `develop` do not: they say that it is no
-camera's, and nothing of its colours. So somebody who begins at the photograph can read red and blue as its
-own. NOT DONE. Proposed for the print of the first two, where the stack has three colours:
-
-    Red and blue of this master are not its own: they are green and their difference from it, smoothed at
-    1 px. Measure them on w.whole, or on what fold gives.
-
-A few lines of Python and a test, which first fails (ARGUED).
+**What a made stack says meanwhile.** The page of `stack_from`, the print of the stack and the record beside
+its master said it from the start. Since the second look the prints of `finish(w)` and `stack(w.folder)` say it
+too: red and blue are smoothed, by how much that moved them in the drawn scene, and where they stand unsmoothed. A
+stack of one channel and a mosaic do not say it, for the step changes nothing there. `look` and `develop`
+still say only that it is no camera's.
 
 ## The review, and what was mended after it
 
@@ -347,7 +343,7 @@ makes it once more.
 | a variance follows the measure of the light | a test, red without it |
 | the variance of three colours is that of green | in the same test, red without it |
 | the word in the source of `replay` | a test, red without it |
-| the mark in `Through.lay` | no test: open |
+| the mark in `Through.lay` | a test, red without it |
 | the words in the counts of `judge` | no test: open |
 
 **The rest.** `windows` says of such a stack what it is, in its row and in the print. The page
@@ -396,9 +392,29 @@ MEASURED on `0ee850195`, by the author, with the programs built from `9deea64dc`
 A first run, on the merge itself, `226476af3`, found one fault of this change: a list without the field `stack` was
 called no camera's, and the gaps' set has such a stand-in. That was taken back.
 
-**NOT DONE: two new roads.** `retouch` came with main, and was not walked for line 7. Read, not run: a TIFF that it
-writes keeps the description of the picture that it was given, and its own record, `.retouch.json`, says nothing of
-where the light came from. `new_edges` writes only the sheet that somebody asks for, and was not walked either.
+**One road drops the mark: `retouch`.** It came with main. Found by the reviewer: neither the picture that it writes
+nor the record beside it says what the light was. A camera's picture loses its "drawn" or "mixed" there in the
+same way, so it is a fault for every mark and no matter of this call. It goes to the lane of `retouch`. Until it is
+mended, the page of `stack_from` says so. `new_edges` writes only the sheet that somebody asks for, and was not walked.
+
+## The second look
+
+By the reviewer, at `b0dedd022`, with `reviews/probes-arrays/second_look.py`: both faults that barred are gone, and
+none bars. What was found:
+
+- a list of plain shots, of shots in archives, of both kinds, and a list of one plane get no mark. The fill's own words
+  are printed, and `lost` reads the shots with `shots=True` and without;
+- arrays from files that are named as a camera names its own keep their mark. An empty list is named, and a
+  list that begins with `arrays` and lacks its mark is refused;
+- the four in the stack's name are enough, for the planes stand in it by their hashes and in their order. Refused
+  are another order, a plane fewer or more, light that was shifted, another place, a camera's light, and this light for a
+  camera's window. Taken, and rightly, are the same arrays with another noise, other shares or other pieces, and a merge
+  of some of the planes;
+- a page of `compose` that only the collector frees does no harm in a long session: over 40 pages memory and open
+  handles stay level. To mend the test was right;
+- the lane's set ran 49 of 49.
+
+After it came the sentence on red and blue, the test for `Through.lay`, and the sentence on `retouch`.
 
 ## By hand, and what should have saved it
 

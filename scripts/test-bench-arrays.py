@@ -389,6 +389,13 @@ class Mark(Case):
                 self.assertNotIn('NO CAMERA', repr(v))
                 self.assertIn('In the fill, the restoration was refused.', repr(v))
 
+    def test_smoothed_colours_are_told_where_there_are_three(self):
+        one = [p[..., 1] for p in self.planes]
+        for name, w, says in (('three', self.make(), 1), ('one channel', self.make(one), 0), ('a mosaic', self.make(one, mosaic=True), 0)):
+            with self.subTest(name):
+                self.assertEqual(len(A.smoothed(w.about)), says)
+        self.assertEqual(A.smoothed({'stack': [['a shot']], 'planes': 12}), [])
+
     def test_the_words_say_what_is_not_known(self):
         plain = self.make()
         self.assertIn('noise counted as white', plain.marks)
@@ -669,6 +676,7 @@ class Engine(unittest.TestCase):
         from bench.renders import Row
         for a in (quiet(bench.finish, self.w), quiet(bench.finish, self.w, light=self.w.whole), quiet(bench.finish, self.w, light=np.array(self.w.whole))):
             self.assertEqual(a.marks[0], A.SAYS)
+            self.assertIn('red and blue are smoothed', repr(a))
         whole, inner = self.w.whole.clip(0), np.s_[8:-8, 8:-8]      # nothing under black; green as it was folded; red and blue as every master has them
         self.assertLess(abs(a.light * WHITE - whole)[..., 1].max(), .01)
         for c in (0, 2):
@@ -679,6 +687,7 @@ class Engine(unittest.TestCase):
         self.assertEqual((S.turn, S.size), (0, (W, H)))
         self.assertIn("not a camera's", S.description)
         self.assertIn('NO CAMERA', repr(S))
+        self.assertIn('red and blue are smoothed', repr(S))
         file = quiet(bench.develop, S, {'exposure': .3}, out=self.store / 'out' / 'a.tiff').file
         self.assertIn(A.SAYS.upper(), Row(file, S).marks)
         self.assertIn(A.SAYS, quiet(bench.develop, S, {'exposure': .3}).said)
@@ -688,8 +697,26 @@ class Engine(unittest.TestCase):
         shutil.copyfile(S.master, alone)
         S = quiet(bench.stack, alone)
         self.assertEqual((S.marks, S.turn), ([A.SAYS], 0))
+        self.assertIn('red and blue are smoothed', repr(S))
         self.assertIn(A.SAYS.upper(), Row(S.master, S).marks)
         self.assertEqual(quiet(bench.stack, 'made').marks, [])
+        self.assertNotIn('smoothed', repr(quiet(bench.stack, 'made')))
+
+    def test_what_is_laid_into_a_finished_picture_says_it(self):
+        """Only what a row of the finish would do with the light is left out here: the mark is taken before that."""
+        through = importlib.import_module('bench.through')      # the call has the module's name
+        held = self.store / 'held'
+        held.mkdir()
+        np.save(held / through.HELD, np.zeros((H, W), bool))
+        (held / 'told.json').write_text(json.dumps({'corner': [0, 0], 'same': True}))
+        t = object.__new__(through.Through)
+        t.S, t._folder, t._freed, t._matrices, t.finish = quiet(bench.stack, self.w.folder), held, False, {}, types.SimpleNamespace(name='any')
+        a = quiet(fold, self.w)
+        with mock.patch.object(through.Through, 'run', lambda *a, **k: (np.zeros((H, W, 3), np.uint16), 0)), mock.patch.object(
+                through.Through, '_matrix', lambda self, w: np.eye(3, dtype=np.float32)):
+            for name, light in {'finished light': quiet(bench.finish, self.w, light=a), 'a bare merge': a, 'one plane': 4}.items():
+                with self.subTest(name):
+                    self.assertIn(A.SAYS, quiet(t.lay, (self.w, light, (100, 100, 20)), bare=name != 'finished light').marks)
 
     def test_every_place_of_it_is_asked(self):
         """The grid reads placed planes and never the shots, so it takes this stack, with the word on shots left out."""
