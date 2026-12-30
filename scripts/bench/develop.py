@@ -334,7 +334,7 @@ def marks_of(p):
     if not as_it_is(p):
         return list(dict.fromkeys(_marks(p.settings) + handed_in(p)))
     said = _said_beside(p)
-    return list(dict.fromkeys(said.get('layers', []) + said.get('marks', []) + _told_beside(p.path, 'handed')))
+    return list(dict.fromkeys(said.get('layers', []) + said.get('marks', []) + _told_beside(p.path, 'handed') + _told_beside(p.path, 'lent')))
 
 
 def _said_beside(p):

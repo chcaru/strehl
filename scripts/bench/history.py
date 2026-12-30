@@ -333,7 +333,16 @@ def marks_of(what):
 
 
 def _marks_beside(file):
-    """The same of a finished file."""
+    """The same of a finished file. What a retouch laid is no mark of the picture that it began with; it is said among what nobody says, so that no answer hushes it up."""
+    from . import photograph as ph
+    said, note = _record_beside(file), file.with_name(file.stem + '.retouch.json')
+    its = ph.read(note, {}) if note.is_file() else {}
+    if its.get('px') and its.get('sha256') == ph.fingerprint(file):
+        said.unknown.append(f'whether what was retouched counts as a mark: {", ".join(f"{n} px {word}" for word, n in its["px"].items())}, named in {note.name}')
+    return said
+
+
+def _record_beside(file):
     import hashlib
     import tomllib
     from .develop import run_marks
@@ -350,8 +359,8 @@ def _marks_beside(file):
         return Said(['NOT CLEARED'], unknown=['what was done to its light: the record beside it is of other pixels'])
     marks = [m for q in [said, *said.get('switch', [])] for m in q.get('marks', []) if m == m.upper()]
     owed = said.get('owed', [])
-    return Said(said.get('layers', []) + said.get('handed', []) + (marks or run_marks(owed)), owed=owed,
-                not_in_hdr=said.get('layers_left_out', []) + said.get('layers_only_in_sdr', []))
+    return Said(said.get('layers', []) + said.get('handed', []) + (marks or run_marks(owed)) + said.get('lent', []), owed=owed + said.get('lent_owed', []),
+                not_in_hdr=said.get('layers_left_out', []) + said.get('layers_only_in_sdr', []), unknown=said.get('unknown', []))
 
 
 TILE = 256
