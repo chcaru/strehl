@@ -1158,5 +1158,30 @@ class Moves(unittest.TestCase):
         self.assertIsNone((again['leg'] - again['shell']).joints)
 
 
+class SoftRims(unittest.TestCase):
+    """Light from elsewhere, laid over skin that fills the frame, by a mask whose rim is soft."""
+
+    @unittest.expectedFailure
+    def test_under_a_soft_rim_the_old_picture_stays(self):
+        """Found on a finished picture on 2026-12-29: under the rim smooth skin stood in the place of the old picture, so small lights fell to seven tenths. Half of the light laid must leave half of what was there."""
+        with tempfile.TemporaryDirectory() as folder:
+            file, far, m = (Path(folder) / n for n in ('old.tif', 'far.tif', 'm'))
+            old, light = bits(skin(400, 400)), bits(skin(400, 400, seed=5))
+            tifffile.imwrite(file, old)
+            tifffile.imwrite(far, light)
+            y, x = np.mgrid[:400, :400]
+            m = np.float32(np.clip(np.ceil(31 - np.hypot(x - 200, y - 200)) / 4, 0, 1))      # a quarter, a half, three quarters, all
+            part = lambda f: bench.field(f, 'a spot', m, joints=[(200, 200), (210, 200)])      # noqa: E731
+            want = old * (1 - m[..., None].astype(float)) + light * m[..., None].astype(float)
+            most = {}
+            for name, by in (('given', retouch.given(light, 'the test', at=(0, 0))), ('other', retouch.other(far, part(far), animal='a second one'))):
+                got = tifffile.imread(retouch(file, part(file), by=by, out=Path(folder) / f'{name}.tif', why='the test', sharp=file).file)
+                off = np.abs(got - want).max(-1) / 257
+                self.assertLessEqual(off[m == 1].max(), .01, name)
+                most[name] = round(float(off[(m > 0) & (m < 1)].max()), 1)
+            print('most steps off under the rim:', most)
+            self.assertLessEqual(max(most.values()), .01)
+
+
 if __name__ == '__main__':
     unittest.main()
