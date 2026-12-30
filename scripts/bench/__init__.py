@@ -1076,6 +1076,9 @@ def _whose(w):
 def _same_place(w, a):
     """Refuse light that remembers another window, for two places opened at one size have one shape."""
     its, mine = getattr(a, '_place_of', None), _whose(w)            # as it was then: a window may be turned later
+    if its and mine and its[0] != mine[0] and _arrays.MARK in w.about:
+        raise ValueError('this light is of another stack: of other arrays, or of the same ones under another white=, black=, placement= or mosaic=. There it has another '
+                         'measure or lies elsewhere. Fold this stack: fold(w)')
     if its and mine and (its[:3] != mine[:3] or its[3] not in (mine[3], tuple(w._rect))):
         raise ValueError('this light is of another window, ' + ('at another place' if its[:3] == mine[:3] else 'of other shots or turned otherwise')
                          + f'. The one here begins at {w.where(0, 0)}: fold that place of it')

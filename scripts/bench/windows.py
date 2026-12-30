@@ -12,9 +12,10 @@ from .help import call
 
 SMALL = 8                       # the masks have a number for each 8 x 8 px
 
-Kept = collections.namedtuple('Kept', 'folder x y width height planes build why')
+Kept = collections.namedtuple('Kept', 'folder x y width height planes build why marks', defaults=((),))
 Kept.__doc__ = """A kept window: its folder; the address of its first pixel in the upright picture, and its size, all that was kept; its planes; the build that filled it, which
-fold and finish want as filled_by= where another builds them now. `why`: '' for one of this photograph; else why it is left out."""
+fold and finish want as filled_by= where another builds them now. `why`: '' for one of this photograph; else why it is left out. `marks`: what must be said of its light, as that
+it is no camera's."""
 
 
 class Windows:
@@ -53,7 +54,7 @@ class Windows:
         s = 's' * (len(self.all) != 1)
         out = [f'{len(self.all)} kept window{s} of this photograph hold{"" if s else "s"} {self.share:.0%} of the animal; lost(w, at=\'grid\') can ask {self.judged:.0%} of it.' if self.all else
                'No kept window of this photograph is in these stores.']
-        out += [f'  {k}: {q.width} x {q.height} px from {q.x}, {q.y} on, {q.planes} planes, build {q.build[:12]}  {q.folder}' for k, q in enumerate(self.all)]
+        out += [f'  {k}: {q.width} x {q.height} px from {q.x}, {q.y} on, {q.planes} planes, build {q.build[:12]}  {q.folder}' + f"  THIS IS NO CAMERA'S: {', '.join(q.marks)}" * bool(q.marks) for k, q in enumerate(self.all)]
         if self.left and self.all:
             out.append(f'The largest square of the animal that none holds is round {self.left[0]}, {self.left[1]}, {self.left[2]} px wide.')
         if self.others:
@@ -84,7 +85,7 @@ def windows(S, stores=None, *, animal=None):
         for w in kept:                                   # each that is of it, opened with its border, upright as S stands
             w.whole
         kept.others[0].why                               # why that one was left out
-    Gives: an answer that prints itself. `.all` has a row for each: .folder, .x, .y, .width, .height, .planes, .build. `.open(k)` opens one, and a loop over the answer
+    Gives: an answer that prints itself. `.all` has a row for each: .folder, .x, .y, .width, .height, .planes, .build, .marks. `.open(k)` opens one, and a loop over the answer
         opens each in turn. `.share` is the share of the animal that they hold, `.judged` the share that lies 500 px or more from a cut edge, where
         lost(w, at='grid') asks; `.left` the largest square that none holds: a place for the next window. `.others` are those that were left out, each with .why.
         A window is of the photograph if the picture has the same size, and the window's smooth light lies as the master's does.
@@ -114,7 +115,7 @@ def windows(S, stores=None, *, animal=None):
             w = Window(folder, turn=S.turn).wide
             size = tuple(w._size[::-1] if S.turn % 2 else w._size)
             (x, y), (h, wide) = w.where(0, 0), w.shape
-            row = Kept(folder, x, y, wide, h, len(w.numbers), str(w.build), '')
+            row = Kept(folder, x, y, wide, h, len(w.numbers), str(w.build), '', w.marks)
             why = 'of a picture of another size' if size != tuple(S.size) else 'of single shots' if len(w.about['sites']) == 4 else ''
             if not why:
                 try:

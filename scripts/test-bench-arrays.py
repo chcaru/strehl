@@ -1,6 +1,7 @@
 """stack_from: a stack made of arrays. Most of it runs without an engine: in its place a merge that is the plain average. What the engine itself does with
 such a stack is asked at the end, where BENCH_PROGRAM names a built strehl. Run: python scripts/test-bench-arrays.py"""
 import contextlib
+import gc
 import hashlib
 import importlib
 import io
@@ -370,15 +371,23 @@ class Mark(Case):
         self.assertRegex(v.marks[0], 'names no shots')
         self.assertIn('names no shots', repr(v))
         self.assertIn('names no shots', bench._filled_with(v))
+        for about in {'stack': ['arrays', 'ab' * 32]}, {'stack': [[]]}, {'stack': None}, {'form': 3}:
+            with self.subTest(about):
+                self.assertRegex(A.marks(types.SimpleNamespace(about=about))[0], 'names no shots')
 
     def test_a_cameras_window_has_none(self):
+        """The engine names a plain shot by its size and time, and one in an archive by the SHA-256 of what lies in it, which may begin with a letter."""
         w = self.make()
-        to = self.altered(w, lambda a: [a.pop(A.MARK), a.update(stack=[['2614048 SystemTime { intervals: 134430426201992204 }']], cover='Some', domain='', place=[0, 0, W, H])])
-        (to / 'finish.json').unlink()
-        (to / 'fill.json').unlink()
-        v = self.open(to)
-        self.assertEqual((v.marks, bench._filled_with(v), v.turn), ([], '', 1))
-        self.assertNotIn('NO CAMERA', repr(v))
+        plain, letter, digit = '2614048 SystemTime { intervals: 134430426201992204 }', 'ab' * 32, '7c' * 32
+        for name, shots in {'plain': [[plain], [plain]], 'in archives': [[letter], [digit]], 'four of a plane, in archives': [[letter] * 4, [digit] * 4], 'both kinds': [[plain], [letter]]}.items():
+            with self.subTest(name):
+                to = self.altered(w, lambda a: [a.pop(A.MARK), a.update(stack=shots, cover='Some', domain='', place=[0, 0, W, H])])
+                (to / 'finish.json').unlink()
+                (to / 'fill.json').write_text(json.dumps({'refused': ['the restoration was refused'], 'warnings': []}))
+                v = self.open(to)
+                self.assertEqual((v.marks, bench._filled_with(v), v.turn), ([], '', 1))
+                self.assertNotIn('NO CAMERA', repr(v))
+                self.assertIn('In the fill, the restoration was refused.', repr(v))
 
     def test_the_words_say_what_is_not_known(self):
         plain = self.make()
@@ -392,9 +401,17 @@ class Mark(Case):
     def test_light_of_another_stack(self):
         w, v = self.make(), self.make(scene(seed=12))
         its = types.SimpleNamespace(_place_of=bench._whose(v))
-        with self.assertRaisesRegex(ValueError, 'another window'):
+        with self.assertRaisesRegex(ValueError, 'of other arrays'):
             bench._same_place(w, its)
         bench._same_place(w, types.SimpleNamespace(_place_of=bench._whose(w)))
+        for name, k in {'white': {'white': 20000}, 'black': {'black': 500}, 'placement': {'placement': [(1, k % 2, 0) for k in range(N)]}}.items():
+            its = types.SimpleNamespace(_place_of=bench._whose(self.make(**k)))
+            with self.subTest(name), self.assertRaisesRegex(ValueError, f'the same ones under another .*{name}='):
+                bench._same_place(w, its)
+        one = [p[..., 1] for p in self.planes]                  # one array may be one channel or a mosaic
+        its = types.SimpleNamespace(_place_of=bench._whose(self.make(one, mosaic=True)))
+        with self.assertRaisesRegex(ValueError, 'mosaic='):
+            bench._same_place(self.make(one), its)
 
     def test_a_bench_from_before_opens_none(self):
         self.assertNotIn('place', json.loads((self.make().folder / 'window.json').read_bytes()))
@@ -435,6 +452,24 @@ class Noise(Case):
                 self.assertAlmostEqual((a + b * light) / (self.GAIN * light + self.READ ** 2), 1, delta=.04)
         from bench.replay import noise_gain
         self.assertTrue(np.allclose(share[:4], noise_gain(6)[:4], rtol=.12))
+
+    def test_the_shares_of_a_pair_go_into_the_list(self):
+        """Without them the merge takes noise that neighbours share for white."""
+        two = [soft(v, .8) for v in self.pair()]
+        share = [float(np.float32(v)) for v in A.measured(*two)[1]]
+        w = self.make(noise=None, twice=two)
+        for frame in w.about['frames']:
+            self.assertEqual(frame['beta'], share[:len(frame['beta'])])
+            self.assertGreaterEqual(len(frame['beta']), 4)
+        self.assertNotIn('noise counted as white', w.marks)
+
+    def test_a_variance_follows_the_measure_of_the_light(self):
+        low = [p / WHITE for p in self.planes]
+        flat = np.full((H, W), (SPREAD / WHITE) ** 2)
+        for name, v in {'a pixel': flat, 'three colours, of which green counts': np.dstack([9 * flat, flat, 4 * flat])}.items():
+            with self.subTest(name):
+                w = self.make(low, white=1, noise=None, variance=[v] * N)
+                self.assertTrue(np.allclose(w.about['white'], WHITE) and np.allclose(w.variance[0], self.make().variance[0], rtol=1e-3), np.unique(w.variance[0])[:4])
 
     def test_smoothed_noise_has_another_share(self):
         lot = np.random.default_rng(3)
@@ -672,7 +707,8 @@ class Engine(unittest.TestCase):
             c.pane('photograph', S, box=(10, 10, 60, 60))
         quiet(c.write, self.store / 'plate.png')
         self.assertIn(A.SAYS, repr(c))
-        del c                                                   # it holds the picture's file open
+        del c
+        gc.collect()                                            # a page and its parts hold each other, and one of them the picture's file
         self.assertEqual(A.of_files([S.master]), [A.SAYS])
         self.assertEqual(A.of_files([self.store / 'plate.png', quiet(bench.stack, 'made').master, self.store / 'none.tiff']), [])
         out = self.store / 'study'
@@ -681,6 +717,12 @@ class Engine(unittest.TestCase):
             (out / 'made.json').write_text(json.dumps({'files': [], 'marks': 'A film'}))
             studies._note(types.SimpleNamespace(name='any', mark='any'), out, .5, origin)
             self.assertEqual(studies.Made('any', folder=out).marks, under)
+
+    def test_a_list_of_windows_and_a_replay_say_what_it_is(self):
+        kept = quiet(bench.windows, quiet(bench.stack, self.w.folder), self.w.folder, animal=np.ones((H, W), bool))
+        self.assertEqual([q.marks for q in kept.all], [self.w.marks])
+        self.assertIn(f"NO CAMERA'S: {A.SAYS}", repr(kept))
+        self.assertIn(A.SAYS, quiet(bench.replay, self.w)._source)
 
     def test_the_engine_itself_refuses_a_finish_of_six(self):
         w = quiet(stack_from, self.planes[:6], white=WHITE, noise=SPREAD)

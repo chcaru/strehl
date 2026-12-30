@@ -10,7 +10,6 @@ import json
 import math
 import os
 import pathlib
-import re
 import shutil
 import tempfile
 
@@ -31,7 +30,6 @@ FINISHED = 7                                    # planes: the engine's finish me
 SMOOTH = 13.37469                               # degrees of freedom of the engine's smoothing kernel: NU_SMOOTH in pyramid.rs
 PROBED = 4                                      # sizes at which the gate is measured on made noise; the engine measures as many
 MERGE = {'bands': BANDS, 'base': 'WeightedFromCoarsest', 'exponent': 4.0, 'gate': 2.0, 'select': 'SoftPower', 'sharpen': 1.399999976158142}
-NAMELESS = object()
 SITES = [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 2]]                    # of a mosaic: red, green, green, blue
 CARRIED = [[0, 0, 1], [0, 0, 2], [1, 0, 0], [1, 0, 2], [0, 1, 0], [0, 1, 2], [1, 1, 0], [1, 1, 1]]
 # From light in the colours of a screen to those of a camera that sees as a screen shows: with it the engine's colour step changes nothing.
@@ -59,13 +57,15 @@ def sound(about, folder):
 
 
 def marks(w):
-    """The words that a merge, a finish and a file made of this window carry; empty for a camera's. A list that names no shots is no camera's
-    either, whatever else it says or leaves out."""
+    """The words that a merge, a finish and a file made of this window carry; empty for a camera's. What it is, its list says: `stack_from` writes the mark, and
+    the engine the files of each plane. How a file is named tells nothing: a plain shot by its size and time, one in an archive by its SHA-256. A list with no
+    file in it is no camera's either, whatever else it says or leaves out."""
     if w.about.get(MARK):
         return list(w.about[MARK]['marks'])
-    shots = w.about.get('stack', NAMELESS)
-    named = isinstance(shots, list) and shots and all(isinstance(v, (str, list)) and v and re.match(r'\d', str(v if isinstance(v, str) else v[0])) for v in shots)
-    return [] if named or shots is NAMELESS else ["a stack that names no shots: nobody knows of a camera"]
+    shots = w.about.get('stack')
+    if 'form' not in w.about and 'stack' not in w.about or isinstance(shots, list) and shots and shots[0] != 'arrays' and all(shots):      # the first: no list of a window at all
+        return []
+    return ["a stack that names no shots: nobody knows of a camera"]
 
 
 def told(w):
@@ -545,7 +545,7 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
         A store among shots, or one that holds a folder of them, is refused. It never asks.
     Group: Beside the calls
     Asked as: numpy arrays, planes that my program wrote, a simulated stack, a rendered stack, a drawn scene, aligned frames of my own, planes that are not RAW,
-        without a capture, TIFF planes from another program, a microscope's planes, test the merge on a known truth
+        without a capture, TIFF planes from another program, a microscope's planes, test the merge on a known truth, depth of field passes that Blender rendered
     Arguments:
         planes (a list of arrays): the planes in their order, front to back or back to front, each [rows, columns, 3] in red, green, blue, or [rows, columns] for one
             channel. Or an array on the disk, [plane, rows, columns, 3]; a generator; or the names of .npy and .tif files. One is read at a time. Sides are even, and
@@ -591,14 +591,17 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
         The same arrays with the same words give the same stack again. The same values in another kind of number are another stack with the same light.
         THAT IT IS NO CAMERA'S goes with it: into every print, every merge and finish of it, the record beside every file that develop writes, and the name and the description of its
         master. A picture without its record whose description another program took away says it no more. Somebody who writes false names of shots into the list is not stopped.
-        On even ground the merge of 24 drawn planes had 1.03 to 1.10 times the noise of the average of all, up to 1.22 where neighbours shared their noise.
+        The noise of drawn stacks, over that of the average of all planes: 1.03 to 1.14 on flat ground, up to 1.23 near a texture, up to 1.27 where neighbours share their noise.
+        That is so with .999 of the sharp plane's detail kept in green: the plain average is quieter and keeps none. Where all planes hold one broad shape the engine's merge
+        is far less quiet: 2.0 with waves of 250 pixels, half as strong as the light, and 5.2, one plane's own noise, with waves of 60 pixels, a tenth as strong.
         A window of a camera's stack, handed out and in again, gives the same merge to the byte:
         w = window(folder, turn=0).wide; a = w.about; stack_from(w.planes, white=a['white'] - a['black'], variance=[v[::2, ::2] for v in w.variance], share=w.noise,
         gate=a['thresholds'], pieces=a['per_chunk'], mosaic=len(a['sites']) == 4).
     Costs: up to 13 bytes a pixel of each plane on the disk, 5 for one colour a pixel, and one merge on the graphics card: some GB of memory for large planes. For a list, or a
         thing with .shape, it says both before the first plane, and refuses where there is too little. A generator tells neither size nor number: it says at the first plane how many
         there is room for, looks again before each, and stops in words where the room ends. It waits its turn as render.held does. Another program makes another copy, and it says which one
-        may go.
+        may go. For 131 planes of 9500 x 6300 it says 105 GB of disk and 23 GB of memory, before the first plane. UNTRIED: a merge of that size. The largest that was made had 24
+        planes of 3000 x 2000.
     Cannot: guess the noise. The merge averages what lies within the noise and keeps what stands over it: told ten times too little it keeps grain, told ten times too much it loses detail.
         With one shot a plane and no figures there is nothing fair to say. Make one plane twice, twice=(a, b). Or measure the spread on a part that is even in truth, away from any
         texture, and give it as noise= with guess=True: the merge then cannot promise that faint detail is kept nor that grain is gone, and all that is made of it says so.
@@ -671,6 +674,7 @@ def stack_from(planes, *, white, black=0, noise=None, variance=None, twice=None,
             'white': float(white), 'black': float(black), 'mosaic': bool(mosaic), 'linear': bool(linear), 'noise': None if noise is None else np.asarray(noise, np.float64).tolist(),
             'twice': [_seen(np.asarray(_array(v, n))) for n, v in zip(names, twice)] if pair else None, 'variance': variance is not None, 'share': share is not None, 'gate': gate is not None,
             'placement': None if laid.rows is None else laid.rows.tolist(), 'pieces': None if pieces is None else int(pieces)}}
+        about['stack'] = _named(seen, about[MARK]['asked'])
         about['key'] = hashlib.sha256(json.dumps(about, sort_keys=True).encode()).hexdigest()
         folder = store / f'arrays-{about["key"][:24]}'
         if not folder.is_dir():
@@ -839,11 +843,17 @@ def _about(frames, seen, cells, sites, of_noise, laid, colours, share, gate, pie
         ', less what the placement takes' if laid.rows is not None else '')
     sentence, warned = colours.says(len(sites) == 4)
     mark = {'says': SAYS, 'marks': words, 'noise': says, 'gate': of_gate, 'placed': laid.says(*size[:2]), 'colours': sentence, 'warned': warned, 'planes': seen}
-    return {'form': 3, 'stack': ['arrays', hashlib.sha256(json.dumps(seen).encode()).hexdigest()], 'cover': SAYS, 'domain': SAYS, 'map_sha256': None,
+    return {'form': 3, 'cover': SAYS, 'domain': SAYS, 'map_sha256': None,
             'rect': [0, 0, w, h], 'grid': [w, h], 'planes': len(sites), 'sites': sites, 'black': 0., 'white': float(white), 'per_chunk': min(int(pieces or n), n),
             'halves': int(pieces or n) >= n,            # as the engine: two half-stacks only where all planes are one piece
            
             'merge': MERGE, 'switches': {}, 'recipe': {}, 'frames': frames, 'thresholds': thresholds, MARK: mark} | ({'noise': of_noise.line} if of_noise.line else {})
+
+
+def _named(seen, asked):
+    """The stack's name in its list: its planes, and what puts their light into another measure or to another place. Light of the same name can be laid in."""
+    its = {k: asked[k] for k in ('white', 'black', 'placement', 'mosaic')}
+    return ['arrays', hashlib.sha256(json.dumps([seen, its], sort_keys=True).encode()).hexdigest()]
 
 
 def _made(of_noise, laid, betas, plain, n, sizes):

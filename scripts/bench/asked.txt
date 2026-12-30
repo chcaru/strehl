@@ -618,6 +618,7 @@ the slices come out of a microscope as TIFFs
 another program has aligned and decoded the frames already
 run synthetic planes through the engine
 a stack out of a generator, one plane at a time
+stack the depth of field passes I rendered in Blender
 drawn planes where I know which one is sharp where
 merge float images that hold linear light
 there is no RAW file, only arrays

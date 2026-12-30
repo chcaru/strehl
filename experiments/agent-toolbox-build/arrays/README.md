@@ -69,7 +69,8 @@ The call looks for such detail in the planes as it writes them, and warns with t
 
 MEASURED on the drawn scene of [lines.md](lines.md), by the author, with the program built from
 `9deea64dc`. Card and processor gave the same figures to every digit shown, on every line. The three
-numbers of a cell are red, green, blue. No line was changed after its figure was seen.
+numbers of a cell are red, green, blue. No line was changed after its figure was seen. Lines 1 and 2 are one
+line: the average alone passes the first.
 
 | Line | Found | Asked | |
 | --- | --- | --- | --- |
@@ -79,6 +80,7 @@ numbers of a cell are red, green, blue. No line was changed after its figure was
 | 2 a, detail kept, the middle tile | .999, .999, .999 | .95 to 1.05 | met |
 | 2 b, the least and the most of 24 tiles | .995 to 1.003 | .90 to 1.05 | met |
 | 2 c, what else is in the tiles, the most | .998 | 1.1 | met |
+| 2 d, three tiles looked at by another person | no fault, by the reviewer | none | met |
 | 3 a, a window out and in again: four-shot, crossed, and one folded in pieces | 0 of 3,750,000 values differ, each | 0 | met |
 | 3 b, the same with one shot a plane | 0 of 1,250,000 | 0 | met |
 | 3 c, a piece of 512 px, against a fold of its own planes | 0 | 0 | met |
@@ -141,8 +143,8 @@ a camera's window is handed on with its limits, `gate=`, and the page says so.
 difference from it, smoothed at 1 px. So they take over green's fine detail, whatever their own is: red
 detail stands 1.36 times too strong in this scene and blue 1.21, and green is exact. Every other step for a
 camera is off. The engine has a setting without that step, `STREHL_CARRY_RGB=raw`, and the finish of a kept
-window does not read it. PROPOSED, not built: let `strehl window --finish` read it. Until then red and
-blue are measured on `w.whole`, and the page says so.
+window does not read it. A proposal stands below. Until then red and blue are measured on `w.whole`, and
+the page says so.
 
 **The edge.** Beyond the edge of a plane its outermost pixel goes on. In the outermost 12 px of even
 ground the noise is 1.4 to 2.4 times that of the average, and 2.3 to 6 times after the smoothing: lines
@@ -212,7 +214,7 @@ a made picture, and a person has to say it.
 photograph, the record beside a file that `develop` wrote, what `look` and `offer` say, a page of `compose`, a study,
 the counts of `judge`, and a master that lies alone. Each now says it. The rest were faults of the script.
 
-**7: told, and not mended.** `peek`, `remake`, `sharpest`, `nearer`, `texture`, `foreign`, `windows` and `lies_on`
+**7: told, and not mended.** `peek`, `remake`, `sharpest`, `nearer`, `texture`, `foreign` and `lies_on`
 end in an error on such a stack, or want other arguments than this walk gave, and only some of them say that it has
 no shots. The bench of `2e07d6ec9` opens no such stack: it ends in `KeyError: 'place'`, a stop but no plain word.
 
@@ -221,7 +223,7 @@ no shots. The bench of `2e07d6ec9` opens no such stack: it ends in `KeyError: 'p
 **2 d, told: round the tiles' edges.** Without, up to 20 px away, the merge lies within 1 step of the truth on
 average, and its spread is 15 to 25 steps where the average has 6 to 15: the sharp plane's noise reaches
 that far. Within, it is the sharp plane. No light or dark ring was found in the figures.
-NOT DONE: three tiles looked at by somebody who is not the author. They are in [pictures](pictures).
+Three tiles were looked at by the reviewer (below). They are in [pictures](pictures).
 
 ## Where it meets other lanes
 
@@ -241,7 +243,8 @@ main `7c607d73b`, and where:
 A lane that sends every write through one check meets two places here that write: `_say_origin` writes the record beside a
 picture again, while the picture is still a part that nobody else sees, and `_note` writes `made.json`, as it did.
 Others were changed for the call itself: `__init__.py` (+16, -7), `lost.py` (+6, -2), `finish.py` (+5), `screens.py`
-(+2, -2), `sheet.py` (+1, -1), `replay.py` (+1), `through.py` (+1), `asked.txt` (+16).
+(+2, -2), `sheet.py` (+1, -1), `replay.py` (+1), `through.py` (+1), `asked.txt` (+16). After the review `windows.py`
+(+5, -4), and three lines more in `_same_place` of `__init__.py`.
 
 ## What it does not do
 
@@ -262,17 +265,131 @@ Others were changed for the call itself: `__init__.py` (+16, -7), `lost.py` (+6,
 - **The arrays go through unharmed**, but planes that were sampled before they came are no measure of
   what a merge that gathers from the shots would hold.
 
+## Proposed: a window's finish without the colour smoothing
+
+NOT BUILT. It changes the engine, so it wants a row of its own, stays off by default, and is judged by a
+finished picture before it is built in. All that is said of the engine here was read in its source and not run.
+
+**What it would cure.** Lines 12 b and 12 c in red and blue. Every finish makes red and blue of green and of
+their difference from it, smoothed at 1 px (`smooth_chroma` in `colour-carry.rs`). In the drawn scene the
+master then holds 1.36 of the sharp plane's detail in red and 1.21 in blue, has 1.33 and 1.20 times the
+average's noise, and lies up to .028 of white off the merge. Green is exact. The merge itself has .999 of
+the detail in all three. DERIVED: without the step the master would have the merge's own figures, for every
+other step made for a camera is off already. It cures nothing of 1 c, 10 b or 11, which are the merge's.
+
+**What it would change.** `STREHL_CARRY_RGB=raw` leaves the step out of a whole render today. A window's
+finish cannot be told so, for two reasons: the switch is not in the list of those that it takes, and the call
+that sets up a kept window, `for_kept`, never looks at it. So:
+
+- `window-finish.rs`: the switch joins the list `AFTER` at its end, for its first twelve names are read
+  by place;
+- `colour-carry.rs`: `for_kept` sets `RAW` when the switch says `raw`, and `false` otherwise. The value is
+  cleared when the job ends, as it is now;
+- `window-finish.rs`: the notes of the finish say that red and blue were left as they were merged;
+- `switches.toml`: the row of the switch lists `off` and `on`. It lacks `raw`, which the engine takes today;
+- the bench: `stack_from` would ask for it, and its record and page would say so.
+
+Some ten lines in the engine, ARGUED. Not looked into: whether any other part of a window's finish reads the
+switch. A camera's window needs a decision too. One whose whole render ran under `raw` is finished with the
+smoothing today, so it is not that render's picture. With the change it would follow its render, and its bytes
+would be others. Windows of every other render keep theirs.
+
+**It is not for a camera's pictures.** The engine's own note says what `raw` cost on a real animal: red and
+blue held no more detail than without the carry, and had 1.09 to 1.22 times the noise. This is for planes whose
+red and blue are to be read as they were made.
+
+**The smallest proof.**
+
+1. Off: the finish of a drawn stack as shots, and of a stack from arrays, gives the same bytes as before.
+2. On, a stack from arrays: line 12 c in all three colours, the master is the merge over white to one step of
+   the file, on the card and on the processor. Then 12 b.
+3. On, a camera's drawn stack: the window's finish against a whole render under `raw`, away from the cut
+   edges by the finish's own margin.
+4. Must fail: the same three with the switch named and not read, which is today's engine.
+5. A finished picture of the drawn scene at its own size, with the step and without, for the eye.
+
+**What a made stack must say meanwhile.** Today the page of `stack_from`, the print of the stack and the record
+beside its master say it. `finish(w)`, `stack(w.folder)`, `look` and `develop` do not: they say that it is no
+camera's, and nothing of its colours. So somebody who begins at the photograph can read red and blue as its
+own. NOT DONE. Proposed for the print of the first two, where the stack has three colours:
+
+    Red and blue of this master are not its own: they are green and their difference from it, smoothed at
+    1 px. Measure them on w.whole, or on what fold gives.
+
+A few lines of Python and a test, which first fails (ARGUED).
+
+## The review, and what was mended after it
+
+The review is `reviews/review-arrays.md`, its probes `reviews/probes-arrays/`. It read `1a36a047e`
+and said: merge after mends. Two faults barred. The figures of this section are the reviewer's
+where nothing else is said.
+
+**1. A camera's stack in archives was called no camera's.** The list of a window names each shot,
+a plain one by its size and time and one in an archive by its SHA-256. The code wanted a digit in
+front. So nearly every compacted capture was told to have no shots: in the print, in the marks of
+a finish, and `lost(w, at)` asked the planes instead of the shots, without a word. No pixel was
+touched. Lines 7 and 14 had not seen it, for every drawn stack in them had plain shots, and so had
+the lane's test. Now the list says it by how it was made: `stack_from` writes its mark, the engine
+writes the files of each plane, and a list without a file in it is no camera's. How a file is named
+is not asked.
+
+**2. Light of another stack of the same planes was taken.** The stack's name was the hash of its
+planes alone. Now white, black, placement and mosaic are in it, and `finish(w, light=...)` refuses
+such light and names the four. A stack that was made before gets another name, so the same call
+makes it once more.
+
+**The six clauses that no test missed**, of 26 that the reviewer took out one at a time:
+
+| Clause | Now |
+| --- | --- |
+| the shares of `twice=` go into the list | a test, red without it |
+| a variance follows the measure of the light | a test, red without it |
+| the variance of three colours is that of green | in the same test, red without it |
+| the word in the source of `replay` | a test, red without it |
+| the mark in `Through.lay` | no test: open |
+| the words in the counts of `judge` | no test: open |
+
+**The rest.** `windows` says of such a stack what it is, in its row and in the print. The page
+gives the noise beyond flat ground, and says that a merge of 131 planes of 9500 x 6300 was never
+tried. One way of asking came in, "stack the depth of field passes I rendered in Blender": it was
+one of the ten sealed questions, and is no test any more. Seven of the ten had found the call first.
+
+**The set's error at its end.** MEASURED, with Python's collector switched off: one mapped file was
+open, the photograph's `whole.tiff`, and the page of `compose` that a test had made held it. The
+page and its parts hold each other in a circle, so `del c` frees nothing until the collector runs,
+and when it runs is chance. The test calls it now. Told, and not mended: whoever makes a page and
+then wants to delete the photograph's store in the same Python meets the same.
+
+**What the done-line is worth.** Line 1 is right only with line 2 beside it. The plain average
+alone gives 1.00 and would pass line 1, with a fifth of the detail left. So the two are one line,
+and neither figure is to be told without the other.  The ground of line 1 is one level and flat. The
+reviewer had 1.12 to 1.14 on such ground with 30 planes, up to 1.23 near a texture, and 2.0 to 5.2
+where all planes hold one broad shape. That is the engine's merge: a camera's window goes through
+to the same bytes.
+
+**Line 2 d: met.** The reviewer looked at tiles 0, 9 and 23: edges as sharp as the truth's, no
+ring. Outside lie about 20 px of one plane's grain, hardly to be seen. One person.
+
+**No unmet line bars**, by the reviewer. 12 b and c do not, without the wish for the engine above.
+
+**Two numbers of the review:** 555 lines by hand, against 12 calls at 43 places. Its first result
+that can be repeated came about 6 minutes after the checkout.
+
 ## By hand, and what should have saved it
 
-| What was written by hand | Lines | The call that is wanted |
+Each but the last was written by hand for this lane. The lines are those of the functions named, blank ones too.
+
+| Wanted | By hand | What is there already |
 | --- | --- | --- |
-| a drawn scene whose truth is known at each pixel, `scene.py` | 60 | a drawn scene: tiles, planes, noise, truth |
-| how much of a known drawing a merge holds, and what is left | 20 | `held(light, truth, at)`: the slope, and the rest |
-| the light round an edge against the truth, by distance | 15 | the same call, by distance |
-| the most memory that a process and its children held | 20 | what `with-a-program.py` has inside, as a call |
-| the answers of five questions, taken in two processes and compared | 70 | two answers, the same or not, part by part |
-| a listener on every file that is written, and a list before and after | 20 | the same, as a test's helper |
-| planes that are no RAW laid on each other | none written | a fit of placement for planes that are no RAW |
+| **A drawn scene with its truth.** Tiles of texture, each sharp in a plane of its own; the light, the noise, the colours, a shift of each plane; planes one by one, and the picture with all sharp | about 110: `scene.py` 14 to 60 and 112 to 124, `colours.py` 22 to 36, `roads.py` 35 to 61, `large.py` 38 to 44 | `made_stack` draws an animal as shots, and says where its parts lie and which plane is sharp there. It has no planes of light as arrays and no picture with all sharp |
+| **`held(light, truth, at)`.** The share of a known drawing that a light holds, what else is in it, the noise of even ground against another light's, and the light by distance from an edge | about 60: `scene.py` 18 to 20 and 63 to 109, `colours.py` 39 to 47 | `drawing` and `lost` compare with the stack's own shots and planes, and never with a known truth |
+| **Two answers compared, part by part.** What a call gave here and there, numbers and arrays: the same or not, and which part differs | about 60: `answers.py` 34 to 98 without the choice of places | nothing for any two answers. `lies_on` holds a whole render against the fold of a kept place |
+| **Peak memory as a call.** The most that a job and its children had asked for, beside what was foretold | 17: `large.py` 20 to 36 | three of their own, none for a caller: `pace.run` notes a job's own, `studies.py` that of a study and its children, `with-a-program.py` that of a test set |
+| **A listener on writes.** Every file that was opened to write, moved or taken away while a call ran, and a list of folders before and after; it hears nothing of a child's, and the list does | about 20: `roads.py` 204 to 206 and 217 to 222, and the reading after it | `rows.py`, `withstack_make.py` and four older test sets each have a listener of their own. What each hears was not compared |
+| **A fit of placement for planes that are no RAW.** Grow, dx and dy of each plane against its neighbours, solved together, with what did not fit named | none: line 11 gave the placement that it had drawn | Strehl's own fit, which reads RAW files alone. `lies_on` finds one shift, to a part of a pixel, of a render against a fold, `passes.py` fits one pass on another |
+
+By lines, the first two would have saved the most: some 170 together. The last is the only one that a user of
+`stack_from` misses too: planes that do not lie on each other need their placement from elsewhere.
 
 Two numbers. In the six scripts of this folder 1,056 lines were written by hand, and they use 34 calls of the bench at
 107 places. From the start to the first result that a reviewer could repeat, `colours.py`, it took about 25 minutes.
