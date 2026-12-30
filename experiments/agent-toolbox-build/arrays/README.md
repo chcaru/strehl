@@ -331,7 +331,8 @@ a finish, and `lost(w, at)` asked the planes instead of the shots, without a wor
 touched. Lines 7 and 14 had not seen it, for every drawn stack in them had plain shots, and so had
 the lane's test. Now the list says it by how it was made: `stack_from` writes its mark, the engine
 writes the files of each plane, and a list without a file in it is no camera's. How a file is named
-is not asked.
+is not asked. Told: a list from which somebody took the whole field `stack` is not doubted. No program writes
+one, and to name it so broke a stand-in for a window in the gaps' set.
 
 **2. Light of another stack of the same planes was taken.** The stack's name was the hash of its
 planes alone. Now white, black, placement and mosaic are in it, and `finish(w, light=...)` refuses

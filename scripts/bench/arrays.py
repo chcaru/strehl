@@ -59,11 +59,11 @@ def sound(about, folder):
 def marks(w):
     """The words that a merge, a finish and a file made of this window carry; empty for a camera's. What it is, its list says: `stack_from` writes the mark, and
     the engine the files of each plane. How a file is named tells nothing: a plain shot by its size and time, one in an archive by its SHA-256. A list with no
-    file in it is no camera's either, whatever else it says or leaves out."""
+    file in it is no camera's either, whatever else it says. One without that field, which no program writes, is not doubted."""
     if w.about.get(MARK):
         return list(w.about[MARK]['marks'])
     shots = w.about.get('stack')
-    if 'form' not in w.about and 'stack' not in w.about or isinstance(shots, list) and shots and shots[0] != 'arrays' and all(shots):      # the first: no list of a window at all
+    if 'stack' not in w.about or isinstance(shots, list) and shots and shots[0] != 'arrays' and all(shots):
         return []
     return ["a stack that names no shots: nobody knows of a camera"]
 

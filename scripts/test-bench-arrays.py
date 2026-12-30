@@ -371,7 +371,7 @@ class Mark(Case):
         self.assertRegex(v.marks[0], 'names no shots')
         self.assertIn('names no shots', repr(v))
         self.assertIn('names no shots', bench._filled_with(v))
-        for about in {'stack': ['arrays', 'ab' * 32]}, {'stack': [[]]}, {'stack': None}, {'form': 3}:
+        for about in {'stack': ['arrays', 'ab' * 32]}, {'stack': [[]]}, {'stack': None}:
             with self.subTest(about):
                 self.assertRegex(A.marks(types.SimpleNamespace(about=about))[0], 'names no shots')
 
