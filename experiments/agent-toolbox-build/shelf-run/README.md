@@ -15,12 +15,12 @@ MEASURED with `checks/count.py`, over the 3,992 questions that main keeps at 2e0
 
 | Of 3,992 questions | Main, before | Now, signed as on main | Now, all signed in a copy |
 | --- | --- | --- | --- |
-| **the answer says CANNOT RUN HERE** | **2,650** | **593** | **593** |
-| it says so of the first tool named | 2,537 | 391 | 391 |
+| **the answer says CANNOT RUN HERE** | **2,650** | **593** | **594** |
+| it says so of the first tool named | 2,537 | 391 | 392 |
 | a tool is named | 2,808 | 2,915 | 2,915 |
-| the first tool named can run | 198 | 220 | 2,448 |
-| one of the first three can run | 501 | 463 | 2,678 |
-| a tool is offered | 496 | 485 | 2,022 |
+| the first tool named can run | 198 | 220 | 2,447 |
+| one of the first three can run | 501 | 463 | 2,675 |
+| a tool is offered | 496 | 485 | 1,953 |
 
 The middle column is what a user gets until the reader has signed: *DOES NOT RUN YET* stands there in place
 of the old sentence. One of the first three runs less often than before, because new rows and words moved
@@ -88,7 +88,7 @@ number and by the eye:**
 
 | Card | The number | What one sees |
 | --- | --- | --- |
-| mend | colour 45 % nearer, 50 % asked: **missed** | the blot is weaker and still there; its rim is not yet looked at in native px |
+| mend | colour 45 % nearer, 50 % asked: **missed** | **spoiled**: the blot is weaker, and a black blot with a hard edge stands at the rim of what was laid |
 | outline | 99.6 % of the animal; 1.8 % of the ground, 1 % allowed: **missed** | a rim of ground along legs and hairs |
 | things-tree | 23 and 18 things where the eye counts nine, and four to sixteen: **missed** | specks count as much as glints |
 | peel-glow | 29 and 10 % less haze, 30 % asked: **missed** | on skin, black patches with hard edges |
@@ -100,13 +100,34 @@ number and by the eye:**
 
 `focus-chosen` missed on the scarab, where the crumb that was named went soft, and `like-these` and
 `even-planes` on the dragonfly. No number was changed after it was seen, and no tool was changed after its
-run. Of the nine, `ground`, `peel-glow` and `lay` are the ones to rework first: they fail at a hard edge or
+run. Of the nine, `ground`, `peel-glow`, `lay` and `mend` are the ones to rework first: they fail at a hard edge or
 a leftover, which is what turned a finished beetle down.
 
 Three starts were put right after they had been refused, before any number: `light-map` had no seam in the
 table; the enlargement of `detail` lay over the edge, and then the check looked 10 px beside it; `referee`
 was handed a cut second picture. The last was a fault of the command and is mended. A row on each card
 tells what came of it: *tried* or *taken out*, never *carried*.
+
+**`mend` was first told wrong.** In a picture read small it showed no rim, and its row said *tried*. In native px the rim is plain, and worse than the
+blot. The step at the rim, 1.00 to 1.22 on ten made skins, did not see it: the made skin is even, and the wing is not. Its card now says *taken
+out*, and names `lay` of the bench with its soft rim.
+
+### A tool that spoiled a picture is not offered
+
+After a reader's signature, the shelf as it was built would have offered the six that spoiled a picture or cut into it (`ground`, `lay`, `even-planes`,
+`lantern`, `peel-glow`, `mend`) for 256 of the 3,992 questions. "make the background black" got `ground`. The harm stood in the same line, and
+the tool was offered all the same. MEASURED by `checks/count.py --signed`.
+
+Now a tool whose present text spoiled a picture, and of which nobody has kept one, is named with its harm and *NOT OFFERED*. It still runs when it
+is named. When its text is mended the row speaks of an older text, and it may be offered again. A harm from before this lane has no text
+beside it and does not count here: `haze`, `split`, `pure` and `soft-floor` are offered as before, each with its first harm.
+This rule came after the runs were seen. It takes offers away and gives none.
+
+MEASURED after it, with all signed in a copy: none of the six is offered for any of the questions, and 1,953 questions get an offer in place of
+2,022. `outline` took over fifty of them, and it missed its number too: 1.8 % of the ground where 1 was allowed.
+
+By `checks/offers.py`, asked with the words of its own harm a card is offered three times (`haze`, `outline`, `split`), and four times on main
+(`haze`, `pure`, `soft-floor`, `split`). That harm stands in the same line each time.
 
 ### mend, and a change after its two forms
 

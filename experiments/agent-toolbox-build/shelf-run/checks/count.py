@@ -5,7 +5,7 @@
 TREE is a checkout, or an unpacked one. The questions are always this checkout's own at 2e07d6ec9, so that both trees are asked
 the same. --signed: every program of a copy is signed first, which shows what the reader's signatures would open. Nothing is written into TREE.
 """
-import collections, contextlib, importlib, io, json, os, pathlib, shutil, subprocess, sys, tempfile
+import collections, contextlib, importlib, io, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 if os.environ.get('MEMGUARD'):
     sys.path.insert(0, os.environ['MEMGUARD']); import memguard; memguard.limit(2.5)
 sys.dont_write_bytecode = True
@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as room:
         S.ROOT = pathlib.Path(room)
         for e in S.cards().values():
             if e.kind == 'tool' and e.loose and not e.ours: S.sign(e.name, 'a count')
-    n, first = collections.Counter(), {}
+    n, first, offers = collections.Counter(), {}, {}
     runs = lambda e: e.ours and e.form != 'advice' and not getattr(e, 'why_not', e.state in ('refused for everybody', 'gone up'))
     for q in asked:
         with contextlib.redirect_stdout(io.StringIO()) as out: got = S.shelf(q)
@@ -35,8 +35,10 @@ with tempfile.TemporaryDirectory() as room:
         n['the first tool named can run'] += bool(tools) and bool(runs(tools[0]))
         n['one of the first three can run'] += any(map(runs, tools[:3]))
         n['a tool is offered: use(...) loads it'] += ') loads it' in text
+        offers[q] = (re.findall(r"use\('([a-z0-9-]+)'\) loads it", text) or [''])[0]
         first[q] = tools[0].name if tools else ''
     cards = [e for e in S.cards().values() if e.kind == 'tool']
     print(json.dumps(dict(n), indent=1))
     print(len(cards), 'tool cards;', sum(e.loose for e in cards), 'with a program or advice;', sum(bool(runs(e)) for e in cards), 'run')
-if '--out' in sys.argv: pathlib.Path(sys.argv[sys.argv.index('--out') + 1]).write_text(json.dumps(dict(count=n, first=first), indent=0), 'utf-8')
+print('offered, by tool:', dict(collections.Counter(v for v in offers.values() if v).most_common()))
+if '--out' in sys.argv: pathlib.Path(sys.argv[sys.argv.index('--out') + 1]).write_text(json.dumps(dict(count=n, first=first, offers=offers), indent=0), 'utf-8')

@@ -5,9 +5,10 @@ form = "python"
 station = "picture"
 takes = "light; patches are looked for, or named with spots="
 gives = "light, and where new light was laid"
+unsure = "A rim step that an eye can see. Use lay of the bench, with its soft rim, instead: through(name, on=S).lay((w, light, inside))."
 fails_on = "made, harm(): a true smooth spot of another colour, as an eye or a wax gland, is taken for a fault and goes"
 licence = "MIT OR Apache-2.0"
-calls = ["cover"]
+calls = ["cover", "through"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/sternocera/code/mend.py"
@@ -26,8 +27,9 @@ harmed = "dark blots where a better master had no fault"
 [[ran]]
 subject = "dragonfly"
 mark = "fbb5"
-result = "tried"
+result = "taken out"
 helped = "a purple blot in a dark wing came nearer to the skin round it"
+harmed = "a dark blot with a hard edge stands at the rim of what was laid, plain at native size"
 what = "a window of 1500 x 3400 px, one place"
-why = "its colour came 45 % nearer, and half was asked"
+why = "its colour came 45 % nearer, and half was asked; the rim is worse than the blot"
 text = "a39fc9ef0823174d"

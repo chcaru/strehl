@@ -422,6 +422,15 @@ class Entry:
         return self.author in _me() and mark.is_file() and _text(mark) == _made_here(self.folder)
 
     @property
+    def spoiled(self):
+        """Why the shelf does not offer it, or '': by the very text that would run it spoiled a picture, and nobody has kept one of it."""
+        by = [r for r in self.rows if r.get('text') and r['text'] == self.card.get('from', {}).get('hash')]
+        bad = [r for r in by if r.get('result') == 'taken out']
+        if self.kind != 'tool' or not bad or any(r.get('result') in ('carried', 'changed') for r in by):
+            return ''
+        return f"{bad[-1].get('subject', 'one subject')}: {claim(bad[-1].get('harmed') or bad[-1].get('why') or 'it was taken out', self.by(bad[-1]))}"
+
+    @property
     def why_not(self):
         """Why nobody is sent to it, whether it runs or not: '' for all but those that are refused for everybody, or went up."""
         return f"{self.state}: {self.card['state'].get('why', '').rstrip('.')}" if self.state in TYPED else ''
@@ -924,7 +933,7 @@ def pointer(words='', code=None):
                 return ''
             return f"Would you write it again for another animal? put({getattr(code, '__name__', 'it')}, 'what it is good for')"
         for e in _near(_things(), words):
-            if len(e.shared) > 1 and e.kind != 'finish' and not e.worse and not e.why_not:
+            if len(e.shared) > 1 and e.kind != 'finish' and not e.worse and not e.why_not and not e.spoiled:
                 runs = '' if e.kind == 'study' or e.ours else ' It cannot run here'
                 return (f"On the shelf the nearest is {e.name}, by {e.author}: {claim(e.card['answers'], e.author)} State: "
                         f"{e.state}; {e.harm(wrap=True).rstrip('.')}.{runs and runs + '.'} shelf('{e.name}') says more")
@@ -1000,7 +1009,7 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
     if rest:
         print(f'nearest {len(rest)} of the switches of the engine:')
         print('\n'.join(e.line for e in rest))
-    first = next((e for e in here if e.ours and not e.worse and not e.why_not), None)
+    first = next((e for e in here if e.ours and not e.worse and not e.why_not and not e.spoiled), None)
     if here and here[0].kind == 'study':
         print(f"studies('{here[0].name}') prints its card; studies('{here[0].name}', on=S) opens it on your photograph")
     elif here and here[0].kind == 'finish':
@@ -1009,6 +1018,8 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
         print(f"use('{first.name}') loads it; use('{first.name}', mine=True) gives a copy to change{_but(first)}")
     elif here and here[0].why_not:
         print(f"None of these is offered. {here[0].name} is {here[0].why_not}")
+    elif here and here[0].ours and here[0].spoiled:
+        print(f"None of these is offered. {here[0].name} runs, and as it stands it spoiled the one picture it was judged on: {here[0].spoiled}")
     elif here:
         print(f"None of these runs here. use('{here[0].name}').text is its code: write its idea for your picture, and put that")
     for text in _left_out():
@@ -1038,6 +1049,8 @@ def _notes(e):
                'its own card warns of this: your words fit what may go wrong with it better than what it answers')
     if e.kind == 'tool' and not e.loose:
         yield 'CANNOT RUN HERE: ' + (claim(e.card['cannot'], e.author) if e.card.get('cannot') else 'its card does not say why')
+    if e.spoiled:
+        yield 'NOT OFFERED: as it stands it spoiled ' + e.spoiled
     if e.loose and not e.ours:
         yield 'DOES NOT RUN YET: ' + _unread(e)
     if e.kind == 'tool' and e.card.get('calls'):
@@ -1777,12 +1790,17 @@ def _try(what, at, size):
                                  'advice: read it' if e.form == 'advice' else
                                  f"a {e.form}: it needs a {'picture' if window else 'window'}")
             continue
+        takes = e.card.get('takes', '')
+        if not window and takes.startswith('a window'):
+            s.could_not[name] = f'takes {takes}'
+            continue
         try:
             t = Tool(e)
             got = _fold(what, what.recipe | dict(t)).light if window else t(what)
             got = got.get('light') if isinstance(got, dict) else got
         except Exception as wrong:                     # one tool that fails must not hide the others
-            s.could_not[name] = f'ended with {type(wrong).__name__}: {wrong}'
+            more = isinstance(wrong, TypeError) and 'required positional' in str(wrong)
+            s.could_not[name] = f'takes {takes}' if more and takes else f'ended with {type(wrong).__name__}: {wrong}'
             continue
         finally:
             slow += [name] * (time.monotonic() - began > 30)

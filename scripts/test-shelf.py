@@ -547,6 +547,13 @@ class Shelf(unittest.TestCase):
         self.assertTrue(Path(sheet.file).is_file())
         self.assertIn('picks none', text)
 
+    def test_a_try_tells_what_a_tool_takes_and_no_sentence_of_python(self):
+        for name in ('even-planes', 'compare-parts'):
+            S.cards()[name].ours or S.sign(name, 'a test')
+        sheet, _ = said(S.shelf, np.random.default_rng(1).uniform(0, .9, (300, 300, 3)).astype(np.float32))
+        self.assertEqual((sheet.could_not['even-planes'], sheet.could_not['compare-parts']),
+                         ('takes a window', 'takes two pictures of one framing'))
+
     def test_try_the_recipes_on_a_window(self):
         class W:
             recipe, calls = {'A': '1'}, []
@@ -1099,6 +1106,20 @@ class Signed(unittest.TestCase):
         self.assertNotIn('fine-floor', tried.arrays)
         self.assertIn('refused for everybody', tried.could_not['fine-floor'])
         self.assertIn('split', said(S.shelf, 'halos beside contrast, details without colour fringes')[1])
+
+    def test_a_tool_that_spoiled_a_picture_is_not_offered(self):
+        for name in ('ground', 'lay', 'even-planes', 'lantern', 'peel-glow', 'mend'):
+            with self.subTest(name=name):
+                e = S.cards()[name]
+                e.ours or S.sign(name, 'a test')
+                got, out = said(S.shelf, e.card['answers'])
+                self.assertIn(name, [e.name for e in got], 'it is not even named, so nobody learns of the harm')
+                self.assertNotIn(f"use('{name}') loads it", out)
+                self.assertIn('NOT OFFERED: as it stands it spoiled', out)
+        self.assertEqual({n for n, e in S.cards().items() if e.spoiled}, {'ground', 'lay', 'even-planes', 'lantern', 'peel-glow', 'mend'})
+        card = S.ROOT / 'shelf/ground/card.toml'                          # its text mended: the row is of another text, and it may be offered again
+        card.write_text(re.sub('text = "[0-9a-f]{16}"', 'text = "0000000000000000"', card.read_text('utf-8')), 'utf-8')
+        self.assertFalse(S.cards()['ground'].spoiled)
 
     def test_what_is_offered_tells_its_harm_in_the_same_line(self):
         for name, ask in (('split', S.cards()['split'].card['answers']), ('haze', S.cards()['haze'].card['answers'])):
