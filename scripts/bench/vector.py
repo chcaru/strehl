@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from . import draw, faces
-from .marks import Area, Image, Line, Words
+from .marks import Area, Image, Line, Sheet, Words
 
 FACE = 'font-kerning:none;font-variant-ligatures:none;white-space:pre'
 
@@ -25,10 +25,19 @@ def n(v):
     return '0' if out in ('-0', '') else out
 
 
+def flat(marks):
+    """All marks, those on sheets too."""
+    for m in marks:
+        if isinstance(m, Sheet):
+            yield from m.marks
+        else:
+            yield m
+
+
 def _faces(marks, mine, outlines):
     """The letters that each face is asked for, and those faces whose letters go in as shapes."""
     asked = {}
-    for m in marks:
+    for m in flat(marks):
         if isinstance(m, Words) and m.text.strip():
             asked.setdefault(m.face, set()).update(m.text)
     return asked, {w for w in asked if outlines or not faces.face(w, mine).may}
@@ -122,6 +131,20 @@ def _joined(p):
     return (p[:-1] if closed else p), closed
 
 
+def _each(marks):
+    """Every mark with the way of the sheet that it lies on, None where it lies on the page itself."""
+    for m in marks:
+        if isinstance(m, Sheet):
+            yield from ((one, m.way) for one in m.marks)
+        else:
+            yield m, None
+
+
+def _of_a_sheet(marks):
+    """How large the sheets of a page are that is pulled apart: what runs over the edge of one is cut there, as at the edge of a page."""
+    return next((m.size for m in marks if isinstance(m, Sheet)), None)
+
+
 # ---- SVG ------------------------------------------------------------------------------------------------
 
 def called(word):
@@ -146,8 +169,15 @@ def svg(out, marks, size, ground, mine, name, outlines=False, hand=''):
             out.write(f'@font-face{{font-family:"{called(word)}";src:url(data:font/ttf;base64,{base64.b64encode(data).decode()})}}\n'
                       f'.{called(word)}{{font-family:"{called(word)}";{FACE}}}\n')
     out.write(f'</style>\n<rect width="{n(size[0])}" height="{n(size[1])}" fill="{rgb(ground)}"/>\n')
-    now = None
-    for m in marks:
+    sheet = _of_a_sheet(marks)
+    if sheet:
+        out.write(f'<clipPath id="sheet"><rect width="{n(sheet[0])}" height="{n(sheet[1])}"/></clipPath>\n')
+    now, inside = None, None
+    for m, way in _each(marks):
+        if way != inside:                           # a sheet seen from the side: all that lies on it goes one way
+            out.write(('</g>\n' if now is not None else '') + ('</g>\n' if inside else '')
+                      + (f'<g transform="matrix({" ".join(f"{way[i]:.8g}" for i in (0, 3, 1, 4, 2, 5))})" clip-path="url(#sheet)">\n' if way else ''))
+            now, inside = None, way
         if m.pane != now:
             out.write(('</g>\n' if now is not None else '') + f'<g data-pane={quoteattr(m.pane)}>\n')
             now = m.pane
@@ -174,7 +204,7 @@ def svg(out, marks, size, ground, mine, name, outlines=False, hand=''):
                       f'font-size="{n(m.size * faces.PT)}" fill="{rgb(m.rgb)}"{faint(m, "fill-opacity")} '
                       f'text-rendering="geometricPrecision" xml:space="preserve" x="{" ".join(n(x) for _, x in m.line)}">'
                       f'{escape(m.text)}</text>\n')
-    out.write(('</g>\n' if now is not None else '') + '</svg>\n')
+    out.write(('</g>\n' if now is not None else '') + ('</g>\n' if inside else '') + '</svg>\n')
 
 
 # ---- PDF ------------------------------------------------------------------------------------------------
@@ -244,8 +274,11 @@ def pdf(file, marks, size, ground, mine, name, outlines=False):
         shades, pictures = {}, []
         page = [f'{k:.8f} 0 0 {-k:.8f} 0 {n(size[1] * k)} cm\n/CS0 cs /CS0 CS 1 J 1 j\n',
                 rgb(ground, 'sc') + f'0 0 {n(size[0])} {n(size[1])} re f\n']
-        for m in marks:
+        sheet = _of_a_sheet(marks)
+        for m, way in _each(marks):
             strength = n(m.strength)
+            if way:
+                page.append('q ' + ' '.join(f'{way[i]:.8f}' for i in (0, 3, 1, 4, 2, 5)) + f' cm 0 0 {n(sheet[0])} {n(sheet[1])} re W n\n')
             page.append(f'q /{shades.setdefault(strength, f"G{len(shades)}")} gs\n')
             if isinstance(m, Image):
                 m, mask = draw.whole(m), ''
@@ -270,7 +303,7 @@ def pdf(file, marks, size, ground, mine, name, outlines=False):
                     page.append(''.join(' '.join([*map(n, c[1:]), word[c[0]]]) + '\n' for c in shape(m, face)) + 'f\n')
                 else:
                     page.append(_line(m, face, *type_[m.face]))
-            page.append('Q\n')
+            page.append('Q\n' + ('Q\n' if way else ''))
         inside = o.put('/Filter/FlateDecode', zlib.compress(''.join(page).encode('latin-1'), 9))
         pages = o.number()
         leaf = o.put(f'<</Type/Page/Parent {pages} 0 R/MediaBox[0 0 {n(size[0] * k)} {n(size[1] * k)}]/Contents {inside} 0 R'

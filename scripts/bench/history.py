@@ -165,6 +165,52 @@ class Kept:
         return [row for row in History(got, S=self) if row.act == 'step' and row.state in ('on', 'waits')]
 
 
+def steps(S, *, show='did', merges=()):
+    """The steps of a photograph that are on, in order, each with the picture before it and after it; and as sheets
+    that a page lays one over the other.
+
+    When: I took a photograph over, and want to see what was done to it, one thing at a time.
+    Changes: no picture. Asking may write one line into the history: what another program changed in the settings
+        since.
+    Arguments:
+        S (a photograph): from stack(...). S.steps() is the same call.
+        show ('did', 'after' or 'mask'): what a sheet shows once its page is pulled apart. 'did': what the step made
+            brighter in amber, darker in blue, in full colour at one stop. 'after': the picture after it, where it
+            changed. 'mask': white wherever it changed anything. On a flat page the sheets are always the pictures.
+        merges (a list of names from renders(S)): these renders lie under the steps as sheets of their own, and the
+            master in use on top of them, so that the page shows what a switch of the merge did. All of one size.
+    Example:
+        from bench.history import layer, record
+        S = stack('made with settings')
+        record(S, {'exposure': -0.3}, name='deeper')
+        layer(S, S.light[600:680, 280:360] * 0.6, at=(280, 600), marks=['toned'], name='calm skin')
+        s = S.steps()
+        print(s)                                         # who did what, and why
+        s[1].mask.sum()                                  # how many pixels the second one changed
+        c = compose(S, 'how it was made', S.steps())     # one sheet a step, and flat it is the photograph
+        c.pane('deeper', None)                           # as it would be without it. The photograph stays as it is
+        c.apart, c.turn = 1, 52                          # pulled apart, seen from the side
+    Gives: a list of the steps, as S.history() has them: .n, .name, .by, .says, .why, .state, and .before, .after
+        (codes of 16 bits, [y, x, 3], the whole photograph upright) and .mask, where those two differ. s.sheets are
+        what a page lays of them; s.left says what has no sheet and why: a step that waits, a rule, a step beyond a
+        limit of its person.
+    Which picture this is: the photograph with every step that S.history() lists as on, within what its person allows.
+        develop(S) shows another one as long as Strehl's desktop has not been opened on it: it reads the settings
+        file, and a slider that was moved through the history gets into that file only there. To write the picture
+        that you see here into a file: from bench.history import offered, save offered(S)[0] as JSON, and develop(S,
+        'that.json', out='x.tiff').
+    Costs: to ask, about half a second for ten steps, and no develop. Each picture is a full develop when it is
+        first looked at, and 0.4 GB on disk for 60 million pixels. A page of ten steps needs eleven when it is
+        drawn, not before, and says so first.
+    Cannot: show a step whose kept pixels are gone, or steps of a history that is damaged: it refuses and says
+        which. Take back what a person did: such a step has its sheet, and no agent switches it off. Where a person
+        took back a step of their own, the steps between that one and its undo lie together in one sheet.
+    Near: undo, compose, marks_of
+    """
+    from .steps import of
+    return of(S, show, merges)
+
+
 # ---- for the calls that make steps ----
 
 def record(S, settings=None, *, name='', why='', kind=None, what=None, marks=(), reaches=None, files=(), took=None):
