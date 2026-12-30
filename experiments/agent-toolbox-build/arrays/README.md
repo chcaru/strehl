@@ -416,6 +416,42 @@ none bars. What was found:
 
 After it came the sentence on red and blue, the test for `Through.lay`, and the sentence on `retouch`.
 
+## Main once more, `a24c540c0`
+
+The page pulled apart and the shelf cards that run came in. Three conflicts were solved by hand, both
+sides kept in each:
+
+- `with-a-program.py`: the list of the sets that want a program, main's with `bench-arrays` in it;
+- `__init__.py` of the bench: the names in `__all__`, with `stack_from` and `panes`;
+- `studies.py`: the import, and in `run` first the note with the mark of the study, then main's lines
+  that keep the study beside its photograph.
+
+**A way of asking was taken out.** On the merged tree one kept question, "everything is a bit soft when
+I zoom right in", lost the right name among its first three. Its first name is wrong on main too. On
+main the right third stands .000015 over the fourth; with this call it stood .0001 under it. MEASURED:
+the same new lines as nonsense words do not do that, in five tries of five, and neither do one, two or
+four calls of nonsense. So it was the words of this call and not the number of calls. "I shot one plane
+twice, take the noise from the two" is out: it asks for a noise and not for a stack. The right third now
+stands .000005 over the fourth, so the next lane may tip it again. It has a price. Of the ten questions
+of [questions.txt](questions.txt) "how do I give my own planes and their noise" finds the call among the
+first three no more, and of the ten sealed ones "how do I tell Strehl the noise of my own images" finds
+it second and not first. "use my own aligned frames instead of a capture folder" finds it first now, and
+not second.
+
+**A new road, walked:** a page written as layers, a `.psd` of `compose`. The file says that it is no
+camera's picture, and so do `panes` and every print of it.
+
+MEASURED, by the author, with the programs built from `9deea64dc`. On `3faaef0a3`, the merge itself:
+this lane's set 51, `apart` 62, `panes` 37, the shelf 96, `compose` 67, `gaps` 75, `finish` 15, the
+studies 66, `test-bench.py` 27 and the environment 18. On `d76d31d41`, which is that without the one way
+of asking: the help 97, the ways of asking 31, m1 43, p1 70, the arms 78, the judge 61, the replay 18,
+the rule 9, `withstack` 101 and the history 77. All are well. One test was skipped in each of `apart`,
+`finish`, the history, the studies and the ways of asking.
+
+None is lost against `a24c540c0`: 517 first names are right and 552 have a right one of three, as on
+main. Where the search is sure it is right in 157 of 167, and on main in 158 of 169. The first screen
+has 43 lines, and 45 without a program. The design check ends with 0.
+
 ## By hand, and what should have saved it
 
 Each but the last was written by hand for this lane. The lines are those of the functions named, blank ones too.
@@ -438,7 +474,7 @@ Two numbers. In the six scripts of this folder 1,056 lines were written by hand,
 ## The ways of asking
 
 Ten plain questions were written before the page's words were chosen: [questions.txt](questions.txt). All
-ten find the call among the first three names. That is no test: the ways of asking were written after
+ten found the call among the first three names, and nine do since the last merge. That is no test: the ways of asking were written after
 those questions had been read, though in other words. A reader who has not seen them has to ask ten of
 its own.
 
