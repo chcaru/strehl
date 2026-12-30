@@ -1005,6 +1005,23 @@ class Moves(unittest.TestCase):
         c = self.read(sure(file, bench.field(file, 'lower', round_(a, 14), joints=a, edge=1), joints=b, under=top, out=self.out(), why='crooked')) / 257
         self.assertEqual(int(((c[..., 2] > c[..., 0]) & (c[..., 2] > 30) & (abs(Y - 330) > 14)).sum()), 0)
 
+    def test_an_older_file_that_would_come_out_otherwise_is_refused(self):
+        """A lower part of no body that was turned with under= is drawn otherwise since the wedge was mended. So a file of the older rule with such a step is not made again: a cover far off had changed 251 px of it in silence."""
+        lower = np.array([(300., 100.), (300., 300.)])
+        upper = bench.field(self.file, 'upper', [(240, 180), (360, 180), (360, 220), (240, 220)], joints=[(240, 200), (360, 200)])
+        part = bench.field(self.file, 'lower', round_(lower, 14), joints=lower)
+        for under, taken in ((upper, False), (None, True)):
+            one = sure(self.file, part, joints=lower + ((0, 0), (12, 0)), under=under, out=self.out(), why='x')
+            note = json.loads(Path(one.record).read_text('utf-8'))
+            Path(one.record).write_text(json.dumps(note | {'rule': 'arcs 1'}), 'utf-8')
+            if taken:
+                self.assertEqual(len(retouch(one.file, (420, 330, 5), out=self.out(), why='a crumb').steps), 2)
+                continue
+            out = self.out()
+            with self.assertRaisesRegex(ValueError, 'another rule.*take the file as a bare picture'):
+                retouch(one.file, (420, 330, 5), out=out, why='a crumb')
+            self.assertFalse(out.exists())
+
     def test_words_that_mean_nothing_are_refused(self):
         leg, small, out = self.leg(), self.out(), self.out()
         tifffile.imwrite(small, self.a[:400, :500], photometric='rgb')
@@ -1199,6 +1216,24 @@ class SoftRims(unittest.TestCase):
                 self.assertLessEqual(off.max(), 1, f'{int((off > 1).sum())} px off, {int((off[(m[..., 0] > 0) & (m[..., 0] < 1)] > 1).sum())} of them under the rim, by up to {off.max() / 257:.1f} steps')
                 self.assertEqual(int((got != self.old).any(-1)[m[..., 0] == 0].sum()), 0)
 
+    def test_the_other_side_and_light_of_the_place_are_the_same_mix(self):
+        """`twin`, mirrored on whole px; and `light='place'`, whose light is the lent one times one number for each colour."""
+        x = np.arange(400)
+        there = np.minimum(400 - x, 399)                                        # the mirrored place of a px
+        for rim, m in self.rims.items():
+            left, right = (np.roll(m, by, 1) for by in (-100, 100))
+            part = lambda name, m, at: bench.field(self.file, name, m, joints=at)      # noqa: E731
+            for light in ('own', 'place'):
+                with self.subTest(rim=rim, light=light):
+                    SoftRims.n += 1
+                    r = sure(self.file, part('left spot', left, [(100, 200), (90, 200)]), by=retouch.twin(part('right spot', right, [(300, 200), (310, 200)])), light=light, out=self.to / f'{self.n}.tif', why='the test')
+                    got, lent, m_ = tifffile.imread(r.file), self.old[:, there].astype(float), left[..., None].astype(float)
+                    if light == 'place':
+                        lent = lent * [np.median(got[left == 1][:, k] / lent[left == 1][:, k]) for k in range(3)]
+                    off = np.abs(got - (self.old + m_ * (lent - self.old))).max(-1)
+                    print(f'twin, {light}, {rim}: px off {int((off > 1).sum())} of {int((left > 0).sum())}, most {off.max():.2f} codes')
+                    self.assertLessEqual(off.max(), 1)
+
     def test_a_small_light_under_the_rim_keeps_its_height(self):
         high = lambda v, x, y: np.float32(v[y - 3:y + 4, x - 3:x + 4, 1]).max()      # noqa: E731
         for how, rim in self.ways:
@@ -1349,6 +1384,50 @@ class CarriedMarks(unittest.TestCase):
             said = ask(Path(r.file))
             self.assertEqual(list(said), ['NOT CLEARED'])
             self.assertIn('what was done to its light', ' '.join(said.owed))
+
+    def test_a_file_without_words_keeps_all_else_that_it_says(self):
+        """A TIFF that has no description, but a mark in the record beside it, gets that one tag more. Its right, its maker, its date, its program and its resolution stay as they are."""
+        tags = {33432: 'the right in it', 315: 'its maker', 306: '2026:12:30 00:00:00', 305: 'its program'}
+        for big in (False, True):
+            for words in (None, 'a picture'):
+                with self.subTest(big=big, words=words):
+                    file = self.first('.tiff')
+                    tifffile.imwrite(file, self.a, photometric='rgb', metadata=None, description=words, bigtiff=big, software=tags[305], datetime=tags[306], resolution=(300, 200), resolutionunit=3,
+                                     extratags=[(k, 's', 0, tags[k], True) for k in (315, 33432)])
+                    file.with_name(file.name + '.made.toml').write_text(self.RECORD.replace('NAME', file.name).replace('SHA', hashlib.sha256(file.read_bytes()).hexdigest()), 'utf-8')
+                    r = retouch(file, (360, 260, 7), out=self.out('.tiff'), why='a crumb')
+                    with tifffile.TiffFile(file) as t, tifffile.TiffFile(r.file) as new:
+                        was, its = ({q.code: q.value for q in f.pages[0].tags} for f in (t, new))
+                        self.assertEqual(len(new.pages), 1)
+                    self.assertEqual({k: its[k] for k in tags}, tags)
+                    self.assertEqual({k: v for k, v in its.items() if k != 270}, {k: v for k, v in was.items() if k != 270})
+                    self.assertEqual(its[270].startswith(words or 'Marked by Strehl: '), True)
+                    self.assertEqual([m for m in (*self.LAYERS, *self.RUNS, *self.HANDED) if m not in its[270]], [])
+                    self.assertTrue((tifffile.imread(r.file) == self.a).all(-1).mean() > .99)
+
+    def test_light_that_another_file_lends_brings_its_marks(self):
+        ask, y, x = history.marks_of, *np.mgrid[:560, :720]
+        spot = lambda f: bench.field(f, 'a spot', np.float32(np.hypot(x - 360, y - 260) <= 9), joints=[(360, 260), (365, 260)])      # noqa: E731
+        lender = self.first('.tiff', record='picture = "NAME"\npicture_sha256 = "SHA"\nlayers = ["toned"]\nmarks = ["NOT CLEARED"]\nowed = ["look at the claws"]\n')
+        tifffile.memmap(lender, mode='r+')[250:270, 350:370] += 900
+        note = lender.with_name(lender.name + '.made.toml')
+        note.write_text(re.sub('sha256 = ".*"', f'sha256 = "{hashlib.sha256(lender.read_bytes()).hexdigest()}"', note.read_text('utf-8')), 'utf-8')
+        for record, own in (('', []), ('picture = "NAME"\npicture_sha256 = "SHA"\nlayers = ["drawn"]\nmarks = ["NOT TIMED"]\n', ['drawn', 'NOT TIMED'])):
+            for end in ('.tiff', '.png'):
+                with self.subTest(end=end, own=own):
+                    file = self.first(end, record=record)
+                    one = sure(file, spot(file), by=retouch.other(lender, spot(lender), animal='a second one'), out=self.out(end), why='x')
+                    two = retouch(one, (360, 330, 5), out=self.out(end), why='a crumb')
+                    for r in (one, two):
+                        said = ask(Path(r.file))
+                        self.assertEqual(set(said), {*own, 'toned', 'NOT CLEARED'})
+                        self.assertIn(f'the light lent by {lender.name}: look at the claws', said.owed)
+                        self.assertEqual(any('no record' in w for w in said.unknown), not own)
+                        self.assertEqual([m for m in said if m not in self.words(Path(r.file)).split('Marked by Strehl: ')[-1]], [])
+                        self.assertEqual(json.loads(Path(r.record).read_text('utf-8'))['steps'][0]['lent']['marks'], ['toned', 'NOT CLEARED'])
+                        self.assertIn(f'light lent by {lender.name}: toned, NOT CLEARED', repr(r))
+                    back = two.without(1, out=self.out(end))
+                    self.assertEqual(set(ask(Path(back.file))), set(own))
 
     def test_a_png_keeps_what_it_says_of_its_colours(self):
         r = retouch(self.first('.png'), (360, 260, 7), out=self.out('.png'), why='a crumb')

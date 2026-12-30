@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import re
+import struct
 from typing import NamedTuple
 import zlib
 
@@ -712,10 +713,11 @@ class Retouched:
         with closed.new(out) as part:
             part = pathlib.Path(part)
             Covering._write(base['path'], part, a, tiff)
-            _say_words(base['path'], part, a, was, tiff)
+            lent = [ask['lent'] for ask in asked if ask.get('lent')]
+            _say_words(base['path'], part, [*was, *(m for one in lent for m in one['marks'])], tiff)
             if (np.asarray(Covering._read(part, tiff)) != a).any():
                 raise RuntimeError('the file does not hold what was made, so nothing was written')
-            _say_record(base['path'], part, was)
+            _say_record(base['path'], part, was, lent)
             sha = ph.fingerprint(part)
             cv2.imencode('.png', self.marks)[1].tofile(part.with_name(out.stem + '.marks.png'))
             arrays = {}
@@ -799,6 +801,8 @@ class Retouched:
             told = f'  {s["n"]}. {s["name"]}: {s["mark"]}' + (f', {s["from"]}' if s.get('from') else '') + f'. {s["why"]}'
             for more in s.get('told', []):
                 told += f'\n     {more}'
+            if ask.get('lent') and ask['lent']['marks']:
+                told += f'\n     light lent by {ask["lent"]["file"]}: {", ".join(ask["lent"]["marks"])}'
             if ends := ask.get('accepted'):
                 told += '\n     hard edges that it made, taken so by accept=: ' + ', '.join(f'({x}, {y}), {n} sides' for x, y, n in ends)
             out.append(told)
@@ -883,7 +887,8 @@ def _asked(where, by, joints, strength, under, along, light, pattern, why, n, si
     others = _others(lender, [lender.name], lambda p: dict(name=p.name, **dict(zip(('mask', 'at'), _small(p, its)))))
     l, t = max(at[0] - ROOM, 0), max(at[1] - ROOM, 0)
     src, depth = _codes(src[t:at[1] + m.shape[0] + ROOM, l:at[0] + m.shape[1] + ROOM, :3], dtype, pathlib.Path(by.file).name)
-    return ask | dict(lender=dict(name=lender.name, joints=J.chain(lender.joints).tolist(), mask=m, at=_ints(at), others=others), giver=[np.array(src), [l, t]], depth=depth)
+    its = marks_of(pathlib.Path(by.file))
+    return ask | dict(lender=dict(name=lender.name, joints=J.chain(lender.joints).tolist(), mask=m, at=_ints(at), others=others), giver=[np.array(src), [l, t]], depth=depth, lent=dict(file=pathlib.Path(by.file).name, marks=list(its), owed=its.owed, unknown=its.unknown))
 
 
 def _idle(because, **asked):
@@ -1157,7 +1162,8 @@ def _opened(what):
     note, sha = ph.read(path.with_name(path.stem + '.retouch.json'), {}), ph.fingerprint(path)
     if not note or note.get('sha256') != sha:                                   # a bare picture, or one that somebody changed since: it is a first picture itself
         return dict(path=path, sha256=sha), []
-    if note.get('rule') != RULE and not (note.get('rule') == 'arcs 1' and all(s['kind'] == 'cover' or s['by'] == 'itself' for s in note['steps'])):
+    if note.get('rule') != RULE and not (note.get('rule') == 'arcs 1' and all(s['kind'] == 'cover' or s['by'] == 'itself' and (s.get('others') or not s.get('under')) for s in note['steps'])):
+        # by both rules a cover comes out alike, and so does a part that moved, but for one of no body that under= laid below another
         raise ValueError(f'{path.name} was made by another rule, {note.get("rule")!r}, and this bench has {RULE!r}: take the file as a bare picture, under another name')
     first = pathlib.Path(os.path.normpath(path.parent / note['first']['file']))
     if not first.is_file() or ph.fingerprint(first) != note['first']['sha256']:
@@ -1180,16 +1186,16 @@ def _target(base, out):
     return out
 
 
-def _say_words(first, part, a, was, tiff):
+def _say_words(first, part, was, tiff):
     """The new file says of itself what the first one said, and each mark that only stood in the record beside that one."""
     if tiff:                                                                    # its tags are the first one's, to the byte
         with tifffile.TiffFile(part) as t:
             its = t.pages[0].tags
-            words, icc = (its[k].value if k in its else None for k in ('ImageDescription', 34675))
+            words = its['ImageDescription'].value if 'ImageDescription' in its else None
         if missing := _missing(was, words or ''):
             words = '\n'.join(filter(None, [words, MARKED + ', '.join(missing)]))
-            if its.get('ImageDescription') is None:                              # a file that says nothing has no place for words, so it is written afresh
-                tifffile.imwrite(part, a, photometric='rgb', iccprofile=icc, description=words.encode(), metadata=None, rowsperstrip=64)
+            if 'ImageDescription' not in its:
+                _place_for_words(part, words.encode())
             else:
                 with tifffile.TiffFile(part, mode='r+') as t:
                     t.pages[0].tags['ImageDescription'].overwrite(words.encode())
@@ -1202,6 +1208,24 @@ def _say_words(first, part, a, was, tiff):
         body = b'iTXtDescription\0\0\0\0\0' + (MARKED + ', '.join(missing)).encode()
         kept.append((len(body) - 4).to_bytes(4, 'big') + body + zlib.crc32(body).to_bytes(4, 'big'))
     part.write_bytes(new[:33] + b''.join(kept) + new[33:])                      # after the header, whose length is fixed
+
+
+def _place_for_words(file, words):
+    """A TIFF without a description gets one. Its directory is written once more at the end, with that one tag more, and the header points there. All other tags, and the px, stay to the byte."""
+    with tifffile.TiffFile(file) as t:
+        order, big, at = t.byteorder, t.is_bigtiff, t.pages[0].offset
+    many, row, place = (order + k for k in (('Q', 'HHQQ', 'Q') if big else ('H', 'HHII', 'I')))
+    with open(file, 'r+b') as f:
+        f.seek(at)
+        n, = struct.unpack(many, f.read(struct.calcsize(many)))
+        rows, after = [f.read(struct.calcsize(row)) for _ in range(n)], f.read(struct.calcsize(place))
+        text = f.seek(0, 2) + f.tell() % 2
+        f.write(b'\0' * (text - f.tell()) + words + b'\0' * (1 + (len(words) + 1) % 2))
+        there = f.tell()
+        rows.append(struct.pack(row, 270, 2, len(words) + 1, text))
+        f.write(struct.pack(many, n + 1) + b''.join(sorted(rows, key=lambda r: struct.unpack(order + 'H', r[:2]))) + after)
+        f.seek(8 if big else 4)
+        f.write(struct.pack(place, there))
 
 
 def _missing(marks, words):
@@ -1220,13 +1244,18 @@ def _chunks(raw):
     return out
 
 
-def _say_record(first, part, was):
-    """The record beside the first picture goes along, line for line, and names the new file and its pixels. One that is not of the first picture's pixels, or cannot be read, is not made to fit: then the new record says that nobody knows."""
+def _say_record(first, part, was, lent):
+    """The record beside the first picture goes along, line for line, and names the new file and its pixels. One that is not of the first picture's pixels, or cannot be read, is not made to fit: then the new record says that nobody knows. `lent`: what the files say of themselves that lent light to it."""
     old, new = (p.with_name(p.name + '.made.toml') for p in (first, part))
-    if not old.is_file():
+    lent = [one for one in lent if one['marks'] or one['owed']]
+    if not old.is_file() and not lent:
         return
     its = {'picture': json.dumps(part.name), 'picture_sha256': f'"{closed.sha(part)}"'}
-    if was.unknown:
+    if lent:
+        its |= dict(lent=json.dumps(list(dict.fromkeys(m for one in lent for m in one['marks']))), lent_owed=json.dumps([f'the light lent by {one["file"]}: {w}' for one in lent for w in one['owed']]))
+    if not old.is_file():
+        text = f'unknown = {json.dumps(was.unknown)}\n'
+    elif was.unknown:
         text = ''.join(f'{k} = {json.dumps(v)}\n' for k, v in dict(marks=list(was), owed=[*was.owed, *was.unknown]).items())
     else:
         top, table, rest = re.split(r'(^\[|\Z)', old.read_text('utf-8-sig'), maxsplit=1, flags=re.M)     # a table may have a picture of its own

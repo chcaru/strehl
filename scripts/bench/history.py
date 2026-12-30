@@ -359,8 +359,8 @@ def _record_beside(file):
         return Said(['NOT CLEARED'], unknown=['what was done to its light: the record beside it is of other pixels'])
     marks = [m for q in [said, *said.get('switch', [])] for m in q.get('marks', []) if m == m.upper()]
     owed = said.get('owed', [])
-    return Said(said.get('layers', []) + said.get('handed', []) + (marks or run_marks(owed)), owed=owed,
-                not_in_hdr=said.get('layers_left_out', []) + said.get('layers_only_in_sdr', []))
+    return Said(said.get('layers', []) + said.get('handed', []) + (marks or run_marks(owed)) + said.get('lent', []), owed=owed + said.get('lent_owed', []),
+                not_in_hdr=said.get('layers_left_out', []) + said.get('layers_only_in_sdr', []), unknown=said.get('unknown', []))
 
 
 TILE = 256

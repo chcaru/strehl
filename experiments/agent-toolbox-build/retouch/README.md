@@ -436,16 +436,33 @@ MEASURED, on made skin with small lights, `scripts/test-bench-retouch.py SoftRim
 - A sentence that nobody expected fails a test now.
 - Light as dark as the ground is not laid over skin, as before, so there the picture is not the formula. The call was
   silent about it and tells it now, for `given`.
-- The rule of the steps is `arcs 1, rims 2`. A file of the older rule is taken on if its steps moved or covered, for they
-  draw the same. If one laid light from elsewhere it is refused, in words.
-- The tests of soft rims are 7. Run on main's call, 5 of them fail; the two that pass ask what was right before, and
-  must stay so.
+- The rule of the steps is `arcs 1, rims 2`. Which files of the older rule are taken on stands below. One
+  that laid light from elsewhere is refused, in words.
+- The tests of soft rims are 8. Seven were run on main's call: 5 fail, and the two that pass ask what was right before and must
+  stay so. The eighth, on the other side, was written after the mend.
 
-**Why the gate for hard edges did not see it, and whether it can.** It looks for steps that the new picture has and the
-old one and the shot have not. The fault took steps away and made none. Turned round, to ask which edges of the old picture are
-gone under the rim, it names 3 in the file of S1 and 2 in the picture made by the formula: a light that rightly gives way
-and one that is wrongly lost look the same to it. So no: a judge of edges cannot be made to see this. What sees it is
-the formula, px for px, and the tests ask that. (MEASURED, `first-use/where-it-missed.py`)
+**What of main's pictures changes** (MEASURED by the reviewer, `reviews/review-rims.md` of the review's branch at c258d917b, but for the third line):
+
+- Soft rims of `given` and `other`. His 75 calls with a mask, soft, hard, of one px, at the picture's edge, in 8 and 16 bits, are 0 px off the
+  formula but for one: light that is itself partly black, 22 px off, and the call says so.
+- The px at the rim of a part that another part is laid over: 41 px in one case, 320 px and up to 25 steps round a slim part that
+  replaces a broad one.
+- `twin`, by light of its own and with `light='place'`, under each of the three masks: 0 px of 2,997, 3,457 and 2,821 are off by over 1 code, the
+  most .53 (MEASURED by the author, the test of the other side).
+- **And not only rims:** a part of no body that is turned with `under=`, 251 px in his case. That is the wedge which the second round mended.
+- The same bytes as main's: hard masks of `given` and `other`, a limb turned without `under=`, a cover.
+
+**Files of the older rule.** One is taken on if each of its steps covered a fault, or moved a part without an upper part that `under=` alone
+named. The head had taken all moved parts, with the words "they draw the same", and that was not so for the last kind: a cover laid far off
+had changed 251 px in silence, by up to 150 steps. Such a file is refused now, and the refusal names the way out: take it as a bare
+picture, under another name.
+
+**What the gate for hard edges can see, and what not.** It names steps that the new picture has and that neither the old one nor the shot
+has. This fault took steps away and made none, so the gate was silent, and it always will be at such a fault. Turned round, to ask which edges of the
+old picture are gone under the rim, it names 3 in the file of S1 and 2 in the picture made by the formula: a light that rightly gives
+way and one that is wrongly lost look the same to it. (MEASURED, `first-use/where-it-missed.py`) Main's call did tell the fault, in the sentence on smooth light.
+But it said the same of every hard mask, where it was not so, and so it meant nothing. The sentence is gone now wherever the formula
+holds. What sees such a fault is the formula, px for px, and the tests ask that.
 
 ### The mend: a mended file keeps the marks of its picture
 
@@ -473,6 +490,10 @@ to the byte, and a mark that stood in the record alone is added there, after *Ma
 - What `retouch` itself laid is no mark of the first picture. But a list that says *toned* and is silent about a drawn foot would mislead,
   so `marks_of` tells those px in its line of what nobody says, with the name of the record. Whether they should be marks of their own is
   not decided here.
+- **Light that another file lends** by `other` brings the marks and the debts of that file along, in the file's words, in the record and in the
+  step, each debt with the name of the file. Taken out with the step, they go. On main they were lost, and nobody was told.
+- A TIFF that has no description gets that one tag more, at its end. Its right, its maker, its date, its program and its resolution stay to
+  the byte. The first form of this mend had written such a file afresh and lost all five; the reviewer found it.
 - A PNG lost its colour profile and all that it said of itself. Those pieces go along now.
 - `cover` writes its files in the same way and loses the marks too (by reading, not mended here).
 
@@ -531,6 +552,12 @@ timed.)
 
 ## Open
 
+- Where given light is as dark as the ground, smooth skin that was led in stands there, and not the old picture. The call says that the light was
+  not laid; the old picture should stay.
+- `given` does not say in the record of marks that nobody knows where its light comes from; `who=` alone stands in the step.
+- A mask under 1 in 64 counts as none, so an outermost px may be up to 4 steps off the formula. The help does not say it.
+- A TIFF that is packed is written afresh by `cover`'s own writer, and keeps its profile and its description alone. So it was before.
+- A cover on a TIFF with a fourth layer ends in an error of the image library and not in words of the bench (the reviewer, MEASURED).
 - The bones over 15 degrees (R11), and all that stands under *What no test asks*.
 - A part of no body that lies under another one: only `under=` can say so, and nobody asks for it.
 - Light that is handed in from another file keeps its own colour profile, and the answer does not say so.
