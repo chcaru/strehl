@@ -222,7 +222,7 @@
 0.794 | how do I tie a tie
 0.585 | renew the insurance
 0.763 | who won the lottery
-0.850 | boil an egg
+0.848 | boil an egg
 0.970 | who won the football
 0.987 | fetch the parcel
 0.920 | when does the train leave
@@ -512,6 +512,173 @@
 0.535 | which bulb fits my lamp, the old one burned out
 0.554 | help me do my taxes
 0.848 | what should I cook tonight
+0.813 | that bit near the left wing looks like plastic, can i get at the single exposures behind it?
+0.881 | old version and new version next to each other, real pixels, same spot
+0.136 | My two finished files seem alike. Where do they differ the most?
+0.120 | three big tiffs of the same weevil lying around and no idea which switches each one had
+0.707 | the shine seems to wander as the focus moves, a cross section over all frames on one row of pixels please
+0.024 | A frame far out of focus wins at some level of the pyramid and leaves a pale veil. Which level, which frame?
+0.569 | hair is there in the raw frames but gone in the stacked result, find me all spots like that
+0.250 | wich spots here are smeared worst, sorted, i want to repair the top twenty
+0.575 | is this foot blurry in every exposure or did only the stacking ruin it
+0.060 | flat dark blotches on the black shell, does the min/max limit at the end cause them?
+0.184 | one red dot at 4336,4079 that has no business there, which exposure gave it
+0.220 | map that says for each pixel which focus step is crisp there
+0.912 | remerge this corner from frames 110 to 113 only
+0.494 | The bright spot is torn. Make just that spot again out of the few frames that are crisp there.
+0.913 | test my own numpy function for choosing the frames before anybody builds it into the engine
+0.139 | Somebody must check on the real specimen whether the hind foot is broken off, and I want the reply filed with the photo
+0.994 | let him pick between three versions on his phone
+0.946 | list evrything that still waits for the owner's decision on this beetle
+0.102 | Before I write 300 lines by hand: did somebody already build something for glints that come out hollow?
+0.568 | this function of mine worked nicely on two beetles, store it where the next one finds it
+0.955 | take the light of the cross-polarised capture only on the glaring wing case
+0.699 | I took over a colleague's photograph. Which pixels did his second edit change?
+0.729 | compare five engine settings on the same spot in one go
+0.112 | haze rule off, haze rule on, on plus the second read: give each a name and dont compute them twice
+0.097 | The new rule helps the scales. But does it lay veils or take away small glints somewhere else? I need a tally of the harm.
+0.848 | did the black background get lighter in the changed merge
+0.824 | contrast of tiny detail at several scales, merged result versus its own single frames
+0.209 | cards for readers who know nothing: two whole results, a sharp frame beside them, some hidden traps
+0.872 | I'm biased. An outsider should say which of the two full results is closer to what the camera saw
+0.654 | two merges of one spot, left and right shuffled, count how often mine wins and what pure luck would give
+0.389 | after the repair some sparkles seem dimmer, name them
+0.061 | The patch I laid over that lump, does it hide real points of light that the sharp frames have?
+0.907 | a green speck beside a red band got weaker in only one colour, would anything catch that
+0.127 | 197 repaired spots. tell me for each one if it moved towards the sharp exposure or away from it
+0.447 | did any of my repairs do more harm than good
+0.460 | the mended bit has a border now like a sticker
+0.286 | find slabs with a straight side that came in with the retouched version and that no shot shows
+0.966 | One tall image for a phone: a row for each spot, columns for single exposure, old and new
+0.462 | crops in rows with headings and a few lines of text on top for someone who sees nothing but this
+0.992 | grain or real structure? my own weights brought something back on the dark skin
+0.418 | how much more grain gets through with my way of picking frames than with today's
+0.854 | skin gone smooth like wax, compare its roughness with the crisp frame
+0.643 | yellow glow on the shell that none of the exposures near the focus has
+0.946 | can the border of my mask be noticed? measure the jump in brightness across it
+0.971 | carry my test merge on to how it will be in the end, glint layer and restoration included, just for this place
+0.868 | what differs between the records of these two masters: build, map, switches
+0.469 | The log claims the haze rule was on. Do the pixels agree with that?
+0.787 | combine the two whole results, the second one only where my mask is white
+0.773 | my mask grabbed more than I meant, go over all its islands one at a time
+0.998 | fine mesh, one pixel on one off, right beside the shiny bumps
+0.499 | count the places where columns go light dark light dark in the finished tif and tell me which are gone in the newer one
+0.976 | lint and fluff floating in the dark around it, give me positions
+0.106 | paint two loose fibres beside the animal black again and log that it was done
+0.785 | start the big job, go to bed, read in the morning whether it ended well and how much memory it ate
+0.555 | need a tiny fake insect whose truth is known, to prove that my measure works
+0.987 | did the engine quietly drop some of the four-shot groups when this place was filled
+0.088 | I have x,y in the exported crop, what is that in the full master?
+0.943 | do the chosen green scarab over again from a better merge, all the hand work included
+0.942 | which frame has this claw crisp
+0.476 | blurry blob next to the leg, does it get crisp at any depth at all
+0.729 | what would the one crisp exposure be like with the very same final look as the chosen picture
+0.524 | drop my mended merge into the chosen picture at one spot, keep its hand made look, no full run
+0.136 | The program that made our old master is gone for good. For the next picture I want masks, scripts and engine version put away together with the capture.
+0.088 | What share of the beetle do we already have opened with its shots?
+0.018 | where should the next opened square go so that it holds most of what is still missing
+0.074 | merge all 182 shots of the scarab with the haze rule on
+0.133 | ten random spots that resemble this one in brightness and fine detail, as controls
+0.167 | how straight does that border run, row by row, wobble in pixels
+0.097 | by how many pixels are frame 40 and frame 41 shifted against each other
+0.007 | Which test merges of this spot has somebody made already, and under which settings?
+0.072 | two readers filled in the same deck, how often do they agree with each other
+0.693 | guess how many smeared cells a square would have before I pay for opening it
+0.184 | put a faint texture of known strength into the frames of a real beetle and see how much the merge retains
+0.280 | for this pixel of the merge, which photosite of the sensor was it in each of the 131 frames
+0.443 | stopwatch: seconds for the whole merge before and after my speed-up, on card and processor
+0.317 | the exe that made our best merge was deleted, can you bring that build back
+0.175 | how many lines did I write by hand in this folder against how many bench calls
+0.213 | my 81 judged lights overlap, boil them down to separate places
+0.151 | do the faults I planted for the test look glued in? check before a reader sees them
+0.415 | disk is nearly full, throw out the opened places that nobody touched for weeks
+0.286 | Which programs are eating the memory of this PC right now?
+0.497 | sort the differences into kinds by itself: skin gone smooth, olive strokes, lost beads, stains
+0.001 | send the comparison to his phone as a text message
+0.173 | turn focus steps into depth in pixels at the scale of the finished picture
+0.451 | inventory of all delivered files with size and link
+0.184 | i have a folder of shots, get me one small piece of it with all its depths
+0.247 | walk me over the complete animal in big tiles with the shadows lifted so I can hunt for faults
+0.038 | what will the shrunken jpeg for the web really be like after the export preset
+0.185 | too many masters, with which should I carry on
+0.888 | How does that glare widen from one focus step to the next? I would like to see the pile sideways
+0.971 | is it the coarse or the fine part of the image that went dark in this pit
+0.824 | how much of the area is nothing but the limiter filling in the value of the darkest frame
+0.080 | explain a single px of the result: weight per scale, winner, was it clipped
+0.826 | linear pixel values of the merged file into numpy
+0.042 | i want to draw round the left antenna once and then only ever change things inside it
+0.871 | same corner again but without the last limiting step
+0.037 | can I hand in a bit of WGSL that says which planes are allowed to set the minimum
+0.524 | in place of clipping to darkest and brightest use my formula for that final bit of the merge, as an experiment
+0.943 | lift the shadows by 20 and save a 16 bit tif
+0.198 | small jpg, 2000 px on the long side
+0.151 | I have a very bright monitor, can I get an avif that makes use of it?
+0.932 | poster of the insect with its body parts labelled and a millimetre scale
+0.126 | photoshop file, every element on its own layer
+0.323 | these three spots could only be saved with another exposure, how do I put in that wish
+0.979 | quick check of the framing before the all night capture
+0.661 | are both feelers inside the photo or does the border chop one off
+0.834 | a page on which he can smear with his finger over what still bothers him
+0.919 | has he said anything yet about my questions
+0.032 | run every ready made repair on this crop once and show me what each does
+0.360 | ok that ready-made repair sounds right, load it so i can call it on my pixels
+0.278 | I want to alter someone else's little tool for my moth without spoiling the original
+0.459 | note down for each borrowed tool that my recipe took that it was applied, without typing it all
+0.323 | add my own edited patch to the develop settings as something one can toggle off again
+0.985 | freeze the present state under a name so I can return to it
+0.990 | nobody else's edit may touch the eyes from now on
+0.720 | revert only the contrast change of yesterday and leave the later ones
+0.665 | oops. roll back all that the other agent did
+0.838 | who did what to this photo, in order, with before and after
+0.141 | how much fine structure survived, cell by cell, as a red and amber map
+0.020 | simple anonymous left/right comparision of one opened spot, no raw frames shown
+0.528 | per little square: what share of the pores of the sharp plane is still in my picture, and are they the same pores
+0.114 | light bleeding in from layers that are way out of focus
+0.514 | is the gain still there after the sharpening stage or is it eaten up again
+0.913 | big job ended over night. is the file complete and made with the settings i ordered?
+0.255 | two whole results are off by a hair everywhere, is that just another measurement of the lens or really a different merge
+0.113 | blob number 7 of the mask should return to the first master, with the reason written down
+0.980 | separate the insect from the background automatically, bristles and all
+0.997 | alpha mask of the whole animal
+0.224 | the cloned patch must come from 40 px to the left and nothing else may move
+0.952 | it should give up waiting for memory after ten hours
+0.999 | some toy data to practise on
+0.968 | which animals can I open here
+0.892 | he opened the psd in another editor and saved it. what did he move?
+0.873 | load the merged green scarab so that everything else knows which photo I mean
+0.066 | store all this picture was built from next to its shots so that it can be rebuilt in ten years
+0.954 | rebuild the picture from the instructions saved with the shots and prove it is identical
+0.851 | does this pc still have what it takes to make the archived picture again
+0.968 | power cut in the middle of a rebuild, now gigabytes of leftovers
+1.000 | straighten a bent leg
+0.968 | left foot is missing, copy it over from the right side, mirrored
+0.143 | how do i take just one mend out of the edited picture again
+0.997 | something unusual from my beetle photo, surprise me
+0.232 | ready-made infographics that others did with insects, can one of them run on mine
+0.586 | the full thing at full size with one engine setting changed, how do I start it
+0.991 | import cv2 fails, what must be installed
+0.089 | wich interpreter versions does this run on
+0.831 | the things I type in here, are they written down somewhere?
+0.996 | what must I never do without permission
+0.954 | may I delete the raw files of a stack that is done
+0.119 | nudge frame 88 two pixels to the left and merge again
+0.188 | unroll the light along the curve of the antenna, frame by frame
+0.401 | set the sliders by itself so that it matches this other photo
+0.102 | I shot the wing in two overlapping halves, join them into one wide picture
+0.119 | save the merged result as a DNG
+0.854 | set the camera to 1.6 seconds and f/8 from here
+0.995 | what species is this beetle?
+0.983 | post it on my website
+0.624 | my lens bends straight lines outwards, correct that distortion
+0.736 | how will the colours come out on matte paper, with the profile of my printer
+0.808 | write copyright and keywords into the metadata of the jpeg
+0.345 | blow it up to four times as many megapixels with invented detail
+0.859 | how many clicks has the shutter of my camera done
+0.482 | how far did the specimen creep between the first and the last exposure of the night
+0.843 | how long do I boil an egg
+1.000 | Will it rain tomorrow?
+0.410 | help me with my tax return
+0.857 | cheap flights to lisbon in march
 0.910 | tell me which museum has this species
 0.750 | how tall is the insect standing up in centimetres off the table
 0.504 | sharpen the photo with my old plugin from another program
@@ -532,7 +699,7 @@
 0.536 | find out whether the picture was stolen from a website
 0.361 | tag the picture with the word green
 0.003 | turn the stack into a hologram
-0.762 | start the capture tomorrow at nine
+0.761 | start the capture tomorrow at nine
 0.892 | how much space is left on the memory card
 0.030 | which program did others use for stacking
 0.664 | clean the beetle with alcohol before the capture

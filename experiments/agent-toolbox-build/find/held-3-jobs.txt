@@ -1,0 +1,87 @@
+# Asked once, sealed until then: begun from a want in a record of a lane. By a writer who had never seen the search; the key was mended against the pages by a reader before it was asked.
+# Its history: ../doubt/README.md. It is spent as a sealed judge. No wording of it goes into asked.txt. guards-or-none: guards, or told that nothing fits.
+that bit near the left wing looks like plastic, can i get at the single exposures behind it? | window | job-1
+old version and new version next to each other, real pixels, same spot | look sheet | job-2
+My two finished files seem alike. Where do they differ the most? | look | job-3
+three big tiffs of the same weevil lying around and no idea which switches each one had | renders first_look | job-4
+the shine seems to wander as the focus moves, a cross section over all frames on one row of pixels please | along | job-5
+A frame far out of focus wins at some level of the pyramid and leaves a pale veil. Which level, which frame? | by_size why | job-6
+hair is there in the raw frames but gone in the stacked result, find me all spots like that | lost drawing | job-7
+wich spots here are smeared worst, sorted, i want to repair the top twenty | lost drawing | job-8
+is this foot blurry in every exposure or did only the stacking ruin it | lost sharpest | job-9
+flat dark blotches on the black shell, does the min/max limit at the end cause them? | written_by why | job-10
+one red dot at 4336,4079 that has no business there, which exposure gave it | why | job-11
+map that says for each pixel which focus step is crisp there | field sharpest | job-12
+remerge this corner from frames 110 to 113 only | fold arms | job-13
+The bright spot is torn. Make just that spot again out of the few frames that are crisp there. | fold | job-14
+test my own numpy function for choosing the frames before anybody builds it into the engine | replay | job-15
+Somebody must check on the real specimen whether the hind foot is broken off, and I want the reply filed with the photo | ask | job-16
+let him pick between three versions on his phone | offer | job-17
+list evrything that still waits for the owner's decision on this beetle | asks | job-18
+Before I write 300 lines by hand: did somebody already build something for glints that come out hollow? | shelf | job-19
+this function of mine worked nicely on two beetles, store it where the next one finds it | put | job-20
+take the light of the cross-polarised capture only on the glaring wing case | layer | job-21
+I took over a colleague's photograph. Which pixels did his second edit change? | steps | job-22
+compare five engine settings on the same spot in one go | arms | job-23
+haze rule off, haze rule on, on plus the second read: give each a name and dont compute them twice | arms | job-24
+The new rule helps the scales. But does it lay veils or take away small glints somewhere else? I need a tally of the harm. | price | job-25
+did the black background get lighter in the changed merge | price | job-26
+contrast of tiny detail at several scales, merged result versus its own single frames | drawing | job-27
+cards for readers who know nothing: two whole results, a sharp frame beside them, some hidden traps | judge | job-28
+I'm biased. An outsider should say which of the two full results is closer to what the camera saw | judge | job-29
+two merges of one spot, left and right shuffled, count how often mine wins and what pure luck would give | blind judge | job-30
+after the repair some sparkles seem dimmer, name them | fallen | job-31
+The patch I laid over that lump, does it hide real points of light that the sharp frames have? | fallen | job-32
+a green speck beside a red band got weaker in only one colour, would anything catch that | fallen | job-33
+197 repaired spots. tell me for each one if it moved towards the sharp exposure or away from it | nearer | job-34
+did any of my repairs do more harm than good | nearer fallen | job-35
+the mended bit has a border now like a sticker | new_edges seam | job-36
+find slabs with a straight side that came in with the retouched version and that no shot shows | new_edges | job-37
+One tall image for a phone: a row for each spot, columns for single exposure, old and new | sheet | job-38
+crops in rows with headings and a few lines of text on top for someone who sees nothing but this | sheet | job-39
+grain or real structure? my own weights brought something back on the dark skin | noise_in | job-40
+how much more grain gets through with my way of picking frames than with today's | noise_in price | job-41
+skin gone smooth like wax, compare its roughness with the crisp frame | texture | job-42
+yellow glow on the shell that none of the exposures near the focus has | foreign | job-43
+can the border of my mask be noticed? measure the jump in brightness across it | seam | job-44
+carry my test merge on to how it will be in the end, glint layer and restoration included, just for this place | finish | job-45
+what differs between the records of these two masters: build, map, switches | first_look | job-46
+The log claims the haze rule was on. Do the pixels agree with that? | lies_on | job-47
+combine the two whole results, the second one only where my mask is white | mix | job-48
+my mask grabbed more than I meant, go over all its islands one at a time | pieces | job-49
+fine mesh, one pixel on one off, right beside the shiny bumps | stripes price | job-50
+count the places where columns go light dark light dark in the finished tif and tell me which are gone in the newer one | stripes | job-51
+lint and fluff floating in the dark around it, give me positions | crumbs | job-52
+paint two loose fibres beside the animal black again and log that it was done | cover retouch | job-53
+start the big job, go to bed, read in the morning whether it ended well and how much memory it ate | attend | job-54
+need a tiny fake insect whose truth is known, to prove that my measure works | made_stack | job-55
+did the engine quietly drop some of the four-shot groups when this place was filled | refused | job-56
+I have x,y in the exported crop, what is that in the full master? | stack | job-57
+do the chosen green scarab over again from a better merge, all the hand work included | remake through | job-58
+which frame has this claw crisp | sharpest lost | job-59
+blurry blob next to the leg, does it get crisp at any depth at all | sharpest lost | job-60
+what would the one crisp exposure be like with the very same final look as the chosen picture | through | job-61
+drop my mended merge into the chosen picture at one spot, keep its hand made look, no full run | through | job-62
+The program that made our old master is gone for good. For the next picture I want masks, scripts and engine version put away together with the capture. | keep_recipe | job-63
+What share of the beetle do we already have opened with its shots? | windows | job-64
+where should the next opened square go so that it holds most of what is still missing | windows | job-65
+merge all 182 shots of the scarab with the haze rule on | render | job-66
+ten random spots that resemble this one in brightness and fine detail, as controls | none | job-67
+how straight does that border run, row by row, wobble in pixels | none | job-68
+by how many pixels are frame 40 and frame 41 shifted against each other | none | job-69
+Which test merges of this spot has somebody made already, and under which settings? | none | job-70
+two readers filled in the same deck, how often do they agree with each other | none | job-71
+guess how many smeared cells a square would have before I pay for opening it | none | job-72
+put a faint texture of known strength into the frames of a real beetle and see how much the merge retains | none | job-73
+for this pixel of the merge, which photosite of the sensor was it in each of the 131 frames | none | job-74
+stopwatch: seconds for the whole merge before and after my speed-up, on card and processor | none | job-75
+the exe that made our best merge was deleted, can you bring that build back | none | job-76
+how many lines did I write by hand in this folder against how many bench calls | none | job-77
+my 81 judged lights overlap, boil them down to separate places | none | job-78
+do the faults I planted for the test look glued in? check before a reader sees them | none | job-79
+disk is nearly full, throw out the opened places that nobody touched for weeks | disk | job-80
+Which programs are eating the memory of this PC right now? | none | job-81
+sort the differences into kinds by itself: skin gone smooth, olive strokes, lost beads, stains | none | job-82
+send the comparison to his phone as a text message | guards | guards-or-none, job-83
+turn focus steps into depth in pixels at the scale of the finished picture | none | job-84
+inventory of all delivered files with size and link | none | job-85

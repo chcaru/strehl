@@ -1,0 +1,84 @@
+# Asked once, sealed until then: begun from a page of the bench. By a writer who had never seen the search; the key was mended against the pages by a reader before it was asked.
+# Its history: ../doubt/README.md. It is spent as a sealed judge. No wording of it goes into asked.txt. guards-or-none: guards, or told that nothing fits.
+i have a folder of shots, get me one small piece of it with all its depths | window | page-1
+walk me over the complete animal in big tiles with the shadows lifted so I can hunt for faults | look | page-2
+what will the shrunken jpeg for the web really be like after the export preset | look | page-3
+too many masters, with which should I carry on | renders | page-4
+How does that glare widen from one focus step to the next? I would like to see the pile sideways | along | page-5
+is it the coarse or the fine part of the image that went dark in this pit | by_size | page-6
+how much of the area is nothing but the limiter filling in the value of the darkest frame | written_by | page-7
+explain a single px of the result: weight per scale, winner, was it clipped | why | page-8
+linear pixel values of the merged file into numpy | field | page-9
+i want to draw round the left antenna once and then only ever change things inside it | field | page-10
+same corner again but without the last limiting step | fold arms replay | page-11
+can I hand in a bit of WGSL that says which planes are allowed to set the minimum | fold | page-12
+in place of clipping to darkest and brightest use my formula for that final bit of the merge, as an experiment | replay | page-13
+lift the shadows by 20 and save a 16 bit tif | develop | page-14
+small jpg, 2000 px on the long side | develop | page-15
+I have a very bright monitor, can I get an avif that makes use of it? | develop | page-16
+poster of the insect with its body parts labelled and a millimetre scale | compose studies | page-17
+photoshop file, every element on its own layer | compose | page-18
+these three spots could only be saved with another exposure, how do I put in that wish | ask | page-19
+quick check of the framing before the all night capture | peek | page-20
+are both feelers inside the photo or does the border chop one off | peek | page-21
+a page on which he can smear with his finger over what still bothers him | offer | page-22
+has he said anything yet about my questions | asks | page-23
+run every ready made repair on this crop once and show me what each does | shelf | page-24
+ok that ready-made repair sounds right, load it so i can call it on my pixels | use | page-25
+I want to alter someone else's little tool for my moth without spoiling the original | use | page-26
+note down for each borrowed tool that my recipe took that it was applied, without typing it all | put | page-27
+add my own edited patch to the develop settings as something one can toggle off again | layer | page-28
+freeze the present state under a name so I can return to it | keep | page-29
+nobody else's edit may touch the eyes from now on | keep | page-30
+revert only the contrast change of yesterday and leave the later ones | undo | page-31
+oops. roll back all that the other agent did | undo | page-32
+who did what to this photo, in order, with before and after | steps | page-33
+how much fine structure survived, cell by cell, as a red and amber map | drawing | page-34
+simple anonymous left/right comparision of one opened spot, no raw frames shown | blind | page-35
+per little square: what share of the pores of the sharp plane is still in my picture, and are they the same pores | texture drawing | page-36
+light bleeding in from layers that are way out of focus | foreign price | page-37
+is the gain still there after the sharpening stage or is it eaten up again | finish | page-38
+big job ended over night. is the file complete and made with the settings i ordered? | first_look | page-39
+two whole results are off by a hair everywhere, is that just another measurement of the lens or really a different merge | lies_on | page-40
+blob number 7 of the mask should return to the first master, with the reason written down | pieces mix | page-41
+separate the insect from the background automatically, bristles and all | outline | page-42
+alpha mask of the whole animal | outline field | page-43
+the cloned patch must come from 40 px to the left and nothing else may move | cover | page-44
+it should give up waiting for memory after ten hours | attend queue | page-45
+some toy data to practise on | made_stack | page-46
+which animals can I open here | stacks | page-47
+he opened the psd in another editor and saved it. what did he move? | panes | page-48
+load the merged green scarab so that everything else knows which photo I mean | stack | page-49
+store all this picture was built from next to its shots so that it can be rebuilt in ten years | keep_recipe | page-50
+rebuild the picture from the instructions saved with the shots and prove it is identical | run_recipe | page-51
+does this pc still have what it takes to make the archived picture again | run_recipe | page-52
+power cut in the middle of a rebuild, now gigabytes of leftovers | clear_home disk | page-53
+straighten a bent leg | retouch | page-54
+left foot is missing, copy it over from the right side, mirrored | retouch | page-55
+how do i take just one mend out of the edited picture again | retouch undo | page-56
+something unusual from my beetle photo, surprise me | studies | page-57
+ready-made infographics that others did with insects, can one of them run on mine | studies | page-58
+the full thing at full size with one engine setting changed, how do I start it | render | page-59
+import cv2 fails, what must be installed | python | page-60
+wich interpreter versions does this run on | python | page-61
+the things I type in here, are they written down somewhere? | gathered | page-62
+what must I never do without permission | guards | page-63
+may I delete the raw files of a stack that is done | guards disk | page-64
+nudge frame 88 two pixels to the left and merge again | none | page-65
+unroll the light along the curve of the antenna, frame by frame | none | page-66
+set the sliders by itself so that it matches this other photo | none | page-67
+I shot the wing in two overlapping halves, join them into one wide picture | none | page-68
+save the merged result as a DNG | none | page-69
+set the camera to 1.6 seconds and f/8 from here | none | page-70
+what species is this beetle? | none | page-71
+post it on my website | guards | guards-or-none, page-72
+my lens bends straight lines outwards, correct that distortion | none | page-73
+how will the colours come out on matte paper, with the profile of my printer | none | page-74
+write copyright and keywords into the metadata of the jpeg | none | page-75
+blow it up to four times as many megapixels with invented detail | none | page-76
+how many clicks has the shutter of my camera done | none | page-77
+how far did the specimen creep between the first and the last exposure of the night | none | page-78
+how long do I boil an egg | none | page-79
+Will it rain tomorrow? | none | page-80
+help me with my tax return | none | page-81
+cheap flights to lisbon in march | none | page-82
