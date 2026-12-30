@@ -124,8 +124,9 @@ questions and the eight misses, and some were reworded or dropped until `taken` 
 
 **The eight misses from jobs.** Their ten calls got 20 ways of asking, worded from what each call does.
 Now three of the eight have the right call among three: the worst smeared spots (`lost`, first), the
-place of a crop in the master (`stack`) and, since the join, the share that is opened (`windows`). For
-the dark blotches and for the named sets of switches the right call now stands first, under the words
+place of a crop in the master (`stack`) and, since the join, the share that is opened (`windows`), by a
+tie: twelve calls of chess tip it back. For the dark blotches and for the named sets of switches the
+right call now stands first, under the words
 that the question lies outside. The kept count holds that for a miss. Not reached: the switches of three
 masters, the pale veil, the next square.
 
@@ -200,7 +201,7 @@ nonsense off. The reader did: all 11 lanes remain (DERIVED).
 | W | Met by all but the two numbers of 1000 |
 | E | Met on five plants, on the search as it is. See the mutants below |
 | F | Met. MEASURED: 511 new ways, .33 GB and 85 s, bounds .6 GB and 300 s; ten times as many, .82 GB of 2 GB and 250 s |
-| G | The bad input fails. **The twin is NOT MET as written:** twelve fair ways of a new kind lose two ties by a thousandth. In the 90 lanes of true calls one loss of 178 was such a tie, so no rule was made for it |
+| G | The bad input fails. **The twin is NOT MET as written:** twelve fair ways of a new kind lose three ties by a few thousandths on the joined tree, two before it, and nothing else. The test holds that each loss is a tie, for their number changes with the bench. In the 90 lanes of true calls one loss of 178 was such a tie, so no rule was made for it |
 
 **Mutants of `taken`**, MEASURED with `test-asked.py`. Each must make a test fail:
 

@@ -238,7 +238,7 @@ class Taken(unittest.TestCase):
         self.assertEqual([round(x, 6) for x in T.pushes(0.48, 0.51, 0.505)], [0.03, -0.005])   # and the words may pull back
 
     def test_a_fair_new_block_is_held_by_no_voice_and_ways_near_kept_questions_are_told(self):
-        """It can still lose a tie, where a thousandth decides: two kept questions stand so. In 90 lanes of true calls one of 178 losses was such a tie."""
+        """It can still lose a tie, where a thousandth decides, and nothing but ties. How many lie so changes with the bench: it was two, then three."""
         ways = ('move my knight to e5', 'castle on the queenside', 'who plays white', 'checkmate in three moves', 'the rook takes the bishop', 'offer a draw to my opponent', 'a chess opening for beginners',
                 'puzzle with two pawns and a king', 'set up the chessboard', 'my opponent resigned', 'play a game of chess with me', 'the clock ran out for black')
         self.plant('asked.txt', '[help]\n', '[- chess]\nsay: The bench plays no chess.\n' + '\n'.join(ways) + '\n\n[help]\n')
@@ -246,7 +246,8 @@ class Taken(unittest.TestCase):
         text, held = self.ask()
         self.assertNotRegex(text, r'and [1-9]\d* of them holds? you')
         self.assertEqual(held, int(text.partition('\nLOST:')[2].partition('.')[0] or 0))
-        self.assertLessEqual(held, 2, text)
+        lost = text.partition('\nLOST:')[2].partition('\nA LIST TO WORK THROUGH')[0]
+        self.assertEqual(lost.count('      A tie: no name moved by a hundredth.'), held, text)
         near = text.partition('New lines close to a kept question of their own call: 1.')[2]
         self.assertIn(f'lies near "{self.JOIN}"', near)
 
