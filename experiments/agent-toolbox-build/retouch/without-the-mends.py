@@ -1,0 +1,68 @@
+"""Each mend of `retouch` taken out by itself, and the test that asks for it: green with it, red without.
+    git archive HEAD scripts | tar -x -C COPY
+    python -B without-the-mends.py COPY/scripts
+It writes nothing into the copy: the mended text is run in memory. It never runs on a checkout by mistake: name the copy."""
+import contextlib
+import importlib.util
+import io
+import os
+import pathlib
+import sys
+import unittest
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')
+root = pathlib.Path(sys.argv[1]).resolve()
+src = root / 'bench/retouch.py'
+sys.path.insert(0, str(root))
+good = src.read_text('utf-8')
+spec = importlib.util.spec_from_file_location('T', root / 'test-bench-retouch.py')
+T = sys.modules['T'] = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(T)
+RT = T.RT
+assert str(root).lower() in RT.__file__.lower(), RT.__file__
+M = [
+ ('along .27', ' if new <= NEW and (', ' if (', ['test_skin_that_brings_a_thing_of_its_own_is_refused_along_a_line_too']),
+ ('along KeyError', "new = _brings(tool, a, c, hole, all_, to, top)", "new = tool._lay(a, step['box'], m, all_, 'skin', to, step['why'])['new']", ['test_a_band_runs_on_under_a_cover']),
+ ('master', "if out.parent.is_dir() and any(", "if False and any(", ['test_each_closed_place_is_tried_once_and_refused']),
+ ('depth', "    if light.dtype == dtype:", "    if True:", ['test_light_of_another_depth_is_brought_to_the_codes_of_the_picture']),
+ ('page', "    _stays_on_the_page(a, step, ground)\n", "", ['test_a_part_that_would_leave_the_page_is_refused']),
+ ('idle', "    if some := [k for k, on in asked.items() if on]:", "    if some := []:", ['test_what_would_do_nothing_is_refused_and_not_dropped']),
+ ('untouched', "    if not found.asked: ", "    if False: ", ['test_a_step_that_changes_nothing_claims_no_look']),
+ ('stale', "s if s['n'] < first else s | stale", "s", ['test_a_count_does_not_outlive_the_picture_that_it_was_made_on']),
+ ('order', "under = above if ask['under'] is None", "under = [] if ask['under'] is None", ['test_a_limb_is_laid_by_the_order_of_the_body', 'test_what_hangs_on_a_part_keeps_its_own_place_in_the_order']),
+ ('order, each piece', "[k for k, g in enumerate(goes) if names.index(g) < names.index(n)]", "list(range(len(goes)))", ['test_what_hangs_on_a_part_keeps_its_own_place_in_the_order']),
+ ('order, hidden px stay', "            kept = cv2.erode(", "            kept = 0 * cv2.erode(", ['test_a_limb_is_laid_by_the_order_of_the_body']),
+ ('hidden px do not travel', "    if not (on & over).any():", "    if True:", ['test_px_that_an_upper_part_hides_do_not_travel', 'test_a_leg_under_another_takes_no_skin_of_it_along']),
+ ('they are drawn and marked so', "np.where(new, MARKS.index('drawn'), MARKS.index(step['mark']))", "MARKS.index(step['mark'])", ['test_px_that_an_upper_part_hides_do_not_travel']),
+ ('light of both at the edge', "disc(2)) > 0 ", "disc(0)) > 0 ", ['test_px_that_an_upper_part_hides_do_not_travel']),
+ ('turned twice', "    place = whole if others else lies", "    place = lies", ['test_a_leg_that_was_turned_goes_on_from_there']),
+ ('gate', "        raise no\n", "", ['test_a_made_edge_is_accepted_or_nothing_is_written']),
+ ('gate, every made edge', "    made, places = _made_edges(found) or []", "    made, places = ends or []", ['test_a_made_edge_that_is_no_cut_end_stops_the_call_too']),
+ ('gate, a wrong place', "    if wrong := [p for p in places if not any(at(e, p) for e in made)]:", "    if wrong := []:", ['test_a_made_edge_is_accepted_or_nothing_is_written']),
+ ('no ground', "if off <= NOISE * top / 255 else", "if True else", ['test_skin_that_fills_the_frame_is_no_ground']),
+ ('black in a full frame', "    if black.mean() > .05: ", "    if False: ", ['test_a_frame_that_is_mostly_skin_still_has_its_black_ground']),
+ ('given light too small', "raise ValueError(f'the given light covers", "str(f'the given light covers", ['test_given_light_that_is_smaller_than_the_part_is_refused']),
+ ('named too wide', "        if wide > 1 and", "        if False and", ['test_a_leg_that_is_named_too_wide_is_told']),
+ ('squeezed', ".max() >= SQUEEZE:", ".max() >= 999:", ['test_a_joint_that_squeezes_its_skin_is_told']),
+ ('tip first', "            if lies == [False, True]:", "            if False:", ['test_joints_from_the_tip_to_the_root_are_told']),
+ ('many places', "    if X.ndim == 2 and max(X.shape) < 32000:", "    if True:", ['test_places_are_read_however_many_there_are']),
+ ('glow', "    if len(i):  ", "    if False:  ", ['test_the_glow_of_a_leg_goes_with_it']),
+ ('counts', "MARKS.index(step['mark'])), fill), 0)", "MARKS.index(step['mark'])), MARKS.index(step['mark'])), 0)", ['test_the_marks_are_counted_from_the_two_files']),
+ ('cut ends', "    return [e for e in made if beside(e.box)]", "    return []", ['test_a_cut_end_in_the_open_is_named']),
+ ('cut ends, all', "    return [e for e in made if beside(e.box)]", "    return made", ['test_a_cut_end_in_the_open_is_named']),
+ ('proof', "after[r.marks == 0])", "after[r.marks >= 0])", ['test_what_is_drawn_stays_inside_its_mask_and_the_page_says_how_to_prove_it']),
+]
+def run(text, tests):
+    # the module is run anew in place, and the call registry keeps its page
+    ns = RT.__dict__
+    sys.modules['bench.help'].CALLS.pop('retouch', None)
+    exec(compile(text, str(src), 'exec'), ns)
+    T.retouch = T.bench.retouch = ns['retouch']
+    out = io.StringIO()
+    with contextlib.redirect_stdout(io.StringIO()):
+        r = unittest.TextTestRunner(out).run(unittest.TestSuite(T.Moves(t) for t in tests))
+    return r, [e[1].strip().splitlines()[-1][:170] for e in r.failures + r.errors]
+for name, a, b, tests in M:
+    assert good.count(a) == 1, (name, good.count(a))
+    ok, why0 = run(good, tests); bad, why = run(good.replace(a, b), tests)
+    print(f'{name}: with it {"green" if ok.wasSuccessful() else "RED " + str(why0)}; without {"GREEN, asks nothing" if bad.wasSuccessful() else f"red, {len(bad.failures)+len(bad.errors)} of {len(tests)}: {why}"}', flush=True)
