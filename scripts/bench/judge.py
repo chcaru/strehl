@@ -1152,7 +1152,8 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
             what is not black 2 stops brighter, which takes a grey ground for the animal.
         settings (as in develop): what two masters are developed with, and the shots with them. Without it, what the first photograph has saved.
         like (a picture that develop gave): for finished files, whose master and settings the shots go through. A picture that a finish of its own made comes
-            from through(...): two of those, t and t.lay(...), need no like=, and the shots go through that finish.
+            from through(...): two of those, t and t.lay(...), need no like=, and the shots go through that finish, freed: where it had
+            filled or covered something, the shot shows what the camera saw.
         many ({kind: how many}): in place of 10 'by lot', 10 'largest', 4 'flat dark', 3 'the ground', 4 'outside' the windows.
         checks (a count, 2 or more): how many of each hidden check, and of the cards with grain. With 2 not one slip is forgiven.
         size (pixels): the side of a square on a card, 40 to 100. It is drawn 3 times as large.
@@ -1372,7 +1373,7 @@ def _through(pair, patches, room, merges):
             for *_, light, (i, j) in now:
                 up[i:i + light.shape[0], j:j + light.shape[1]] = light
         if pair.rim:                                                            # a finish of its own
-            codes, _ = pair.base.run([(*at, light, np.ones(light.shape[:2], np.float32)) for *_, light, at in now])
+            codes, _ = pair.base.run([(*at, light, np.ones(light.shape[:2], np.float32)) for *_, light, at in now], freed=True)
         else:
             codes = _laid(pair.base, put, room)
         x0, y0 = pair.corner

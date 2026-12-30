@@ -22,6 +22,7 @@ STEEP = 3                       # the edge may go in or out by so many half pixe
 RUN, CUT = 6, .085              # it cuts a thing where the merges differ by so much of their light along so many px of it
 SIDES = 'right', 'below right', 'below', 'below left', 'left', 'above left', 'above', 'above right'
 SPARED = 5                      # pixels to each side of a small light that is given back: its own size and the ring that it stands over
+ABOUT = 25                      # and round it, for the steps that the finish made of the light there
 WIDE = 200                      # pixels: a larger radius is refused, for no few planes are sharp all over so large a place
 
 MARKS = 'for this photograph only', 'not timed', 'not cleared'                  # what a merge with inside= says wherever it goes
@@ -212,14 +213,28 @@ def _part(w, boxes):
     return v, tuple(slice(a, b) for a, b in zip(low, high))
 
 
-def _took(w, before, light, laid):
-    """The small lights that a mend dimmed though the planes show them, at whatever depth: (those that are things of their own, those in doubt, how many
-    others fell). None is a light that the merge holds as the plane does: there only a glow over it went."""
+def _took(w, before, light, laid, finished=None):
+    """The small lights that a mend dimmed though the planes show them, at whatever depth: (those that get the old light back, those that do not, with `sure` where a plane has them as things of
+    their own, how many others fell). None is a light that the merge holds as the plane does: there only a glow over it went.
+    By two rules, and both ask what the SHOT holds. `points.darker`: the light itself is darker now than it was, and than its shot. In the steps of the finished picture, read off `finished` round
+    the light, or without one in the root of light. And of a speck of one to three px across, whose level is mostly that of its ground: under half of its height is left, of the old one and of the shot's,
+    two planes that follow each other hold it, by its brightest px or by its mean, and its own px went down and not only the ring came up."""
     on = cv2.dilate((laid > 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
     was = points.root(before)
-    at, a, b = points.fell(was, points.root(light), on, points.LEAST, points.DIMMED)
-    had, now, sure, doubt, others = points.height(was), points.height(points.root(light)), [], [], 0
-    for (i, j, c), told in zip(at.tolist(), points.asked(w, at.tolist(), was)):
+    is_ = points.root(light)
+    at, a, b = points.fell(was, is_, on, points.LEAST, points.DIMMED)
+    had, now, sure, doubt, others = points.height(was), points.height(is_), [], [], 0
+    small = points.specks(was, is_, on, points.TIPS * points.LEAST, points.GONE, points.BROAD)
+    at = at.tolist() + [list(q[:3]) for q in small if not any(q[2] == c and abs(q[0] - i) <= 2 and abs(q[1] - j) <= 2 for i, j, c in at)]
+    of = lambda i, j, c: next((q for q in small if q[2] == c and abs(q[0] - i) <= 2 and abs(q[1] - j) <= 2), None)
+    for (i, j, c), (told, *_, (tip1, tip2, tips, grain, levels)) in zip(at, points.asked(w, at, was, other=is_)):
+        speck = of(i, j, c)
+        k = points.holds(tips, grain) if speck and speck[5] and told else None
+        if k is None or abs(told[0] - k) > points.AGREE or not .7 < tips[k] / tip1 < 1.5:       # a px that the next plane has blurred is seen there by its mean
+            k = told[0] if speck and speck[5] and told and told[2] and .7 < told[1] / max(a[i, j, c], 1e-6) < 1.5 else None
+        if k is not None and points.gone(tip1, tip2, tips[k], float(points.patch(was[..., c], i, j, 1).max() - points.patch(is_[..., c], i, j, 1).max())):
+            sure.append(points.Light(*w.where(i, j), points.COLOURS[c], *(round(float(v), 2) for v in (tip1, tip2)), w.numbers[k], round(float(tips[k]), 2), True, small=True))
+            continue
         if told is None or b[i, j, c] >= points.DIMMED * told[1]:
             others += told is None
             continue
@@ -228,11 +243,17 @@ def _took(w, before, light, laid):
         round_ = np.s_[max(i - 3, 0):i + 4, max(j - 3, 0):j + 4, c]
         itself &= .7 < high / a[i, j, c] < 1.5 and now[round_].max() <= max(high, had[round_].max())
         one = points.Light(*w.where(i, j), points.COLOURS[c], *(round(float(v), 2) for v in (a[i, j, c], b[i, j, c])), w.numbers[k], round(high, 2), itself)
-        (sure if itself else doubt).append(one)
+        three = [float(points.level(points.patch(v[..., c], i, j))) for v in (was, is_)] + [float(levels[k])]
+        if finished is not None:
+            rows, cols = (slice(max(q - ABOUT, 0), min(q + ABOUT + 1, n)) for q, n in zip((i, j), w.shape))
+            x, y = (at - its for at, its in zip(w.where(rows.start, cols.start), finished.corner))
+            fit = points.steps(was[rows, cols, c], finished.cut(np.s_[y:y + rows.stop - rows.start, x:x + cols.stop - cols.start])[..., c])
+            three = [fit(v) for v in three]
+        (sure if itself and points.darker(*three, points.KEEPS if finished is not None else points.ROOT_KEEPS) else doubt).append(one)
     return sure, doubt, others
 
 
-def _spared(w, inside, boxes, before, light, laid, give):
+def _spared(w, inside, boxes, before, light, laid, give, finished=None):
     """A mended merge once more, with what the mend took of another depth given back, and the lists of the small lights: (light, laid, spared, dimmed, how many others
     fell, how many cells of drawing are lost that were not). Not `give`: somebody named the planes, and nothing is given back."""
     from .grid import CELL, Grid
@@ -249,7 +270,7 @@ def _spared(w, inside, boxes, before, light, laid, give):
     spared = []
     v, at = _part(w, boxes)
     for _ in range(3 if give else 1):                                           # what was given back may itself lay an edge over a light beside it
-        sure, dimmed, others = _took(v, before[at], light[at], laid[at])
+        sure, dimmed, others = _took(v, before[at], light[at], laid[at], finished)
         if not give:
             break
         mine = [s for s in sure if s[:3] not in {q[:3] for q in spared}]
@@ -270,7 +291,7 @@ def _spared(w, inside, boxes, before, light, laid, give):
     return light, laid, spared, dimmed, others, lost
 
 
-def _says(a, give):
+def _says(a, give, by_steps=False):
     """What a mend gave back and what it dimmed, in lines for the print."""
     one = lambda s: f'{s.x}, {s.y} {s.colour} ({s.before:g}, else {s.after:g}; plane {s.plane}: {s.shot:g})'
     some = lambda q: '; '.join(map(one, q[:6])) + (f'; and {len(q) - 6} more' if len(q) > 6 else '')
@@ -278,10 +299,14 @@ def _says(a, give):
     out = []
     if a.spared:
         out.append(many(a.spared, 'in its places are', 'in its places is') + f' sharp at another depth and kept the light from before, .spared: {some(a.spared)}.')
+    if give and (a.spared or a.dimmed):
+        out.append('Given back is what its own shot holds and the mend made darker by a fifth, ' + ('in steps read off the finished picture that you gave' if by_steps else
+                   'taken as .87 of the root of light, for no finished picture was given: in the brightest light too much, in the dark too little') + ', or a speck of one to three px across that is all but gone.')
     sure, doubt = [s for s in a.dimmed if s.sure], [s for s in a.dimmed if not s.sure]
     if sure:
         out.append(many(sure, 'that are sharp at another depth stand lower now', 'that is sharp at another depth stands lower now') + (
-            ', for you named the planes' if not give else '') + f', .dimmed: {some(sure)}.')
+            ', for you named the planes' if not give else ' over what lies round, and nothing was given back: by themselves they are hardly darker, or their shot is no brighter')
+            + f', .dimmed: {some(sure)}.')
     if doubt:
         out.append(many(doubt, 'more stand', 'more stands') + f' lower now, and may be a piece of a blurred glint or a thing: look, .dimmed: {some(doubt)}.')
     if a.others:
@@ -311,7 +336,7 @@ def masked(inside):
     return None
 
 
-def folded(w, recipe, inside, planes, into, how):
+def folded(w, recipe, inside, planes, into, how, finished=None):
     """fold(w, recipe, inside=..., planes=..., into=...): see its page."""
     from . import _same_place, _spans, fold
     some, mask = places(w, inside)
@@ -358,11 +383,12 @@ def folded(w, recipe, inside, planes, into, how):
                 light[at] += m[..., None] * (one.light[at] - light[at])
                 np.maximum(laid[at], m, out=laid[at])
     give = named is None
-    light, laid, *told = _spared(w, inside, [at for at, _ in cuts], before, light, laid, give)
+    light, laid, *told = _spared(w, inside, [at for at, _ in cuts], before, light, laid, give, finished)
     a = first
     a.light, a.laid, a.near, a.before = light, laid, Nears(want, laid), before
+    a.near._place_of = a._place_of
     a.spared, a.dimmed, a.others, a.taken = told
-    a._took = _says(a, give)
+    a._took = _says(a, give, finished is not None)
     ends = [n for n in want if n.cut]
     if ends:
         a._took.append(f'{len(ends)} of its {len(want)} places {"end" if len(ends) > 1 else "ends"} in the middle of something, .near[k].cut: ' + '; '.join(
