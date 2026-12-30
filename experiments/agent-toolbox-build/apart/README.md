@@ -128,6 +128,20 @@ Author-run, on the final code but for what is said, with the two programs of mai
 | `python scripts/asked.py taken --against 2e07d6ec9` | "None lost", exit 0 |
 | `python -I experiments/agent-toolbox-4/final/check.py .` | Exit 0 |
 
+**Again, with main 9478ba853 merged in,** author-run, the same programs. No crate has changed between them.
+
+| Command | On | Result |
+| --- | --- | --- |
+| `with-a-program.py`, all sets, one at a time | 83026a19b | 14 of 14 sets well: `panes` 36, `apart` 59, `compose` 67, `history` 77 (1 skipped), `help` 97, `m1` 43, `p1` 70, `arms` 78, `finish` 15 (1 skipped), `gaps` 75, `judge` 61, `replay` 18, `rule` 9, `withstack` 101 |
+| `test-bench-near.py`, `test-bench-retouch.py`, `test-bench-fills.py` | 83026a19b | 129 tests, 61 (2 fail as expected), 47: OK |
+| The sets that the last mends touch, once more | 0fabb632c | 5 of 5 well: `apart` 62, `panes` 37, `compose` 67, `history` 77 (1 skipped), `help` 97, with the first screen and both trial screens |
+| `test-asked.py`, `test-bench.py` | 0fabb632c | 31 tests (1 skipped), 27: OK |
+| `asked.py taken --against main` | 0fabb632c | "None lost", exit 0; the figure is .940 against main's .946, NOT MET, see "How it is found" |
+| `python -I experiments/agent-toolbox-4/final/check.py .` | 0fabb632c | Exit 0 |
+
+The first screen has 43 lines here and on main, by the same command. The 45 of earlier counts were taken with
+other settings of the shell. Against main it only gains the names `panes` and `steps`.
+
 ## On a real photograph
 
 Lines A and B, author-run, with a script of this lane that wants the kept files of this PC. Five steps by an agent,
