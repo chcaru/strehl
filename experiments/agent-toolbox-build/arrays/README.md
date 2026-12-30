@@ -169,7 +169,7 @@ of its own, with the person's settings folder in reach. The guards' set refuses 
 through `_run` now, as every job of the engine does. And where no program is named the first screen had 46 lines: the
 call stands under "More pages" now, beside `made_stack`. Both sets pass. Sets that had passed before the last mends were
 not all run again: `m1`, `p1`, `arms`, `compose`, `judge`, `replay`, `rule`, `withstack` and `history` ran on
-`f7ccdf445`, and nine of the light ones on `c39210ae9`.
+`f7ccdf445`, and `asked`, `bench`, `given`, `lost`, `near` and `studies` on `c39210ae9`.
 
 No way of asking is lost against main `89b62193d`, and the page check of the toolbox ends with 0.
 
