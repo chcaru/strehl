@@ -7,7 +7,7 @@ takes = "light, the joints, and where they go: joints=, to="
 gives = "light, and what was drawn anew"
 fails_on = "made, harm(): what crosses the part is torn at its old place"
 licence = "MIT OR Apache-2.0"
-calls = ["cover"]
+calls = ["cover", "retouch"]
 
 [from]
 file = "experiments/agent-toolbox-4/synthetic/lay.py"
