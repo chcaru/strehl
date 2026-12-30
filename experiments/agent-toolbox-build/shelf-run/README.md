@@ -16,13 +16,13 @@ The aim was 28, so it is missed by either. Of the 18, the reader found six that 
 fault of their own (`roll-off`, `dust-list`, `glint-ring`, `legend`, `like-these`, `focus-chosen`), and one
 whose run shows nothing (`split`). Nine more tools ran and did not do it by this lane's own count. The
 review is `reviews/review-shelf-run.md`. It signed five programs, in a commit of its own: `detail`,
-`light-map`, `plant`, `compare-parts` and `spotlight`. With them ten of the 32 are
-signed; the other 22 do not run until somebody has read and signed them.
+`light-map`, `plant`, `compare-parts` and `spotlight`. With them ten of the 32 are signed; the other 22 do
+not run until somebody has read and signed them.
 
 ## The count, before and after
 
-MEASURED with `checks/count.py`, over the 3,992 questions that main keeps at 2e07d6ec9. The two columns of now are of
-e09231885, with main 9478ba853 merged. The five signatures of the review are not in them:
+MEASURED with `checks/count.py`, over the 3,992 questions that main keeps at 2e07d6ec9. The two columns of
+now are of e09231885, with main 9478ba853 merged. The five signatures of the review are not in them:
 
 | Of 3,992 questions | Main, before | Now, signed as on main | Now, all signed in a copy |
 | --- | --- | --- | --- |
@@ -123,10 +123,9 @@ what came of it: *tried* or *taken out*, never *carried*.
 found that the same merge not blurred holds 0 as well: the picture that was handed in came from a run's own
 file, in the colours of a screen, and the tool wants the camera's. A control that cannot tell is none, and
 it is out. In the camera's colours the reader measured .887, and .802, .678 and .375 when it is blurred by
-.6, 1 and 2 px.
-`checks/referee.py` is this lane's own control of that kind, run after the review: the scarab .887, handed in
-as it is .887, blurred .802, .678 and .375; the dragonfly .930, .930, and .826, .676 and .341. It fails unless
-the first two are one number and the rest fall.
+.6, 1 and 2 px. `checks/referee.py` is this lane's own control of that kind, run after the review: the
+scarab .887, handed in as it is .887, blurred .802, .678 and .375; the dragonfly .930, .930, and .826, .676
+and .341. It fails unless the first two are one number and the rest fall.
 
 **Where the fault of the nine lies, by this lane's own judgement** (ARGUED). The reader looked at six of
 them, all but `outline`, `things-tree` and `pure`, and saw what is said here:
@@ -174,9 +173,9 @@ questions get an offer in place of 2,022. `outline` took over fifty of them, and
 
 After the review, with eight held back: none of the eight is offered, and 1,923 questions get an offer.
 
-By `checks/offers.py`, before the review, asked with the words of its own harm a card is offered three times (`haze`,
-`outline`, `split`), and four times on main (`haze`, `pure`, `soft-floor`, `split`). That harm stands in the
-same line each time.
+By `checks/offers.py`, before the review, asked with the words of its own harm a card is offered three times
+(`haze`, `outline`, `split`), and four times on main (`haze`, `pure`, `soft-floor`, `split`). That harm
+stands in the same line each time.
 
 ### All tools at once
 
@@ -325,14 +324,17 @@ MEASURED on 872332906, one set at a time, with the pair of programs built from m
 
 ## The checks after the review
 
-MEASURED on e09231885, with main 9478ba853 merged, one set at a time, with the pair of programs built from main at 9deea64dc.
-The merge had no conflict, and nothing was solved by hand.
+MEASURED on e09231885, with main 9478ba853 merged, one set at a time, with the pair of programs built from
+main at 9deea64dc. The merge had no conflict, and nothing was solved by hand.
 
-- `with-a-program.py`, each set by its name: 13 of 13 sets well, 807 tests, 0 failed, 2 skipped. Among them `test-shelf.py` 96 and
-  `test-help.py` 97.
+- `with-a-program.py`, each set by its name: 13 of 13 sets well, 807 tests, 0 failed, 2 skipped. Among them
+  `test-shelf.py` 96 and `test-help.py` 97.
 - `test-bench-guards.py` 64, `test-bench.py` 27, `test-studies.py` 66 with 1 skipped: well.
-- `asked.py taken --against main`: none lost. Before that three lines of this lane together had taken "what bugs do i have here?" from its
-  right answer, beside main's newer questions. They are out, and a fourth is shorter.
-- The first screen has 43 lines. `shelf.py --switches` and the design's `check.py` pass, and the studies are sound.
+- `asked.py taken --against main`: none lost. Before that three lines of this lane together had taken "what
+  bugs do i have here?" from its right answer, beside main's newer questions. They are out, and a fourth is
+  shorter.
+- The first screen has 43 lines. `shelf.py --switches` and the design's `check.py` pass, and the studies are
+  sound.
 - `checks/referee.py`: as it must be on both animals. `checks/harms.py 2e07d6ec9`: well.
-- Not run here: `offers.py` and the runs of `places.py` again. No program of the shelf changed since they ran.
+- Not run here: `offers.py` and the runs of `places.py` again. No program of the shelf changed since they
+  ran.
