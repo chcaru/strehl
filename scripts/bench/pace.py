@@ -45,9 +45,10 @@ import types
 import psutil
 
 try:
-    from . import closed, withstack_make
+    from . import closed, whole as reads, withstack_make
 except ImportError:                                 # beside render.py, run as a script
     import closed
+    import whole as reads
     import withstack_make
 
 START_GB, STOP_GB, LIMIT_S, SHORT_S, SAY_S = 27.0, 10.0, 15 * 60, 90, 20
@@ -814,9 +815,11 @@ def _short(asks_room, asks_free, more=(0., 0.), why=''):
 
 def _forget():
     """As if nobody had looked at this PC yet."""
-    _rooms.clear(), _three.clear()
+    _rooms.clear(), _three.clear(), _keepers.clear()
 
 
+_keepers = {}                                       # what `_others` looks with
+_works = {}                                         # by thread: what `foretell` said of its whole job, at the pace that was taken
 _three = []                                         # the last looks as they were: one alone may meet a small job between two states
 
 
@@ -838,8 +841,14 @@ class Steady:
     once within the last half hour may come again while it runs, and nobody fails. A program that lies still counts for nothing, however
     large it is. The looks belong to this program and not to the job: the second place that it opens need not look on anew."""
 
-    def __init__(self, cost):
-        self.cost = cost
+    def __init__(self, cost, say=lambda text: None):
+        """`cost.slower` is the same job at lesser paces. `cost` becomes the fullest that may start at this look. Only the last may start with the
+        smaller spare: the full pace is worth seconds, and wants the larger one. What others took within the half hour counts at each pace."""
+        every = [cost, *getattr(cost, 'slower', ())]
+        fits = [c for c in every if not getattr(c, 'under', '') or c.dares and not c.second] or every[-1:]
+        if len({c.room for c in fits}) == 1 and cost.least is None:             # somebody named the figure: the fullest that it is enough for
+            fits = fits[:1]
+        self.costs, self.cost, self.say, self.said = fits, fits[0], say, ''
 
     def look(self, more=0., still=None):
         """`more`: GB that the jobs of the bench hold now, for they end before a whole one starts. `still`: whether they hold as much
@@ -856,20 +865,40 @@ class Steady:
     def long(self):
         return bool(_rooms) and _rooms[-1][0] - _rooms[0][0] >= WATCH_S * .98
 
-    def asks(self):
-        """GB that must be promised to begin, and why, in words."""
-        if self.cost.least is None:
-            return self.cost.room, ''
+    def _asks(self, cost):
+        """GB that must be promised to begin like this, and why, in words. The floor of this PC's keeper raises that, and never lowers it."""
+        lowest = reads.floor()
+        need, why = self._demand(cost, lowest)
+        return (lowest, ', for the keeper of this PC lets no whole job start with less') if lowest > need else (need, why)
+
+    def _demand(self, cost, lowest):
+        if cost.least is None:
+            return cost.room, ''
         burst = its if (its := self.swing()) > WANDER_GB else 0.
-        enough = self.cost.least + burst
+        enough, last = cost.least + burst, cost is self.costs[-1]
         took = f', for other programs took or gave back {burst:.0f} GB within {_span(WATCH_S)}' if burst else ''
-        if self.long() or enough > self.cost.room:
+        if last and self.long() or enough > cost.room:                          # a burst of over 12 GB asks for more than the larger spare, at any pace
             return enough, took
-        return self.cost.room, f' now, or {enough:.0f} when it has looked on for {_span(WATCH_S)}{took}'
+        return cost.room, f' now, or {max(enough, lowest):.0f} when it has looked on for {_span(WATCH_S)}{took}' if last else ''
+
+    def asks(self):
+        """The same of the pace that asks for the least."""
+        return self._asks(self.costs[-1])
 
     def short(self, more=(0., 0.)):
-        need, why = self.asks()
-        return _short(need, self.cost.free, more, why)
+        """What is not there of its memory, in words, or '': then `cost` says at which pace it may start."""
+        try:                                        # what the keeper wrote was well when the wait began: it waits until it is again
+            reads.floor(), reads.beside()
+        except ValueError as broken:
+            if self.said != (said := str(broken)):
+                self.said = said
+                self.say(f'  It waits: {said}')
+            return said
+        for self.cost in self.costs:
+            need, why = self._asks(self.cost)
+            if not (lacks := _short(need, self.cost.free, more, why)):
+                break
+        return lacks
 
 
 # ---- what `attend` asks of a wait ----
@@ -884,10 +913,12 @@ class Stopped(RuntimeError):
 
 class Idle:
     """Whether programs of these names rest: for ten minutes none is new, none has computed for more than half a second of thirty,
-    and their memory has not moved by half a GB. One that lies still for days rests. Nobody touches them."""
+    and their memory has not moved by half a GB. One that lies still for days rests. Nobody touches them. `called`: how they are called in
+    words, where their names are not to be said."""
 
-    def __init__(self, names_):
+    def __init__(self, names_, called=''):
         self.names = {re.sub(r'\.exe$', '', pathlib.PurePath(n).name.lower()) for n in names_}
+        self.called = called or ' or '.join(sorted(self.names))
         self.was, self.since, self.next = None, 0., 0.
 
     def _look(self):
@@ -896,7 +927,7 @@ class Idle:
             with contextlib.suppress(psutil.Error):
                 if re.sub(r'\.exe$', '', p.name().lower()) in self.names:
                     m = p.memory_info()
-                    out[p.pid, p.create_time()] = sum(p.cpu_times()[:2]), getattr(m, 'private', m.rss) / 2 ** 30
+                    out[p.pid, p.create_time(), re.sub(r'\.exe$', '', p.name().lower())] = sum(p.cpu_times()[:2]), getattr(m, 'private', m.rss) / 2 ** 30
         return out
 
     def works(self):
@@ -909,20 +940,75 @@ class Idle:
                 self.since = now
             self.was, self.next = is_, now + IDLE_LOOK_S
         return '' if now - self.since >= IDLE_S else (
-            f'{" or ".join(sorted(self.names))} has worked within {_span(IDLE_S)}, or nobody has looked on for so long yet')
+            f'{self.called} has worked within {_span(IDLE_S)}, or nobody has looked on for so long yet')
+
+
+OTHERS = "this PC's other heavy work"
+
+
+def _least(cost):
+    """GB of room with which such a job starts at the least."""
+    with contextlib.suppress(ValueError):
+        return max(cost.least or cost.room, reads.floor())
+    return cost.least or cost.room
+
+
+def keepers():
+    """What the two files of this PC's keeper say, for a trace: figures, and never a name."""
+    try:
+        return f' floor {reads.floor():g} list {len(reads.beside())}'
+    except ValueError:
+        return ' the floor or the list cannot be read'
+
+
+def _others():
+    """What looks after the programs that the keeper of this PC wrote down, or None. One for this program: a second job need not begin anew."""
+    names_ = reads.beside()
+    if names_ and _keepers.get('names') != names_:
+        _keepers.update(names=names_, idle=Idle(names_, OTHERS))
+    return _keepers['idle'] if names_ else None
+
+
+def at_work(seconds=None, root=None):
+    """(how many names the keeper wrote down as this PC's other heavy work, how many of them compute now), by the rule of `Idle` over so many seconds."""
+    seconds = seconds or IDLE_LOOK_S
+    if not (names_ := reads.beside(root)):
+        return 0, 0
+    its = Idle(names_)
+    was = its._look()
+    time.sleep(seconds)
+    is_, busy = its._look(), set()
+    for k, (cpu, gb) in is_.items():
+        if k not in was or cpu - was[k][0] > .5 * seconds / 30 or abs(gb - was[k][1]) >= .5:
+            busy.add(k[2])
+    return len(names_), len(busy)
+
+
+def chosen():
+    """What `foretell` said of the whole job that this thread runs, at the pace that was taken for it; None outside of one."""
+    return _works.get(threading.get_ident())
 
 
 class Guest:
     """One call of `attend`: until when its whole jobs may wait, the file that stops them, the programs that must rest, and the trace. It
     counts for the thread that called it and for each that began after it."""
 
-    def __init__(self, hours, beside=(), stop=None, trace=None):
+    def __init__(self, hours, beside=(), stop=None, trace=None, heed=None):
         self.thread, self.until, self.stop, self.trace = threading.current_thread(), time.monotonic() + hours * 3600, stop, trace
+        self.heed = heed
         self.before = set(threading.enumerate())
         self.idle, self.seen, self.wrote, self.load = Idle(beside) if beside else None, [], float('-inf'), psutil.cpu_times()
 
     def told(self):
         return bool(self.stop) and self.stop.exists()
+
+    def heard(self, log):
+        """Why the job is to end, by what the engine has said so far; '' where nobody asked for that, or it says nothing against it."""
+        if not self.heed or not log:
+            return ''
+        with contextlib.suppress(FileNotFoundError):
+            return self.heed(closed.read(log).decode('utf-8', 'replace').replace('\r\n', '\n')) or ''
+        return ''
 
     def write(self, state, job=0.):
         """A line of the trace every ten seconds. It names no program and no folder."""
@@ -934,7 +1020,7 @@ class Guest:
         self.wrote, self.load = now, t
         with contextlib.suppress(OSError, closed.Closed), open(closed.safe(self.trace), 'a', encoding='utf-8') as f:
             f.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")} {state:5} room {room()[0]:.1f} free {available():.1f} job {job:.1f} '
-                    f'processor {100 * (1 - idle / every) if every > 0 else 0:4.0f} %\n')
+                    f'processor {100 * (1 - idle / every) if every > 0 else 0:4.0f} %{keepers()}\n')
 
 
 def guest():
@@ -944,12 +1030,22 @@ def guest():
         (g for g in _guests if me not in g.before), key=lambda g: g.until, default=None)
 
 
+def _work():
+    """What of other work keeps a whole job back, in words, or '': what the keeper of this PC wrote down, and what `attend` was told."""
+    its = guest()
+    try:
+        others = _others()
+    except ValueError as broken:
+        return str(broken)
+    return next(filter(None, [idle.works() for idle in (others, its and its.idle) if idle]), '')        # both are asked at every look
+
+
 def _late(what, lacks):
     """What a waiting job lacks, with what `attend` asks for as well. Raises where that says that the wait is over."""
-    its = guest()
+    its, work = guest(), _work()                    # asked at every look: its rest is counted while memory is short too
+    lacks = lacks or work
     if its is None:
         return lacks
-    lacks = lacks or its.idle and its.idle.works() or ''
     its.write('waits')
     if its.told():
         raise Stopped(f'{what}: {its.stop} told it to stop. Nothing was started')
@@ -962,7 +1058,8 @@ def _late(what, lacks):
 def whole(what, cost, setting='', say=_say, who=None, ready=None):
     """The whole PC for a job that has the program read every shot of a stack: one at a time, and no small job beside it. `cost`
     is what `foretell` in whole.py gives. Without a lock folder it waits for another job of its kind alone. Where the memory is then
-    there but for the larger spare, it looks on for half an hour, and else refuses. A figure that somebody named and that is under the forecast is refused,
+    there but for the larger spare, it looks on for half an hour, and else refuses. Where `cost.slower` names lesser paces it starts at the
+    fullest that may start, and `chosen()` says which. A figure that somebody named and that is under the forecast is refused,
     but where he wrote `anyway` behind it. `ready` is asked while it waits: if that says that another has made the thing meanwhile, the block runs with False, and no turn is taken. Inside another whole
     hold of this thread it goes on at once. Inside a small one it refuses: two that did so would wait for each other for ever."""
     root, me = locks(), threading.get_ident()
@@ -973,9 +1070,11 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
         raise Inside(f'{what} has the program read a whole stack, and wants the PC to itself. This thread holds the turn of a small job. '
                      "Nothing was started. Do it before that `with`, or take the turn for both: with render.whole('what for', the folder "
                      'of the shots):')
+    steady, first = Steady(cost, say), cost
+    cost = steady.costs[-1]                         # what it asks for at the least: at another pace, or at its own
     if getattr(cost, 'under', '') and not cost.dares:
         raise MemoryError(f'{what}: {cost.under}. Nothing was started. Take the figure away, or write {cost.second} if you mean it')
-    most, least, began = room()[1], cost.least or cost.room, time.monotonic()
+    most, least, began = room()[1], _least(cost), time.monotonic()
     if least > most or cost.free > psutil.virtual_memory().total / 2 ** 30:
         whole_ = psutil.virtual_memory().total / 2 ** 30
         raise MemoryError(f'{what} asks for {cost.free:.0f} GB of free memory to begin, and for {least:.0f} GB that it may use. This PC has '
@@ -984,7 +1083,6 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
     if root is None:
         say(f'  {what}: BENCH_LOCKS names no lock folder. So this waits for no small job, and none waits for it, but no two such jobs run at once')
         told = back = None
-        steady = Steady(cost)
         try:
             while not (back := _claim()):
                 if ready and ready():
@@ -999,7 +1097,7 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
             while True:
                 steady.look()
                 lacks = steady.short()
-                if lacks and (steady.long() or _short(cost.least or cost.room, cost.free)):
+                if lacks and (steady.long() or _short(_least(cost), cost.free)):
                     break
                 lacks = _late(what, lacks)
                 if not lacks:
@@ -1011,27 +1109,37 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
             if lacks:
                 raise MemoryError(f'{what}: {lacks} to begin. Nothing was started. End what nobody needs{_or(setting)}')
             _waited[me] = time.monotonic() - began
+            _begins(what, steady, first, say)
             _whole.append(me)                       # so a render that it starts is ended too when this PC can promise nothing more
             yield True
         finally:
+            _works.pop(me, None)
             if me in _whole:
                 _whole.remove(me)
             if back:
                 back()
         return
     _refuse_inside(root, what)
-    with _whole_turn(root, who or lane(), what, cost, say, setting, ready) as turned:
+    with _whole_turn(root, who or lane(), what, first, say, setting, ready) as turned:
         yield turned
 
 
+def _begins(what, steady, first, say):
+    """Write down at which pace a whole job starts, and say so where that is not the first that it would take."""
+    _works[threading.get_ident()] = steady.cost
+    if steady.cost is not first:
+        say(f'  {what}: {reads.stepped(steady.cost, first, room()[0], steady._asks(first)[0])}')
+
+
 @contextlib.contextmanager
-def _whole_turn(root, who, what, cost, say, setting, ready):
+def _whole_turn(root, who, what, first, say, setting, ready):
     line_of(root)
     queue, flag, me = root / 'whole', root / 'quiet.flag', threading.get_ident()
     queue.mkdir(exist_ok=True)
     guard(root)
     ticket, sign, got, raised, began, told, away_told, turned, ran = None, '', [], None, time.monotonic(), False, False, True, False
-    one, watched, parents = None, Steady(cost), {}
+    one, watched, parents = None, Steady(first, say), {}
+    cost = watched.costs[-1]                        # the ticket names the least that it asks for
     near = lost = steady = 0
 
     def leave(on=False, pause=0):
@@ -1054,7 +1162,7 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                 leave()
                 ticket = None
             if ticket is None:
-                ticket = take(queue, who, what, json.dumps({'private': cost.private, 'room': cost.least or cost.room, 'free': cost.free,
+                ticket = take(queue, who, what, json.dumps({'private': cost.private, 'room': _least(cost), 'free': cost.free,
                                                             'minutes': cost.minutes}) + '\n')
                 sign, raised = _sign(ticket), None
             parent = _refuse_inside(root, what, parents)
@@ -1070,7 +1178,7 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                 lost = lost + 1 if lacks else 0
                 if steady >= STEADY:
                     # Whoever keeps the PC may have raised his sign in between, and another program may have taken the memory.
-                    if _all_locks(root, who, what, got) and _read(flag) == sign and not watched.short() and (one := _claim()):
+                    if _all_locks(root, who, what, got) and _read(flag) == sign and not watched.short() and not _work() and (one := _claim()):
                         break
                     while got:
                         drop(None, *got[-1][::-1])
@@ -1100,15 +1208,17 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                     _raise(flag, sign)
                     continue
             if not told and now - began >= SAY_S:
-                told, its = True, guest()
-                say(f'  {what}: waiting for the PC to itself. {_why_whole(root, ticket, sign, watched, setting, parent or its and its.idle and its.idle.works() or "")}')
+                told = True
+                say(f'  {what}: waiting for the PC to itself. {_why_whole(root, ticket, sign, watched, setting, parent or _work())}')
             time.sleep(1)
         if turned:
             ran, _waited[me] = True, time.monotonic() - began
+            _begins(what, watched, first, say)
             _mine.append(me)
             _whole.append(me)
         yield turned
     finally:
+        _works.pop(me, None)
         if me in _whole:
             _whole.remove(me)
             _mine.remove(me)
@@ -1146,6 +1256,15 @@ def standing(root):
     queue, out = root / 'queue', []
     (now, most), free = room(), available()
     out.append(f'{free:.0f} GB of memory are free, and {now:.0f} of {most:.0f} GB can still be promised to programs')
+    try:
+        lowest, leap, (names_, busy) = reads.floor(root), reads.burst(root), at_work(2, root)
+        if leap != reads.BURST:
+            out.append(f'the keeper of this PC has a start at once keep room for a burst of {leap:g} GB')
+        if lowest or names_:
+            out.append(f'the floor is {lowest:g} GB: with less room no whole job starts' if lowest else 'there is no floor')
+            out.append(f'the list of the other heavy work of this PC has {names_} name{"s" if names_ != 1 else ""}, {busy} at work now')
+    except ValueError as broken:
+        out.append(f'No whole job starts: {broken}')
     if (root / 'quiet.flag').exists():
         out.append(f'No small job starts: {_flag_says(root)}')
     if _pause(root):

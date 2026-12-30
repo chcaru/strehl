@@ -55,7 +55,7 @@ RENDER = {
     'STREHL_PIXEL_SHIFT_ASSEMBLY': 'refused', 'STREHL_RESTORE_GLINTS': 'carry',
 }
 # How hard to work, not what to make: no sample depends on these.
-PACE = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
+PACE = dict(_reads.FULL)                    # what a caller names stands above it: see `_own`
 STAGES = ('gate', 'clamp', 'lift', 'pooled', 'haze', 'noise')
 FORM = 3                                    # of a kept window on disk: the engine's own number
 LEFT_OUT = 256                              # pixels at a cut edge that finish does not take: the engine's own number too
@@ -186,11 +186,15 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
         A fill looks at the disk and at the memory first. What this very stack took before in a fill of this size by this program counts, but
-        never less than 24 GB; else the figures above. This PC must be able to promise that to programs and 11 GB more, for the others that
+        never less than 24 GB; else the figures above. This PC must be able to promise that to programs and 15 GB more, for the others that
         run. Or it looks on for half an hour: then 3 GB more are enough, and as much again as other programs took and gave back at the most in
-        that time. And 19 to 32 GB must be free now. BENCH_ROOM_GB names another figure for what
-        must be promised, BENCH_FREE_GB for what must be free, BENCH_SPARE_GB for the 11 and the 3; BENCH_NEED_GB still names both at once.
-        A figure under what the job is expected to take is refused, but as BENCH_ROOM_GB='20 anyway'.
+        that time. So short of room it works at a sparing pace, with fewer shots in memory at once, and says so: no pixel changes, it takes
+        about a seventh longer and 32 GB for 34. Only a program with the memory cuts of 2026-12-26 does. A pace that you name in switches= stays yours.
+        And 19 to 32 GB must be free now. BENCH_ROOM_GB names another figure for what
+        must be promised, BENCH_FREE_GB for what must be free, BENCH_SPARE_GB for the 15 and the 3; BENCH_NEED_GB still names both at once.
+        A figure under what the job is expected to take, and 3 GB, is refused, but as BENCH_ROOM_GB='20 anyway'.
+        Whoever keeps this PC may have written three things in the lock folder: the least room for any whole job (floor.txt), what must rest first
+        (beside.txt), and another figure for the 12 GB of a burst that nobody saw (burst.txt).
         A PC that never has so much is refused at once. At its end one line says what it took: attend(job) gives up the wait after some
         hours, and hands you that line's figures. A fill is ended, in words, when
         this PC can promise less than 3 GB more, when less than 10 GB are free, or after 15 minutes. It looks twice a second, so beside a
@@ -239,7 +243,8 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
     except PermissionError as why:
         raise RuntimeError(f'{why.filename or program} cannot be read now: {why}. The window may be kept already, so nothing was filled. Call again') from None
-    asked = json.dumps([build, str(stack), files, place, turn, switches, placed] + ([names] if names else []))
+    own = _own(switches)                                    # how hard to work changes no pixel, so it makes no other window
+    asked = json.dumps([build, str(stack), files, place, turn, {k: v for k, v in switches.items() if k not in PACE}, placed] + ([names] if names else []))
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
     def kept_one():
         known = None if again else _noted(note)
@@ -257,13 +262,14 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
             raise RuntimeError('the program, the map, a shot or a file that a switch names was changed while this call waited. '
                                'Nothing was filled. Call again')
         _where(store, given)                                # the wait may have been long
-        return _fill(stack, program, store, place, turn, map, switches, disk, note, watch)
+        taken = _pace.chosen()                              # of this fill, or of the whole job that it is a part of
+        return _fill(stack, program, store, place, turn, map, switches | PACE | (taken.pace if taken else {}) | own, disk, note, watch)
     if shots <= HEAVY:
         need = _reads.asked() or 2.
         _pace.look_first(need)
         with _pace.held(what, need, 'BENCH_NEED_GB'):       # its first fold, which measures it, comes in the same turn
             return kept_one() or fill(min(shots, 10e9 * max(1, (size / 800) ** 2)))
-    cost = _reads.foretell(stack, PACE | switches, 'fill', program, (size,))
+    cost = _reads.foretell(stack, switches | own, 'fill', program, (size,))
     disk = _reads.window_gb(size, cost.planes or _reads.shots(stack)) * 1e9
     room = disk + 3e9                                       # beside it lie the picture and its master for that long
     _aloud(f'this place is new, so the whole stack is read once: {_reads.words(cost)}. The window will lie in {store}, about '
@@ -274,7 +280,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         if turned:
             if w := kept_one():
                 return w
-            with _Watch(what, _aloud, stack, cost.kind) as watch:
+            with _Watch(what, _aloud, stack, _reads.kind_of('fill', program, switches | (_pace.chosen() or cost).pace | own, (size,))) as watch:
                 return fill(room, watch)
     with _pace.held(what, 2., 'BENCH_NEED_GB'):             # somebody else kept it while this one waited
         w = kept_one()
@@ -282,6 +288,11 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
 
 
 HEAVY = _reads.HEAVY
+
+
+def _own(switches):
+    """The pace that a caller named, by a switch or by a figure of his own in PACE."""
+    return {k: v for k, v in PACE.items() if v != _reads.FULL[k]} | {k: str(v) for k, v in switches.items() if k in PACE}
 
 
 def _where(store, switches=None):
@@ -304,7 +315,7 @@ class _Watch(_Attended):
     pid = None                                              # of the engine: `_run` says it
 
     def __call__(self, log):
-        its = []
+        its, self.log = [], log
         with contextlib.suppress(psutil.Error):
             p = psutil.Process(self.pid)
             its = [p, *p.children(recursive=True)]
@@ -334,7 +345,7 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
                      '--out', work / 'photo.tiff', '--linear-master', work / 'master.tiff',
                      '--keep-window', ','.join(str(v) for v in place + [turn % 4]),
                      '--window-store', store],
-                    _environment(work, switches | PACE | paths), log, *([watch] if watch else []))
+                    _environment(work, switches | paths), log, *([watch] if watch else []))
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
         try:

@@ -36,7 +36,7 @@ What the driver does, so that you need not:
 - **A render has the PC to itself.** It reads the whole stack: 24 to 40 GB of memory. It says what
   it expects, waits until no other job runs and the memory is there, and the wait has no end of its
   own. Once the memory is in reach no small job starts until it is done. While it is not, they go
-  on. It leaves 11 GB over that the PC can promise to others; or 3, where it has looked on for half
+  on. Short of room it works at a sparing pace, and says so; no pixel changes. It leaves 15 GB over that the PC can promise to others; or 3, where it has looked on for half
   an hour, and as much again as other programs took and gave back in that time. What the same stack
   took before by the same program is its forecast, with the same arguments, and never under 24 GB.
   `BENCH_ROOM_GB` and `BENCH_FREE_GB` name what must be promised and what must be free;

@@ -9,12 +9,14 @@ The first version was read by somebody else and sent back for two faults: it lea
 had read a part of a stack, and it forgot another program's burst after five minutes. This is the
 version after that reading.
 
+**The newest state is in [Round six](#round-six).** Where it changed something above it, the older section says so.
+
 ## What it does now
 
 | | Before this round | Now |
 | --- | --- | --- |
 | The forecast | A table for all stacks | What this very stack took in the same kind of job, never under 24 GB. Else the table |
-| What must be left over | 8 GB always | 11 GB to start at once. Or 3 GB, after half an hour, and the whole largest burst within it |
+| What must be left over | 8 GB always | 15 GB to start at once, 11 until round six. Or 3 GB, after half an hour, and the whole largest burst within it. Since round six at a sparing pace then |
 | To name the figures | `BENCH_NEED_GB`, for two things at once | `BENCH_ROOM_GB` and `BENCH_FREE_GB`, one each. Under the forecast only with `anyway` |
 | What became of it | The log | One line: how it ended, minutes, wait, peak, least room, seconds with another program back |
 | The wait | Without end | `attend(job, hours)` ends it, waits for a build to rest, obeys a stop file, keeps a trace |
@@ -36,8 +38,8 @@ version after that reading.
   then a stack could never earn a lower one, and there would be no use in learning. ARGUED.
 - **The program counts**, for a build once took 31.2 GB on the processor where the one before took
   24.3 for the same stack (tables of the integration rounds c22 and c23).
-- **A fill is not a render.** It keeps a window as well, and nobody has seen a real one to its end. So
-  a measured render is not taken for the forecast of a fill. ARGUED.
+- **A fill is not a render.** It keeps a window as well. Until round six a measured render was not taken
+  for the forecast of a fill. For a program with the memory cuts it is now, with the 2 GB. ARGUED.
 - Other switches do not count. Eight of them at once made 30.7 GB of the green scarab, and the default
   had made 30.7 to 31.2. A switch that takes more than 2 GB is not known, but for the second read.
 - The forecast is the greatest peak and 2 GB. **The 2 GB** are the spread between runs of one stack:
@@ -51,7 +53,7 @@ version after that reading.
 ## How much spare is right
 
 **3 GB, and as much again as others took and gave back at the most within the last half hour.** Before
-it has looked on for half an hour it starts only with **11 GB**: the 3, and a leap of 8 that nobody
+it has looked on for half an hour it starts only with **11 GB** (15 since round six): the 3, and a leap of 8 that nobody
 has seen.
 
 - The guard looks twice a second. A program that takes memory at a leap is faster. So what it leaps by
@@ -563,7 +565,8 @@ python -B real-fill.py --stacks FILE --label green-scarab --at 3913 1840 --store
 - Another program than the one of that hash is refused.
 - Where a line would name the folder of the shots or the placement, also a line of the engine that
   failed, a label stands there. The store's own files do name it, as those of every window do.
-- What the fill took is written into the store and not into the lock folder, but with `--share`. The
+- What the fill took is written into the store and, since round six, into the lock folder too, so that the
+  next lane's forecast knows it. `--share` asked for that before and does nothing more. The
   ticket and the locks lie in the lock folder for as long as it waits and runs, as those of any job.
 
 A lane that asked for a dry run found two faults, and both are mended with a test that failed before:
@@ -726,13 +729,309 @@ The base is main c3e0fa1aa, merged in; the code is that of 5ed013527. All are th
 
 - Where a ticket in the lock folder can be neither renamed nor deleted for five seconds, it stays, and
   the next whole job of the same program waits behind it. Seen under a planted error alone.
-- **No real job has run on this code.** The learning, the rule and the line are proven on made stacks
-  alone. UNVERIFIED on a real one.
-- The first fill of a stack still uses the table, though a render of it was measured. So does the
-  first of another size.
+- **One real fill has run on the code of round five**, none on that of round six. See below.
+- For a program without the memory cuts, the first fill of a stack still uses the table, though a render
+  of it was measured. So does the first of another size.
 - The half hour is a choice. A longer one would see rarer bursts, and begin later.
 - What must be FREE is still the table's, for a whole job's use at once is not measured well enough.
   It is written down with each run.
 - A job that was ended by its guard is not tried again. Whether it should be is for the keeper.
 - A wait for a small job's turn has no end, `attend` or not.
 - Elsewhere than on Windows nothing of this was run.
+
+## Round six
+
+2026-12-29, base main 22e5ab584. The pass lines are in [lines-6.md](lines-6.md). They were read by
+somebody else and changed before anything ran. What they ask is shown on played room, a planted clock
+and made stacks. **No real shot was opened.**
+The programs are [bursts.py](bursts.py) and [roads-fill.py](roads-fill.py), the tests `scripts/test-bench-fills.py`.
+
+### What is new
+
+- **The forecast is one figure for each pace.** The first real fill (131 planes, sparing pace) took 29.8
+  GB. So with the memory cuts of 2026-12-26 and shorter exposures: **full pace 34 GB, sparing pace
+  32.** Every other kind, and every program without the cuts, has the table's figure as before.
+- **Where memory is short the bench works at the sparing pace**, and says so with the minutes. Full only
+  where it may start at once (49 GB). A pace is three switches that change no pixel: decoder threads,
+  megabytes read ahead, workers of the merge.
+- **A start at once keeps room for a burst of 12 GB that nobody saw, and not of 8.** So it asks for the
+  forecast and 15 GB, where main asks for 11 more: 49 GB with shorter exposures and not 45. The 12 are the
+  largest burst that this PC has shown, 11.8 GB within two seconds, rounded up. The keeper of a PC may
+  name another figure. After the half hour nothing changes: 3 GB, and the whole burst that was seen.
+- **A stack that was measured starts at 35 GB after the same half hour, and from 47 at once: only where this very
+  stack was read by this very program at the pace at which it now runs.** Every other stack starts at 37 after the half
+  hour, as on main, and at once from 49. Under 49 it works at the sparing pace. For one run of one stack says little of another. A stack that
+  was measured at the full pace alone starts at that pace, as on main. A person may name less.
+- **A pace that somebody names stands.** What he does not name may step.
+- **What a job took lies in the lock folder too**, wherever else it goes. A measured render counts for a
+  fill, and one stack that took more raises the forecast of all. None lowers another's.
+- **The keeper of a PC says three things once**, by hand, in the lock folder. `floor.txt` holds the least
+  room for any whole job. `beside.txt` holds what must rest first, one program a line. `burst.txt` holds
+  the GB that a start at once keeps for a burst that nobody saw; without it 12. Every whole job heeds all
+  three. A file that is broken refuses. No code writes them, and nothing prints a name.
+- **One call fills one place once and attended**: `fills.fill(...)`. `real-fill.py` is its command line.
+- **No cache for a stack and a program.** The gain is about 2 GB and some tens of seconds for a second
+  fill. The proof of equal bytes needs two real fills, for a made stack restores nothing. The pass
+  lines, section G, say what would have to be shown.
+
+### Four things that change for who names no pace
+
+1. Under 49 GB of room he gets the sparing pace, about a seventh slower. Only a stack that was measured at the full pace
+   alone goes on at that.
+2. `run` with `strehl stack` gets the bench's pace. Until now it got the engine's own, which took 41 GB
+   and about 45, while the bench forecast 34.
+3. A figure that a person names must hold the forecast and 3 GB. So 36 is refused where it was taken, and
+   `36 anyway` or 37 is not.
+4. With 45 to 48.5 GB of room, or 35 to 38.5 for a stack without shorter exposures, main starts at once. Here a job looks on for half an hour first, but for a
+   measured stack from 47. An older program without the memory cuts too.
+
+### What protects the others, and what does not
+
+- After the looking on, **the room that is truly left falls from about 7 GB to about 5** at the first
+  fill's peak. No room is kept for a burst that nobody saw within the half hour. That was so before.
+- Then only two things protect: the room that is left (3.2 GB at the least by these figures), and the
+  guard, which ends the job when less than 3 GB are left.
+- **The guard, MEASURED** with the true program on the made stack, ten times: the engine is gone 0.07 to
+  0.14 seconds after the look, with 0.7 to 1.7 GB in hand. Half a second lies between two looks. **A
+  real fill holds 30 GB, and its end was never measured.** By how the time grew with the size it would
+  take about 2.3 seconds. DERIVED.
+- **The bursts**, at every phase in half minutes, with room from 34 to 50 GB, at three speeds: in one
+  stroke, 11.8 GB in two seconds (the fastest that was seen), and slowly. What the job truly takes stands in the
+  test and never comes from the code. Each rule stands beside main **at the same room, burst and moment**, and a start
+  counts once, by the worst of what the job may take. (The first form of this table set 35 to 36.5 GB
+  against main at 37 to 38.5. That was not like with like: at 35 to 36.5 main starts nothing.)
+- **Bursts of 4 and 8 GB that come within the half hour, and a single one of 4:** no start is ended, none
+  leaves another under 0, by any of the three.
+- **Bursts that no half hour sees.** Starts, how many the guard ends, and how many leave another program under
+  0 at the three speeds, with the guard as it was measured:
+
+| Room | A stack measured at its pace | One that nobody measured | Main |
+| --- | --- | --- | --- |
+| **8 GB each 45 minutes**, 35 to 36.5 GB | 360 starts, 8 ended, **7, 7, 0** under 0 | no start | no start |
+| 37 to 44.5 | 1440, 24 ended, 0, 0, 0 | 1440, 24 ended, 0, 0, 0 | 1440, 32 ended, 7, 7, 0 |
+| 45 to 46.5 | 360, none | 360, none | 360, none; 356 of them at once |
+| 47 to 48.5 | 360, none; 356 at once | 360, none | 360, none; 356 at once |
+| 49 to 52 | 630, none; 623 at once | 630, none; 623 at once | 630, none; 623 at once |
+| **11.8 GB each 45 minutes**, 35 to 36.5 GB | 360 starts, 8 ended, **8, 8, 0** under 0 | no start | no start |
+| 37 to 44.5 | 1440, 32 ended, 15, 15, 4 | 1440, 32 ended, 15, 15, 4 | 1440, 32 ended, 22, 26, 0 |
+| 45 to 46.5 | 360, 8 ended, 0, 0, 0 | 360, 8 ended, 0, 0, 0 | 360, 8 ended, 0, 0, 0; all 8 at once |
+| 47 to 48.5 | 360, none; 356 at once | 360, none | 360, 8 ended, 0, 0, 0; all 8 at once |
+| 49 to 52 | 630, none; 623 at once | 630, none; 623 at once | 630, none; 623 at once |
+
+- **So the starts at 35 to 36.5 GB bring new harm: of 360, with such a burst, 7 or 8 leave another program
+  under 0, where main leaves nobody under 0, for it does not start.** That is the price of 35 for a stack that was measured.
+  The 12 GB change nothing there, for such a start has looked on. From 37 up this round does less harm than main at the
+  fast speeds, for it works at the sparing pace there. In the slow speed with 11.8 GB it does more, 4 against 0.
+- **What falls to 0 by the 12 GB are the starts at once that were ended**, 16 of them at 45 to 48.5 GB by a burst of
+  11.8 GB, on main and in this round until then, and as many where that comes each 7 or 20 minutes. Now the guard ends none of the
+  356 starts at once of a measured stack at 47 to 48.5 GB, nor of the 623 of each stack at 49 to 52, for each speed and also
+  with a guard of 2.3 or of 5 seconds. **The 7 and 8 of 360 stay.** Those had looked on for half an hour.
+- **With 2.3 seconds in place of 0.14 it is worse.** At 35 to 36.5 GB 7 and 8 at every speed. At 37 to
+  44.5 with 8 GB none against main's 13, 13 and 10; with 11.8 GB 15, 15 and 19 against 26, 26 and 24. The pass line asks for
+  the measured time. A guard that comes five seconds late leaves others under 0 at the slow speed too, as
+  the plant must.
+- **Why nobody else gets the 35 GB.** By the reader's own probes: nothing speaks against them for a stack measured at its
+  pace. But one that nobody measured and that truly takes 33.5 GB, with an unseen burst of 4 GB, would be
+  ended in **272 of 360 starts at 35 to 36.5 GB, against 8 of 360 on main at 37 to 38.5**. So the rule is the keeper's:
+  35 only for a stack that was measured, by the program that runs it, at the pace at which it runs.
+
+### Eight mends after the reader's second look
+
+He read and probed the head 6100d4c3e. Each mend has a test that fails on the bench before it. The figures in this list
+are of that head, where a start at once still kept room for 8 GB: 45 and 43, where 49 and 47 stand now.
+
+1. **A burst that was seen counts at the full pace too.** That pace asked for 45 GB and forgot what others had taken.
+   His example, 14 GB within the half hour and 46 GB of room: main waits for 51, and this round began at the full pace at once.
+   His probes make it milder than it reads. With seen bursts of 12 GB and rooms of 40 to 60 the guard
+   ended 24 of 716 starts, against 16 of 648 on main, and nobody went under 0. With 16 GB somebody did, 6 times against 3.
+   These came like a clock; irregular ones he still runs. **The sparing pace never had this hole, nor has the least one**: whoever is
+   asked last, or was named, adds the burst before the half hour and after it. The new test asks each of them, and they passed on the old head.
+   What was wrong beside it is mend 6.
+2. **35 GB only for a stack measured at its pace.** Above.
+3. **The bursts at the same room as main, and up to 11.8 GB.** Above.
+4. **The trace of the room counts its seconds from 0.** No other file of the round says when this PC worked,
+   but for one line of the pass lines, which is mended.
+5. **`fills.fill` looks at the stack that it would fill**, and not at the older window. That asked for 27 GB in the
+   test where the stack needs 37. For this it now looks into the folder of the shots without `--go` too: names, sizes and
+   the journal. It opens no shot. And after the fill there must be **exactly one new window** in the store, as the
+   two older scripts wanted.
+6. **A heavy stack was sent to the full pace.** One that took 32.5 GB at the sparing pace was forecast 34.5 there and 34 at
+   the full one. So the sparing pace fell away, and it started full. What a leaner pace took now counts for the
+   fuller one, with the 2 GB that the table puts between them. The sparing pace stays on offer. One case is left where it does not: the full pace was
+   measured on this very stack and the sparing one was not. Then it starts as on main, at the full pace.
+7. **A floor over all other figures is said alone.** "50 are needed now, or 35 when it has looked on" was wrong. And no figure under
+   the floor is promised for later.
+8. **A row whose figures are written as text is a row.** It stopped every whole job of that stack with a TypeError, on
+   main too. `true`, a list and a word are none.
+
+### A ninth, found in his third look
+
+**What a stack took at the full pace said nothing of the sparing one**, and that was offered with the table's figure. It is
+the mirror of mend 6. He measured it on made stacks, at the head 836cea64f:
+
+- Without shorter exposures, a stack that took 31 GB at the full pace was forecast 33 there, and starts with 36 as on main.
+  The sparing pace was forecast 24, and it started from 27. By the first fills that pace saves about 1 GB. So the job
+  needs about 30, and the guard would end it, or another program go under 0. The same with 26, 28, 34 and 36 GB, and where
+  another stack had taken them.
+- With shorter exposures and 36 GB the sparing pace was forecast 32 and started from 37, where main asks for 41.
+- The keeper's floor of 35 hid the light ones on this PC, and not those over 32 GB.
+
+Now a run at any other pace counts, a fuller one with its peak and 2 GB, less what the table puts between the two paces. So
+30.8 at the full pace leaves the 32 as they are, and 36 gives 36 and a start from 39. Without shorter exposures the table puts nothing
+between the paces, so the sparing one is offered no more once a run at the full pace is known, as on main. **The pass line A4 said otherwise
+and was met. It was changed after that**, and `lines-6.md` says so.
+
+Two more changes to tests of this round came with them: a stack that nobody measured waits for 37 where these tests had 36,
+and the played looks read the floor once and not a million times.
+
+### On this PC's own room
+
+The room was written down once a second for 3.2 hours, while lanes worked and none was paused
+(R6 in the pass lines; the trace is [room-trace.txt.gz](room-trace.txt.gz), and its seconds count from 0). It went from 4.1 to 28.7 GB. The other heavy work was at work in 90 % of the
+seconds, and came back 323 times after short rests.
+
+- **It never rested for ten minutes.** So with `beside.txt` in place **no whole job would have started in
+  those 3.2 hours**, whatever the room. That is what the list asks for. It has to be known by whoever waits
+  for renders on such a day.
+- No rule starts anything there, as measured or raised by 5, 10, 15 or 20 GB. Raised by 25 a measured stack starts at 9 of its
+  half minutes, one that nobody measured at 2 and main at 18, and none is ended. So B3 holds on it and shows
+  next to nothing: no harm, and here fewer starts than main has, for a start at once asks for 4 GB more.
+- **The hours after it were harder still.** The keeper of the PC saw the room go from 3 to 22 GB and back
+  within an hour, with the other work holding about 33 GB. The trace ends before that, so these are the
+  keeper's figures. Of the 72.6 GB that this PC can promise in all, that work leaves under 40 even when
+  nobody else holds anything, and other lanes and the system hold a good part of the rest. So on such a day the floor of 35
+  is not a wait but a no: neither pace fits, and the least one is expected to take as much as the
+  sparing one until somebody measures it. DERIVED. A fill has to wait until that work has ended and
+  given its memory back, not only until it rests.
+- **Others took 11.8 GB within two seconds**, where 8.4 was the most that anybody had seen. The bursts above
+  are played with it. More than 3 GB went within one second in 157 of 11641 seconds.
+- **The 45 minutes of an earlier round could not be replayed: that trace is gone**, and was never committed. In
+  its place stands a real evening of 81 minutes, one look a minute, from `reviews/probes/evening.py`. As measured
+  neither rule starts. Raised by 5, 10 and 15 GB a measured stack starts at 27, 72 and 99 of its half
+  minutes, one that nobody measured at 18, 39 and 83, and main at 18, 73 and 99. No start of these is ended and none
+  leaves another under 0. Raised by 25 each of the three has 2 starts that are ended. One look a
+  minute sees few bursts, so this is weak.
+
+### No pixel, no name
+
+MEASURED with the program of 9deea64dc on the made stack, on the card, in one hold. Planted first: a
+switch that changes pixels gives another merged picture and another master. Then at the full pace, at 3 / 512
+/ 1, at 2 / 512 / 1, and at the pace that the bench chose for 36 GB: the same `planes.bin`, the same
+merged picture, the same `master.tiff`, the same folder names and the same store's note, each the
+same as main's bench made. The engine's own log names 4, 3 and 2 decoder threads, and 2 and 1
+threads of the merge, so the pace did arrive.
+
+`planes.bin` alone does not tell: it is the same under the planted switch too, for it holds the shots and not the merge.
+
+### Two scripts of last night on the one call
+
+`clean-fill.py` and `fills.py`, written by two lanes, had 125 and 144 lines of code. On `fills.fill` they have
+9 and 17, with no figure of the PC's room, no pace and no name of other work. One figure of memory is
+left in each, the script's own guard, for the sprint rules ask each Python for it. They were run without `--go` alone: both
+counted this PC's other heavy work as at work (1 of 15 names), named the room that was short, and started
+nothing. The second one needs the list of switches of its own lane, for `repair` is a value that main does not have.
+
+### Two tests of main that were changed
+
+- A named 36 was taken, and is refused now; 37 stands in its place. The third thing above.
+- The script for the one real fill was to leave no file in the lock folder. The check that no ticket and
+  no lock is left stands as it was. Beside it: one row lies in the store and in the lock folder, equal byte
+  for byte, with no folder and no name, and `--trial` leaves none.
+
+### The checks of this round
+
+All are the author's own.
+
+**On the final head, a5dac3873**, with main f8ad078a7 in it. After it only this record changed. Git joined
+`scripts/bench/__init__.py` by itself; nothing was solved by hand.
+
+- MEASURED without a program: `test-bench-fills.py` 47, `test-bench-whole.py` 127, near 129, guards 64, given 6, p1 70 (35 skipped),
+  withstack 101 (1), asked 31 (1), help 97 (69). Both `--check` pass, the first screen has 45 lines, `asked.py taken` says "None lost".
+- MEASURED with main's programs of 9deea64dc, by `with-a-program.py`: 12 of 12 sets well, 711 tests, 2 skipped. Those are help 97, m1 43, p1 70, arms 78,
+  compose 67, finish 15 (1 skipped), gaps 75, judge 61, replay 18, rule 9, withstack 101 and history 77 (1). The same 12 were well at c4e6fa9d9, before main was taken.
+- **Planted faults: there are 124.** The 21 on what the last mends changed were each run singly while those were made, before main
+  was taken, and each is caught by the test that it names: `a2e a3 a4 a5 a7 a7b a7c a7d a7e a7f a7g a7h a7i a7k a7m a9 e7 e8 e9 f4b k17`.
+  All 124 in one run on this head: it was begun when this was written, and its count is told at the merge.
+
+What makes the tests of the last mends go red:
+
+| Test in `test-bench-fills.py` | The change that it notices |
+| --- | --- |
+| `test_e1_each_row_says_the_pace_at_which_its_job_ran` | the row of a fill, of a render or of a command is written under the full pace |
+| `test_a4_shorter_exposures_say_nothing_of_a_stack_without` | a run counts for stacks with and without shorter exposures alike |
+| `test_a4_a_stack_that_was_heavy_at_the_full_pace` | a run at a fuller pace says nothing of the leaner one; or it is not lowered by what the table puts between; or it counts for nothing beside a good run, ended or not; or the processor's run counts for the card |
+| `test_f2_what_ends_a_fill_that_runs` | the variables of the process are not restored after a fill that failed |
+| `test_a_file_of_the_keeper_that_is_broken_refuses` | a link is taken like a file |
+
+**Earlier in the round:**
+
+- MEASURED without a program, on the head with main 9bcd11c1f in it: `test-bench-fills.py` 36, `test-bench-whole.py` 127,
+  guards 64, p1 70 (35 skipped), withstack 101 (1), near 73, help 97 (69), asked 31 (1), given 6. Both
+  `--check` pass, and the first screen has 45 lines. `asked.py taken` says "None lost".
+- MEASURED with main's programs of 9deea64dc, by `with-a-program.py`: 12 of 12 sets well, 711 tests,
+  2 skipped for want of a joined window and of an older history program.
+- **90 planted faults at that time, each in a copy of the bench, each to break the test that is named: all were caught.** Eleven were not
+  at first. For eight a test was made sharper. One had been laid where it does nothing, and was moved. Two hit a
+  protection that has a second one behind it, and faults that get past both stand in their place. One of
+  those two, the engine that outlives a killed bench, had been caught once by chance and was found out
+  when all were run again: the watcher ends such an engine too, a few seconds later.
+- The reader's roads of round five, run again: 147 roads, 708 calls, none leads among shots. Of the 65, the
+  same three lines as in round five. Of the 22, the one switch that nobody registered, and six calls under Windows'
+  number 53, "the network path was not found": both as the reader found them. **53 is still open**, in
+  `closed.py`, which another lane has in hand.
+- 156 roads for `fills.fill`, its store, both folders of rows and the keeper's two files: 537 calls, none
+  writes among shots or beside them. On the first run one did: a folder for the fill in which captures
+  lie got a store beside them. It is refused now, with its test.
+- The bench is killed while a fill waits, when it has just made its engine, while that runs and while the rows are
+  written. No engine lives on, and the next job starts.
+- **A slip:** two light checks, `shelf.py --check` and `studies.py --check`, were started once after the keeper's
+  quiet flag had gone up. No whole job and no program ran. The script now looks at the flag before each start.
+
+### For the merge
+
+For whoever keeps the PC, by hand:
+
+1. Write 35 into `floor.txt` and the names into `beside.txt` in the lock folder. Each under another name
+   first, and then renamed, so that nobody reads half a file. `burst.txt` is needed only where another figure
+   than 12 is to hold; `queue` says it then.
+2. `python scripts/bench queue` is to say `the floor is 35 GB` and how many names the list has. It counts how many
+   are at work. **Look once while that work truly runs: it must count at least one, or a name is misspelt.**
+3. The sprint rule on fills stays until every lane has this main. An older bench reads none of the three files. Nor
+   does one without `BENCH_LOCKS`.
+4. **What the 35 mean on this PC.** They hold only for a stack that was measured at its own pace by the same program. Each new build
+   needs 37 GB for the first job of each stack, and this PC has about 36 at rest. So for a first fill a person has to name
+   `room_gb=35`, or it waits. The harm that is new is the 7 or 8 of 360 starts above, with a burst that nobody saw.
+
+### Open after round six
+
+- **The sparing pace rests on one run of one stack.** So the next real fill is a measurement. Its peak
+  goes beside the 31.8 before that forecast is called proven.
+- Nobody measured the least pace, a stack without shorter exposures at the lesser paces, a second read of
+  every shot at them, or the full pace with the cuts on a stack with the haze rule.
+- How long 30 GB take to come back when the guard ends a real fill. The trace of one that is ended tells.
+- The half hour stays. Ten minutes were to stand only if the
+  other work came back no more often after them. It never rested so long, so nothing is shown.
+
+### For the next round of the whole jobs
+
+**A flag that holds some and not all.** The bench knows `quiet.flag` alone, and that holds everybody. When memory was
+short in this round the keeper let four lanes start and held the others. With the flag up no set with a program could start, not
+even those of the four: `with-a-program.py` and the bench wait for the file, whatever its words say. So the keeper wrote another file, which the bench
+does not look for, and the lanes were held by their own scripts and by a message. Nothing of this is built.
+
+What it would need:
+
+- A file of the keeper beside the other three, say `stretch.txt`: the names of the lanes that may start, one a line, and the room that
+  each start needs. The bench compares them with `BENCH_LANE`. A broken one refuses, as with the others.
+- One question, "may this start now?", in one place. Today five files ask for `quiet.flag` themselves: `pace.py` at several
+  places, `render.py`, `fills.py`, `windows.py` and `with-a-program.py`.
+- `queue` says that a stretch stands, for how many lanes, since when, and whether this one is among them.
+
+What speaks against it:
+
+- `quiet.flag` is also the sign of a whole job, which counts on all of the memory. No list may let anybody past that. So a stretch has
+  to be a file of its own, and never an exception inside the flag.
+- A lane says its name itself, and one that says none has none. So it is an agreement and no lock.
+- An older bench, and every program that is not of the bench, does not read it. Those would go on, and the keeper would believe that they rest.
+- A list that somebody forgot holds all others for ever. It would need an end, by the clock.
+- For one evening the file by hand and a message did the same.
