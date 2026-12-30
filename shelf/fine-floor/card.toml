@@ -4,6 +4,8 @@ kind = "tool"
 form = "python"
 station = "stack"
 licence = "MIT OR Apache-2.0"
+cannot = "Tried on two animals and refused by its review: it dims real small things. No engine holds it; use haze for a film."
+calls = ["fold"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-hazefloor/scripts/contrast.py"

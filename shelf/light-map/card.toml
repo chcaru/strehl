@@ -3,12 +3,18 @@ also = ["uneven", "lopsided", "half in shadow"]
 kind = "tool"
 form = "python"
 station = "picture"
+takes = "light, and two points of the middle line"
+gives = "light, and the stops that were given"
+fails_on = "made, harm(): a dark marking that only one side has is lifted as if it lay in shadow"
 licence = "MIT OR Apache-2.0"
+calls = ["develop"]
 
 [from]
 file = "experiments/agent-develop-2026-12-24/cyphogastra/code/looks.py"
 author = "own agent"
 first = "Cyphogastra"
+wrote = "tb-shelf-run"
+hash = "a5e0c42ed3baf1ad"
 
 [needs]
 places = ["seam"]
@@ -18,3 +24,12 @@ subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
 helped = "one wing case evened towards the other"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "the darker wing case came from .32 to .09 stops of the other, and no edge shows"
+what = "a part of a picture of 608 x 831 px, one place"
+why = "one picture, read small"
+text = "a5e0c42ed3baf1ad"

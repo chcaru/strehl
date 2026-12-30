@@ -4,6 +4,8 @@ kind = "tool"
 form = "python"
 station = "picture"
 licence = "MIT OR Apache-2.0"
+cannot = "It went into the bench whole, so nothing lies here: look(S, at='all', plant=24) does it on any finished photograph."
+calls = ["look"]
 
 [from]
 file = "experiments/agent-toolbox-4/invent-agent/code/tiles.py"

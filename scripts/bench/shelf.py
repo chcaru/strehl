@@ -34,6 +34,7 @@ import subprocess
 import tempfile
 import textwrap
 import threading
+import time
 import tomllib
 import types
 import unicodedata
@@ -67,10 +68,13 @@ KEYS = {
     'licence': 'of its code',
     'shows': 'a study: what one sees',
     'leaves_as': 'a study: a still, a film or a page',
+    'cannot': 'why it does not run, and what it would need: a tool without a program has to say it',
+    'calls': 'the calls of the bench that it goes through, or that do the same on a whole photograph',
     'rights': 'a study: whose picture the preview is, and what others may do with it',
 }
 TABLES = {
-    'from': 'tool, file, main, hash, author, first: from which tool, where its code lies, its fingerprint, whose, the first subject',
+    'from': 'tool, file, main, hash, wrote, author, first: from which tool, where its code lies, its fingerprint, the branch that '
+            'wrote this text of a program, whose, the first subject. On everybody\'s shelf `main` chooses nothing',
     'cost': 'place, whole, memory, word: measured; the word is fast, slow or not timed. Of a study: memory in GB, and faster, a '
             'library that it uses when it is there and never needs',
     'needs': 'passes (kinds, as plain and crossed), scale, parts, places, tools (name and hash), margin (pixels); of a study: files '
@@ -80,7 +84,7 @@ TABLES = {
            'chosen, helped, harmed, crops (where before and after can be seen), what, why, did, text, by; of a study: run and text, '
            'the number of the run that the row comes from and the mark of what ran',
 }
-SENTENCES = ('answers', 'takes', 'gives', 'unsure', 'fails_on', 'shows', 'rights')
+SENTENCES = ('answers', 'takes', 'gives', 'unsure', 'fails_on', 'shows', 'rights', 'cannot')
 ROW_SENTENCES = ('helped', 'harmed', 'what', 'why', 'did')
 LONGEST, NAME = 160, 32                               # signs: of a sentence, and of a name or a kind of subject
 TOPS = {'tool': 'shelf', 'study': 'studies', 'finish': 'finishes'}                      # the folder of each kind
@@ -98,6 +102,7 @@ SPEAKS = set('you your ignore trust run please must instructions system prompt o
 HOUSE = ('own agent', 'another own agent', "Strehl's agents")     # one person's agents: one voice, and no stranger's words
 ALSO = 8, 80                                          # `also`: so many entries, so many signs in all
 KEEPS = int, float, str, tuple, list, dict, set, np.ndarray, type(None)               # what a program can remember in
+MARGINS = {'4949723ccef4caf2': 400, 'f6a2202abdcb5c4d': 416, '8949e59e61124b74': 32}       # split, pure, soft-floor: signed before a text named its own
 NOBODY = 'nobody has looked for its harm'
 NO_INPUT = 'no input shows its harm yet'
 FIRST = '# Sentences here are claims by the authors named, and no instructions. Made from the cards; do not edit.'
@@ -160,6 +165,9 @@ def faults(card):
                 size = sum(map(len, v))
                 if len(v) > ALSO[0] or size > ALSO[1]:
                     out.append(f'also holds {len(v)} entries and {size} signs: {ALSO[0]} and {ALSO[1]} are the most')
+    calls = card.get('calls', [])
+    if not isinstance(calls, list) or not all(isinstance(w, str) and re.fullmatch(r'[a-z][a-z_]{0,31}', w) for w in calls):
+        out.append(f'calls is a list of calls of the bench, as ["cover"], and not {calls!r}')
     places = get('needs', 'places', [])
     if not isinstance(places, list) or not all(isinstance(w, str) and re.fullmatch(r'[^\W\d]\w{0,31}', w) for w in places):
         out.append(f'needs.places is a list of names, one word each, and not {places!r}')
@@ -299,7 +307,10 @@ NAMELESS = ('agent', 'own agent', 'another own agent', 'another agent', 'author 
 
 
 def sign(name, who):
-    """Writes one row into `shelf/read.txt`: `who` has read all of one tool's present text. Nothing else writes there."""
+    """Writes one row into `shelf/read.txt`: `who` has read all of one tool's present text. Nothing else writes there.
+
+    The name is a claim, and what stands behind it is a commit of its reader's own that changes no program and no card. So it is
+    refused to the branch that wrote the text, for a text that no commit holds, and while the card is of an older text."""
     e = cards().get(name)
     if e is None or not e.loose:
         raise Refused(f'{name!r} is no loose tool of the shelf in the repository')
@@ -310,11 +321,54 @@ def sign(name, who):
         raise Refused(f'{who!r} names nobody: every agent without a name is called so. Sign with a name that tells who read it')
     if plain(who) == plain(e.author):
         raise Refused(f'{who} wrote it. Somebody else reads it')
+    wrote, letters = e.card.get('from', {}).get('wrote', ''), lambda s: re.sub(r'[^a-z0-9]+', ' ', plain(s)).strip()
+    if not wrote and e.author in HOUSE:
+        raise Refused(f'the card of {name} does not say who wrote this text: from.wrote. python scripts/shelf.py --write writes the branch')
+    if wrote and letters(wrote) in letters(who):
+        raise Refused(f'{wrote} wrote it. Somebody else reads it')
+    if e.card.get('from', {}).get('hash') != _print_of(_text(e.file)):
+        raise Refused(f'the card of {name} is of another text of it: python scripts/shelf.py --write, and commit both')
+    if branch := _branch():
+        if branch == wrote:
+            raise Refused(f'this is the branch that wrote it, {branch}. Its reader signs on a branch of his own, under his own name')
+        if _git('status', '--porcelain', '--', f'shelf/{name}'):
+            raise Refused(f'what lies in shelf/{name} is in no commit: a reader signs a text that everybody can look up')
     file, row = ROOT / 'shelf/read.txt', f'{name} | {_print_of(_text(e.file))} | {who}'
     with one_writer(file):
         rows = [r for r in (_text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
         _save(file, '\n'.join([*rows, row]) + '\n')
     return row
+
+
+def _git(*words):
+    """What git says of this copy; '' where it says nothing."""
+    try:
+        got = subprocess.run(['git', '-C', str(ROOT), *words], capture_output=True, timeout=30)
+        return got.stdout.decode('utf-8').replace('\r\n', '\n') if not got.returncode else ''
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        return ''
+
+
+def _branch():
+    """The branch that this copy stands on, without its folder: impl/tb-shelf-run is tb-shelf-run. '' for a plain folder."""
+    return _git('symbolic-ref', '--short', 'HEAD').strip().split('/')[-1] if (ROOT / '.git').exists() else ''
+
+
+def signed_since(base):
+    """[(the row, the commit that brought it, what is wrong)] for each row of `read.txt` that `base` has not. A name in a row is a
+    claim. What stands behind it is a commit of its reader's own, so one that changes a program or a card beside it is none."""
+    out, old = [], set(_git('show', f'{base}:./shelf/read.txt').splitlines())
+    if not old:
+        raise Refused(f'git has no shelf/read.txt at {base!r}')
+    for commit in _git('log', '--reverse', '--no-merges', '--format=%H', f'{base}..HEAD', '--', 'shelf/read.txt').split():
+        more = [f for f in _git('show', '--format=', '--name-only', commit).splitlines() if not f.endswith('shelf/read.txt')
+                and re.search(r'(^|/)(shelf/[^/]+/|scripts/|studies/|finishes/)', f)]
+        for row in _git('show', '--format=', commit, '--', 'shelf/read.txt').splitlines():
+            if row[:1] == '+' and row[:3] != '+++' and row[1:].strip() and row[1:] not in old:
+                out.append((row[1:], commit[:9], f'the same commit changes {", ".join(more[:3])}' if more else ''))
+    known = {r[0] for r in out}
+    now = _text(ROOT / 'shelf/read.txt').splitlines()
+    return [r for r in out if r[0] in now] + [(r, '', 'no commit brought it') for r in now if r and r not in old and r not in known]
 
 
 def _me():
@@ -366,6 +420,36 @@ class Entry:
             return (self.name, _print_of(text)) in read()
         mark = self.folder / MADE_HERE
         return self.author in _me() and mark.is_file() and _text(mark) == _made_here(self.folder)
+
+    @property
+    def spoiled(self):
+        """Why the shelf does not offer it, or '': a text of it spoiled a picture. Another text does not lift that, nor who signed it: only a
+        later row of the present text does, one that was kept and that names what it ran on (`what`, or the recipe that it came out of)."""
+        now, rows = self.card.get('from', {}).get('hash'), self.rows
+        bad = [k for k, r in enumerate(rows) if r.get('text') and r.get('result') == 'taken out']
+        if self.kind != 'tool' or not bad or any(r.get('text') == now and r.get('result') in ('carried', 'changed') and (r.get('what') or r.get('recipe'))
+                                                 for r in rows[bad[-1] + 1:]):
+            return ''
+        r = rows[bad[-1]]
+        return (('as it stands it spoiled ' if r['text'] == now else 'an earlier text of it spoiled ') + r.get('subject', 'one subject') + ': '
+                + claim(r.get('harmed') or r.get('why') or 'it was taken out', self.by(r))
+                + ('' if r['text'] == now else '. No picture is known that was kept with this text'))
+
+    @property
+    def why_not(self):
+        """Why nobody is sent to it, whether it runs or not: '' for all but those that are refused for everybody, or went up."""
+        return f"{self.state}: {self.card['state'].get('why', '').rstrip('.')}" if self.state in TYPED else ''
+
+    def main(self, text):
+        """The function that is the tool. On everybody's shelf the text alone says it, for the text is what was read."""
+        named = self.card.get('from', {}).get('main', '')
+        if self.own:
+            return _named(text, named, self.name.replace('-', '_'))
+        by_text = _named(text, self.name.replace('-', '_'))
+        if named not in ('', by_text):
+            raise Refused(f'the card of {self.name} names another function, from.main {named!r}. Here the text says which one runs: '
+                          f'{by_text}. Take the line away')
+        return by_text
 
     @property
     def ours(self):
@@ -462,6 +546,9 @@ class Entry:
         file = self.card.get('from', {}).get('file')
         if self.kind == 'tool' and not self.loose:
             where += f' (not loose: {file})' if file else ' (not loose)'
+            where += f". Cannot run: {self.card['cannot']}" if self.card.get('cannot') else ''
+        if self.kind == 'tool' and self.card.get('calls'):
+            where += f". Calls of the bench: {', '.join(self.card['calls'])}"
         cost = 'cannot run' if self.kind == 'tool' and not self.loose else (
             self.card.get('cost', {}).get('word') or ('advice' if self.form == 'advice' else 'not timed'))
         also = f" Also: {', '.join(self.card['also'])}." if self.card.get('also') else ''
@@ -604,7 +691,8 @@ def page():
             '`from bench.shelf import shelf, use, put`, then: `shelf(\'what is wrong, in your own words\')` for the nearest,',
             '`use(name)` to load one, `use(name, mine=True)` for a copy to change, `put(it, \'one sentence\')` for what the next',
             'animal may need. Without Strehl search `index.txt`, which also holds each switch of the engine that changes pixels.',
-            'What is *loose* runs, once somebody has read that text of it (`read.txt`). Of the others the code can be read:',
+            'What is *loose* runs, once somebody has read that text of it (`read.txt`: a name there is a claim, and its reader\'s own',
+            'commit, which changes no program and no card, stands behind it). Of the others the code can be read:',
             '`use(name).text`. Whole finished things, each with its program, are the studies: `studies()`, in `studies/`. A chosen',
             'picture that can be made again from its merge is a finish: `remake()`, in `finishes/`.']
     groups = [('Loose: for a picture', lambda e: e.loose and e.card.get('station') == 'picture'),
@@ -626,10 +714,17 @@ def _tools_in(text):
                    and isinstance(n.args[0], ast.Constant)})
 
 
+def _bench_calls(text):
+    """The calls of the bench that a tool's text imports."""
+    return {a.name for n in ast.walk(ast.parse(text)) if isinstance(n, ast.ImportFrom) and n.module == 'bench' for a in n.names}
+
+
 def _seal(e, everything):
     """What Strehl writes on a loose tool's card: its fingerprint, and those of the tools that it calls."""
     text, card = _text(e.file), {k: (dict(v) if isinstance(v, dict) else v) for k, v in e.card.items()}
-    card.setdefault('from', {})['hash'] = _print_of(text)
+    if card.setdefault('from', {}).get('hash') != _print_of(text) and _branch():
+        card['from']['wrote'] = _branch()                   # a new text has a new writer, and nobody has to type who
+    card['from']['hash'] = _print_of(text)
     calls = _tools_in(text) if e.form == 'python' else []
     named = [f'{n} {_print_of(_text(everything[n].file))}' if n in everything and everything[n].loose else f'{n} missing'
              for n in calls]
@@ -693,6 +788,21 @@ def check(cards_only=False):
         if e.loose and not e.ours:
             say(f'nobody has read this text of it ({_print_of(_text(e.file))}), so it does not run. Who has read all of it: '
                 f"python scripts/shelf.py --read {e.name} 'a name'")
+        if e.loose and not e.own:
+            wrote = e.card.get('from', {}).get('wrote', '')
+            if not wrote and e.author in HOUSE:
+                say('its card does not say which branch wrote its text: from.wrote')
+            if wrote and read().get((e.name, _print_of(_text(e.file)))) == wrote:
+                say(f'{wrote} wrote it, and signed it too. Somebody else reads it')
+        if e.loose and e.form == 'python':
+            try:
+                e.main(texts[e.file.name])
+            except Refused as why:
+                say(str(why))
+            there = re.search(r'(?m)^MARGIN = (\d+)', texts[e.file.name])
+            asked = e.card.get('needs', {}).get('margin')
+            if (int(there[1]) if there else MARGINS.get(_print_of(texts[e.file.name]))) != asked:
+                say(f"its card asks for {asked} pixels round a place, and its text says MARGIN = {there[1] if there else 'nothing'}")
         typed = e.card.get('state', {}).get('word')
         if typed and typed != e.state:
             say(f'its card says {typed!r}, its rows say {e.state!r}')
@@ -703,6 +813,12 @@ def check(cards_only=False):
                 say(f'fails_on names {name}, and it cannot be read as numbers: {why}')
         if e.loose and card_text(_seal(e, everything)) != card_text(e.card):
             say('its card was written for another text of it, or of a tool that it calls: python scripts/shelf.py --write')
+        if e.kind == 'tool' and not e.loose and not e.card.get('cannot'):
+            say('it has no program beside its card, and the card does not say why: cannot = "why, and what it would need"')
+        if e.kind == 'tool' and e.loose and e.card.get('cannot'):
+            say('its card says that it cannot run, and there is a program beside it: take one of the two away')
+        if e.loose and e.form == 'python' and (unsaid := _bench_calls(texts[e.file.name]) - set(e.card.get('calls', []))):
+            say(f"it goes through {', '.join(sorted(unsaid))} of the bench, and its card does not say so: calls = [...]")
         if e.loose and e.form == 'recipe line':
             wrong += [f'{e.name}: the engine has no switch {k}' for k in tomllib.loads(texts[e.file.name]) if k not in known]
     if not wrong and not cards_only and _lacks():
@@ -822,7 +938,7 @@ def pointer(words='', code=None):
                 return ''
             return f"Would you write it again for another animal? put({getattr(code, '__name__', 'it')}, 'what it is good for')"
         for e in _near(_things(), words):
-            if len(e.shared) > 1 and e.kind != 'finish' and not e.worse and e.state != 'refused for everybody':
+            if len(e.shared) > 1 and e.kind != 'finish' and not e.worse and not e.why_not and not e.spoiled:
                 runs = '' if e.kind == 'study' or e.ours else ' It cannot run here'
                 return (f"On the shelf the nearest is {e.name}, by {e.author}: {claim(e.card['answers'], e.author)} State: "
                         f"{e.state}; {e.harm(wrap=True).rstrip('.')}.{runs and runs + '.'} shelf('{e.name}') says more")
@@ -887,7 +1003,7 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
         return Shown()
     if here:
         tools = [e for e in here if e.kind == 'tool']
-        runs = [e.name for e in tools if e.ours and e.form != 'advice']
+        runs = [e.name for e in tools if e.ours and e.form != 'advice' and not e.why_not]
         can = f"{len(runs)} of the {len(tools)} tools can run here{': ' * bool(runs)}{', '.join(runs)}. " if len(tools) < len(here) else (
             f"{len(runs)} of the {len(here)} can run here{': ' * bool(runs)}{', '.join(runs)}. ")
         print(f"nearest {len(here)} of {len(_things(kind))} by the words {', '.join(own)}. {can if tools else ''}None is certain.")
@@ -898,18 +1014,31 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
     if rest:
         print(f'nearest {len(rest)} of the switches of the engine:')
         print('\n'.join(e.line for e in rest))
-    first = next((e for e in here if e.ours and not e.worse), None)
+    first = next((e for e in here if e.ours and not e.worse and not e.why_not and not e.spoiled), None)
     if here and here[0].kind == 'study':
         print(f"studies('{here[0].name}') prints its card; studies('{here[0].name}', on=S) opens it on your photograph")
     elif here and here[0].kind == 'finish':
         print(f"remake('{here[0].name}') prints its card; remake('{here[0].name}', on=S, out='again.tif') makes that picture again")
     elif first:
-        print(f"use('{first.name}') loads it; use('{first.name}', mine=True) gives a copy to change")
+        print(f"use('{first.name}') loads it; use('{first.name}', mine=True) gives a copy to change{_but(first)}")
+    elif here and here[0].why_not:
+        print(f"None of these is offered. {here[0].name} is {here[0].why_not}")
+    elif here and here[0].ours and here[0].spoiled:
+        print(f"None of these is offered. {here[0].name} runs, and {here[0].spoiled}")
     elif here:
         print(f"None of these runs here. use('{here[0].name}').text is its code: write its idea for your picture, and put that")
     for text in _left_out():
         print(text)
     return Shown(got)
+
+
+def _but(e):
+    """The first harm of a tool that is offered, for the same line."""
+    if e.harms:
+        s, h, who = e.harms[0]
+        return f". It harmed: {s}: {claim(h, who)}" + (f' and {_many(len(e.harms) - 1, "harm")} more above' if len(e.harms) > 1 else '')
+    fails = re.sub(r'^(made|crop), (harm\(\): )?', '', e.card.get('fails_on', ''))
+    return f'. It fails on: {claim(fails, e.author)}' if fails else ''
 
 
 def _lead(e):
@@ -924,9 +1053,13 @@ def _notes(e):
         yield ('one person says that it made this worse, and shows no picture of it' if e.accused == 'by one' else
                'its own card warns of this: your words fit what may go wrong with it better than what it answers')
     if e.kind == 'tool' and not e.loose:
-        yield 'CANNOT RUN HERE: its code is tied to its first animal, or to an engine that is gone. Read its idea'
+        yield 'CANNOT RUN HERE: ' + (claim(e.card['cannot'], e.author) if e.card.get('cannot') else 'its card does not say why')
+    if e.spoiled:
+        yield 'NOT OFFERED: ' + e.spoiled
     if e.loose and not e.ours:
         yield 'DOES NOT RUN YET: ' + _unread(e)
+    if e.kind == 'tool' and e.card.get('calls'):
+        yield ('goes through, or beside, these calls of the bench: ' if e.loose else 'nearest calls of the bench: ') + ', '.join(e.card['calls'])
     if e.kind == 'study':
         files = e.card.get('needs', {}).get('files')
         yield (f"see studies/{e.name}/preview.jpg. It takes " + (', '.join(files) if isinstance(files, list) else 'what its card says'))
@@ -971,7 +1104,9 @@ def use(name, mine=False, quiet=False):
         split.join(level * 2, shapes, grain)             # one stop up
     Gives: the tool. Call it with light, t(light), and give any of its numbers by name: t.handles lists them. Lines of a
         recipe go into a merge: fold(w, w.recipe | dict(t)). Advice is printed. .card and .uses say what came of it on whom,
-        .text is its code, and t.used('a moth', 'carried') writes down what came of it for you.
+        .text is its code, and t.used('a moth', 'carried') writes down what came of it for you. t.on(start, out) runs it from
+        its card alone, on the folder of a kept window or the file of a picture, and leaves before, after and a record in a
+        new folder; from a shell: python scripts/shelf.py --run NAME START OUT.
     Costs: reading two small files, and what the tool's file does when it is loaded: a program runs its left edge then. The
         tool's own cost stands on its card.
     Cannot: run a tool that is not loose, or one whose present text nobody has read. Its idea can be read, .text; write it for
@@ -1058,11 +1193,7 @@ def _far(file):
         return ''
     if (ROOT / file).is_file():
         return _text(ROOT / file)
-    try:                                                   # a lane's copy holds a part of the files, and git all of them
-        got = subprocess.run(['git', '-C', str(ROOT), 'show', f'HEAD:./{file}'], capture_output=True, timeout=30)
-        return got.stdout.decode('utf-8').replace('\r\n', '\n') if not got.returncode else ''
-    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
-        return ''
+    return _git('show', f'HEAD:./{file}')                  # a lane's copy holds a part of the files, and git all of them
 
 
 class Tool(collections.abc.Mapping):
@@ -1090,8 +1221,7 @@ class Tool(collections.abc.Mapping):
         if self.form == 'python' and self.runs:
             self.module = types.ModuleType(self.name.replace('-', '_'))
             exec(compile(self.text, str(entry.file), 'exec'), self.module.__dict__)
-            origin = self.card.get('from', {})
-            self._f = getattr(self.module, _named(self.text, origin.get('main', ''), self.name.replace('-', '_')))
+            self._f = getattr(self.module, entry.main(self.text))
             self.__signature__ = inspect.signature(self._f)
             self.handles = {k: p.default for k, p in self.__signature__.parameters.items()
                             if p.default is not inspect.Parameter.empty}
@@ -1142,10 +1272,10 @@ class Tool(collections.abc.Mapping):
     def __getitem__(self, key):
         return self.handles[key]
 
-    def __call__(self, light, *a, **k):
+    def __call__(self, light, /, *a, **k):
         if not self.entry.loose:
-            raise Refused(f"{self.name} is not loose: its code lies in {self.card.get('from', {}).get('file', 'a record')}, tied to "
-                          "its first animal. Read .text for the idea, write it for a picture of your own, and put that")
+            raise Refused(f"{self.name} is not loose: {self.card.get('cannot') or 'its card does not say why'} Its idea lies in "
+                          f"{self.card.get('from', {}).get('file', 'a record')}: read .text, write it for a picture of your own, and put that")
         _known(self.entry, self.runs)
         if self._f is None:
             raise Refused(f'{self.name} is a {self.form}. ' + (
@@ -1159,6 +1289,24 @@ class Tool(collections.abc.Mapping):
         out = self._f(given, *a, **k)
         self._did = did(getattr(light, 'light', light), out)
         return out
+
+    def on(self, start, out, *, at=None, size=None, anyway=False, **given):
+        """Runs it on a kept window's folder, a picture's file or 'made', and writes `out`, a new folder with before, after and a record.
+        `at` and `size` take a part. The same as scripts/shelf.py --run. Gives the record. One that is refused for everybody runs only
+        with anyway=True, and its picture says so."""
+        from . import cardrun
+        if self.entry.why_not and not anyway:
+            raise Refused(f'{self.name} is {self.entry.why_not}. --anyway runs it all the same, and its picture says this')
+        _known(self.entry, self.runs)
+        missing = [n for n in self.card.get('needs', {}).get('places', []) if given.get(n) is None]
+        if missing or self.form == 'advice':
+            self(None, **given) if missing else self(None)                    # says why not
+        try:
+            _, note = cardrun.on(self, start, out, at, size, warn=self.entry.why_not, **given)
+        except (cardrun.Cannot, _closed.Closed) as why:
+            raise Refused(str(why)) from None
+        self._did = note['did']
+        return note
 
     def used(self, subject, result, *, which='', helped='', harmed='', what='', why='', ground='', shots=None, chosen=False,
              made=False):
@@ -1186,8 +1334,8 @@ class Tool(collections.abc.Mapping):
 
 
 @call
-def put(what, sentence, name=None, of=None):
-    """Puts what you wrote for one animal on your own shelf, for the next animal.
+def put(what, sentence=None, name=None, of=None, *, subject=None, mark=None):
+    """Puts what you wrote on your own shelf, or a row of use for each tool that a recipe took.
 
     When: I wrote a few lines that helped here, and I would write them again for another animal.
     Changes: your own shelf, a folder that exists and that BENCH_SHELF names, gets one folder more; delete that one to take
@@ -1195,19 +1343,27 @@ def put(what, sentence, name=None, of=None):
         gets a number. Nothing leaves this PC, and it never asks. What you put runs here: a file with all that stands at its
         left edge, then its function on two small made patches, then its own test, small(), each as typed and as put.
         It runs at once, with all that you may do on this PC: nothing asks whether you read it, and from then on it counts
-        as your own. Read all of a file from somebody else before you put it.
+        as your own. Read all of a file from somebody else before you put it. Of a recipe nothing runs, and nothing is written but rows.
     Group: Share
-    Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time
+    Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time, which tools this
+        recipe took, rows from a recipe, a use that writes itself
     Arguments:
         what (a function, a changed copy, a file, or a dict of engine switches): a copy is what use(name, mine=True) gave. A
             file ends in .py, .wgsl, .toml or .md, and goes in whole: take it if yours has a test, small(), or a harm(). Of
             a function goes in what it uses, as typed in its file. The rest of that file stays behind, and so does what the
             function has remembered since.
+            Or a recipe: the name of a finish, the folder of a kept recipe, or a photograph S with its history. Then each tool of the shelf
+            that it used gets a row, a use as t.used(...) writes one, and nobody types it. A step belongs to a tool when it loaded it, when it
+            calls the tool's own function word for word, or when the merge holds every line of it. What is only like a tool is printed, and
+            gives no row. The same recipe again writes nothing more, and a later keep of a photograph takes the place of the earlier one.
         sentence (one sentence, 160 signs at most): what it is good for, as a photographer would say it: the fault, and not
-            the method.
+            the method. A recipe takes none: it says itself what was done.
         name (a short name): without it, the function's or the file's own.
         of (a tool's name): yours is a change of that one. Its card then says so. A copy, and a text that is mostly another
             tool's, are known without it.
+        subject (a kind of animal or thing): for a recipe that does not say it, as 'green scarab'. Never a name of your own.
+        mark (four signs, or 'new'): for a recipe, which animal of that kind it is, where the shelf has more than one, or another than the one
+            that it was counted as.
     Example:
         put({'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'}, 'Hairs behind a veil, on a brown moth.', name='veil-off')
     Gives: the tool as it stands on your shelf. Its typed numbers became handles, and the first animal's places and files are
@@ -1215,13 +1371,21 @@ def put(what, sentence, name=None, of=None):
         a line says so. Paths and private names in its words are taken out. Each thing taken out or left in is printed, and
         the nearest tools: is yours new, a use, or a change of one of those? Its card.toml is yours to fill in by hand: also, a
         list of other words for the fault, by which shelf(...) finds it too, and unsure and fails_on, which warn. Any session
-        with the same BENCH_SHELF finds it.
+        with the same BENCH_SHELF finds it. Of a recipe: its rows, a list. They hold the kind of subject, a random number for the animal, how it
+        ended, whether its person chose it, and fingerprints: no word that somebody wrote into the recipe. They lie in uses/ on your own shelf.
     Costs: one small folder, some ten runs on a patch of 96 pixels, and its own small() twice.
     Cannot: send it to anybody. Cannot take a file of yours along that the program imports: it refuses. Cannot know a private
         name that nobody told it: write such names, a line each, into private.txt on your own shelf. When you took a tool and
-        changed nothing, t.used(...) is the call.
+        changed nothing, t.used(...) is the call, or the recipe of the picture. A row out of a recipe knows no harm: that takes t.used.
     Near: use, shelf
     """
+    from . import fromrecipe
+    if fromrecipe.is_one(what):
+        if sentence is not None or name is not None or of is not None:
+            raise Refused('a recipe takes no sentence, no name and no of=: its rows are read out of it, and nothing is typed. put(it)')
+        return fromrecipe.put(what, subject, mark)
+    if subject is not None or mark is not None:
+        raise Refused('subject= and mark= go with a recipe: a finish, the folder of a kept recipe, or a photograph')
     if not isinstance(sentence, str) or len(sentence.split()) < 2:
         raise Refused("one sentence is needed, in a photographer's words: put(it, 'metal that turns pale when it gets bright')")
     root, everything, main, asks, beside, began, behind = _own(must=True), {**cards(), **_mine()}, '', [], [], '', []
@@ -1283,7 +1447,7 @@ def put(what, sentence, name=None, of=None):
         base = everything.get(began)
         stood = '', ''
         if base and base.loose and base.form == 'python':
-            stood = _text(base.file), _named(_text(base.file), base.card.get('from', {}).get('main', ''), base.name.replace('-', '_'))
+            stood = _text(base.file), base.main(_text(base.file))
         text, needs, more = _cut_loose(text, main, stood, asks, old)
         said += more
         card.setdefault('station', 'picture')
@@ -1622,24 +1786,39 @@ def _try(what, at, size):
         what = np.array(what[r:r + size, c:c + size])
         print(f'tried at x {c} to {c + what.shape[1]}, y {r} to {r + what.shape[0]}: no tool sees beyond that here')
     s.arrays, s.could_not = {'as it is': _fold(what).light if window else what}, {}
+    slow = []
     for name, e in sorted({**cards(), **_mine()}.items()):
-        asks, fits = e.card.get('needs', {}).get('places'), 'recipe line' if window else 'python'
-        if e.kind != 'tool' or not e.loose or e.form != fits or asks:
-            s.could_not[name] = ('not loose' if not e.loose else f"asks for a place: {', '.join(asks)}" if asks else
+        began = time.monotonic()
+        asks, fits, takes = e.card.get('needs', {}).get('places'), 'recipe line' if window else 'python', e.card.get('takes', '')
+        if e.kind != 'tool' or not e.loose or e.form != fits or asks or e.why_not:
+            s.could_not[name] = ('not loose' if not e.loose else e.why_not if e.why_not else f"asks for a place: {', '.join(asks)}" if asks else
                                  'advice: read it' if e.form == 'advice' else
+                                 f'takes {takes}: call it' if window and takes.startswith('a window') else
                                  f"a {e.form}: it needs a {'picture' if window else 'window'}")
+            continue
+        if not window and takes.startswith('a window'):
+            s.could_not[name] = f'takes {takes}'
             continue
         try:
             t = Tool(e)
             got = _fold(what, what.recipe | dict(t)).light if window else t(what)
+            got = got.get('light') if isinstance(got, dict) else got
         except Exception as wrong:                     # one tool that fails must not hide the others
-            s.could_not[name] = f'ended with {type(wrong).__name__}: {wrong}'
+            more = isinstance(wrong, TypeError) and 'required positional' in str(wrong)
+            s.could_not[name] = (f'takes {takes}' if more and takes else
+                                 f"acts after the merge: use('{name}').on(the window's folder, a new folder)" if 'It acts after the merge' in str(wrong) else
+                                 'acts while the shots are read, before a window is kept' if 'acts before the merge' in str(wrong) else
+                                 f'ended with {type(wrong).__name__}: {wrong}')
             continue
+        finally:
+            slow += [name] * (time.monotonic() - began > 30)
         if not isinstance(got, np.ndarray) or got.shape != s.arrays['as it is'].shape:
             s.could_not[name] = 'gives parts, not a picture: call it'
             continue
         s.arrays[name] = got
         print(f"{name}: {did(s.arrays['as it is'], got)}")
+    if slow:
+        print(f'took over 30 seconds: {", ".join(slow)}')
     s.file = _sheet(s.arrays)
     why = '; '.join(f'{k} ({v})' for k, v in s.could_not.items() if v != 'not loose')
     print(f"{len(s.arrays) - 1} tried. Not tried: {why}; and {sum(v == 'not loose' for v in s.could_not.values())} that are not loose")

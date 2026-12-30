@@ -10,6 +10,7 @@ file = "experiments/agent-develop-2026-12-24/sternocera/look-b-deep.md"
 author = "own agent"
 first = "black jewel beetle"
 hash = "3a001c9cbd5f82ae"
+wrote = "tb-build-m2a"
 
 [cost]
 word = "advice"

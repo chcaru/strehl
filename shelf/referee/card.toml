@@ -3,13 +3,19 @@ also = ["judge", "lost detail", "waxy"]
 kind = "tool"
 form = "python"
 station = "stack"
+takes = "a window, and another merge of it"
+gives = "a number, 1 for all of the grain, and a map"
 unsure = "A copy of one plane gets full marks and a sharpened one more. It is blind to added light."
+fails_on = "made, harm(): a merge that was only sharpened gets more than full marks"
 licence = "MIT OR Apache-2.0"
+calls = ["texture"]
 
 [from]
 file = "experiments/quality-fixes-2026-12-18/qf-pitfloor.md"
 author = "own agent"
 first = "black jewel beetle"
+wrote = "tb-shelf-run"
+hash = "bf3a5c673640796e"
 
 [[ran]]
 subject = "black jewel beetle"
@@ -20,3 +26,21 @@ result = "carried"
 subject = "Cyphogastra"
 mark = "55e4"
 result = "carried"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "tried"
+helped = "the merge held .89 of the grain of its sharp shots"
+what = "a window of 800 x 800 px, one place"
+why = "measured, and nothing changed"
+text = "bf3a5c673640796e"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "the merge held .93 of the grain"
+what = "a window of 1500 x 3400 px, one place"
+why = "measured, and nothing changed"
+text = "bf3a5c673640796e"

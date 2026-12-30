@@ -39,7 +39,6 @@ from . import given as _given
 from .made import made_stack
 from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
-from .studies import studies                    # and `bench.studies` too: the module is sys.modules['bench.studies']
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'panes', 'sheet', 'outline', 'crumbs', 'cover', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
@@ -1258,3 +1257,4 @@ from .edges import new_edges                              # noqa: E402
 from .retouch import retouch                              # noqa: E402
 from .windows import windows                              # noqa: E402
 from .sharpest import sharpest                            # noqa: E402
+from .studies import studies                              # noqa: E402  `bench.studies` too: the module is sys.modules['bench.studies']
