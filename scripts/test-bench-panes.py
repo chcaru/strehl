@@ -48,9 +48,12 @@ RECORD = HERE.parent / 'experiments' / 'agent-toolbox-build' / 'apart'
 _spec = importlib.util.spec_from_file_location('apart_pages', RECORD / 'pages.py')
 pages = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pages)
+pages.without_an_engine()
 PROGRAM = os.environ.get('BENCH_PROGRAM')
 HISTORY = os.environ.get('BENCH_HISTORY') or str(Path(PROGRAM or 'none').with_name('strehl-history.exe'))
 LIVE = bool(PROGRAM) and Path(HISTORY).is_file()
+needs_engine = unittest.skipUnless(PROGRAM, pages.NO_ENGINE)     # BENCH_PROGRAM: for what a program of its own draws
+ANY = 'detail' if PROGRAM else 'drawing'                # where any page will do, one that shows no photograph needs no engine
 K = 300 / 25.4
 OWN = {'the page itself'}
 
@@ -200,6 +203,8 @@ def own_store(test):
 def main_has(name, by='0'):
     """The folder with that page as main's bench draws it."""
     if (name, by) not in _mains:
+        if not PROGRAM and name != 'drawing':
+            raise unittest.SkipTest(pages.NO_ENGINE)
         folder = Path(HOME.name) / f'main-{name}-{by}'
         folder.mkdir()
         run = subprocess.run([sys.executable, str(RECORD / 'pages.py'), '--page', name, str(folder), by], capture_output=True, text=True, encoding='utf-8')
@@ -684,7 +689,7 @@ class Changed(unittest.TestCase):
 
     def test_a_broken_file_is_refused_in_words(self):
         for bits in (16, 8):
-            whole = file('detail', bits=bits).read_bytes()
+            whole = file(ANY, bits=bits).read_bytes()
             for i in range(40):
                 f = Path(HOME.name) / f'cut-{bits}-{i}.psd'
                 f.write_bytes(whole[:len(whole) * i // 40])
@@ -711,7 +716,7 @@ class Told(unittest.TestCase):
     """Line J."""
 
     def test_nothing_is_written_over(self):
-        c = page('detail')
+        c = page(ANY)
         for kind in ('psd', 'psb'):
             f = Path(HOME.name) / f'there.{kind}'
             f.write_bytes(b'mine')
@@ -735,7 +740,7 @@ class Told(unittest.TestCase):
 
     def test_the_closed_places_are_not_taken(self):
         """A capture, and what is the desktop's own. The same name in a folder beside them is written."""
-        c, home = page('detail'), Path(HOME.name) / 'closed'
+        c, home = page(ANY), Path(HOME.name) / 'closed'
         shots, own, free = home / 'shots', home / 'local' / 'strehl', home / 'free'
         for folder in (shots, own, free):
             folder.mkdir(parents=True)
@@ -756,7 +761,7 @@ class Told(unittest.TestCase):
         run = subprocess.run([sys.executable, '-c', (
             "import os, sys, threading; sys.path[:0] = sys.argv[1:3]\nimport pages, pathlib\nout = pathlib.Path(sys.argv[3])\n"
             "def ends():\n    while not list(out.parent.glob('x.psd.*.part')): pass\n    os._exit(3)\n"
-            "threading.Thread(target=ends, daemon=True).start()\npages.begun('detail').write(out)\n"), str(HERE), str(RECORD), str(out / 'x.psd')], capture_output=True)
+            "threading.Thread(target=ends, daemon=True).start()\npages.begun(sys.argv[4]).write(out)\n"), str(HERE), str(RECORD), str(out / 'x.psd'), ANY], capture_output=True)
         self.assertEqual(run.returncode, 3, run.stderr[-400:])
         self.assertTrue(list(out.iterdir()))
         self.assertTrue(all(p.name.endswith('.part') for p in out.iterdir()), list(out.iterdir()))
@@ -936,9 +941,11 @@ class Memory(unittest.TestCase):
         self.assertGreater(got, 6)                  # it was drawn, and it was measured
         return got
 
+    @needs_engine
     def test_a_layered_file(self):
         self.assertLess(self.a_dot('', 'psd', 'layered'), self.BOUND)
 
+    @needs_engine
     def test_pulled_apart(self):
         self.assertLess(self.a_dot('c.apart = .1\n', 'png', 'straight'), self.BOUND)
         self.assertLess(self.a_dot('c.apart, c.turn, c.tilt = .1, 40, 10\n', 'png', 'turned'), self.BOUND)
