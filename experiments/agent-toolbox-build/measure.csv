@@ -69,3 +69,4 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-30,qf-r3,picture work,1552,2,0.33,experiments/quality-fixes-2026-12-18/qf-r3/README.md
 2026-12-30,tb-doubt (when the search is sure: its judge and a kept sealed set),toolbox build,986,2,0.01,experiments/agent-toolbox-build/doubt/README.md
 2026-12-30,tb-review-doubt (review of the search's doubt; not counted by its reviewer),review,,,,experiments/agent-toolbox-build/doubt/reviews/review-doubt.md
+2027-01-02,qf-c27b (candidate 27: a program says what it serves; the installer with a dry run and its trial),engine and install,2565,0,,experiments/quality-fixes-2026-12-18/qf-c27.md

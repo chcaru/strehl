@@ -281,7 +281,10 @@ Nothing becomes a default.
 4. **Exports.** Web and HDR of one finished master with its edits: the same bytes from both command lines.
 5. **Desktop.** Without a window it imports the close-up, stacks it by itself and gives `cc01f466981193a7`.
 6. **Rule 56.** The catalogue and the run record go 27, 26, 27 and 26, 27, 26 without an error and with the
-   same content. Control: a catalogue with another format number is refused and not written.
+   same content. Control: a catalogue with another format number is refused and not written. **Added after the
+   reviewer's second list, before its own first run:** a photograph edited in 27 (tone, two regions, relief, crop,
+   a kept version) opens in 26 with the same development and the same exported pixels, is edited there, and comes
+   back to 27 so; 27's first version can be taken back. Control: the comparison sees what 26 changed.
 7. **Rule 51, every switch unset, candidate 26 against 27**, in one quiet slot of at most 90 minutes. Device
    renders (first and later) and exports: means of three within 1 % are no cost; over that it is a cost only if
    27 is slower by more than two standard errors. Processor fold, both passes: the dragonfly in the order 26,
@@ -296,11 +299,14 @@ Nothing becomes a default.
 
 ### 11.2 Results
 
-The package is `desktop-28468dec8a62fd75`, from commit `9008ee109`. Its receipt's 10 files match (MEASURED).
-First 16 of the SHA-256: `strehl-cli.exe` `7de4dc6e56ff33f3`, `Strehl.exe` `c98a45b8830d3e68`,
-`strehl-history.exe` `d043457bf368b67e`.
+**The package is c27b, `desktop-29727d1aa5c4b35a`, from commit `371a1b5b8`.** Its receipt's 10 files match
+(MEASURED). First 16 of the SHA-256: `strehl-cli.exe` `3e191febfa7c1a5d`, `Strehl.exe` `8c6b63c3ffd74dc9`,
+`strehl-history.exe` `2447c6949a2c0459`.
 
-**Unset is candidate 26, device fold** (pass line 2, MEASURED). The package's own `strehl-cli.exe`, one render
+It was built twice. The first, `desktop-28468dec8a62fd75` from `9008ee109`, lacked two lines of the switch register
+(see the suites). What was made with the first one says so below.
+
+**Unset is candidate 26, device fold** (pass line 2, MEASURED). The FIRST package's own `strehl-cli.exe`, one render
 each, whole files by SHA-256. Every capture folder is unchanged.
 
 | Stack | Master, first 16 | Equal to candidate 26 |
@@ -309,8 +315,8 @@ each, whole files by SHA-256. Every capture folder is unchanged.
 | Dragonfly | `754588422a1482eb` | yes |
 | Green scarab | `af2f8af5f5405132` | yes |
 
-**A capture folder that holds a folder `recipe`** (pass line 8, MEASURED). `trial.py` with a copy of this
-package, made stacks and scratch settings: every line of its steps holds, at the first run.
+**A capture folder that holds a folder `recipe`** (pass line 8, MEASURED). `trial.py` with a copy of the
+first package, made stacks and scratch settings: every line of its steps holds, at the first run.
 
 - **`receiver`**, on a port of this PC alone: it took three journals and a shot into a run that has a recipe.
   Every byte and time of the recipe is as before.
@@ -322,17 +328,93 @@ package, made stacks and scratch settings: every line of its steps holds, at the
   and times, and the recipe names the 64 shots that were compacted.
 - Each desktop closed when it was asked. The ending by its process number was not needed, so it stays untried.
 
+**The suites** (pass line 1, MEASURED), debug builds, `cargo test --locked --no-fail-fast`:
+
+| Crate | Passed | Failed | Ignored | Exit |
+| --- | --- | --- | --- | --- |
+| strehl-core, at `9008ee109` | 1,239 | 0 | 13 | 0 |
+| strehl-edit, at `9008ee109` | 486 | 0 | 5 | 0 |
+| strehl-cli | 908 | 0 | 45 | 0 |
+| strehl-ui | 2,254 | 1 | 67 | 101 |
+| strehl-gpu | 36 | 0 | 62 | 0 |
+| strehl-plugin | 36 | 0 | 0 | 0 |
+| strehl-raw-codec | 30 | 0 | 0 | 0 |
+| strehl-capture | 309 | 0 | 0 | 0 |
+| strehl-raw | 58 | 0 | 4 | 0 |
+
+The tests that read private captures are among the ignored ones. At `9008ee109` the command line's suite had one
+failure: the register did not name two words that `serves` brought. Hence `371a1b5b8`, which adds those two lines
+and nothing else to the crates.
+
+The one failure of the desktop is main's own, `needs_you_lists_collections_search_and_sort_select_the_right_subjects`.
+Subjects without a render take the present day there, and a search for "subject 01" finds "2027-01" too. It fails
+in every January and on the first of each month (DERIVED; `crates/strehl-ui` is the same on main).
+
+**Owed to the next candidate:** a fixed day in that test's made library.
+
+`cargo clippy --all-targets -- -D warnings` passes for strehl-edit. For strehl-cli it does not: 42 warnings, in
+files that are main's and unchanged here and in experiments that the tests include. None is in a file that this
+candidate changed.
+
+**What the package is fit for.** This PC. Its receipt's 10 files match, its source equals the commit and the
+notices are there. The sources of the dependencies are not in it, so it is not for handing on (found by the
+reviewer).
+
+**What `serves` says and what not.** It gives names, not behaviour. A mend of the engine that brings no new name is
+not seen by who asks.
+
+**The way back to candidate 26 has one exception** (by the reviewer's reading). Candidate 26 refuses settings with a
+layer in them and would write over them. Layers are off unless somebody allows them. **A photograph whose history
+holds a layer made with 27 must not be opened with 26 again.**
+
 **The installer** is `qf-c27/install27.py`, and its trial is `qf-c27/install-trial.py`. Both lie on this branch.
 
-**The installer on a made place** (pass line 9, MEASURED): all 15 lines of `install-trial.py` hold, at the
-first run. Candidate 26 was laid in as the installed Strehl, with a receiver on a port of this PC alone.
+**The first one could leave the PC without a receiver and without a word.** The reviewer held one file of the
+install folder from the moment the receiver was stopped. The copy failed, the roll-back tried for a minute and
+raised, and the line that starts the receiver was never reached. Ended from outside after the stop, it left a mixed
+folder, and the same command again refused. A file that could not be read during the roll-back copy left a partial
+copy that blocked the day. All three were measured on made places (MEASURED by the reviewer).
 
-- A dry run changes nothing and names what it would delete.
-- A package that differs from its own receipt is refused. So is the build that is installed already.
-- A program of the install folder that still runs holds the install.
-- A package whose program says another build is rolled back: every old file to the byte, none left over, and
-  the receiver runs again on its port.
-- The install puts in the 10 files of the receipt, and keeps the newest two roll-back folders of four.
+**What it does now.**
 
-Not tried there: a start script that fails, where the receiver's own old command line is the second way; and
-a receiver that is taking in shots. Both parts are candidate 26's, unchanged.
+- The roll-back copy is made under another name and gets its own only when it is whole. A partial one is never
+  counted and never blocks.
+- The new files are laid beside the old ones and compared. Only then the receiver is stopped. Each new file takes
+  the old one's place at once, by a rename.
+- A failure after the stop puts the old files back one by one. What cannot be put back is named. The receiver is
+  started whatever happened, by its start script or else by its own old command line.
+- The installed program is asked for its version with a limit of 30 s.
+- Every ending writes a report. It ends with 0 if it installed, 3 if nothing was changed, 4 if the old Strehl is
+  back whole, 5 if a person must look.
+- **For an installer that is killed there are two things.** A note beside the install folder says what was under
+  way. A second program, started outside the installer's own tree before the stop, waits for the installer's end;
+  if the note is still there then, it puts the old files back and starts the receiver. It was chosen over the note
+  alone, for nobody would read the note in time: a capture in the night needs the receiver at once. The note is for
+  a power cut, which kills both. `heal`, or the same command again, reads it.
+
+**Its trial on a made place** (pass line 9, MEASURED): all 30 lines hold with the package c27b. Candidate 26 was laid in
+as the installed Strehl, with a receiver on a port of this PC alone.
+
+1. A dry run changes nothing and names what it would delete.
+2. A package that differs from its own receipt is refused. So is the build that is installed already.
+3. A program of the install folder that runs holds the install.
+4. A package whose program says another build is rolled back, with nothing left over. A file that cannot be read
+   while the roll-back copy is made: nothing is changed, and the receiver never stops.
+5. A file held from the stop on, through the whole roll-back: the receiver runs, the report names the file and it
+   ends with 5. Once the file is free, the second program puts the rest right.
+   **Where it is `Strehl.exe` itself,** one receiver runs on. The reviewer had seen nine in a row, for each pass
+   stopped the one before. Now it is stopped once at most, and only if nobody else holds the file, no program of the
+   install folder runs and no capture is in progress. Each of the first two is tried; the third is the install's
+   own look of 10 s, which has no case of its own.
+6. The installer killed between stop and start, half of the files changed: the second program starts a receiver,
+   with the old files.
+7. Both killed: no receiver, and a note. A dry run says so, and `heal` puts it right.
+8. The same command again over what a killed one left: it heals first and then installs the 10 files of the receipt.
+   It keeps the newest two roll-back folders of four.
+
+The first installer, put through this trial before the case of `Strehl.exe` was added, fails at cases 4 and 5 and
+goes no further. The trial also found two faults in the new one, both mended. A file that the older Strehl did not
+have, already taken away in an earlier pass, counted as one that could not be put right, and the second program
+went on for its 15 minutes. And a note without the second program's number made `heal` wait for ever.
+
+Not tried: a receiver that is taking in shots. That part is candidate 26's, unchanged.
