@@ -2286,6 +2286,8 @@ record = "scripts/check-defaults.py"
 
 [not-switches]
 STREHL_BUILD_ID = "read by the build script and compiled in; no running program reads it from the environment"
+STREHL_BUILD_COMMIT = "read by the build script and compiled in; no running program reads it from the environment"
+STREHL_NO_SUCH_SWITCH = "a made name in a test of what is not served; no program reads it"
 STREHL_PERF_OUT = "a word in a comment or a test; no program reads it"
 STREHL_UI_VIEW = "the first word of a progress line, not a variable"
 STREHL_EDIT_HISTORY = "the setting of the edit history, read by the desktop and by strehl-history; no render reads it"

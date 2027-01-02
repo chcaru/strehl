@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "regions": [],
+ "hdr": {
+  "reference_white_nits": 203.0,
+  "peak_nits": 1000.0,
+  "quality": 100,
+  "speed": 6
+ },
+ "spatial": [],
+ "global": {
+  "exposure": 1.3,
+  "contrast": 20.0,
+  "highlights": -80.0,
+  "shadows": 20.0,
+  "whites": -40.0,
+  "blacks": 0.0,
+  "vibrance": 20.0,
+  "saturation": 0.0,
+  "temperature": 0.0,
+  "tint": 0.0
+ }
+}

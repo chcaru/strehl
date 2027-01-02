@@ -29,6 +29,7 @@ if (!$env:NASM -and !(Get-Command nasm -ErrorAction SilentlyContinue)) {
     $env:NASM = $nasm
 }
 $previousStamp = $env:STREHL_BUILD_ID
+$previousCommit = $env:STREHL_BUILD_COMMIT
 $previousFlags = $env:RUSTFLAGS
 $previousEncodedFlags = $env:CARGO_ENCODED_RUSTFLAGS
 $ambientBuildOverrides = @(Get-ChildItem Env: | Where-Object {
@@ -36,6 +37,7 @@ $ambientBuildOverrides = @(Get-ChildItem Env: | Where-Object {
 })
 try {
     $env:STREHL_BUILD_ID = $manifest.build_id
+    $env:STREHL_BUILD_COMMIT = $manifest.commit
     $env:RUSTFLAGS = ''
     $env:CARGO_ENCODED_RUSTFLAGS = ''
     # Record one recipe, not a recipe silently altered by the caller's profile
@@ -45,11 +47,12 @@ try {
     }
     Push-Location $sourceRoot
     try {
-        & cargo build --locked --release -p strehl-cli --bin strehl -p strehl-ui --bin strehl-ui --target-dir $TargetDirectory
+        & cargo build --locked --release -p strehl-cli --bin strehl -p strehl-edit --bin strehl-history -p strehl-ui --bin strehl-ui --target-dir $TargetDirectory
         if ($LASTEXITCODE -ne 0) { throw 'The desktop rebuild failed.' }
     } finally { Pop-Location }
 } finally {
     $env:STREHL_BUILD_ID = $previousStamp
+    $env:STREHL_BUILD_COMMIT = $previousCommit
     $env:RUSTFLAGS = $previousFlags
     $env:CARGO_ENCODED_RUSTFLAGS = $previousEncodedFlags
     $env:NASM = $previousNasm

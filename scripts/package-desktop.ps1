@@ -120,13 +120,18 @@ try {
 $compiler = (& rustc --version --verbose) -join "`n"
 if ($LASTEXITCODE -ne 0) { throw 'Rust is required to build the package.' }
 $toolchain = ($compiler -split "`n" | Where-Object { $_.StartsWith('release: ') }).Substring(9)
+# The commit is told beside the hash of the files: the hash names the source, the commit says where to find it.
+$commit = (& git -C $repository rev-parse --short=12 HEAD 2>$null)
+if ($LASTEXITCODE -ne 0 -or !$commit) { $commit = 'unknown' }
+elseif (& git -C $repository status --porcelain -- crates third-party experiments/native-gpu-gather Cargo.toml Cargo.lock) { $commit = "$commit-dirty" }
 $manifest = [ordered]@{
     schema = 1
     build_id = "desktop-$($manifestHash.Substring(0, 16))"
+    commit = "$commit"
     toolchain = $toolchain
     rustc = $compiler
     source_sha256 = $manifestHash
-    command = 'cargo build --locked --release -p strehl-cli --bin strehl -p strehl-ui --bin strehl-ui'
+    command = 'cargo build --locked --release -p strehl-cli --bin strehl -p strehl-edit --bin strehl-history -p strehl-ui --bin strehl-ui'
     # Compiled through the desktop dependency; the saved recipe defaults Off.
     experimental_features = @('temporal-energy', 'gpu')
     experimental_defaults = [ordered]@{ temporal_energy = 'off' }
@@ -135,9 +140,13 @@ $manifest = [ordered]@{
 $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $source 'desktop-source.json') -Encoding utf8
 & (Join-Path $source 'scripts/rebuild-desktop.ps1') -TargetDirectory $target
 if ($LASTEXITCODE -ne 0) { throw 'Package build failed.' }
-foreach ($name in @('strehl-ui.exe', 'strehl.exe')) {
+foreach ($name in @('strehl-ui.exe', 'strehl.exe', 'strehl-history.exe')) {
     $binary = Join-Path $target "release/$name"
-    $arguments = if ($name -eq 'strehl-ui.exe') { @('--engine-worker', '--version') } else { @('--version') }
+    $arguments = switch ($name) {
+        'strehl-ui.exe' { @('--engine-worker', '--version') }
+        'strehl-history.exe' { @('--serves') }
+        default { @('--version') }
+    }
     # PowerShell does not reliably attach stdout to a GUI-subsystem executable.
     # Explicit pipes also prove that the bundled worker starts without a window.
     $start = [Diagnostics.ProcessStartInfo]::new($binary)
@@ -160,7 +169,11 @@ foreach ($name in @('strehl-ui.exe', 'strehl.exe')) {
     }
     # Windows filenames are case-insensitive: the desktop owns Strehl.exe,
     # while the separate command-line utility has an explicit suffix.
-    $packagedName = if ($name -eq 'strehl-ui.exe') { 'Strehl.exe' } else { 'strehl-cli.exe' }
+    $packagedName = switch ($name) {
+        'strehl-ui.exe' { 'Strehl.exe' }
+        'strehl.exe' { 'strehl-cli.exe' }
+        default { $name }
+    }
     Copy-Item -LiteralPath $binary -Destination (Join-Path $package $packagedName)
 }
 $rebuildGuide = [IO.File]::ReadAllText((Join-Path $source 'docs/desktop-build.md'))
@@ -206,7 +219,9 @@ folder; ordinary headless command control does not require a GPU renderer.
 See the [desktop guide](source/crates/strehl-ui/README.md) for normal controls and
 [Sony metadata guide](source/docs/sony-focus-metadata.md) for formats and limits.
 **strehl-cli.exe** exposes the separate engine commands; its HTML metadata export
-is optional.
+is optional. **strehl-history.exe** keeps the steps of one photograph in a file beside
+its settings; it answers one question on standard input and opens no network.
+The toolbox of the source tree (`python scripts/bench`) uses both.
 
 The matching sources, rebuild manifest and scripts are in **source/** and
 **strehl-source.zip**. Follow [REBUILD.md](REBUILD.md) and keep the
@@ -221,9 +236,10 @@ Compress-Archive -LiteralPath $source -DestinationPath (Join-Path $package 'stre
 $receipt = [ordered]@{
     schema = 1
     build_id = $manifest.build_id
+    commit = $manifest.commit
     source_sha256 = $manifestHash
     rustc = $compiler
-    files = @('Strehl.exe', 'strehl-cli.exe', 'strehl-source.zip', 'README.md', 'REBUILD.md',
+    files = @('Strehl.exe', 'strehl-cli.exe', 'strehl-history.exe', 'strehl-source.zip', 'README.md', 'REBUILD.md',
         'RAW-DECODER-NOTICE.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-LGPL-2.1') | ForEach-Object {
         $path = Join-Path $package $_
         [ordered]@{ path = $_; bytes = (Get-Item -LiteralPath $path).Length; sha256 = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() }

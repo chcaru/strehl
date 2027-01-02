@@ -102,10 +102,19 @@ fn main() {
     // An explicit stamp always wins, so a build outside a checkout (a release
     // tarball, a container) can still name its source.
     println!("cargo:rerun-if-env-changed=STREHL_BUILD_ID");
+    println!("cargo:rerun-if-env-changed=STREHL_BUILD_COMMIT");
     if let Ok(forced) = std::env::var("STREHL_BUILD_ID")
         && !forced.trim().is_empty()
     {
         println!("cargo:rustc-env=STREHL_BUILD_ID={}", forced.trim());
+        // A package is built from a copy of the source, where no commit can be
+        // read. Whoever packs it names the commit, or it stays unknown.
+        let commit = std::env::var("STREHL_BUILD_COMMIT").unwrap_or_default();
+        let commit = match commit.trim() {
+            "" => "unknown",
+            named => named,
+        };
+        println!("cargo:rustc-env=STREHL_BUILD_COMMIT={commit}");
         return;
     }
 
@@ -126,4 +135,5 @@ fn main() {
     }
 
     println!("cargo:rustc-env=STREHL_BUILD_ID={stamp}");
+    println!("cargo:rustc-env=STREHL_BUILD_COMMIT={stamp}");
 }

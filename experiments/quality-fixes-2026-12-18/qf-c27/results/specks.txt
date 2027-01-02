@@ -1,0 +1,10 @@
+today | blue speck highest at 5203 759 rgb [-0.01592 -0.00785  0.13084] ground [0.00041 0.00086 0.00206] times its own channel 63.6
+today | green speck highest at 4704 5754 rgb [-0.01704  0.13496 -0.02602] ground [-0.00013  0.00049  0.00115] times its own channel 277.1
+ring only | blue speck highest at 5203 759 rgb [-0.01592 -0.00785  0.13084] ground [0.00041 0.00086 0.00206] times its own channel 63.6
+ring only | green speck highest at 4704 5754 rgb [-0.01706  0.13495 -0.02603] ground [-0.00011  0.00051  0.00117] times its own channel 263.9
+ring + rule with floor | blue speck highest at 5203 759 rgb [-0.01593 -0.00786  0.13083] ground [0.00041 0.00086 0.00206] times its own channel 63.6
+ring + rule with floor | green speck highest at 4704 5754 rgb [-0.01708  0.13494 -0.02603] ground [0.00029 0.00049 0.00141] times its own channel 274.9
+the same + hot-site guards | blue speck highest at 5203 759 rgb [-0.01593 -0.00786  0.13083] ground [0.00041 0.00086 0.00206] times its own channel 63.6
+the same + hot-site guards | green speck highest at 4704 5754 rgb [-0.01708  0.13494 -0.02603] ground [0.00029 0.00049 0.00141] times its own channel 274.9
+ring + rule with floor + strike rejection | blue speck place: highest of each colour within 6 px [0.00054 0.00093 0.00232]
+ring + rule with floor + strike rejection | green speck place: highest of each colour within 6 px [-1.00e-05  5.50e-04  1.57e-03]

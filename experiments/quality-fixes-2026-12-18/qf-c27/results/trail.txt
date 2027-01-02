@@ -1,0 +1,7 @@
+placements 182 scale 0.9934 1.0069 shift px of a plane 3.23
+blue speck: the sensor places behind it run over 56 by 29 px
+   one sensor place there runs over 56 by 30 px of the picture
+   nearest any listed site ever comes: 598 px (site 9257, 5476)
+green speck: the sensor places behind it run over 14 by 23 px
+   one sensor place there runs over 14 by 24 px of the picture
+   nearest any listed site ever comes: 322 px (site 3470, 4538)

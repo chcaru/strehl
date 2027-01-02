@@ -48,7 +48,7 @@ mod spare;
 #[path = "history-tests.rs"]
 mod tests;
 
-pub use door::{history_answer, history_refusal, read_settings};
+pub use door::{history_answer, history_refusal, history_serves, read_settings};
 pub use layer::{LAYER, NewLayer, Reads};
 pub use mend::ShutOut;
 pub use merge::{MERGE, Master};

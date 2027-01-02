@@ -106,6 +106,41 @@ pub fn history_refusal(error: &anyhow::Error) -> Value {
     said
 }
 
+/// Every question that a history answers.
+const QUESTIONS: [&str; 18] = [
+    "begin",
+    "belongs",
+    "branch",
+    "hold",
+    "keep",
+    "layer",
+    "let go",
+    "limit",
+    "merged again",
+    "record",
+    "redo",
+    "report",
+    "settings",
+    "shut out",
+    "step",
+    "try",
+    "undo",
+    "version",
+];
+
+/// What `strehl-history` can be asked, as JSON. Who finds the program beside
+/// an older or a newer one asks this first.
+pub fn history_serves() -> Value {
+    json!({
+        "serves": 1,
+        "program": "strehl-history",
+        "version": env!("CARGO_PKG_VERSION"),
+        "build": option_env!("STREHL_BUILD_ID").unwrap_or("unknown"),
+        "commit": option_env!("STREHL_BUILD_COMMIT").unwrap_or("unknown"),
+        "questions": QUESTIONS,
+    })
+}
+
 /// The answer where there is no history, and nobody asked for one to begin.
 pub(super) fn no_history(edits: &Path, as_before: bool) -> Value {
     let mut said = json!({"none": true});
@@ -361,4 +396,27 @@ fn answered(ask: &Value, person: bool, begun: &mut Option<PathBuf>) -> Result<Va
         "picture": history.master_in_words(),
         "out_of_date": history.layers_out_of_date(on),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The list that other programs read and the arms that answer are one.
+    #[test]
+    fn what_it_says_it_serves_is_what_it_answers() {
+        let source = include_str!("history-door.rs").replace("\r\n", "\n");
+        let (_, arms) = source.split_once("fn answered(").unwrap();
+        let (arms, _) = arms.split_once("other => bail!").unwrap();
+        let mut answered: Vec<&str> = arms
+            .lines()
+            .filter_map(|l| l.strip_prefix("        \"")?.split_once("\" => "))
+            .map(|(name, _)| name)
+            .filter(|name| !name.contains('"'))
+            .collect();
+        answered.sort_unstable();
+        answered.dedup();
+        assert_eq!(answered, QUESTIONS);
+        assert_eq!(history_serves()["questions"], json!(QUESTIONS));
+    }
 }

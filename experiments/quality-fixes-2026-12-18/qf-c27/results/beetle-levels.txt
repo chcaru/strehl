@@ -1,0 +1,7 @@
+patch beside the pits 2517 2925 | today [ 5.9 37.5 16.7] | ring only [ 5.9 37.5 16.7] | ring + rule [ 5.1 37.4 15.7]
+patch, lower left 2174 3062 | today [2.  7.6 6.9] | ring only [2.  7.6 6.9] | ring + rule [ 2.5 11.8  8.7]
+patch, lower right 2367 3080 | today [ 7.5 11.2 10.1] | ring only [ 7.5 11.2 10.1] | ring + rule [ 6.1 10.2  7.6]
+second patch 3776 3165 | today [  3.9 105.2  89.6] | ring only [  3.9 105.2  89.6] | ring + rule [-1.9 55.7 46.9]
+red crescent 2262 2872 | today [19.4  8.   5.2] | ring only [19.4  8.   5.2] | ring + rule [ 8.1 11.6  8.7]
+red crescent, right 2285 2828 | today [32.1  5.  22.7] | ring only [32.1  5.  22.7] | ring + rule [ 9.  10.1 10.3]
+CONTROL plain skin right of the second patch 3900 3160 | today [14.5 89.2 71.5] | ring only [14.5 89.2 71.5] | ring + rule [14.6 89.  71.1]

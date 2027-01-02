@@ -34,7 +34,7 @@ const BORDER: usize = 448;
 /// Merge samples a side at least, so that the coarsest level has a few.
 const LEAST: usize = 900;
 /// The form of `window.json` and `planes.bin`.
-const FORM: u32 = 3;
+pub const FORM: u32 = 3;
 /// Holds the SHA-256 of `window.json`, the list of planes, noise and thresholds.
 const LIST: &str = "window.sha256";
 

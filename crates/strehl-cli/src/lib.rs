@@ -310,6 +310,10 @@ enum Command {
     #[command(hide = true)]
     Shots(merge_cmd::window_shots::ShotsArgs),
 
+    /// What this program can be asked, as JSON: its commands with their
+    /// options, and the switches that it knows. It opens no stack and no device.
+    Serves,
+
     /// Decode a directory of RAW files and report what was found.
     ///
     /// This exists to make the sensor's real geometry and levels visible before
@@ -1232,6 +1236,8 @@ pub mod aperture_check_cmd;
 // Survey 2026-12-05 C16: a capture's groups in one table.
 #[path = "run-report-cmd.rs"]
 pub mod run_report_cmd;
+#[path = "serves-cmd.rs"]
+mod serves_cmd;
 // Capture item C3 (2026-12-10): stillness measured from RAWs.
 #[path = "stillness-cmd.rs"]
 pub mod stillness;
@@ -1441,6 +1447,11 @@ where
         Command::ImportPreset(args) => develop_cmd::import(&args),
         Command::Window(args) => merge_cmd::window::run_window(&args),
         Command::Shots(args) => merge_cmd::window_shots::run(&args),
+        Command::Serves => {
+            use clap::CommandFactory;
+            println!("{}", serves_cmd::answer(&Cli::command()));
+            Ok(())
+        }
         Command::Probe { dir, limit } => probe(&dir, limit),
         Command::PixelShift(args) => pixel_shift_cmd::run(&args),
         Command::FocusStep(args) => focus_step_cmd::run(&args),

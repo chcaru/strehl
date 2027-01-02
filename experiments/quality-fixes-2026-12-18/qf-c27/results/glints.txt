@@ -1,0 +1,8 @@
+green-scarab | largest change more than 12 px from every changed spot 0.00079
+   pixels brighter than 0.05: 4421862, largest change among them 0.13, of those away from the spots 3.8e-06
+   pixels brighter than 0.2: 1560324, largest change among them 3.8e-06, of those away from the spots 3.8e-06
+   pixels brighter than 0.5: 705134, largest change among them 3.8e-06, of those away from the spots 3.8e-06
+black-jewel-beetle | largest change more than 12 px from every changed spot 0.00073
+   pixels brighter than 0.05: 2102229, largest change among them 9.8e-05, of those away from the spots 2.3e-05
+   pixels brighter than 0.2: 628780, largest change among them 2.3e-05, of those away from the spots 2.3e-05
+   pixels brighter than 0.5: 339893, largest change among them 2.3e-05, of those away from the spots 2.3e-05

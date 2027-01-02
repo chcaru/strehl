@@ -1,5 +1,6 @@
 //! A photograph's history from outside Rust: one JSON question on standard
 //! input, one JSON answer on standard output. `--person` signs as a person.
+//! `--serves` asks nothing of a history: it says what the program answers.
 use anyhow::{Context, Result, bail};
 use std::io::Read;
 
@@ -8,7 +9,8 @@ fn answer() -> Result<serde_json::Value> {
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
             "--person" => person = true,
-            other => bail!("{other} is not known here; there is only --person"),
+            "--serves" => return Ok(strehl_edit::history::history_serves()),
+            other => bail!("{other} is not known here; there are --person and --serves"),
         }
     }
     let mut ask = String::new();
